@@ -14,7 +14,10 @@ Simulates progression floor by floor (the starting surface is floor 0) from a
   mine triggers. Technologies that still cost science never unlock.
 
 A recipe unlocked on a floor where its ingredients can't all be had yet is
-reported, with the floor where the missing ones turn up (if any).
+reported, with the floor where the missing ones turn up (if any). So is a
+technology that shows as available (its prerequisites done) on a floor before
+its trigger can fire. Trunk technologies are exempt: reaching the next floor
+is what a player works on, and that one is meant to show.
 
 Usage: python3 check_unlocks.py --dump data-raw-dump.json --config config.json
 Exits 1 if anything is reported.
@@ -81,7 +84,7 @@ for index, layer in enumerate(layers, 1):
         scripted[unlock["technology"]] = ("floor", index - 1)
 for technology, trigger in config["triggers"].items():
     if "floor" in trigger:
-        scripted[technology] = ("floor", trigger["floor"])
+        scripted[technology] = ("tree-floor", trigger["floor"])
     elif "discover" in trigger:
         scripted[technology] = ("discover", trigger["discover"])
 
@@ -125,6 +128,8 @@ def trigger_fires(name, technology, floor, dug):
         kind = scripted[name]
         if kind[0] == "floor":
             return floor >= kind[1]
+        if kind[0] == "tree-floor":
+            return floor >= kind[1] and all(p in researched for p in technology.get("prerequisites", []))
         if kind[0] == "dug":
             return floor >= kind[1] and kind[2] in dug
         return kind[1] in dug
@@ -152,6 +157,9 @@ def trigger_fires(name, technology, floor, dug):
 
 technologies = {name: t for name, t in raw["technology"].items()
                 if not t.get("hidden") and t.get("enabled", True) is not False}
+trunk = {name for layer in layers for name in layer.get("reached_unlocks", [])} | {"ttc-reach-floor-6"}
+available_on = {}  # technology -> the floor its prerequisites were first done
+researched_on = {}
 mined = set()
 for floor in range(0, len(layers) + 1):
     dug, resources = set(), set()
@@ -182,11 +190,15 @@ for floor in range(0, len(layers) + 1):
         for name, technology in technologies.items():
             if name not in researched and trigger_fires(name, technology, floor, dug):
                 researched.add(name)
+                researched_on[name] = floor
                 changed = True
                 for effect in technology.get("effects", []):
                     if effect.get("type") == "unlock-recipe" and effect["recipe"] not in enabled:
                         enabled.add(effect["recipe"])
                         unlocked_on[effect["recipe"]] = (floor, name)
+    for name, technology in technologies.items():
+        if name not in available_on and all(p in researched for p in technology.get("prerequisites", [])):
+            available_on[name] = floor
     # Check what this floor unlocked against everything it can provide.
     for recipe_name, (unlock_floor, technology) in unlocked_on.items():
         if unlock_floor != floor or recipe_name not in recipes:
@@ -200,7 +212,13 @@ for recipe_name, (floor, technology, missing) in sorted(too_early.items()):
     later = ", ".join(f"{n} (floor {first_floor[n]})" if n in first_floor else f"{n} (never)" for n in missing)
     problems.append(f"{recipe_name}: unlocked by {technology} on floor {floor}, before {later}")
 
+for name, floor in sorted(available_on.items()):
+    if name in trunk or name == "ttc-reach-floor-1" or researched_on.get(name) == floor:
+        continue
+    fires = f"floor {researched_on[name]}" if name in researched_on else "never"
+    problems.append(f"{name}: shows as available on floor {floor}, can only be researched on {fires}")
+
 for line in problems:
     print(line)
-print(f"{len(researched)} technologies reachable, {len(problems)} recipes unlocked too early")
+print(f"{len(researched)} technologies reachable, {len(problems)} unlock order problems")
 sys.exit(1 if problems else 0)

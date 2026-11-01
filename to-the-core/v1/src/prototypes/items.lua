@@ -53,12 +53,12 @@ make_item("ttc-hardened-drill-head", "hardened-drill-head", "ttc-drill-head-e", 
 make_item("ttc-carbide-drill-head", "carbide-drill-head", "ttc-drill-head-f", 50)
 
 -- Shaft spoils and what they turn into.
-make_item("ttc-sand", "sand", "z[ttc]-sand", 100, "raw-resource")
+make_item("ttc-sand", "sand", "z[ttc]-sand", 50, "raw-resource")
 make_item("ttc-clay", "clay", "z[ttc]-clay", 100, "raw-resource")
 make_item("ttc-glass", "glass", "z[ttc]-glass", 100, "raw-material")
 -- Ground-down rock (prototypes/grinding.lua).
-make_item("ttc-gravel", "gravel", "z[ttc]-gravel", 100, "raw-resource")
-make_item("ttc-dust", "dust", "z[ttc]-dust", 200, "raw-resource")
+make_item("ttc-gravel", "gravel", "z[ttc]-gravel", 40, "raw-resource")
+make_item("ttc-dust", "dust", "z[ttc]-dust", 50, "raw-resource")
 
 -- Stone has to be dealt with, not stockpiled: it stacks only to 20.
 data.raw.item["stone"].stack_size = 20

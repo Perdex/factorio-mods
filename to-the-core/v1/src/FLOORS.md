@@ -59,7 +59,7 @@ rid of. From floor 2 (they need iron and gears), a **grinder** (burner, 2x2)
 crushes stone to gravel, gravel to sand and sand to dust; each step turns 3
 items into 2 and takes three times as long (2, 6 and 18 s), so one stone
 grinder needs 2 gravel grinders, 4 sand grinders and 4 winnowers behind it.
-Stone only stacks to 20, so it can't simply be stockpiled. The deep shafts
+Stone only stacks to 20 (gravel 40, sand and dust 50), so it can't simply be stockpiled. The deep shafts
 bring up **hardened stone**, which doesn't stack at all and can't be sorted
 by hand; for now a grinder takes 10 s to turn one into gravel. The **winnower**
 (3x3, wind-driven, no fuel) lets the dust blow away — but only under open
@@ -72,10 +72,11 @@ stored. The sand on the way is welcome: it makes glass.
 A tunnel bore burns the same per hit whatever its tier, by drill head:
 450 kJ with wooden heads, 150 kJ with clay and 50 kJ with iron (coal holds
 4 MJ). Floors 1 and 2 are dug with clay heads (0.0375 coal a hit). Floor 1
-gives that back in full (0.0375 a hit), since firing the heads and smelting
-take coal on top; floor 2 gives back about 90% (0.034): the surface's huge
-rocks (24–50 coal each) top it up now and then, until coal veins turn up on
-floor 2. Wooden
+gives 10% more (0.04125 a hit), barely above that and firing the heads
+(0.003 a hit), with smelting still to pay for, until clay veins cut the clay
+to dig for; floor 2 gives back about 80% (0.0306), so floor 1 has to feed it,
+with the surface's huge rocks (24–50 coal each) helping now and then, until
+coal veins turn up on floor 2. Wooden
 heads get only about 30% back. Not counted: the core drill (shafts give no
 coal), grinders (about 0.011 coal a hit's worth of rock, twice the coal hand
 sorting finds instead) and veins, whose own drops hold no coal unless they
@@ -95,8 +96,8 @@ Per tile (a 2-wide step is two tiles, a Mk3's three):
 
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
-| 1 | 20 | 6 clay, 3 stone, 0.75 coal, 1 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
-| 2 | 80 | 20 iron-rich rock, 2.7 coal | stone 1600, 2400 stone; coal 1600, 800 coal |
+| 1 | 20 | 6 clay, 3 stone, 0.8 coal, 1 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
+| 2 | 80 | 20 iron-rich rock, 2.4 coal | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 320 | 32 iron-rich rock, 32 copper-rich rock, 4.8 coal | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 1280 | 25.6 iron-rich rock, 25.6 copper-rich rock, 10 sulfur, 10 coal | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
 | 5 | 5120 | 77 iron-rich rock, 77 copper-rich rock, 10 sulfur | uranium, iron and copper 102 400, 51 200 ore |
@@ -128,8 +129,8 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Head | Lasts | Hits/s | Made from | Unlocked |
 |---|---|---|---|---|
 | Wooden | 10 hits | 0.33 | 2 wood, 1 stone | start |
-| Unfired clay | 1 | 1 | 5 clay, shaped | floor 1 |
-| Clay | 25 | 1 | 5 clay, shaped, then fired | floor 1 |
+| Unfired clay | 1 | 1 | 5 clay, shaped | first Mk1 bore crafted (floor 1) |
+| Clay | 25 | 1 | 5 clay, shaped, then fired | first Mk1 bore crafted (floor 1) |
 | Iron | 80 | 3 | 1 gear, 2 iron plates | floor 2 |
 | Reinforced | 500 | 9 | 3 steel, 2 copper | floor 4 |
 | Hardened | 3000 | 27 | 5 steel, 2 plastic | floor 5 |
@@ -142,11 +143,36 @@ they're for reaching veins quickly, and take over on floor 3.
 
 ## Tunnel bores
 
-| Bore | Speed | Lays belts | Made from | Unlocked |
+| Bore | Speed | At its rear | Made from | Unlocked |
 |---|---|---|---|---|
-| Mk1 | 1 | no | wood, clay bricks, glass | floor 1 |
-| Mk2 | 2 | yes | 20 iron, 10 gears, bricks, glass | iron discovery |
-| Mk3 | 5 | yes, and pipes; 3x3 (turns in place), coolant inlet at the back (100 a second) | Mk2, 50 steel, gears, circuits, pipes | oil processing |
+| Mk1 | 1 | nothing | wood, clay bricks, glass | floor 1 |
+| Mk2 | 2 | loaders (can be switched off) | 20 iron, 10 gears, bricks, glass | iron discovery |
+| Mk3 | 5 | loaders, coolant inlet (100 a second); 3x3 | Mk2, 50 steel, gears, circuits, pipes | oil processing |
+
+Bores only dig. Once nothing solid is left in front, a bore waits, burning no
+heads, for something to move it:
+
+- **Burner pusher** (first Mk1 crafted; wood, bricks): one push every 5 s, burns
+  fuel. **Electric pusher** (electronics): one push a second.
+- A pusher moves itself, pushing any building directly in front of it. On
+  **mobile floor** it moves the whole connected platform instead: tiles,
+  buildings, ghosts, players, vehicles and items on the ground. All or nothing: anything
+  that can't move, like a bore that hasn't cleared its face, stops the push, so
+  bores on one platform stay side by side. Buildings must stand wholly on the
+  tiles; transfer ends, manholes and rails can't be on a platform that moves.
+- **Mobile floor** (floor 2): 4 clay bricks + 2 iron plates a tile.
+- **Builder inserter** (floor 2): picks up only what it can build in front of it,
+  and builds it, at a set rotation and, for wide buildings, reaching to a set
+  side. Facing backward from a platform, it lays belts, pipes and poles behind.
+  Buildings only, not tiles. A pole it builds takes on the red and green wires
+  of the nearest pole it connects to that has them.
+- **Wires** stay connected when pushed, however far they stretch, so a platform
+  keeps power and signals; poles laid behind it are only for show or for tapping
+  the line along the way.
+- **Signals:** pushers have a circuit enable condition and can pulse when they
+  really move something; bores can read hits remaining and "cannot move".
+
+Corner bores, for platforms moving in several directions, are next.
 
 Veins are meant to be long projects, like base-game ore patches (a few
 hundred thousand ore at first, millions later): a coal vein step on floor 2
@@ -156,19 +182,19 @@ hundred tiles, best dug from all sides at once.
 
 ## Core drill stages
 
-What each shaft takes and gives in all, with the heads meant for it (the
-core drill grinds a head down five times faster than a bore, and hits 4
-times as fast as a Mk1 with the same head). Fuel is the drill's own (300 kW;
+What each shaft takes and gives in all, with the heads meant for it (a head
+lasts its stated hits, so heads are hits over those, and the core drill hits
+20 times as fast as a Mk1 with the same head). Fuel is the drill's own (300 kW;
 coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 `shared/shaft.lua`; rerun the numbers when those change.
 
 | Shaft | Hits | Heads | Head materials | Fuel | Time | Brings up |
 |---|---|---|---|---|---|---|
-| Surface → 1 | 20 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~180 clay, ~45 sand |
-| 1 → 2 | 400 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
-| 2 → 3 | 10 000 | 2 000 clay | 10 000 clay (+ ~140 coal to fire them) | ~190 coal | 42 min | ~20 000 stone, ~500 iron-rich rock, ~250 coal |
-| 3 → 4 | 40 000 | 2 500 iron | 10 000 iron plates (2 500 gears, 5 000 plates) | ~250 coal | 56 min | ~16 700 hardened stone |
-| 4 → 5 | 100 000 | 1 000 reinforced | 3 000 steel (15 000 iron plates), 2 000 copper plates | ~210 coal | 46 min | ~41 700 hardened stone |
+| Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
+| 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
+| 2 → 3 | 50 000 | 2 000 clay | 10 000 clay (+ ~140 coal to fire them) | ~190 coal | 42 min | ~20 000 stone, ~500 iron-rich rock, ~250 coal |
+| 3 → 4 | 200 000 | 2 500 iron | 10 000 iron plates (2 500 gears, 5 000 plates) | ~250 coal | 56 min | ~16 700 hardened stone |
+| 4 → 5 | 500 000 | 1 000 reinforced | 3 000 steel (15 000 iron plates), 2 000 copper plates | ~210 coal | 46 min | ~41 700 hardened stone |
 
 What that means upstream and downstream:
 
@@ -195,24 +221,24 @@ What that means upstream and downstream:
   the ship along with 5 wooden drill heads, and 2 coal in the wreckage to
   start it with. Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
-- **Shaft to floor 1:** 20 hits (10 wooden heads), each hit bringing up
-  8–10 clay and (on 3 hits in 4) 3 sand (~180 clay, ~45 sand to start with). The core drill takes any
-  drill head and hits as fast as a tunnel bore four times over, but grinds
-  heads down five times faster: a head lasts a fifth of its hits in it. The
+- **Shaft to floor 1:** 100 hits (10 wooden heads), one hit in 5 bringing up
+  5–7 clay and 3 hits in 20 bringing up 3 sand (~120 clay, ~45 sand to start with). The core drill takes any
+  drill head and hits 20 times as fast as a Mk1 with it. The
   core drill is the factory's main sink for drill heads. A yellow loader
   on each side without stairs carries its drops out (up to 30 a second),
   once that side is dug out, like a bore's.
 
 ## Floor 1 — clay (hardness 20) ✔
 
-- **Arrival unlocks:** tunnel bore Mk1 (wood, clay bricks, glass; lays no
-  belts), clay drill heads, glass (smelted from sand). Bricks are fired from
-  clay.
+- **Arrival unlocks:** tunnel bore Mk1 (wood, clay bricks, glass), glass (smelted from sand). Bricks are fired from clay. Clay drill
+  heads and the burner pusher only come with the first bore crafted, so the
+  first shaft's clay can't all go into heads and leave none for the bore's
+  bricks.
 - **Landing:** only the drill's spot, the stairs and one row beyond them are
   open, as wide as the drill; each side is reached by its own stairs, the
   rest has to be dug out.
 - **Walls give per step:** ~12 clay, ~6 stone (rubble to get rid of — a
-  central theme), ~1.5 coal, ~2 sand. 1.6 clay heads and 40 s per step in a
+  central theme), ~1.65 coal, ~2 sand. 1.6 clay heads and 40 s per step in a
   Mk1.
 - **Clay balance:** a clay head (5 clay) lasts 25 hits, 0.2 clay a hit. Plain
   walls give 0.3 a hit, so only a third of the heads made can be sent to the
@@ -227,7 +253,8 @@ What that means upstream and downstream:
 
 ## Floor 2 — iron, no copper (hardness 80) ✔
 
-- **Arrival unlocks:** grinders and winnowers, sorting iron-rich rock by hand
+- **Arrival unlocks:** mobile floor (10 crafted unlock builder inserters), grinders (2 crafted unlock
+  winnowers), sorting iron-rich rock by hand
   (including what the shaft brought up), smelting granules; pipes, the pipe
   down and the offshore pump.
 - **Walls give per step:** 40 iron-rich rock, ~5 coal; no iron veins and
@@ -245,8 +272,7 @@ What that means upstream and downstream:
   assembling machine burns fuel (and needs no circuits), and steam power
   waits for floor 3's copper. The splitter and long-handed inserter, which
   take circuits, come with electronics.
-- **Discovery — iron-rich rock:** the tunnel bore Mk2, which lays its own belt
-  lanes. Red tier (automation, logistics); military waits
+- **Discovery — iron-rich rock:** the tunnel bore Mk2. Red tier (automation, logistics); military waits
   for floor 4.
 - **Shaft to floor 3:** 10 000 hits through floor 2's own rock — 2 000 clay
   heads (10 000 clay, a clay vein's worth and more), about 42 minutes of
@@ -304,8 +330,11 @@ What that means upstream and downstream:
 There is no science and no lab. Red, green, military and blue technologies
 unlock by progression instead (`shared/progression.lua`): either on reaching
 a floor (once their prerequisites are done) or with the game's own crafting,
-fluid and building triggers. Science pack technologies are removed.
-Examples:
+fluid and building triggers. Science pack technologies are removed, and what
+needed the military, blue or later packs needs what those packs needed. The
+tree's trunk is reaching each floor, so only reaching floor 1 shows at the
+start, and a technology only shows once it can actually be worked on. Crafts
+made before then still count towards a technology's trigger. Examples:
 
 | Trigger | Unlocks |
 |---|---|
@@ -326,8 +355,8 @@ Examples:
 | Dig up uranium ore (floor 5) | uranium processing |
 | Reach floor 9 (none yet) | landfill |
 
-Production, utility and space science technologies keep their costs and are
-out of reach until deeper floors exist.
+Production, utility and space science technologies keep their costs and wait
+behind reaching floor 6, until deeper floors exist.
 
 ## Open questions
 

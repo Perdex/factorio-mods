@@ -73,9 +73,9 @@ data:extend({
     -- Set to the number of possible shaft drops below.
     result_inventory_size = 1,
     cant_insert_at_source_message_key = "ttc.core-drill-needs-drill-head",
-    -- Wears heads four times faster than a tunnel bore: a shaft is hundreds
-    -- or thousands of hits deep.
-    crafting_speed = 4,
+    -- Hits 20 times as fast as a Mk1 with the same head: a shaft is thousands
+    -- of hits deep, and the core drill is the factory's main sink for heads.
+    crafting_speed = 20,
     energy_usage = "300kW",
     energy_source = {
       type = "burner",

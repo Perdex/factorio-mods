@@ -30,12 +30,10 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   of head once the current kind is used up (shift-click does nothing).
 - [ ] The head being worn when a core drill moves down comes back whole.
 - [ ] Switching head type mid-dig loses up to 10 ticks of wear.
-- [ ] A bore without belts can't carry its circuit wire along; it stays put
-  and may end up out of reach.
 
 ## 1. Tunnel bore
 
-- [x] Three tiers: Mk1 (speed 1, no belts), Mk2 (speed 2, lays belt lanes,
+- [x] Three tiers: Mk1 (speed 1), Mk2 (speed 2, loaders at its rear,
   unlocked by finding iron), Mk3 (speed 5, bore coolant 100 a second while
   digging, unlocked with oil processing along with coolant from 100 water,
   20 petroleum gas and 2 dust; lubricant brings a recipe with 4 lubricant
@@ -50,37 +48,43 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   half open face takes half the hits and drops, rock beside a vein averages,
   a Mk3 step takes and gives 1.5 times a 2-wide step, and each hit drops
   what its tile holds.
-- [x] Mk3 is 3x3 (so it turns in place) with two cutters: supply loader, coolant inlet
-  and output loader across its back. It lays a pipe behind its inlet per tile
-  from a pipe stock of up to 10, pulled off the supply lane (returned when
-  mined), so the coolant line follows it.
+- [x] Mk3 is 3x3 with two cutters: supply loader, coolant inlet and output
+  loader across its back.
 - [x] Burner furnace: any drill head goes in, like ammo in a turret, and picks
   its dig recipe. Heads wear out like repair packs; the crafting bar is the
   head's wear. Dig recipes are always enabled; crafting heads unlocks.
 - [x] Wall hardness per floor (`hits_per_tile`); each hit rolls the floor's
   drops (`runtime/wear.lua`), with rock-chip particles. Output-full pauses.
-- [x] Mk2 lays supply/output belt lanes from a belt stock of up to 10, pulled
-  off the supply lane; without belts it leaves a bare tunnel. Hidden loaders
-  follow its rear.
-- [x] Circuit connection; its wires follow the bore along the supply lane.
-- [x] Belt and pipe stock shown as inventory slots in the wall panel: click
-  with the item in hand to add, with an empty hand to take (untested in a
-  live game: the engine test has no player).
-- [x] Stops, set in the wall panel: at a vein ahead (off by default), and
-  for a Mk2/Mk3 when out of belts (and pipes) for the next step (on by
-  default: it digs its face out and pauses just before moving; off, it
-  leaves a bare tunnel as before).
-- [x] Circuit control: turn signals (clockwise/anticlockwise arrows) turn it
-  on each step; it can output hits remaining (signal H) and a one-tick pulse
-  when it moves, set in the wall panel. Contents, ingredients and fuel are
-  the furnace's own circuit settings.
-- [x] Pauses with a status when the tiles ahead are blocked.
+- [x] Bores only dig; with nothing left in front they wait, burning no heads.
+- [x] Pushers (`runtime/pusher.lua`): 1x1 assembling machines with a fixed
+  "push" recipe (burner 5 s, electric 1 s), moving itself with any building
+  in front of it, or a whole mobile floor platform (`runtime/platform.lua`),
+  all or nothing. Things teleport, keeping their state; belts and their kin
+  are cloned. Enable condition; one-tick pulse on a real push.
+- [x] Mobile floor (real tile, 4 bricks + 2 iron plates, floor 2).
+- [x] Builder inserter (`runtime/builder.lua`): a filtered inserter dropping
+  into a hidden chest on the tile in front, which the script builds from;
+  rotation and side settings. Buildings only.
+- [x] Wires survive pushes and reloads however far they stretch; belts, being
+  cloned, get theirs put back. Poles a builder inserter builds take on the
+  red and green wires of the nearest pole they connect to.
+- [x] Hidden lane bore (`ttc-lane-bore`, no recipe): the old Mk2, which moves
+  itself and lays belt lanes, kept for possible reuse. Its belt stock has no
+  panel: belts only reach it along its supply lane.
+- [x] Circuit: bores output hits remaining and "cannot move"; furnace's own
+  settings give contents, ingredients and fuel; Mk2/Mk3 loaders can be off.
+- [x] Mine walls and mine veins, set in the wall panel: a bore digs only the
+  ticked kinds of tile in front of it and stops before the rest.
+- [ ] Corner bore, for platforms moving in several directions.
+- [ ] Move the remaining sprites onto `tools/render3d.py` (bores, core drill,
+  winnower, loader, transfer ends, manhole, shafts), so all share its camera
+  and sun. Grinder and pushers are done.
+- [ ] Not yet tried in a live game: panels, carrying the player, a builder
+  on a moving platform, the look of the pusher and tile.
 - [x] Wall bar panel beside the bore's window (like the core drill's depth
-  bar), with the vein's icon when digging one. Each step (and turning)
+  bar), with the vein's icon when digging one. Each push (and turning)
   starts the hit count over.
-- [ ] Belts that can't be laid (occupied tile) are spilled on the ground.
-- [ ] Meeting another tunnel or the map edge; joining belt lanes cleanly.
-- [ ] Turning: rotating mid-tunnel breaks the belt lanes.
+- [ ] Meeting another tunnel or the map edge.
 - [ ] Higher tiers (Mk2/Mk3): faster, wider tunnels, electric or fluid fuel.
 - [ ] Hit and break-through sounds; dust.
 - [ ] Map visibility of tunnels (chart dug tiles).
@@ -117,10 +121,10 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   floor 2 too (for reaching veins), reinforced with floor 4, hardened with
   floor 5, carbide with floor 6. Deeper shafts bring up both floors' wall
   materials, but nothing the floor above lacks; uranium only in veins.
-- [x] The core drill wears heads five times faster than a bore (same hits a
-  second), making it the main sink for heads: shafts take 80 clay heads to
+- [x] The core drill hits 20 times as fast as a Mk1, making it the main sink
+  for heads, which last their stated hits: shafts take 80 clay heads to
   floor 2, 2 000 to floor 3, 2 500 iron heads to floor 4, 1 000 reinforced
-  to floor 5. The first shaft is 20 hits (10 wooden heads).
+  to floor 5. The first shaft is 100 hits (10 wooden heads).
 - [ ] Pacing of the head-per-floor ladder: shafts now take ~40-55 min each
   (clay heads to floor 3, iron to floor 4, reinforced to floor 5); floor 3's
   walls (320 a tile) are now only twice floor 2's.
@@ -138,10 +142,10 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 3. Core drill, shafts and travel
 
-- [x] 5x5 burner furnace taking any drill head (crafting speed 4). Shafts are
-  `hits` deep with per-hit drops: 100 to floor 1 (sand, clay), 400 to
-  floor 2 (both dug by hand-fed drills), then 10 000 to floor 3, 40 000 to
-  floor 4 and 100 000 to floor 5 (~15–20 min of digging each), leaving
+- [x] 5x5 burner furnace taking any drill head (crafting speed 20). Shafts are
+  `hits` deep with per-hit drops: 100 to floor 1 (sand, clay), 2 000 to
+  floor 2 (both dug by hand-fed drills), then 50 000 to floor 3, 200 000 to
+  floor 4 and 500 000 to floor 5 (~15–20 min of digging each), leaving
   2 000–5 000 stone: getting rid of it is the real limit. There is one core
   drill, from the crashed ship: it can't be mined once placed and has no
   recipe (for now). Each break-through message hints at the ground below.
@@ -178,7 +182,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] A yellow output loader on each side of the core drill without stairs,
   appearing once its spot is dug out (like a bore's); what's on them moves
   down with the drill.
-- [x] Shaft drops retuned per second: ~180 clay and ~45 sand to floor 1; 2 stone and
+- [x] Shaft drops retuned per second: ~120 clay and ~45 sand to floor 1; 2 stone and
   0.2 iron-rich rock a second to floor 2; 8 stone a second to floor 3;
   hardened stone (stack 1, not sortable) at 5 and 15 a second to floors 4
   and 5. Stone stacks to 20.
@@ -201,6 +205,9 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   milestones); the first military technologies from floor 4. Uranium
   processing with the first uranium dug up; landfill on floor 9 (out of
   reach for now). All research speed upgrades and uranium mining removed.
+- [x] Prerequisites kept when the science packs went: floors are the trunk of
+  the tree, and nothing shows before it can be worked on
+  (`tests/check_unlocks.py` checks that).
 - [ ] Enemies from floor 4 on, to go with the military tier: underground
   creatures, and whether the surface gets any.
 - [ ] Production/utility/space tiers (floors 6+), win condition.
@@ -211,7 +218,9 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] No ore on the surface. Crash site: core drill and 5 wooden drill heads
   in the ship, 2 coal in the wreckage, empty pockets.
 - [x] Drill heads: wooden (wood, stone), unfired clay (shaped; one hit),
-  clay (shaped, then fired), iron (floor 2), reinforced (floor 4).
+  clay (shaped, then fired; both unlock with the first Mk1 bore crafted, so
+  the first shaft's clay can't go to heads and leave too little for its
+  bricks), iron (floor 2), reinforced (floor 4).
 - [x] Sand → glass (pipes, lamps); clay → clay bricks (4:1; the base stone
   brick, renamed; boilers, steam engines, bore Mk1).
 - [x] Rock disposal from floor 2: grinder (burner, 2x2, 3:2 per step) and
@@ -220,7 +229,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Hardened (floor 5) and carbide (floor 6) drill heads; Mk3 bores use
   bore coolant (water, petroleum gas or lubricant, dust).
 - [ ] Balance pass on dig times, fuel, heads and drops per floor.
-  Coal: floor 1 gives back all of clay heads' fuel, floor 2 ~90% (FLOORS.md, Coal);
+  Coal: floor 1 gives back 110% of clay heads' fuel, floor 2 ~80% (FLOORS.md, Coal);
   floors 3-5 and the core drill's shafts (~190 coal to floor 3) not yet
   balanced.
 
@@ -232,7 +241,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 7. Tooling and testing
 
-- [x] Headless engine test (`v1/tests/run.sh`, 149 checks): tunnels and walls,
+- [x] Headless engine test (`v1/tests/run.sh`, 163 checks): tunnels and walls,
   bore placement, digging, belts, wires, core drill shafts to floor 2, stairs,
   transfers, crash site, technologies.
 - [x] `deploy_local.sh` links `src` into the mods folder; `package.sh`

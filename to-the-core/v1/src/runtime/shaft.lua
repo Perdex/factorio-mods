@@ -170,6 +170,7 @@ function shaft.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
   state.hits = 0
+  state.full_hits = true
   drills()[entity.unit_number] = state
   attach_loaders(state)
   return state
@@ -512,6 +513,13 @@ function shaft.rescan()
   for unit_number, state in pairs(known) do
     if not (state.entity and state.entity.valid) then
       known[unit_number] = nil
+    elseif not state.full_hits then
+      -- Saves from when a head lasted a fifth of its hits and shafts were a
+      -- fifth as deep.
+      state.full_hits = true
+      for _, key in ipairs({"hits", "dealt", "total", "paid"}) do
+        state[key] = state[key] * 5
+      end
     end
   end
   for _, surface in pairs(game.surfaces) do

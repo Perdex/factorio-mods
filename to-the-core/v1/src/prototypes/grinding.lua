@@ -18,6 +18,25 @@ local function animation(name, width, height, shift)
   }
 end
 
+-- With a shadow layer, drawn by v1/tools/render3d.py.
+local function shaded_animation(name, width, height, shift)
+  return {
+    layers = {
+      animation(name, width, height, shift),
+      {
+        filename = graphics .. "entities/" .. name .. "-shadow.png",
+        width = width,
+        height = height,
+        frame_count = 1,
+        repeat_count = 8,
+        scale = 0.5,
+        shift = shift,
+        draw_as_shadow = true
+      }
+    }
+  }
+end
+
 local function machine(name, size, extra)
   local half = size / 2
   local entity = {
@@ -113,7 +132,8 @@ data:extend({
       fuel_inventory_size = 1,
       emissions_per_minute = {pollution = 4}
     },
-    graphics_set = {animation = animation("grinder", 192, 192, {0, -0.1})},
+    graphics_set = {animation = shaded_animation("grinder", 256, 256, {0, -0.5})},
+    drawing_box_vertical_extension = 0.5,
     working_sound = burner_drill and burner_drill.working_sound
   }),
   -- Runs on the wind: no fuel, but only under open sky (runtime/init.lua).

@@ -1,9 +1,12 @@
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
+local builder = require("runtime.builder")
 local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
+local pusher = require("runtime.pusher")
 local shaft = require("runtime.shaft")
+local signals = require("runtime.signals")
 local transfer = require("runtime.transfer")
 local veins = require("runtime.veins")
 
@@ -101,6 +104,10 @@ local function on_built(event)
     bore.register(entity)
   elseif transfer.handles(entity) then
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
+  elseif pusher.handles(entity) then
+    pusher.register(entity)
+  elseif builder.handles(entity) then
+    builder.register(entity)
   elseif manhole.handles(entity) then
     manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == "ttc-winnower" then
@@ -118,6 +125,10 @@ local function on_removed(event)
     shaft.unregister(entity)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
+  elseif pusher.handles(entity) then
+    pusher.unregister(entity)
+  elseif builder.handles(entity) then
+    builder.unregister(entity, event.buffer)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
   end
@@ -151,10 +162,16 @@ remote.add_interface("to-the-core", {
     local vein = veins.at(game.surfaces[surface_index], position)
     return vein and vein.name
   end,
-  -- What a bore's wall panel sets: options = {read_hits, read_moved,
-  -- stop_at_vein, stop_without_stock}.
+  -- What a bore's wall panel sets: options = {read_hits, read_blocked,
+  -- mine_walls, mine_veins, use_loaders}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
+  end,
+  set_pusher_options = function(unit_number, options)
+    pusher.set_options(unit_number, options)
+  end,
+  set_builder_options = function(unit_number, options)
+    builder.set_options(unit_number, options)
   end,
   travel_target = function(surface_index, position, direction)
     local surface, target = shaft.travel_target(game.surfaces[surface_index], position, direction)
@@ -186,16 +203,23 @@ script.on_event(defines.events.on_research_finished, progression.on_research_fin
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
+  pusher.on_gui_opened(event)
+  builder.on_gui_opened(event)
 end)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed
-}, bore.on_gui_changed)
-script.on_event(defines.events.on_gui_click, bore.on_gui_click)
-script.on_event(defines.events.on_tick, bore.end_pulses)
+}, function(event)
+  bore.on_gui_changed(event)
+  pusher.on_gui_changed(event)
+end)
+script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
+script.on_event(defines.events.on_tick, signals.end_pulses)
 script.on_nth_tick(10, function()
   bore.tick()
+  pusher.tick()
+  builder.tick()
   transfer.tick()
 end)
 script.on_nth_tick(30, shaft.tick)

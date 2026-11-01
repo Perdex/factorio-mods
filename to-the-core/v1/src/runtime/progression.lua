@@ -51,13 +51,10 @@ function progression.reach_floor(force, floor)
   progression.refresh(force)
 end
 
--- A finished research (e.g. a crafting trigger) may complete the
--- prerequisites of a floor technology. Our own researches are handled by
--- refresh's loop.
+-- A finished research (a crafting trigger, a discovery) may complete the
+-- prerequisites of a floor technology.
 function progression.on_research_finished(event)
-  if not event.by_script then
-    progression.refresh(event.research.force)
-  end
+  progression.refresh(event.research.force)
 end
 
 return progression

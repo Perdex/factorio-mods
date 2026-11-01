@@ -5,7 +5,7 @@
 --   floor 1) down into this one: `hits` drill head hits deep, each bringing up
 --   `drops` like a tunnel bore's. Any drill head works; better ones dig faster.
 --   The rates below are with the heads meant for each shaft (the core drill
---   hits 4 times a second with clay heads, 12 with iron, 36 with reinforced).
+--   hits 20 times a second with clay heads, 60 with iron, 180 with reinforced).
 --   `unlocks`: technologies researched once a shaft is `progress` (0..1) of the
 --   way down, with a `message` to the force.
 -- reached_unlocks: technologies researched when a shaft first reaches the layer.
@@ -31,35 +31,34 @@
 --
 -- Coal: a bore burns the same per hit whatever its tier, by head: 450 kJ
 -- (wooden), 150 kJ (clay), 50 kJ (iron); coal holds 4 MJ. Floors 1 and 2 are
--- dug with clay heads (0.0375 coal a hit). Floor 1 gives that back (0.0375,
--- with firing the heads and smelting still to pay for), floor 2 about 90%
--- (0.034): surface rocks top it up now and then until coal veins turn up.
+-- dug with clay heads (0.0375 coal a hit). Floor 1 gives 10% more (0.04125),
+-- barely above that and firing the heads (0.003 a hit), and floor 2 about 80%
+-- (0.0306): floor 1 feeds it until coal veins turn up.
 local layers = {
   {
     name = "floor_1",
     surface_name = "ttc-floor-1",
     tunnel_tile = "dirt-7",
-    -- 10 wooden heads' worth (2 hits each in the core drill), ~180 clay to
-    -- start with and ~45 sand.
+    -- 10 wooden heads, ~120 clay to start with and ~45 sand.
     shaft = {
-      hits = 20,
+      hits = 100,
       drops = {
-        {name = "ttc-sand", chance = 0.75, minimum = 3, maximum = 3},
-        {name = "ttc-clay", chance = 1, minimum = 8, maximum = 10}
+        {name = "ttc-sand", chance = 0.15, minimum = 3, maximum = 3},
+        {name = "ttc-clay", chance = 0.2, minimum = 5, maximum = 7}
       }
     },
     reached_unlocks = {"ttc-reach-floor-1"},
     -- Clay: 20 hits a tile, so a 2-wide step takes 1.6 clay heads and 40 s in
     -- a Mk1, or four wooden heads.
     hits_per_tile = 20,
-    -- Per step: ~12 clay, ~6 stone (rubble to get rid of), ~1.5 coal (the
+    -- Per step: ~12 clay, ~6 stone (rubble to get rid of), ~1.65 coal (the
     -- clay heads' fuel) and the odd bit of sand.
     drops = {
       -- Clay heads use 0.2 clay a hit, so a third of the heads made from
       -- plain clay walls can be sent off; clay veins (1.5 a hit) give 87%.
       {name = "ttc-clay", chance = 0.3, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.15, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.0375, minimum = 1, maximum = 1},
+      {name = "coal", chance = 0.04125, minimum = 1, maximum = 1},
       {name = "ttc-sand", chance = 0.05, minimum = 1, maximum = 1}
     },
     -- Solid stone: nothing to gain, just rock to dig around (or through).
@@ -79,24 +78,24 @@ local layers = {
     -- (~200 and ~20 in all); the rock can only be sorted once floor 2 is
     -- reached.
     shaft = {
-      hits = 400,
+      hits = 2000,
       drops = {
-        {name = "stone", chance = 0.5, minimum = 1, maximum = 1},
-        {name = "ttc-iron-rich-rock", chance = 0.05, minimum = 1, maximum = 1}
+        {name = "stone", chance = 0.1, minimum = 1, maximum = 1},
+        {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1}
       }
     },
     reached_unlocks = {"ttc-reach-floor-2"},
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 80,
-    -- Per step: 40 iron-rich rock and ~5 coal (about 90% of the clay heads'
+    -- Per step: 40 iron-rich rock and ~5 coal (about 80% of the clay heads'
     -- fuel). No copper. Sorted by hand, the rock gives ~8 iron ore; ground,
     -- ~32 iron granules (4 make a plate):
     -- 8 iron plates, just what the 2 iron heads a step would take, so iron
     -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.034, minimum = 1, maximum = 1}
+      {name = "coal", chance = 0.0306, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 20,
@@ -119,11 +118,11 @@ local layers = {
     -- whenever its output isn't cleared. 8 stone a second (~20 000 in all)
     -- and a touch of floor 2's iron-rich rock and coal.
     shaft = {
-      hits = 10000,
+      hits = 50000,
       drops = {
-        {name = "stone", chance = 1, minimum = 2, maximum = 2},
-        {name = "ttc-iron-rich-rock", chance = 0.05, minimum = 1, maximum = 1},
-        {name = "coal", chance = 0.025, minimum = 1, maximum = 1}
+        {name = "stone", chance = 0.2, minimum = 2, maximum = 2},
+        {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1},
+        {name = "coal", chance = 0.005, minimum = 1, maximum = 1}
       }
     },
     reached_unlocks = {"ttc-reach-floor-3"},
@@ -153,9 +152,9 @@ local layers = {
     -- 2500 iron heads; hardened stone that doesn't stack and can't be sorted
     -- by hand, 5 a second (~16 700 in all).
     shaft = {
-      hits = 40000,
+      hits = 200000,
       drops = {
-        {name = "ttc-hardened-stone", chance = 5 / 12, minimum = 1, maximum = 1}
+        {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       },
       unlocks = {
         {progress = 0.5, technology = "ttc-manhole", message = "ttc.manhole-realized"}
@@ -190,9 +189,9 @@ local layers = {
     -- 1000 reinforced heads; hardened stone at three times the rate, 15 a
     -- second (~41 700 in all).
     shaft = {
-      hits = 100000,
+      hits = 500000,
       drops = {
-        {name = "ttc-hardened-stone", chance = 5 / 12, minimum = 1, maximum = 1}
+        {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       }
     },
     reached_unlocks = {"ttc-reach-floor-5"},

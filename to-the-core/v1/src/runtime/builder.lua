@@ -1,0 +1,279 @@
+-- Builder inserters: an inserter that only picks up what it can build in front
+-- of it. The script sets its filter to the first such item at its pickup spot
+-- (and holds it still if there is none); it drops into a hidden chest on the
+-- tile in front, and the script builds from that. Settings: the rotation to
+-- build at, and which side a wide building reaches to. A pole it builds carries
+-- on the red and green wires of the poles it connects to.
+local pusher_config = require("shared.pusher")
+
+local builder = {}
+
+local belt_types = {["transport-belt"] = true, ["underground-belt"] = true, ["splitter"] = true, ["loader-1x1"] = true,
+  ["loader"] = true, ["linked-belt"] = true}
+
+local function builders()
+  storage.ttc.builders = storage.ttc.builders or {}
+  return storage.ttc.builders
+end
+
+function builder.handles(entity)
+  return entity.name == pusher_config.builder
+end
+
+local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
+
+local rotations = {
+  defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west
+}
+
+function builder.register(entity)
+  -- Still until the first update has picked a filter, or it grabs anything.
+  entity.disabled_by_script = true
+  builders()[entity.unit_number] = {entity = entity, rotation = 1, side = "left"}
+end
+
+local function remove_chest(state)
+  if state.chest and state.chest.valid then
+    state.chest.destroy()
+  end
+  state.chest = nil
+end
+
+function builder.unregister(entity, buffer)
+  local state = builders()[entity.unit_number]
+  if state then
+    if state.chest and state.chest.valid then
+      for _, item in ipairs(state.chest.get_inventory(defines.inventory.chest).get_contents()) do
+        if buffer then
+          buffer.insert(item)
+        else
+          entity.surface.spill_item_stack({position = state.chest.position, stack = item, allow_belts = false})
+        end
+      end
+    end
+    remove_chest(state)
+    builders()[entity.unit_number] = nil
+  end
+end
+
+-- Unit vector from the inserter to where it drops.
+local function drop_vector(entity)
+  local dx, dy = entity.drop_position.x - entity.position.x, entity.drop_position.y - entity.position.y
+  if math.abs(dx) > math.abs(dy) then
+    return {x = dx > 0 and 1 or -1, y = 0}
+  end
+  return {x = 0, y = dy > 0 and 1 or -1}
+end
+
+-- The hidden chest on the tile in front, kept there as the builder moves or
+-- turns.
+local function chest_of(state)
+  local entity = state.entity
+  local vector = drop_vector(entity)
+  local spot = {x = entity.position.x + vector.x, y = entity.position.y + vector.y}
+  local chest = state.chest
+  if not (chest and chest.valid) then
+    chest = entity.surface.create_entity({name = pusher_config.builder_chest, position = spot, force = entity.force})
+    chest.destructible = false
+    state.chest = chest
+  elseif chest.position.x ~= spot.x or chest.position.y ~= spot.y then
+    chest.teleport(spot)
+  end
+  if entity.drop_target ~= chest then
+    entity.drop_target = chest
+  end
+  return chest
+end
+
+-- Where a building goes: its near edge on the tile in front, reaching forward
+-- and, if wider than a tile, to the chosen side.
+local function placement(state, name)
+  local entity = state.entity
+  local item = prototypes.item[name]
+  local result = item and item.place_result
+  if not result then
+    return nil
+  end
+  local vector = drop_vector(entity)
+  local direction = rotations[state.rotation]
+  local width, height = result.tile_width, result.tile_height
+  if direction == defines.direction.east or direction == defines.direction.west then
+    width, height = height, width
+  end
+  local along, across = height, width
+  if vector.x ~= 0 then
+    along, across = width, height
+  end
+  local side = state.side == "left" and {x = vector.y, y = -vector.x} or {x = -vector.y, y = vector.x}
+  local spec = {
+    name = result.name,
+    position = {
+      x = entity.position.x + vector.x * (1 + (along - 1) / 2) + side.x * (across - 1) / 2,
+      y = entity.position.y + vector.y * (1 + (along - 1) / 2) + side.y * (across - 1) / 2
+    },
+    direction = direction,
+    force = entity.force
+  }
+  if entity.surface.can_place_entity(spec) then
+    return spec
+  end
+end
+
+-- Wires a newly built pole to the nearest pole it connected to that has a wire
+-- of that colour. Only the nearest, so two networks don't merge.
+local function carry_wires(pole)
+  local copper = pole.get_wire_connector(defines.wire_connector_id.pole_copper, false)
+  for _, id in ipairs(wire_ids) do
+    local nearest, best = nil, math.huge
+    for _, connection in pairs(copper and copper.connections or {}) do
+      local other = connection.target.owner
+      local wire = other.get_wire_connector(id, false)
+      local away = (other.position.x - pole.position.x) ^ 2 + (other.position.y - pole.position.y) ^ 2
+      if wire and wire.connection_count > 0 and away < best then
+        nearest, best = wire, away
+      end
+    end
+    if nearest then
+      pole.get_wire_connector(id, true).connect_to(nearest, false)
+    end
+  end
+end
+
+-- What's at the pickup spot, as item names.
+local function offered(entity)
+  local names = {}
+  -- Looked up by position: `pickup_target` stays empty while the inserter is
+  -- held still.
+  for _, target in pairs(entity.surface.find_entities_filtered({position = entity.pickup_position})) do
+    if belt_types[target.type] then
+      for index = 1, target.get_max_transport_line_index() do
+        for _, item in pairs(target.get_transport_line(index).get_contents()) do
+          names[#names + 1] = item.name
+        end
+      end
+    elseif target.type ~= "character" then
+      local inventory = target.get_inventory(defines.inventory.chest) or target.get_output_inventory()
+      for _, item in pairs(inventory and inventory.get_contents() or {}) do
+        names[#names + 1] = item.name
+      end
+    end
+  end
+  return names
+end
+
+local function update(state)
+  local entity = state.entity
+  local chest = chest_of(state)
+  local inventory = chest.get_inventory(defines.inventory.chest)
+  for _, item in ipairs(inventory.get_contents()) do
+    local spec = placement(state, item.name)
+    if spec then
+      spec.raise_built = true
+      local built = entity.surface.create_entity(spec)
+      inventory.remove({name = item.name, count = 1})
+      if built and built.type == "electric-pole" then
+        carry_wires(built)
+      end
+    end
+  end
+  if entity.held_stack.valid_for_read then
+    entity.disabled_by_script = false
+    return
+  end
+  for _, name in ipairs(inventory.is_empty() and offered(entity) or {}) do
+    if placement(state, name) then
+      entity.use_filters = true
+      entity.set_filter(1, {name = name})
+      entity.disabled_by_script = false
+      return
+    end
+  end
+  entity.disabled_by_script = true
+end
+
+function builder.tick()
+  for unit_number, state in pairs(builders()) do
+    if state.entity.valid then
+      update(state)
+    else
+      remove_chest(state)
+      builders()[unit_number] = nil
+    end
+  end
+end
+
+function builder.after_move(entity)
+  local state = builders()[entity.unit_number]
+  if state then
+    chest_of(state)
+  end
+end
+
+-- The settings, in a panel beside the inserter's window.
+local panel_name = "ttc-builder-panel"
+
+local function show_panel(player, entity)
+  local frame = player.gui.relative[panel_name]
+  if not frame then
+    frame = player.gui.relative.add({
+      type = "frame",
+      name = panel_name,
+      caption = {"ttc.builder-title"},
+      direction = "vertical",
+      anchor = {
+        gui = defines.relative_gui_type.inserter_gui,
+        position = defines.relative_gui_position.right,
+        name = pusher_config.builder
+      }
+    })
+    frame.add({type = "label", caption = {"ttc.builder-rotation"}})
+    frame.add({type = "drop-down", name = "ttc-builder-rotation", items = {
+      {"ttc.builder-north"}, {"ttc.builder-east"}, {"ttc.builder-south"}, {"ttc.builder-west"}
+    }, selected_index = 1})
+    frame.add({type = "label", caption = {"ttc.builder-side"}})
+    frame.add({type = "drop-down", name = "ttc-builder-side", items = {{"ttc.builder-left"}, {"ttc.builder-right"}},
+      selected_index = 1})
+  end
+  local state = builders()[entity.unit_number]
+  if state then
+    frame["ttc-builder-rotation"].selected_index = state.rotation
+    frame["ttc-builder-side"].selected_index = state.side == "left" and 1 or 2
+  end
+end
+
+function builder.on_gui_opened(event)
+  local entity = event.entity
+  if entity and entity.valid and builder.handles(entity) then
+    show_panel(game.get_player(event.player_index), entity)
+  end
+end
+
+function builder.on_selection_changed(event)
+  local element = event.element
+  if not (element.valid and element.name:find("^ttc%-builder%-")) then
+    return
+  end
+  local player = game.get_player(event.player_index)
+  local opened = player.opened
+  local state = player.opened_gui_type == defines.gui_type.entity and opened and opened.valid
+    and builders()[opened.unit_number]
+  if not state then
+    return
+  end
+  if element.name == "ttc-builder-rotation" then
+    state.rotation = element.selected_index
+  else
+    state.side = element.selected_index == 1 and "left" or "right"
+  end
+end
+
+-- For scenarios and the engine test: options = {rotation = 1..4, side}.
+function builder.set_options(unit_number, options)
+  local state = builders()[unit_number]
+  if state then
+    state.rotation = options.rotation or state.rotation
+    state.side = options.side or state.side
+  end
+end
+
+return builder

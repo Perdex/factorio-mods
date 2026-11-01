@@ -1,0 +1,241 @@
+-- Moving things one tile: a whole mobile floor platform, or a pusher with what
+-- it pushes. All or nothing: anything that can't move blocks the push.
+-- Everything else teleports, keeping its state and wires; belts and their kin
+-- can't, so they are cloned, which keeps their items on their lanes.
+local bore_config = require("shared.bore")
+local pusher_config = require("shared.pusher")
+local shaft_config = require("shared.shaft")
+local transfer_config = require("shared.transfer")
+local layers = require("runtime.layers")
+local tunnel = require("runtime.tunnel")
+
+local platform = {}
+
+local floor_tile = pusher_config.floor_tile
+
+-- Never move, so a platform with them on it can't either.
+local fixed_types = {}
+for _, name in ipairs({"straight-rail", "half-diagonal-rail", "curved-rail-a", "curved-rail-b", "elevated-straight-rail",
+  "elevated-half-diagonal-rail", "elevated-curved-rail-a", "elevated-curved-rail-b", "rail-ramp", "rail-support",
+  "legacy-straight-rail", "legacy-curved-rail", "rail-signal", "rail-chain-signal", "train-stop", "locomotive",
+  "cargo-wagon", "fluid-wagon", "artillery-wagon", "linked-belt"}) do
+  fixed_types[name] = true
+end
+local fixed_names = {[shaft_config.drill_name] = true, ["ttc-manhole"] = true}
+for _, kind in pairs(transfer_config.kinds) do
+  fixed_names[kind.top] = true
+  fixed_names[kind.bottom] = true
+end
+for _, axis in ipairs(shaft_config.axes) do
+  fixed_names[shaft_config.top_name(axis)] = true
+  fixed_names[shaft_config.bottom_name(axis)] = true
+  fixed_names[shaft_config.stair_blocker_name(axis)] = true
+end
+
+-- Neither move nor block: effects and the like, and what bores and pushers
+-- put back themselves after a move.
+local passive_types = {}
+for _, name in ipairs({"resource", "corpse", "character-corpse", "fire", "sticker", "smoke-with-trigger", "explosion",
+  "highlight-box", "tile-ghost", "item-request-proxy", "deconstructible-tile-proxy", "cliff"}) do
+  passive_types[name] = true
+end
+
+-- Carried along without needing tiles under all of them, and never in the way.
+local rider_types = {["character"] = true, ["car"] = true, ["spider-vehicle"] = true, ["item-entity"] = true,
+  ["entity-ghost"] = true}
+
+-- Can't be teleported.
+local belt_types = {["transport-belt"] = true, ["underground-belt"] = true, ["splitter"] = true, ["loader-1x1"] = true,
+  ["loader"] = true}
+
+local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
+
+local function key(x, y)
+  return x .. "," .. y
+end
+
+local function passive(entity)
+  return passive_types[entity.type] or tunnel.is_wall(entity) or entity.name == bore_config.loader_entity
+    or entity.name == bore_config.signal_entity or entity.name == pusher_config.builder_chest
+end
+
+local function fixed(entity)
+  return fixed_types[entity.type] or fixed_names[entity.name]
+end
+
+-- The tiles an entity stands on, as {x, y} of their corners.
+local function footprint(entity)
+  local box = entity.bounding_box
+  local tiles = {}
+  for x = math.floor(box.left_top.x + 0.05), math.floor(box.right_bottom.x - 0.05) do
+    for y = math.floor(box.left_top.y + 0.05), math.floor(box.right_bottom.y - 0.05) do
+      tiles[#tiles + 1] = {x, y}
+    end
+  end
+  return tiles
+end
+
+-- Tiles (a set of squares by key) connected to the mobile floor tile at
+-- `position`, or nil if there is none.
+function platform.connected(surface, position)
+  local start = {math.floor(position.x), math.floor(position.y)}
+  if surface.get_tile(start[1], start[2]).name ~= floor_tile then
+    return nil
+  end
+  local squares = {[key(start[1], start[2])] = start}
+  local todo = {start}
+  while #todo > 0 do
+    local square = table.remove(todo)
+    for _, step in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+      local x, y = square[1] + step[1], square[2] + step[2]
+      if not squares[key(x, y)] and surface.get_tile(x, y).name == floor_tile then
+        squares[key(x, y)] = {x, y}
+        todo[#todo + 1] = {x, y}
+      end
+    end
+  end
+  return squares
+end
+
+-- Everything standing on the squares.
+function platform.riders(surface, squares)
+  local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+  for _, square in pairs(squares) do
+    left, top = math.min(left, square[1]), math.min(top, square[2])
+    right, bottom = math.max(right, square[1] + 1), math.max(bottom, square[2] + 1)
+  end
+  local riders = {}
+  for _, entity in pairs(surface.find_entities_filtered({area = {{left, top}, {right, bottom}}})) do
+    if not passive(entity) then
+      for _, tile in ipairs(footprint(entity)) do
+        if squares[key(tile[1], tile[2])] then
+          riders[#riders + 1] = entity
+          break
+        end
+      end
+    end
+  end
+  return riders
+end
+
+-- The squares under some entities, for moving them without a platform.
+function platform.squares_under(entities)
+  local squares = {}
+  for _, entity in ipairs(entities) do
+    for _, tile in ipairs(footprint(entity)) do
+      squares[key(tile[1], tile[2])] = tile
+    end
+  end
+  return squares
+end
+
+-- The building at a position that a pusher could push.
+function platform.building_at(surface, position, except)
+  for _, entity in pairs(surface.find_entities_filtered({position = position})) do
+    if entity ~= except and not passive(entity) and not rider_types[entity.type] then
+      return entity
+    end
+  end
+end
+
+-- Whether squares and the entities on them can all move by `vector`.
+function platform.can_move(surface, squares, entities, vector)
+  local moving = {}
+  for _, entity in ipairs(entities) do
+    if fixed(entity) then
+      return false
+    end
+    moving[entity] = true
+    if not rider_types[entity.type] then
+      for _, tile in ipairs(footprint(entity)) do
+        if not squares[key(tile[1], tile[2])] then
+          return false
+        end
+      end
+    end
+  end
+  for _, square in pairs(squares) do
+    local x, y = square[1] + vector.x, square[2] + vector.y
+    if not squares[key(x, y)] then
+      local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
+      if not surface.is_chunk_generated(chunk) or surface.get_tile(x, y).collides_with("player") then
+        return false
+      end
+      for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
+        if not moving[entity] and not passive(entity) and not rider_types[entity.type]
+          and next(entity.prototype.collision_mask.layers) then
+          return false
+        end
+      end
+    end
+  end
+  return true
+end
+
+-- Clones an entity by `vector` in place of moving it. A clone only keeps wires
+-- to what is cloned with it, so it gets the rest back by hand.
+local function clone(surface, entity, vector)
+  local wires = {}
+  for _, id in ipairs(wire_ids) do
+    local connector = entity.get_wire_connector(id, false)
+    for _, connection in pairs(connector and connector.connections or {}) do
+      wires[#wires + 1] = {id = id, target = connection.target, origin = connection.origin}
+    end
+  end
+  local name = entity.name
+  local position = {x = entity.position.x + vector.x, y = entity.position.y + vector.y}
+  surface.clone_entities({entities = {entity}, destination_offset = {vector.x, vector.y}, snap_to_grid = false})
+  entity.destroy()
+  local moved = surface.find_entity(name, position)
+  if moved then
+    for _, wire in ipairs(wires) do
+      if wire.target.valid then
+        moved.get_wire_connector(wire.id, true).connect_to(wire.target, false, wire.origin)
+      end
+    end
+  end
+end
+
+-- Moves the floor tiles: new ones ahead first, then what they covered back
+-- where they were.
+local function move_tiles(surface, squares, vector)
+  local layer = layers.of_surface(surface)
+  local ahead, behind = {}, {}
+  for _, square in pairs(squares) do
+    local x, y = square[1] + vector.x, square[2] + vector.y
+    if not squares[key(x, y)] then
+      ahead[#ahead + 1] = {name = floor_tile, position = {x, y}}
+    end
+    if not squares[key(square[1] - vector.x, square[2] - vector.y)] then
+      local tile = surface.get_tile(square[1], square[2])
+      local covered = tile.hidden_tile or (layer and layer.tunnel_tile) or "landfill"
+      behind[#behind + 1] = {name = covered, position = {square[1], square[2]}}
+    end
+  end
+  surface.set_tiles(ahead, true, false, false)
+  surface.set_tiles(behind, true, false, false)
+end
+
+-- Moves everything, frontmost first so each spot is free for the one behind.
+-- `hooks.before` and `hooks.after` are called per entity. move_floor: whether
+-- the squares are floor tiles to take along.
+function platform.move(surface, squares, entities, vector, move_floor, hooks)
+  table.sort(entities, function(a, b)
+    return a.position.x * vector.x + a.position.y * vector.y > b.position.x * vector.x + b.position.y * vector.y
+  end)
+  for _, entity in ipairs(entities) do
+    hooks.before(entity)
+  end
+  if move_floor then
+    move_tiles(surface, squares, vector)
+  end
+  for _, entity in ipairs(entities) do
+    if belt_types[entity.type] or not entity.teleport(vector.x, vector.y) then
+      clone(surface, entity, vector)
+    else
+      hooks.after(entity)
+    end
+  end
+end
+
+return platform

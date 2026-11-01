@@ -49,7 +49,7 @@ data:extend({
 -- head's dig recipe, like ammo in a turret.
 local function bore_entity(name, tier)
   local icon = graphics .. "icons/" .. tier.sprite .. "-bore.png"
-  -- Across the digging direction and along it (2 or 3 tiles each).
+  -- Across the digging direction and along it, in tiles.
   local width, length = tier.width or 2, tier.length or 2
   local half, half_length = width / 2, length / 2
   data:extend({
@@ -59,14 +59,14 @@ local function bore_entity(name, tier)
       icon = icon,
       icon_size = 64,
       flags = {"placeable-neutral", "placeable-player", "player-creation"},
+      hidden = tier.hidden,
       minable = {mining_time = 0.5, result = name},
       max_health = 400,
       corpse = "medium-remnants",
       dying_explosion = "medium-explosion",
       collision_box = {{-half + 0.1, -half_length + 0.1}, {half - 0.1, half_length - 0.1}},
       selection_box = {{-half, -half_length}, {half, half_length}},
-      -- Stands anywhere on open ground; it crosses open ground one tile per
-      -- hit until it meets rock.
+      -- Stands anywhere on open ground.
       tile_buildability_rules = {
         {
           area = {{-half + 0.1, -half_length + 0.1}, {half - 0.1, half_length - 0.1}},
@@ -99,8 +99,8 @@ local function bore_entity(name, tier)
         }
       },
       -- Square crafting machines are only rotatable with a fluid box. Bores
-      -- that need coolant take it in through the middle of their back, where
-      -- they lay their pipe; the others get one nothing can connect to.
+      -- that need coolant take it in through the middle of their back; the
+      -- others get one nothing can connect to.
       fluid_boxes = {
         tier.coolant and {
           production_type = "input",
@@ -111,8 +111,7 @@ local function bore_entity(name, tier)
           }
         } or {production_type = "input", volume = 1, pipe_connections = {}}
       },
-      -- Circuit connection on the rear-left corner, by the supply lane: the
-      -- wire follows a belt-laying bore along its belts (runtime/bore.lua).
+      -- Circuit connection on the rear-left corner.
       circuit_wire_max_distance = default_circuit_wire_max_distance,
       circuit_connector = circuit_connector_definitions.create_vector(universal_connector_template, {
         {variation = 18, main_offset = util.by_pixel(-20, 20), shadow_offset = util.by_pixel(-16, 22), show_shadow = true},
@@ -123,15 +122,16 @@ local function bore_entity(name, tier)
       module_slots = 0,
       allowed_effects = {},
       working_sound = burner_drill and burner_drill.working_sound,
-      impact_category = tier.lays_belts and "metal" or "wood"
+      impact_category = tier.has_loaders and "metal" or "wood"
     },
     {
       type = "item",
       name = name,
       icon = icon,
       icon_size = 64,
+      hidden = tier.hidden,
       subgroup = "ttc-boring",
-      order = "b[bore]-" .. tier.sprite,
+      order = "b[bore]-" .. name,
       place_result = name,
       stack_size = 10
     }
@@ -159,8 +159,8 @@ local function recipe(name, ingredients)
 end
 
 -- Mk1: timber and fired clay, no iron, so it can dig out the first iron.
-recipe("ttc-mk1-bore", {{"wood", 20}, {"stone-brick", 20}, {"ttc-glass", 10}})
--- Mk2 lays its own supply and output belt lanes and digs twice as fast.
+recipe("ttc-mk1-bore", {{"wood", 20}, {"stone-brick", 10}, {"ttc-glass", 10}})
+-- Mk2 has loaders at its rear and digs twice as fast.
 recipe("ttc-mk2-bore", {{"iron-plate", 20}, {"iron-gear-wheel", 10}, {"stone-brick", 10}, {"ttc-glass", 10}})
 -- Mk3 digs five times as fast as a Mk1, cooled with bore coolant.
 recipe("ttc-mk3-bore", {{"ttc-mk2-bore", 1}, {"steel-plate", 50}, {"iron-gear-wheel", 40},

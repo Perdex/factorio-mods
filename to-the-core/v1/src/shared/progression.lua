@@ -9,7 +9,13 @@
 --   {build = entity}           the game's own build-entity trigger
 --   {discover = item}          researched when a tunnel bore first digs the
 --                              item up (`unlocks` in shared/layers.lua)
+-- A trigger's `after` lists technologies that have to come first, when nothing
+-- else in the tree says so. A floor or discover trigger already waits for its
+-- floor (prototypes/progression.lua).
 -- removed: technologies taken out of the tree (science packs, research speed).
+-- first_packs: the removed packs that stand for nothing: their technologies
+--   come from the floors instead. What needed any other removed technology
+--   needs what that one needed.
 --
 -- Red, green, military and chemical (blue) science technologies are mapped;
 -- production, utility and space science ones keep their costs and stay out
@@ -35,6 +41,11 @@ return {
     "electric-mining-drill"
   },
 
+  first_packs = {
+    "automation-science-pack",
+    "logistic-science-pack"
+  },
+
   -- Hidden along with the science technologies.
   removed_items = {
     "lab",
@@ -49,28 +60,29 @@ return {
   },
 
   triggers = {
-    -- Floor 2: iron, but no copper. (Electronics keeps its base trigger:
-    -- 10 copper plates.)
-    ["automation"] = {craft = "iron-plate", count = 30},
+    -- Floor 2: iron, but no copper.
+    ["automation"] = {craft = "iron-plate", count = 30, after = {"ttc-reach-floor-2"}},
     -- Power is no use without copper for the poles: it comes with the first
     -- copper-rich rock (floor 3). Its pipes and offshore pump come with
     -- floor 2 instead (prototypes/power.lua).
     ["steam-power"] = {discover = "ttc-copper-rich-rock"},
-    ["logistics"] = {craft = "transport-belt", count = 10},
-    ["stone-wall"] = {craft = "stone-brick", count = 100},
+    ["logistics"] = {craft = "transport-belt", count = 10, after = {"ttc-reach-floor-2"}},
+    ["stone-wall"] = {craft = "stone-brick", count = 100, after = {"ttc-reach-floor-1"}},
     ["gate"] = {craft = "stone-wall", count = 100},
 
-    -- Floor 3: copper and coal, the start of the green tier.
+    -- Floor 3: copper and coal, the start of the green tier. Electronics
+    -- keeps its base trigger, 10 copper plates.
+    ["electronics"] = {after = {"ttc-reach-floor-3"}},
     ["radar"] = {floor = 3},
     ["logistics-2"] = {floor = 3},
     ["toolbelt"] = {floor = 3},
     -- No floor 9 yet: landfill stays out of reach for now.
     ["landfill"] = {floor = 9},
-    ["repair-pack"] = {craft = "electronic-circuit", count = 50},
+    ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
     -- Lamps take circuits: they come with them, not with the glass.
-    ["lamp"] = {craft = "electronic-circuit", count = 25},
-    ["fast-inserter"] = {craft = "electronic-circuit", count = 100},
-    ["circuit-network"] = {craft = "electronic-circuit", count = 200},
+    ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
+    ["fast-inserter"] = {craft = "electronic-circuit", count = 100, after = {"electronics"}},
+    ["circuit-network"] = {craft = "electronic-circuit", count = 200, after = {"electronics"}},
 
     -- Floor 4: steel, sulfur and oil; the green tier completes.
     ["steel-processing"] = {floor = 4},

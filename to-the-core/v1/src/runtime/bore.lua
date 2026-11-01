@@ -2,20 +2,20 @@
 -- burning fuel; the inserted head picks the recipe (runtime/wear.lua). Each
 -- hit brings out some of the rock it lands on. One craft is one head's whole
 -- life: its hits land on the wall ahead as the craft progresses, one tile at
--- a time in turn (see face()), and once nothing is left standing the bore
--- advances one tile (mid-craft if need be),
--- opening the tunnel in front, laying a supply lane and an output lane behind
--- (from belts it pulls off the supply lane, if it has any), and moving the
--- hidden loaders that connect those lanes to the bore.
+-- a time in turn (see face()). A bore doesn't move itself: once nothing is left
+-- standing in front it waits for a pusher (runtime/pusher.lua). Only the hidden
+-- lane bore moves on by itself, laying its own belt lanes (see step()).
 local layers = require("shared.layers")
 local bore_config = require("shared.bore")
 local progression_config = require("shared.progression")
 local research = require("runtime.research")
+local signals = require("runtime.signals")
 local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
 local wear = require("runtime.wear")
 
 local loader_name = bore_config.loader_entity
+local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
 -- bore.tick runs every this many ticks (runtime/init.lua).
 local update_ticks = 10
 
@@ -87,9 +87,15 @@ local function set_status(state, status_key, ...)
   local entity = state.entity
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
-    diode = defines.entity_status_diode.red,
+    diode = status_key == "waiting-push" and defines.entity_status_diode.yellow or defines.entity_status_diode.red,
     label = {"ttc-status." .. status_key, ...}
   } or nil
+end
+
+-- Mk2 and Mk3 have loaders at their rear, which can be switched off in the
+-- wall panel.
+local function uses_loaders(state)
+  return state.has_loaders and state.use_loaders ~= false
 end
 
 local function destroy_loaders(state)
@@ -128,9 +134,9 @@ local function create_loader(entity, position, loader_type)
   return loader
 end
 
--- Only belt-laying bores (Mk2) have loaders at their rear.
 local function attach_loaders(state)
-  if not state.lays_belts then
+  if not uses_loaders(state) then
+    destroy_loaders(state)
     return
   end
   local entity = state.entity
@@ -150,224 +156,12 @@ local function attach_loaders(state)
   end
 end
 
--- Moves paving belts that reached the input loader into the bore's stock, up
--- to its limit. The loader can't insert them (they are no dig recipe
--- ingredient), so once the stock is full they back up their lane while the
--- other lane keeps delivering heads and fuel.
-local function collect(loader, item, stock, limit)
-  for index = 1, loader.get_max_transport_line_index() do
-    local line = loader.get_transport_line(index)
-    local count = math.min(line.get_item_count(item), limit - stock)
-    if count > 0 then
-      stock = stock + line.remove_item({name = item, count = count})
-    end
-  end
-  return stock
-end
-
-local function collect_belts(state)
-  if not state.lays_belts then
-    return
-  end
-  local loader = state.input_loader
-  if not (loader and loader.valid) then
-    return
-  end
-  state.belt_stock = collect(loader, bore_config.paving_item, state.belt_stock, bore_config.belt_stock_limit)
-  if state.lays_pipes then
-    state.pipe_stock = collect(loader, bore_config.pipe_item, state.pipe_stock, bore_config.pipe_stock_limit)
-  end
-end
-
-local function lay_belt(entity, position, direction, item)
-  local surface = entity.surface
-  local belt = {
-    name = item or bore_config.paving_item,
-    position = position,
-    direction = direction,
-    force = entity.force
-  }
-  if surface.can_place_entity(belt) then
-    local created = surface.create_entity(belt)
-    if created then
-      return created
-    end
-  end
-  surface.spill_item_stack({
-    position = position,
-    stack = {name = item or bore_config.paving_item, count = 1},
-    force = entity.force,
-    allow_belts = false
+-- Sets the bore's own circuit outputs (shared by the wall panel's options).
+local function output_signals(state, remaining, rock_ahead)
+  signals.output(state, {
+    {state.read_hits and state.hits_signal or nil, remaining},
+    {state.read_blocked and rock_ahead and state.blocked_signal or nil, 1}
   })
-end
-
-local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
-
--- What the bore's red and green wires are connected to, by wire.
-local function circuit_targets(entity)
-  local targets = {}
-  for _, id in ipairs(wire_ids) do
-    local connector = entity.get_wire_connector(id, false)
-    if connector then
-      for _, connection in pairs(connector.connections) do
-        if connection.origin == defines.wire_origin.player then
-          targets[id] = targets[id] or {}
-          table.insert(targets[id], connection.target)
-        end
-      end
-    end
-  end
-  return targets
-end
-
--- Keeps the bore wired as it moves: the newly laid supply belt takes over
--- the bore's connections and the bore connects to that belt, so the wire
--- runs along the supply lane back to wherever it was attached.
-local function carry_wires(entity, targets, belt)
-  for id, wired in pairs(targets) do
-    local bore_connector = entity.get_wire_connector(id, true)
-    local belt_connector = belt.get_wire_connector(id, true)
-    for _, target in ipairs(wired) do
-      if target.valid and belt_connector.connect_to(target) then
-        bore_connector.disconnect_from(target)
-      end
-    end
-    bore_connector.connect_to(belt_connector)
-  end
-end
-
--- Circuit signals -------------------------------------------------------------
-
-local function signal_value(signal)
-  return {type = signal.type or "item", name = signal.name, quality = "normal"}
-end
-
-local function pulses()
-  storage.ttc.bore_pulses = storage.ttc.bore_pulses or {}
-  return storage.ttc.bore_pulses
-end
-
--- Whether a player has wired the bore. The hidden combinator's own wires
--- don't count: the bore's circuit settings only show once a player wires it.
-local function wired(entity)
-  for _, id in ipairs(wire_ids) do
-    local connector = entity.get_wire_connector(id, false)
-    if connector then
-      for _, connection in pairs(connector.connections) do
-        if connection.origin == defines.wire_origin.player then
-          return true
-        end
-      end
-    end
-  end
-  return false
-end
-
-local function remove_signals(state)
-  if state.signals and state.signals.valid then
-    state.signals.destroy()
-  end
-  state.signals = nil
-end
-
--- The hidden combinator carrying the bore's own signals, wired to both of
--- the bore's circuit connectors. It only exists while the bore is wired and
--- has an output turned on.
-local function signal_section(state)
-  local entity = state.entity
-  local combinator = state.signals
-  if not (combinator and combinator.valid) then
-    combinator = entity.surface.create_entity({
-      name = bore_config.signal_entity,
-      position = entity.position,
-      force = entity.force
-    })
-    combinator.destructible = false
-    for _, id in ipairs(wire_ids) do
-      combinator.get_wire_connector(id, true).connect_to(entity.get_wire_connector(id, true), false,
-        defines.wire_origin.script)
-    end
-    state.signals = combinator
-  end
-  local behavior = combinator.get_control_behavior()
-  return behavior.sections_count > 0 and behavior.get_section(1) or behavior.add_section()
-end
-
--- Slot 1: hits remaining on the face ahead. Slot 2: the pulse when it moves.
-local function output_hits(state, remaining)
-  if not ((state.read_hits or state.read_moved) and wired(state.entity)) then
-    remove_signals(state)
-    return
-  end
-  local section = signal_section(state)
-  if state.read_hits then
-    section.set_slot(1, {value = signal_value(state.hits_signal), min = remaining})
-  else
-    section.clear_slot(1)
-  end
-end
-
-local function pulse_moved(state)
-  if not (state.read_moved and wired(state.entity)) then
-    return
-  end
-  signal_section(state).set_slot(2, {value = signal_value(state.moved_signal), min = 1})
-  pulses()[state.entity.unit_number] = game.tick
-end
-
--- Ends the moved pulses a tick after they started.
-function bore.end_pulses()
-  local pending = pulses()
-  if not next(pending) then
-    return
-  end
-  for unit_number, tick in pairs(pending) do
-    if game.tick > tick then
-      local state = bores()[unit_number]
-      if state and state.signals and state.signals.valid then
-        signal_section(state).clear_slot(2)
-      end
-      pending[unit_number] = nil
-    end
-  end
-end
-
--- Net turn signal on the bore's network: clockwise against anticlockwise.
-local function turn_wanted(entity)
-  local red, green = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
-  return entity.get_signal(bore_config.clockwise_signal, red, green)
-    - entity.get_signal(bore_config.anticlockwise_signal, red, green)
-end
-
-local function front_blocker(entity, layer)
-  local surface = entity.surface
-  local tiles = front_tiles(entity)
-  local left_top = {x = math.huge, y = math.huge}
-  local right_bottom = {x = -math.huge, y = -math.huge}
-  for _, tile in ipairs(tiles) do
-    left_top = {x = math.min(left_top.x, tile.x - 0.45), y = math.min(left_top.y, tile.y - 0.45)}
-    right_bottom = {x = math.max(right_bottom.x, tile.x + 0.45), y = math.max(right_bottom.y, tile.y + 0.45)}
-  end
-  local blockers = surface.find_entities_filtered({
-    area = {left_top, right_bottom},
-    type = {"resource", "item-entity", "entity-ghost", "tile-ghost", "corpse", "highlight-box"},
-    invert = true
-  })
-  -- Things nothing collides with (cliff faces, vein ore, the landing under a
-  -- core drill) don't stand in the way.
-  for _, blocker in pairs(blockers) do
-    if next(blocker.prototype.collision_mask.layers) then
-      return "front-blocked"
-    end
-  end
-
-  for _, position in ipairs(tiles) do
-    local tile = surface.get_tile(position)
-    if tile.name ~= tunnel.void_tile and tile.name ~= layer.tunnel_tile
-      and tile.collides_with("player") then
-      return "front-blocked"
-    end
-  end
 end
 
 -- Hits dealt to wall tiles not yet broken, by surface and tile, so a tile
@@ -417,11 +211,12 @@ local function face(entity, layer)
 end
 
 -- The face's progress as hits dealt and hits needed since the bore last
--- moved. One hit is enough where the way is already open.
+-- moved; the two are equal once the face is gone. A lane bore still has its
+-- step to make, which one hit is enough for.
 local function face_progress(state, layer)
   local _, remaining, hardest = face(state.entity, layer)
   local hits = state.hits
-  return hits, hits + math.max(remaining, 1), hardest
+  return hits, hits + math.max(remaining, state.lays_belts and 1 or 0), hardest
 end
 
 -- Chips of rock flying off the wall ahead, one burst per hit.
@@ -494,76 +289,50 @@ local function break_rock(surface, positions, layer)
   end
 end
 
--- Moves the bore one tile forward. Returns false if it could not move.
-local function advance(state, layer)
-  local entity = state.entity
-  local forward = forward_vectors[entity.direction]
-  break_rock(entity.surface, front_tiles(entity), layer)
-
-  local input_position, output_position = rear_tiles(entity)
-  local wires = circuit_targets(entity)
-  destroy_loaders(state)
-  if not entity.teleport({
-    x = entity.position.x + forward.x,
-    y = entity.position.y + forward.y
-  }) then
-    attach_loaders(state)
-    return false
-  end
-  if state.signals and state.signals.valid then
-    state.signals.teleport(entity.position)
-  end
-
-  -- Without belts (no iron yet) the tunnel is left bare.
-  -- Coolant bores lay a pipe right behind their inlet (no loader sits there),
-  -- so the coolant line follows.
-  if state.lays_pipes and state.pipe_stock >= 1 then
-    local _, _, pipe_position = rear_tiles(entity)
-    lay_belt(entity, pipe_position, defines.direction.north, bore_config.pipe_item)
-    state.pipe_stock = state.pipe_stock - 1
-  end
-  if state.lays_belts and state.belt_stock >= bore_config.paving_count then
-    local supply_belt = lay_belt(entity, input_position, entity.direction)
-    lay_belt(entity, output_position, opposite(entity.direction))
-    state.belt_stock = state.belt_stock - bore_config.paving_count
-    if supply_belt then
-      carry_wires(entity, wires, supply_belt)
-    end
-  end
-  attach_loaders(state)
-  return true
-end
-
 function bore.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
   state.hits = 0
-  state.belt_stock = 0
-  state.pipe_stock = 0
-  state.lays_pipes = bore_config.tiers[entity.name].lays_pipes
-  state.lays_belts = bore_config.tiers[entity.name].lays_belts
+  state.has_loaders = bore_config.tiers[entity.name].has_loaders
   state.coolant = bore_config.tiers[entity.name].coolant
   state.hits_signal = bore_config.hits_signal
+  state.blocked_signal = bore_config.blocked_signal
+  state.lays_belts = bore_config.tiers[entity.name].lays_belts
+  state.belt_stock = 0
   state.moved_signal = bore_config.moved_signal
   bores()[entity.unit_number] = state
   attach_loaders(state)
 end
 
--- buffer: the mined-entity buffer, which receives the bore's belt stock.
+-- buffer: the mined-entity buffer, which receives a lane bore's belt stock.
 function bore.unregister(entity, buffer)
   local state = bores()[entity.unit_number]
   if state then
-    if buffer and state.belt_stock > 0 then
+    if buffer and state.belt_stock and state.belt_stock > 0 then
       buffer.insert({name = bore_config.paving_item, count = state.belt_stock})
     end
-    if buffer and (state.pipe_stock or 0) > 0 then
-      buffer.insert({name = bore_config.pipe_item, count = state.pipe_stock})
-    end
     destroy_loaders(state)
-    if state.signals and state.signals.valid then
-      state.signals.destroy()
-    end
+    signals.remove(state)
     bores()[entity.unit_number] = nil
+  end
+end
+
+-- Pushing: the loaders can't be moved, so they come off before and go back
+-- on after, and the new wall ahead starts from scratch.
+function bore.before_move(entity)
+  local state = bores()[entity.unit_number]
+  if state then
+    destroy_loaders(state)
+  end
+end
+
+function bore.after_move(entity)
+  local state = bores()[entity.unit_number]
+  if state then
+    state.hits = 0
+    state.next_tile = 0
+    signals.follow(state)
+    attach_loaders(state)
   end
 end
 
@@ -583,17 +352,10 @@ local function progress_label(state, layer)
   local hits, needed, hardest = face_progress(state, layer)
   local vein = hardest and hardest.vein
   local vein_name = vein and {"ttc-vein-name." .. vein.name}
-  if state.lays_belts then
-    local stock, limit = state.belt_stock, bore_config.belt_stock_limit
-    if vein then
-      return {"ttc-status.digging-vein-belts", hits, needed, vein_name, stock, limit}
-    end
-    return {"ttc-status.digging", hits, needed, stock, limit}
-  end
   if vein then
     return {"ttc-status.digging-vein", hits, needed, vein_name}
   end
-  return {"ttc-status.digging-no-belts", hits, needed}
+  return {"ttc-status.digging", hits, needed}
 end
 
 local function show_progress(state, layer)
@@ -615,15 +377,10 @@ end
 -- bar, with the vein's resource shown when the bore is in one.
 local wall_frame = "ttc-bore-wall"
 
--- The stock a belt-laying bore keeps for paving, shown as slots in its panel.
-local stock_kinds = {
-  {key = "belts", item = bore_config.paving_item, field = "belt_stock", limit = bore_config.belt_stock_limit},
-  {key = "pipes", item = bore_config.pipe_item, field = "pipe_stock", limit = bore_config.pipe_stock_limit}
-}
-
 local function wall_panel(player)
   local frame = player.gui.relative[wall_frame]
-  if frame and not (frame.circuit and frame.stops and frame.stock) then
+  if frame and not (frame.circuit and frame.stops and frame.circuit.blocked and frame.stops["ttc-bore-mine-walls"])
+    or frame and frame.stock then
     -- Built by an older version.
     frame.destroy()
     frame = nil
@@ -645,22 +402,18 @@ local function wall_panel(player)
     row.add({type = "sprite", name = "vein"})
     row.add({type = "label", name = "wall"})
     frame.add({type = "progressbar", name = "bar"}).style.width = 220
-    -- The belt and pipe stock, as inventory slots.
-    local stock = frame.add({type = "flow", name = "stock", direction = "horizontal"})
-    for _, kind in ipairs(stock_kinds) do
-      stock.add({type = "sprite-button", name = "ttc-bore-stock-" .. kind.key, sprite = "item/" .. kind.item,
-        style = "inventory_slot", tags = {stock = kind.key}})
-    end
     local stops = frame.add({type = "flow", name = "stops", direction = "vertical"})
     stops.add({type = "line"})
-    stops.add({type = "checkbox", name = "ttc-bore-stop-at-vein", state = false,
-      caption = {"ttc.bore-stop-at-vein"}, tags = {setting = "stop_at_vein"}})
-    stops.add({type = "checkbox", name = "ttc-bore-stop-without-stock", state = true,
-      caption = {"ttc.bore-stop-without-belts"}, tags = {setting = "stop_without_stock"}})
+    stops.add({type = "checkbox", name = "ttc-bore-mine-walls", state = true,
+      caption = {"ttc.bore-mine-walls"}, tags = {setting = "mine_walls"}})
+    stops.add({type = "checkbox", name = "ttc-bore-mine-veins", state = true,
+      caption = {"ttc.bore-mine-veins"}, tags = {setting = "mine_veins"}})
+    stops.add({type = "checkbox", name = "ttc-bore-use-loaders", state = true,
+      caption = {"ttc.bore-use-loaders"}, tags = {setting = "use_loaders"}})
     local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
     circuit.add({type = "line"})
     circuit.add({type = "label", caption = {"ttc.bore-circuit-title"}, style = "caption_label"})
-    for _, option in ipairs({"hits", "moved"}) do
+    for _, option in ipairs({"hits", "blocked"}) do
       local option_row = circuit.add({type = "flow", name = option, direction = "horizontal"})
       option_row.style.vertical_align = "center"
       option_row.add({type = "checkbox", name = "ttc-bore-read-" .. option, state = false,
@@ -669,7 +422,7 @@ local function wall_panel(player)
       option_row.add({type = "choose-elem-button", name = "ttc-bore-signal-" .. option, elem_type = "signal",
         style = "slot_button_in_shallow_frame", tags = {option = option}})
     end
-    local hint = circuit.add({type = "label", caption = {"ttc.bore-turn-hint"}})
+    local hint = circuit.add({type = "label", caption = {"ttc.bore-circuit-hint"}})
     hint.style.single_line = false
     hint.style.maximal_width = 220
   end
@@ -681,22 +434,15 @@ local function show_wall(player, entity)
   local state = bores()[entity.unit_number]
   local layer = layers_by_surface[entity.surface.name]
   local row = frame.row
-  frame.circuit.visible = state ~= nil and wired(entity)
+  frame.circuit.visible = state ~= nil and signals.wired(entity)
   frame.stops.visible = state ~= nil
-  frame.stock.visible = state ~= nil and state.lays_belts or false
   if state then
-    for _, kind in ipairs(stock_kinds) do
-      local slot = frame.stock["ttc-bore-stock-" .. kind.key]
-      slot.visible = kind.key == "belts" or state.lays_pipes or false
-      slot.number = state[kind.field]
-      slot.tooltip = {"ttc.bore-stock-" .. kind.key, state[kind.field], kind.limit}
-    end
-    frame.stops["ttc-bore-stop-at-vein"].state = state.stop_at_vein or false
-    local stock = frame.stops["ttc-bore-stop-without-stock"]
-    stock.visible = state.lays_belts or false
-    stock.state = state.stop_without_stock ~= false
-    stock.caption = state.lays_pipes and {"ttc.bore-stop-without-stock"} or {"ttc.bore-stop-without-belts"}
-    for _, option in ipairs({"hits", "moved"}) do
+    frame.stops["ttc-bore-mine-walls"].state = state.mine_walls ~= false
+    frame.stops["ttc-bore-mine-veins"].state = state.mine_veins ~= false
+    local loaders = frame.stops["ttc-bore-use-loaders"]
+    loaders.visible = state.has_loaders or false
+    loaders.state = state.use_loaders ~= false
+    for _, option in ipairs({"hits", "blocked"}) do
       frame.circuit[option]["ttc-bore-read-" .. option].state = state["read_" .. option] or false
       frame.circuit[option]["ttc-bore-signal-" .. option].elem_value = state[option .. "_signal"]
     end
@@ -710,6 +456,11 @@ local function show_wall(player, entity)
   local hits, needed, hardest = face_progress(state, layer)
   local vein = hardest and hardest.vein
   row.vein.visible = vein ~= nil
+  if hits == needed then
+    row.wall.caption = {"ttc.bore-wall-done"}
+    frame.bar.value = 1
+    return
+  end
   if vein then
     row.vein.sprite = veins.sprite(vein)
     row.wall.caption = {"ttc.bore-wall-vein", hits, needed, {"ttc-vein-name." .. vein.name}}
@@ -734,41 +485,6 @@ local function opened_state(player)
   end
 end
 
--- Clicking a stock slot: with its item in hand, tops the stock up to its
--- limit; with an empty hand, takes the stock.
-function bore.on_gui_click(event)
-  local element = event.element
-  local key = element.valid and element.tags.stock
-  if not key then
-    return
-  end
-  local player = game.get_player(event.player_index)
-  local state = opened_state(player)
-  if not state then
-    return
-  end
-  for _, kind in ipairs(stock_kinds) do
-    if kind.key == key then
-      local cursor = player.cursor_stack
-      if cursor and cursor.valid_for_read then
-        if cursor.name == kind.item then
-          local moved = math.min(cursor.count, kind.limit - state[kind.field])
-          state[kind.field] = state[kind.field] + moved
-          if moved == cursor.count then
-            cursor.clear()
-          elseif moved > 0 then
-            cursor.count = cursor.count - moved
-          end
-        end
-      elseif state[kind.field] > 0 then
-        local taken = player.insert({name = kind.item, count = state[kind.field]})
-        state[kind.field] = state[kind.field] - taken
-      end
-      show_wall(player, state.entity)
-    end
-  end
-end
-
 function bore.on_gui_changed(event)
   local element = event.element
   if not (element.valid and element.name:find("^ttc%-bore%-")) then
@@ -781,6 +497,7 @@ function bore.on_gui_changed(event)
   end
   if setting then
     state[setting] = element.state
+    attach_loaders(state)
     return
   end
   if element.type == "checkbox" then
@@ -794,20 +511,23 @@ function bore.on_gui_changed(event)
   local layer = layers_by_surface[state.entity.surface.name]
   if layer then
     local hits, needed = face_progress(state, layer)
-    output_hits(state, needed - hits)
+    output_signals(state, needed - hits, #face(state.entity, layer) > 0)
   end
 end
 
--- What the wall panel sets: read_hits, read_moved, stop_at_vein and
--- stop_without_stock. Options left out keep their setting.
+-- What the wall panel sets: read_hits, read_blocked, mine_walls, mine_veins and
+-- use_loaders; for a lane bore also read_moved and stop_without_stock, which
+-- have no panel. Options left out keep their setting.
 function bore.set_options(unit_number, options)
   local state = bores()[unit_number]
   if state then
-    for _, key in ipairs({"read_hits", "read_moved", "stop_at_vein", "stop_without_stock"}) do
+    for _, key in ipairs({"read_hits", "read_blocked", "mine_walls", "mine_veins", "use_loaders",
+      "read_moved", "stop_without_stock"}) do
       if options[key] ~= nil then
         state[key] = options[key]
       end
     end
+    attach_loaders(state)
   end
 end
 
@@ -820,36 +540,155 @@ local function refresh_wall_panels()
   end
 end
 
--- Moves the bore on once nothing in front of it is left standing, then lets
--- turn signals turn it (a Mk3 only where its new footprint fits). Returns
--- false if it could not move.
--- The bore's own stops, set in its wall panel. At a vein ahead (off by
--- default): it pauses before hitting it.
-local function vein_stop(state, rock)
-  if state.stop_at_vein then
-    for _, tile in ipairs(rock) do
-      if tile.vein then
-        return "vein-ahead"
+-- Lane bore --------------------------------------------------------------------
+
+-- Moves belts that reached the input loader into the bore's stock, up to its
+-- limit. The loader can't insert them (they are no dig recipe ingredient), so
+-- once the stock is full they back up their lane while the other lane keeps
+-- delivering heads and fuel.
+local function collect_belts(state)
+  local loader = state.input_loader
+  if not (state.lays_belts and loader and loader.valid) then
+    return
+  end
+  for index = 1, loader.get_max_transport_line_index() do
+    local line = loader.get_transport_line(index)
+    local count = math.min(line.get_item_count(bore_config.paving_item), bore_config.belt_stock_limit - state.belt_stock)
+    if count > 0 then
+      state.belt_stock = state.belt_stock + line.remove_item({name = bore_config.paving_item, count = count})
+    end
+  end
+end
+
+local function lay_belt(entity, position, direction)
+  local surface = entity.surface
+  local belt = {name = bore_config.paving_item, position = position, direction = direction, force = entity.force}
+  if surface.can_place_entity(belt) then
+    local created = surface.create_entity(belt)
+    if created then
+      return created
+    end
+  end
+  surface.spill_item_stack({
+    position = position,
+    stack = {name = bore_config.paving_item, count = 1},
+    force = entity.force,
+    allow_belts = false
+  })
+end
+
+-- What the bore's red and green wires are connected to, by wire.
+local function circuit_targets(entity)
+  local targets = {}
+  for _, id in ipairs(wire_ids) do
+    local connector = entity.get_wire_connector(id, false)
+    if connector then
+      for _, connection in pairs(connector.connections) do
+        if connection.origin == defines.wire_origin.player then
+          targets[id] = targets[id] or {}
+          table.insert(targets[id], connection.target)
+        end
       end
     end
   end
+  return targets
 end
 
--- Out of belts (and pipes) for the next step (on by default; off, a
--- belt-laying bore leaves a bare tunnel): it digs its face out and pauses
--- just before moving on.
-local function stock_stop(state)
-  if state.lays_belts and state.stop_without_stock ~= false then
-    if state.belt_stock < bore_config.paving_count then
-      return "needs-belts"
+-- Keeps the bore wired as it moves: the newly laid supply belt takes over
+-- the bore's connections and the bore connects to that belt, so the wire
+-- runs along the supply lane back to wherever it was attached.
+local function carry_wires(entity, targets, belt)
+  for id, wired in pairs(targets) do
+    local bore_connector = entity.get_wire_connector(id, true)
+    local belt_connector = belt.get_wire_connector(id, true)
+    for _, target in ipairs(wired) do
+      if target.valid and belt_connector.connect_to(target) then
+        bore_connector.disconnect_from(target)
+      end
     end
-    if state.lays_pipes and state.pipe_stock < 1 then
-      return "needs-pipes"
+    bore_connector.connect_to(belt_connector)
+  end
+end
+
+-- Net turn signal on the bore's network: clockwise against anticlockwise.
+local function turn_wanted(entity)
+  local red, green = wire_ids[1], wire_ids[2]
+  return entity.get_signal(bore_config.clockwise_signal, red, green)
+    - entity.get_signal(bore_config.anticlockwise_signal, red, green)
+end
+
+local function front_blocker(entity, layer)
+  local surface = entity.surface
+  local tiles = front_tiles(entity)
+  local left_top = {x = math.huge, y = math.huge}
+  local right_bottom = {x = -math.huge, y = -math.huge}
+  for _, tile in ipairs(tiles) do
+    left_top = {x = math.min(left_top.x, tile.x - 0.45), y = math.min(left_top.y, tile.y - 0.45)}
+    right_bottom = {x = math.max(right_bottom.x, tile.x + 0.45), y = math.max(right_bottom.y, tile.y + 0.45)}
+  end
+  local blockers = surface.find_entities_filtered({
+    area = {left_top, right_bottom},
+    type = {"resource", "item-entity", "entity-ghost", "tile-ghost", "corpse", "highlight-box"},
+    invert = true
+  })
+  -- Things nothing collides with (cliff faces, vein ore, the landing under a
+  -- core drill) don't stand in the way.
+  for _, blocker in pairs(blockers) do
+    if next(blocker.prototype.collision_mask.layers) then
+      return "front-blocked"
+    end
+  end
+
+  for _, position in ipairs(tiles) do
+    local tile = surface.get_tile(position)
+    if tile.name ~= tunnel.void_tile and tile.name ~= layer.tunnel_tile
+      and tile.collides_with("player") then
+      return "front-blocked"
     end
   end
 end
 
--- Returns the status to stop with, if the bore can't move.
+-- Moves the bore one tile forward. Returns false if it could not move.
+local function advance(state, layer)
+  local entity = state.entity
+  local forward = forward_vectors[entity.direction]
+  break_rock(entity.surface, front_tiles(entity), layer)
+
+  local input_position, output_position = rear_tiles(entity)
+  local wires = circuit_targets(entity)
+  destroy_loaders(state)
+  if not entity.teleport({
+    x = entity.position.x + forward.x,
+    y = entity.position.y + forward.y
+  }) then
+    attach_loaders(state)
+    return false
+  end
+  signals.follow(state)
+
+  -- Without belts the tunnel is left bare.
+  if state.belt_stock >= bore_config.paving_count then
+    local supply_belt = lay_belt(entity, input_position, entity.direction)
+    lay_belt(entity, output_position, opposite(entity.direction))
+    state.belt_stock = state.belt_stock - bore_config.paving_count
+    if supply_belt then
+      carry_wires(entity, wires, supply_belt)
+    end
+  end
+  attach_loaders(state)
+  return true
+end
+
+-- Out of belts for the next step (on by default; off, it leaves a bare tunnel):
+-- it digs its face out and pauses just before moving on.
+local function stock_stop(state)
+  if state.stop_without_stock ~= false and state.belt_stock < bore_config.paving_count then
+    return "needs-belts"
+  end
+end
+
+-- Moves the bore on once nothing in front of it is left standing, then lets
+-- turn signals turn it. Returns the status to stop with, if it can't move.
 local function step(state, layer)
   local entity = state.entity
   local short = stock_stop(state)
@@ -861,45 +700,66 @@ local function step(state, layer)
   end
   state.hits = 0
   state.next_tile = 0
-  pulse_moved(state)
+  state.moved = true
   local turn = turn_wanted(entity)
   if turn ~= 0 and entity.rotate({reverse = turn < 0}) then
     bore.on_rotated(entity)
   end
 end
 
+-- The tiles the bore may dig, set in its wall panel (plain walls and veins,
+-- both on by default).
+local function minable(state, rock)
+  local tiles = {}
+  for _, tile in ipairs(rock) do
+    if state[tile.vein and "mine_veins" or "mine_walls"] ~= false then
+      tiles[#tiles + 1] = tile
+    end
+  end
+  return tiles
+end
+
+-- With rock in front but none it may dig, the bore stops before hitting it.
+local function rock_stop(rock, tiles)
+  if #rock > 0 and #tiles == 0 then
+    if rock[1].vein then
+      return "vein-ahead"
+    end
+    return "wall-ahead"
+  end
+end
+
 -- Deals `count` hits. Each lands on the next solid tile in front, in turn,
 -- skipping open ones, and brings out that tile's drops; a tile breaks once it
--- has taken its needed hits, and the bore steps forward when none is left.
--- On open ground every hit is a step. Returns a status key if blocked.
-
+-- has taken its needed hits. Returns the status to stop with, if any: with
+-- nothing left in front the bore waits for a pusher, while a lane bore steps
+-- forward, every hit on open ground. Checked even when no hit lands, so a
+-- stopped bore starts again.
 local function dig(state, layer, count)
   local entity = state.entity
-  -- Checked even when no hit lands, so a stopped bore starts again.
-  local rock = face(entity, layer)
-  local stop = vein_stop(state, rock) or (#rock == 0 and stock_stop(state))
-  if stop then
-    return stop
-  end
-  for _ = 1, count do
-    local blocker = front_blocker(entity, layer)
+  for hit = 0, count do
+    local blocker = state.lays_belts and front_blocker(entity, layer)
     if blocker then
       return blocker
     end
-    rock = face(entity, layer)
-    stop = vein_stop(state, rock)
+    local rock = face(entity, layer)
+    if #rock == 0 and not state.lays_belts then
+      return "waiting-push"
+    end
+    local tiles = minable(state, rock)
+    local stop = rock_stop(rock, tiles) or (#rock == 0 and stock_stop(state))
     if stop then
       return stop
     end
-    if #rock == 0 then
+    if hit > 0 and #rock == 0 then
       stop = step(state, layer)
       if stop then
         return stop
       end
-    else
+    elseif hit > 0 then
       -- The next solid tile after the last one hit.
-      local target = rock[1]
-      for _, tile in ipairs(rock) do
+      local target = tiles[1]
+      for _, tile in ipairs(tiles) do
         if tile.index > (state.next_tile or 0) then
           target = tile
           break
@@ -912,7 +772,7 @@ local function dig(state, layer, count)
       wear.roll(state, target.drops, 1)
       if target.hits + 1 >= target.needed - 0.001 then
         break_rock(entity.surface, {target.position}, layer)
-        if #face(entity, layer) == 0 then
+        if state.lays_belts and #face(entity, layer) == 0 then
           stop = step(state, layer)
           if stop then
             return stop
@@ -953,7 +813,18 @@ local function update(state)
   if whole > 0 then
     hit_effect(entity)
   end
-  local blocked = dig(state, layer, whole)
+  -- Before digging: stepping takes the loaders off, and what's on them with it.
+  collect_belts(state)
+  local stop = dig(state, layer, whole)
+  attach_loaders(state)
+  local hits, needed = face_progress(state, layer)
+  output_signals(state, needed - hits, stop ~= "waiting-push")
+  if state.moved then
+    state.moved = nil
+    if state.read_moved then
+      signals.pulse(state, state.moved_signal, 3)
+    end
+  end
   local delivered_all, delivered = wear.deliver(state, entity)
   if delivered then
     unlock_discoveries(entity, layer)
@@ -962,21 +833,10 @@ local function update(state)
     set_status(state, "output-full")
     return
   end
-  collect_belts(state)
-  if blocked then
-    set_status(state, blocked)
+  if stop then
+    set_status(state, stop)
     return
   end
-  -- Also pauses digging before a hit lands on a tile the bore can't enter.
-  local blocker = front_blocker(entity, layer)
-  if blocker then
-    set_status(state, blocker)
-    return
-  end
-
-  attach_loaders(state)
-  local hits, needed = face_progress(state, layer)
-  output_hits(state, needed - hits)
   set_status(state, nil)
   show_progress(state, layer)
 end
@@ -987,9 +847,7 @@ function bore.tick()
       update(state)
     else
       destroy_loaders(state)
-      if state.signals and state.signals.valid then
-        state.signals.destroy()
-      end
+      signals.remove(state)
       bores()[unit_number] = nil
     end
   end
@@ -1002,6 +860,10 @@ function bore.rescan()
   for unit_number, state in pairs(known) do
     if not state.entity or not state.entity.valid then
       known[unit_number] = nil
+    elseif state.stop_at_vein then
+      -- Saves from before the mine walls and veins options.
+      state.stop_at_vein = nil
+      state.mine_veins = false
     end
   end
   for _, surface in pairs(game.surfaces) do

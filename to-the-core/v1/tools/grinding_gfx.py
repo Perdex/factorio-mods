@@ -1,8 +1,11 @@
 """Render the grinder (2x2) and the winnower (3x3), 8-frame animations.
 
-Drawn in the game's 3/4 view at 4x supersampling, 64 px per tile (scale 0.5).
-Outputs into <out>:
-  grinder.png          8 frames of 192x192 (3x3 tiles, footprint centred)
+The grinder comes from the shared 3D renderer (render3d.py); the winnower is
+still drawn by hand in the game's 3/4 view at 4x supersampling. 64 px per tile
+(scale 0.5). Outputs into <out>:
+  grinder.png          8 frames of 256x256 (4x4 tiles; footprint centre 0.5
+                       tiles below the frame centre)
+  grinder-shadow.png   1 frame of 256x256, same layout
   grinder-icon.png     64x64
   winnower.png         8 frames of 256x320 (4x5 tiles; footprint centre 0.5
                        tiles below the frame centre)
@@ -14,6 +17,8 @@ import math
 import sys
 
 from PIL import Image, ImageDraw
+
+import render3d
 
 out = sys.argv[1]
 SS = 4
@@ -28,37 +33,34 @@ def projector(cx, cy):
     return P
 
 
-def grinder_frame(frame):
-    W = H = 3
-    img = Image.new("RGBA", (W * TILE * SS, H * TILE * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    P = projector(1.5, 1.6)
-    # brick base: top and front face
-    d.polygon([P(-0.95, -0.85, 0.6), P(0.95, -0.85, 0.6), P(0.95, 0.95, 0.6), P(-0.95, 0.95, 0.6)], fill=(150, 78, 52), outline=(70, 34, 22))
-    d.polygon([P(-0.95, 0.95, 0.6), P(0.95, 0.95, 0.6), P(0.95, 0.95, 0), P(-0.95, 0.95, 0)], fill=(124, 62, 42), outline=(70, 34, 22))
-    for row in range(3):
-        z = 0.2 * row
-        d.line([P(-0.95, 0.95, z), P(0.95, 0.95, z)], fill=(90, 44, 28), width=SS * 2)
-        for k in range(5):
-            x = -0.95 + 0.4 * k + (0.2 if row % 2 else 0)
-            d.line([P(x, 0.95, z), P(x, 0.95, z + 0.2)], fill=(90, 44, 28), width=SS)
-    # millstone, turning
-    c = P(0, 0.05, 0.75)
-    r = 0.78 * TILE * SS
-    d.ellipse([c[0] - r, c[1] - r * 0.55, c[0] + r, c[1] + r * 0.55], fill=(150, 144, 134), outline=(70, 66, 60), width=SS * 2)
-    for k in range(8):
-        a = 2 * math.pi * (k / 8 + frame / (FRAMES * 8))
-        d.line([c, (c[0] + r * 0.95 * math.cos(a), c[1] + r * 0.52 * math.sin(a))], fill=(110, 104, 96), width=SS * 2)
-    d.ellipse([c[0] - r * 0.2, c[1] - r * 0.12, c[0] + r * 0.2, c[1] + r * 0.12], fill=(60, 56, 50))
-    # hopper above, feeding the stone in
-    d.polygon([P(-0.35, -0.6, 1.6), P(0.35, -0.6, 1.6), P(0.15, -0.3, 1.0), P(-0.15, -0.3, 1.0)], fill=(128, 88, 50), outline=(64, 42, 22))
-    d.line([P(0, -0.3, 1.0), P(0, 0.05, 0.8)], fill=(64, 42, 22), width=SS * 3)
-    # dust falling out of the front spout
-    d.polygon([P(-0.2, 0.95, 0.35), P(0.2, 0.95, 0.35), P(0.12, 1.1, 0.25), P(-0.12, 1.1, 0.25)], fill=(90, 90, 92))
-    for k in range(4):
-        y = 1.12 + ((frame + k * 2) % FRAMES) / FRAMES * 0.3
-        d.ellipse([P(-0.06 + 0.04 * (k - 1.5), y - 0.03, 0.1), P(0.06 + 0.04 * (k - 1.5), y + 0.03, 0.1)], fill=(190, 182, 168))
-    return img.resize((W * TILE, H * TILE), Image.LANCZOS)
+def grinder_scene(frame):
+    """An open brick tub with a millstone turning inside: what it grinds stays
+    in there."""
+    scene = render3d.Scene()
+    brick, dark_brick, iron = (160, 84, 56), (112, 58, 40), (84, 86, 92)
+    stone, groove = (168, 162, 150), (120, 114, 104)
+    # Stone footing, the tub (eight-sided, so it sits square on the footprint)
+    # and an iron band round it.
+    scene.box(-0.95, 0.95, -0.95, 0.95, 0, 0.12, (116, 112, 106))
+    turn = math.pi / 8
+    scene.ring(0, 0, 0.93, 0.76, 0.12, 0.56, brick, sides=8, turn=turn, top=dark_brick)
+    scene.ring(0, 0, 0.945, 0.76, 0.38, 0.44, iron, sides=8, turn=turn)
+    scene.cylinder(0, 0, 0.76, 0.12, 0.3, (58, 54, 50))
+    # The runner stone, its grooves showing it turn. Both patterns repeat every
+    # quarter turn, which the 8 frames make up.
+    angle = math.pi / 2 * frame / FRAMES
+    scene.cylinder(0, 0, 0.68, 0.3, 0.47, (138, 132, 122), sides=24, turn=angle,
+                   top=lambda side: stone if side % 2 else groove)
+    scene.cylinder(0, 0, 0.09, 0.47, 0.76, iron, sides=12)
+    for arm in range(4):
+        scene.beam(0, 0, angle + arm * math.pi / 2, 0.05, 0.6, 0.06, 0.55, 0.63, (132, 92, 54))
+    # Firebox at the front, its fire flickering, and a chimney at the back.
+    scene.box(-0.34, 0.34, 0.66, 0.95, 0.12, 0.42, dark_brick)
+    scene.box(-0.22, 0.22, 0.94, 0.955, 0.16, 0.36, (34, 30, 28))
+    flicker = 0.85 + 0.15 * math.sin(2 * math.pi * frame / FRAMES)
+    scene.box(-0.17, 0.17, 0.95, 0.96, 0.18, 0.32, (255 * flicker, 150 * flicker, 50 * flicker), glow=True)
+    scene.cylinder(0.74, -0.74, 0.1, 0.12, 0.92, (70, 68, 66), sides=12, top=(30, 28, 26))
+    return scene
 
 
 def winnower_frame(frame):
@@ -104,12 +106,21 @@ def winnower_frame(frame):
     return img.resize((W * TILE, H * TILE), Image.LANCZOS)
 
 
-for name, make in (("grinder", grinder_frame), ("winnower", winnower_frame)):
-    frames = [make(f) for f in range(FRAMES)]
+def sheet_of(frames):
     w, h = frames[0].size
     sheet = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
     for i, f in enumerate(frames):
         sheet.paste(f, (w * i, 0))
-    sheet.save(f"{out}/{name}.png", optimize=True)
-    side = min(w, h)
-    frames[0].crop((0, h - side, side, h)).resize((64, 64), Image.LANCZOS).save(f"{out}/{name}-icon.png", optimize=True)
+    return sheet
+
+
+grinder_frames = [render3d.render(grinder_scene(f), 4, 4, 2.5) for f in range(FRAMES)]
+sheet_of(grinder_frames).save(f"{out}/grinder.png", optimize=True)
+render3d.shadow(grinder_scene(0), 4, 4, 2.5).save(f"{out}/grinder-shadow.png", optimize=True)
+render3d.icon(grinder_frames[0]).save(f"{out}/grinder-icon.png", optimize=True)
+
+winnower_frames = [winnower_frame(f) for f in range(FRAMES)]
+sheet_of(winnower_frames).save(f"{out}/winnower.png", optimize=True)
+w, h = winnower_frames[0].size
+side = min(w, h)
+winnower_frames[0].crop((0, h - side, side, h)).resize((64, 64), Image.LANCZOS).save(f"{out}/winnower-icon.png", optimize=True)

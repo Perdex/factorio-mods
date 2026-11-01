@@ -14,8 +14,8 @@ and drill heads.
    wood and stone. Wooden drill
    heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
    it fuel and drill heads: it takes any head, like the tunnel bore, and wears
-   them out hit by hit, five times faster than a tunnel bore does. The
-   shaft to floor 1 is 20 hits deep (10 wooden heads), each hit bringing up
+   them out hit by hit, 20 times as fast as a Mk1 tunnel bore does. The
+   shaft to floor 1 is 100 hits deep (10 wooden heads), with hits bringing up
    sand and clay; a panel beside its window shows the shaft's depth.
 2. When the shaft breaks through, a pit is left behind with stairs going down
    along its north and south rims, and the drill moves down onto a small
@@ -27,9 +27,10 @@ and drill heads.
    stairs and one row beyond them: reach each side by its own stairs, and
    dig out the rest. Walking past the middle of a stairway takes you to the
    middle of the same stairs on the other floor. Floor 1 reveals
-   the tunnel bore Mk1 (2x2, wood, clay bricks and glass), clay drill heads
-   (shape clay, then fire it in a furnace), glass (smelted from sand) and
-   bricks (fired from clay). The bore can be placed anywhere on open
+   the tunnel bore Mk1 (2x2, wood, clay bricks and glass), glass (smelted
+   from sand) and bricks (fired from clay). Crafting the first bore unlocks
+   clay drill heads (shape clay, then fire it in a furnace), so don't spend
+   the first shaft's clay on anything else. The bore can be placed anywhere on open
    ground, facing the rock it will dig into.
 4. Open the bore. It works like a burner furnace: no recipe to choose, just
    put in any drill head you have unlocked and it digs with it, the way a
@@ -41,16 +42,18 @@ and drill heads.
    yields about 12 clay and a lot of loose stone, plus a little coal and
    sand: getting rid of the rock is part of the job. Iron is on floor 2,
    which is four times harder.
-5. The tunnel bore Mk2 (unlocked by finding iron) also lays two belts per
-   tile behind itself, once it has belts: the left lane carries
-   supplies (fuel, heads, belts) in and the right lane carries drops out.
-   Hidden loaders follow its rear to connect them. Belts that arrive on the
-   supply lane go into the bore's belt stock (up to 10), so run belts on one
-   lane of the supply belt and heads and fuel on the other.
+5. A bore doesn't move itself: once nothing is left in front of it, it waits.
+   A burner pusher (one push per 5 s) placed behind it pushes it and itself a
+   tile forward; an electric pusher does so every second. Mobile floor makes
+   whole platforms: a pusher standing on it moves all connected tiles with
+   everything on them, or nothing at all if anything is in the way. Builder
+   inserters build what they pick up in front of them, so a platform can lay
+   its own belts, pipes and poles behind it. The Mk2 adds loaders at the bore's
+   rear.
 6. The rock hides veins, shown by ore on the exposed rock face: twenty
    times harder to dig, but they yield their resource in bulk (on floor 1
    stone, an obstacle to dig around, and softer clay).
-7. If anything stands in the tiles ahead, the bore pauses without consuming
+7. If anything stands in the way of a push, the pusher waits without consuming
    anything and shows "Tunnel ahead is blocked".
 8. Underground belts and pipes-to-ground really go underground: each comes
    as a down end and an up end, and its other end opens directly below on
