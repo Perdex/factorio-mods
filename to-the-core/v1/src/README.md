@@ -9,12 +9,14 @@ Copy the `to-the-core` directory into Factorio's `mods` directory as
 a core drill and a starter supply of iron plates, stone, wood, gears, belts
 and drill heads.
 
-1. The starting surface has no ore. Salvage the core drill and five wooden
-   drill heads from the crashed ship and 2 coal from the wreckage, and gather
-   wood and stone. Wooden drill
+1. The starting surface has no ore. Salvage the core drill, five wooden
+   drill heads and a resource radar from the crashed ship and 2 coal from the
+   wreckage, and gather wood and stone. Used on a floor, the radar shows the
+   nearest vein no tunnel has found yet (not stone) and says which way it is;
+   more can be made once advanced circuits are. Wooden drill
    heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
    it fuel and drill heads: it takes any head, like the tunnel bore, and wears
-   them out hit by hit, 20 times as fast as a Mk1 tunnel bore does. The
+   them out hit by hit, 20 times as fast as a burner tunnel bore does. The
    shaft to floor 1 is 100 hits deep (10 wooden heads), with hits bringing up
    sand and clay; a panel beside its window shows the shaft's depth.
 2. When the shaft breaks through, a pit is left behind with stairs going down
@@ -27,7 +29,7 @@ and drill heads.
    stairs and one row beyond them: reach each side by its own stairs, and
    dig out the rest. Walking past the middle of a stairway takes you to the
    middle of the same stairs on the other floor. Floor 1 reveals
-   the tunnel bore Mk1 (2x2, wood, clay bricks and glass), glass (smelted
+   the burner tunnel bore (2x2, wood, clay bricks and glass), glass (smelted
    from sand) and bricks (fired from clay). Crafting the first bore unlocks
    clay drill heads (shape clay, then fire it in a furnace), so don't spend
    the first shaft's clay on anything else. The bore can be placed anywhere on open
@@ -37,9 +39,9 @@ and drill heads.
    turret takes any ammo. It has a fuel slot with its own burn bar and a
    progress bar that shows the current head wearing down (heads wear out like
    repair packs). The floor decides how hard the rock is and what comes out:
-   floor 1 is clay, 20 hits per tile, whatever the bore: a 2-wide step takes 1.6
-   clay heads and 40 s in a Mk1. Each step
-   yields about 12 clay and a lot of loose stone, plus a little coal and
+   floor 1 is clay, 10 hits per tile, whatever the bore: a 2-wide step takes 0.8
+   clay heads and 20 s in a burner bore. Each step
+   yields about 6 clay and a lot of loose stone, plus a little coal and
    sand: getting rid of the rock is part of the job. Iron is on floor 2,
    which is four times harder.
 5. A bore doesn't move itself: once nothing is left in front of it, it waits.
@@ -48,9 +50,9 @@ and drill heads.
    whole platforms: a pusher standing on it moves all connected tiles with
    everything on them, or nothing at all if anything is in the way. Builder
    inserters build what they pick up in front of them, so a platform can lay
-   its own belts, pipes and poles behind it. The Mk2 adds loaders at the bore's
-   rear.
-6. The rock hides veins, shown by ore on the exposed rock face: twenty
+   its own belts, pipes and poles behind it. The electric tunnel bore (floor 3, with
+   steam power) runs on electricity and adds loaders at the bore's rear.
+6. The rock hides veins, shown by ore on the exposed rock face: forty
    times harder to dig, but they yield their resource in bulk (on floor 1
    stone, an obstacle to dig around, and softer clay).
 7. If anything stands in the way of a push, the pusher waits without consuming
@@ -58,22 +60,25 @@ and drill heads.
 8. Underground belts and pipes-to-ground really go underground: each comes
    as a down end and an up end, and its other end opens directly below on
    the next floor, which must already be dug out. To cross something, route
-   the belt through the floor below and bring it back up. Up ends unlock on
-   floor 3, so until then things only go down. Halfway down the shaft to
+   the belt through the floor below and bring it back up. Belt up ends come
+   with the down ends; the pipe up only on floor 3, so until then fluids
+   only go down. Halfway down the shaft to
    floor 4 comes the manhole, a hole to jump into that lands you on the
-   floor below. From floor 4, power connectors carry electricity down. Water comes down from the
+   floor below. Once steel is made (floor 3), power connectors carry electricity down. Water comes down from the
    surface's lakes; pipes need glass.
    See `FLOORS.md` for the plan of floors 1-5.
 
 Digging leaves far more stone than anything needs. From floor 2, grinders
-crush it to gravel, sand and dust, and winnowers on the surface let the wind
-carry the dust away; until then it has to be stored. Tunnels are edged with cliff faces. Run `../deploy_local.sh` to link the mod
+crush it to gravel, sand and dust (electric ones, twice as fast, once there
+is steam power), and winnowers on the surface let the wind
+carry the dust away; until then it has to be stored. Tunnels are edged with rock walls of their own tileset. Run `../deploy_local.sh` to link the mod
 into `~/.factorio/mods`, and `../tests/run.sh` for the headless engine test.
 
 ## Current scope
 
 Five floors: clay; stone with iron; copper and coal; sulfur and oil; and hot
-rock that only the coolant-cooled Mk3 bore can dig. Three bore tiers and six
+rock that only the coolant-cooled large tunnel bore can dig. Three bores (burner,
+electric and large) and six
 kinds of drill head. Red, green, military and blue technologies unlock by
 reaching floors and by crafting milestones; there is no science and no lab.
 Underground belts and pipes go through the floor below. A game

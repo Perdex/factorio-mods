@@ -14,12 +14,12 @@ output arrows away. Drawn in screen space, so the box's front face is always
 at its bottom edge.
 
 Usage: python3 loader_gfx.py <output-dir>
+(bore_gfx.py also imports frame() for the bores' icons.)
 """
 import sys
 
 from PIL import Image, ImageDraw
 
-out = sys.argv[1]
 SS = 4
 T = 64 * SS          # one tile
 F = 2 * T            # a frame: the tile in the middle of a 2x2-tile canvas
@@ -82,8 +82,14 @@ def frame(direction, toward_machine):
     return img
 
 
-sheet = Image.new("RGBA", (4 * F, 2 * F), (0, 0, 0, 0))
-for row, toward_machine in enumerate((True, False)):
-    for direction in range(4):
-        sheet.paste(frame(direction, toward_machine), (direction * F, row * F))
-sheet.resize((4 * 128, 2 * 128), Image.LANCZOS).save(f"{out}/loader-structure.png", optimize=True)
+def main():
+    out = sys.argv[1]
+    sheet = Image.new("RGBA", (4 * F, 2 * F), (0, 0, 0, 0))
+    for row, toward_machine in enumerate((True, False)):
+        for direction in range(4):
+            sheet.paste(frame(direction, toward_machine), (direction * F, row * F))
+    sheet.resize((4 * 128, 2 * 128), Image.LANCZOS).save(f"{out}/loader-structure.png", optimize=True)
+
+
+if __name__ == "__main__":
+    main()

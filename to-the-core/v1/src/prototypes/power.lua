@@ -1,8 +1,8 @@
 -- Floor 2 has iron but no copper, so it runs without electricity: the first
 -- assembling machine burns fuel, and steam power waits for copper
--- (shared/progression.lua). Its pipes and offshore pump don't need power, so
--- they come with floor 2 instead. Runs after prototypes/undergrounds.lua,
--- which turns the pipe-to-ground unlock into the pipe down's.
+-- (shared/progression.lua), along with pipes, the pipe down and the offshore
+-- pump. Runs after prototypes/undergrounds.lua, which turns the
+-- pipe-to-ground unlock into the pipe down's.
 
 local assembler = data.raw["assembling-machine"]["assembling-machine-1"]
 assembler.energy_source = {
@@ -36,7 +36,6 @@ local function move_unlocks(from, to, recipes)
   data.raw.technology[from].effects = kept
 end
 
-move_unlocks("steam-power", "ttc-reach-floor-2", {"pipe", "ttc-pipe-down", "offshore-pump"})
 -- The long-handed inserter (made from an inserter) and the splitter take
 -- circuits: they come with them, not with floor 2's automation and belts.
 move_unlocks("automation", "electronics", {"long-handed-inserter"})

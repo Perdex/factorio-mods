@@ -4,6 +4,9 @@
 -- tile in front, and the script builds from that. Settings: the rotation to
 -- build at, and which side a wide building reaches to. A pole it builds carries
 -- on the red and green wires of the poles it connects to.
+-- The settings also live on its ghosts and in blueprints
+-- (runtime/entity_settings.lua).
+local entity_settings = require("runtime.entity_settings")
 local pusher_config = require("shared.pusher")
 
 local builder = {}
@@ -31,6 +34,29 @@ function builder.register(entity)
   entity.disabled_by_script = true
   builders()[entity.unit_number] = {entity = entity, rotation = 1, side = "left"}
 end
+
+local tag_key = "ttc_builder"
+
+entity_settings.register(tag_key, {
+  names = {pusher_config.builder},
+  keys = {
+    rotation = function(value)
+      return rotations[value] ~= nil
+    end,
+    side = entity_settings.one_of("left", "right")
+  },
+  get = function(entity)
+    local state = builders()[entity.unit_number]
+    return state and {rotation = state.rotation, side = state.side}
+  end,
+  set = function(entity, settings)
+    local state = builders()[entity.unit_number]
+    if state then
+      state.rotation = settings.rotation or state.rotation
+      state.side = settings.side or state.side
+    end
+  end
+})
 
 local function remove_chest(state)
   if state.chest and state.chest.valid then
@@ -212,19 +238,25 @@ end
 -- The settings, in a panel beside the inserter's window.
 local panel_name = "ttc-builder-panel"
 
+local anchor = {
+  gui = defines.relative_gui_type.inserter_gui,
+  position = defines.relative_gui_position.right,
+  name = pusher_config.builder,
+  ghost_mode = "both"
+}
+
 local function show_panel(player, entity)
   local frame = player.gui.relative[panel_name]
-  if not frame then
+  if frame then
+    -- Panels from before ghosts had settings.
+    frame.anchor = anchor
+  else
     frame = player.gui.relative.add({
       type = "frame",
       name = panel_name,
       caption = {"ttc.builder-title"},
       direction = "vertical",
-      anchor = {
-        gui = defines.relative_gui_type.inserter_gui,
-        position = defines.relative_gui_position.right,
-        name = pusher_config.builder
-      }
+      anchor = anchor
     })
     frame.add({type = "label", caption = {"ttc.builder-rotation"}})
     frame.add({type = "drop-down", name = "ttc-builder-rotation", items = {
@@ -234,16 +266,16 @@ local function show_panel(player, entity)
     frame.add({type = "drop-down", name = "ttc-builder-side", items = {{"ttc.builder-left"}, {"ttc.builder-right"}},
       selected_index = 1})
   end
-  local state = builders()[entity.unit_number]
-  if state then
-    frame["ttc-builder-rotation"].selected_index = state.rotation
-    frame["ttc-builder-side"].selected_index = state.side == "left" and 1 or 2
+  local settings = entity_settings.get(entity)
+  if settings then
+    frame["ttc-builder-rotation"].selected_index = settings.rotation or 1
+    frame["ttc-builder-side"].selected_index = settings.side == "right" and 2 or 1
   end
 end
 
 function builder.on_gui_opened(event)
   local entity = event.entity
-  if entity and entity.valid and builder.handles(entity) then
+  if entity_settings.is(entity, tag_key) then
     show_panel(game.get_player(event.player_index), entity)
   end
 end
@@ -253,17 +285,14 @@ function builder.on_selection_changed(event)
   if not (element.valid and element.name:find("^ttc%-builder%-")) then
     return
   end
-  local player = game.get_player(event.player_index)
-  local opened = player.opened
-  local state = player.opened_gui_type == defines.gui_type.entity and opened and opened.valid
-    and builders()[opened.unit_number]
-  if not state then
+  local opened = entity_settings.opened(game.get_player(event.player_index), tag_key)
+  if not opened then
     return
   end
   if element.name == "ttc-builder-rotation" then
-    state.rotation = element.selected_index
+    entity_settings.set(opened, {rotation = element.selected_index})
   else
-    state.side = element.selected_index == 1 and "left" or "right"
+    entity_settings.set(opened, {side = element.selected_index == 1 and "left" or "right"})
   end
 end
 

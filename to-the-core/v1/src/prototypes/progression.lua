@@ -38,7 +38,9 @@ end
 -- Adds a technology's prerequisites to `kept`, a removed one's own in its place.
 local function keep_prerequisites(name, kept)
   for _, prerequisite in ipairs(base_prerequisites[name]) do
-    if not removed[prerequisite] then
+    if progression.replaced_by[prerequisite] then
+      kept[progression.replaced_by[prerequisite]] = true
+    elseif not removed[prerequisite] then
       kept[prerequisite] = true
     elseif not first_packs[prerequisite] then
       keep_prerequisites(prerequisite, kept)

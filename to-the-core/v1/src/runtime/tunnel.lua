@@ -1,6 +1,6 @@
 -- Underground terrain: everything is void except opened tiles, and the void
--- bordering open ground gets cliff faces (cut from the base cliff textures) so
--- the open area reads as a tunnel cut into rock.
+-- bordering open ground gets a rock wall (shared/tunnel.lua) so the open area
+-- reads as a tunnel cut into rock.
 local wall_config = require("shared.tunnel")
 local veins = require("runtime.veins")
 
@@ -38,23 +38,8 @@ function tunnel.is_open(surface, position)
   return surface.is_chunk_generated(chunk) and not tunnel.is_void(surface, position)
 end
 
-local sides = {
-  n = {x = 0, y = -1},
-  e = {x = 1, y = 0},
-  s = {x = 0, y = 1},
-  w = {x = -1, y = 0}
-}
-
-local wall_names = {}
-for _, piece in ipairs(wall_config.wall_pieces) do
-  wall_names[#wall_names + 1] = wall_config.wall_name(piece)
-end
-
--- Cliff pieces and vein ore: everything a rock tile shows.
-local rock_names = {}
-for _, name in ipairs(wall_names) do
-  rock_names[#rock_names + 1] = name
-end
+-- The rock wall and vein ore: everything a rock tile shows.
+local rock_names = {wall_config.wall_name}
 for _, vein_name in ipairs(wall_config.vein_names) do
   rock_names[#rock_names + 1] = wall_config.vein_name(vein_name)
 end
@@ -65,20 +50,37 @@ local function is_open(surface, center, offset)
   return not tunnel.is_void(surface, position)
 end
 
--- Which 1-tile slice of which cliff run a piece shows: runs are 4 tiles long
--- along the face, so neighbouring tiles continue the same run, and each run
--- of 4 picks one of the cliff variations.
-local function cliff_variation(center, along_x)
-  local x, y = math.floor(center.x), math.floor(center.y)
-  local along = along_x and x or y
-  local run = math.floor(along / wall_config.cliff_slices)
-  local across = along_x and y or x
-  local frame = (run * 7 + across * 3) % wall_config.cliff_frames
-  return frame * wall_config.cliff_slices + along % wall_config.cliff_slices + 1
+-- Which of a rock tile's 8 neighbours are open, as a mask (shared/tunnel.lua).
+local function open_mask(surface, center)
+  local mask = 0
+  for bit, offset in ipairs(wall_config.neighbours) do
+    if is_open(surface, center, offset) then
+      mask = mask + 2 ^ (bit - 1)
+    end
+  end
+  return mask
 end
 
--- Replaces the cliff pieces on one tile to match its open neighbours, with
--- ore showing in front of them if the rock belongs to a vein.
+-- Rock tiles a resource radar has shown (runtime/radar.lua), by surface
+-- index and tile: their ore shows though no tunnel reaches them yet.
+local function revealed_tiles(surface)
+  storage.ttc.revealed_tiles = storage.ttc.revealed_tiles or {}
+  storage.ttc.revealed_tiles[surface.index] = storage.ttc.revealed_tiles[surface.index] or {}
+  return storage.ttc.revealed_tiles[surface.index]
+end
+
+local function tile_key(center)
+  return math.floor(center.x) .. ":" .. math.floor(center.y)
+end
+
+function tunnel.is_revealed(surface, center)
+  local tiles = storage.ttc and storage.ttc.revealed_tiles
+  return tiles ~= nil and tiles[surface.index] ~= nil and tiles[surface.index][tile_key(center)] == true
+end
+
+-- Replaces the rock wall on one tile to match its open neighbours, with ore
+-- showing on it if a side is open and the rock belongs to a vein. A tile a
+-- radar revealed shows its ore and icon even if nothing around it is open.
 local function rebuild_walls(surface, center)
   for _, wall in pairs(surface.find_entities_filtered({
     name = rock_names,
@@ -90,29 +92,28 @@ local function rebuild_walls(surface, center)
     return
   end
 
+  local mask = open_mask(surface, center)
   local exposed = false
-  for side, offset in pairs(sides) do
-    if is_open(surface, center, offset) then
-      exposed = true
-      local piece = side
-      -- A face on rock only one tile thin would spill over the open ground
-      -- behind it.
-      if side == "s" and is_open(surface, center, sides.n) then
-        piece = "s_short"
-      end
-      local wall = surface.create_entity({name = wall_config.wall_name(piece), position = center})
-      wall.graphics_variation = cliff_variation(center, side == "n" or side == "s")
+  if mask > 0 then
+    local x, y = math.floor(center.x), math.floor(center.y)
+    local variants = wall_config.rock_wall.variants
+    local shape = wall_config.shape_index[wall_config.normalise(mask)]
+    local wall = surface.create_entity({name = wall_config.wall_name, position = center})
+    wall.graphics_variation = (shape - 1) * variants + math.floor(veins.hash(x, y, 23) * variants) + 1
+    for bit = 0, 6, 2 do
+      exposed = exposed or math.floor(mask / 2 ^ bit) % 2 == 1
     end
   end
 
-  local vein = exposed and veins.at(surface, center)
+  local revealed = tunnel.is_revealed(surface, center)
+  local vein = (exposed or revealed) and veins.at(surface, center)
   if vein then
     local ore = surface.create_entity({name = wall_config.vein_name(vein.name), position = center})
     local x, y = math.floor(center.x), math.floor(center.y)
     ore.graphics_variation = math.floor(veins.hash(x, y, 17) * wall_config.vein_variations) + 1
-    -- The ore sits behind the cliff faces, so every third tile along a face
-    -- also carries the vein's icon; it goes when the ore does.
-    if (x + y) % 3 == 0 then
+    -- Every third tile along a face also carries the vein's icon; it goes
+    -- when the ore does.
+    if (x + y) % 3 == 0 or revealed then
       rendering.draw_sprite({
         sprite = veins.sprite(vein),
         target = ore,
@@ -125,7 +126,7 @@ local function rebuild_walls(surface, center)
   end
 end
 
--- Turns the void tiles among positions into tile_name and rebuilds the cliff
+-- Turns the void tiles among positions into tile_name and rebuilds the rock
 -- walls around them. Already open tiles are left as they are.
 function tunnel.open(surface, positions, tile_name)
   local opened = {}
@@ -154,6 +155,14 @@ function tunnel.open(surface, positions, tile_name)
   end
 end
 
+-- Shows the ore of the vein the rock tile at position belongs to.
+function tunnel.reveal(surface, position)
+  local center = tile_center(position)
+  tunnel.ensure_generated(surface, center)
+  revealed_tiles(surface)[tile_key(center)] = true
+  rebuild_walls(surface, center)
+end
+
 function tunnel.open_area(surface, left_top, right_bottom, tile_name)
   local positions = {}
   for x = left_top.x, right_bottom.x do
@@ -164,14 +173,32 @@ function tunnel.open_area(surface, left_top, right_bottom, tile_name)
   tunnel.open(surface, positions, tile_name)
 end
 
-tunnel.wall_names = wall_names
+-- Rebuilds every rock wall on a surface, e.g. after the walls' prototypes
+-- changed: around every open tile.
+function tunnel.rebuild_all(surface)
+  local rebuilt = {}
+  for _, tile in pairs(surface.find_tiles_filtered({name = tunnel.void_tile, invert = true})) do
+    for dx = -1, 1 do
+      for dy = -1, 1 do
+        local center = {x = tile.position.x + dx + 0.5, y = tile.position.y + dy + 0.5}
+        local key = center.x .. ":" .. center.y
+        if not rebuilt[key] then
+          rebuilt[key] = true
+          rebuild_walls(surface, center)
+        end
+      end
+    end
+  end
+end
+
+tunnel.wall_names = {wall_config.wall_name}
 
 local is_rock_name = {}
 for _, name in ipairs(rock_names) do
   is_rock_name[name] = true
 end
 
--- Whether an entity is part of the rock's look (a cliff piece or vein ore).
+-- Whether an entity is part of the rock's look (a rock wall or vein ore).
 function tunnel.is_wall(entity)
   return is_rock_name[entity.name] == true
 end

@@ -15,7 +15,9 @@
 -- removed: technologies taken out of the tree (science packs, research speed).
 -- first_packs: the removed packs that stand for nothing: their technologies
 --   come from the floors instead. What needed any other removed technology
---   needs what that one needed.
+--   needs what that one needed, or its replacement in `replaced_by`.
+-- replaced_by: removed technology -> the mod's technology that took over its
+--   unlocks.
 --
 -- Red, green, military and chemical (blue) science technologies are mapped;
 -- production, utility and space science ones keep their costs and stay out
@@ -38,7 +40,13 @@ return {
     -- Uranium comes from digging, not from mining with fluid.
     "uranium-mining",
     -- Ore comes from digging, not mining drills.
-    "electric-mining-drill"
+    "electric-mining-drill",
+    -- Its assembling machine 2 comes with electric machinery.
+    "automation-2"
+  },
+
+  replaced_by = {
+    ["automation-2"] = "ttc-electric-machinery"
   },
 
   first_packs = {
@@ -61,12 +69,13 @@ return {
 
   triggers = {
     -- Floor 2: iron, but no copper.
-    ["automation"] = {craft = "iron-plate", count = 30, after = {"ttc-reach-floor-2"}},
+    -- The first grinder: rock to deal with is what automation is for.
+    ["automation"] = {craft = "ttc-grinder", count = 1, after = {"ttc-reach-floor-2"}},
     -- Power is no use without copper for the poles: it comes with the first
     -- copper-rich rock (floor 3). Its pipes and offshore pump come with
     -- floor 2 instead (prototypes/power.lua).
     ["steam-power"] = {discover = "ttc-copper-rich-rock"},
-    ["logistics"] = {craft = "transport-belt", count = 10, after = {"ttc-reach-floor-2"}},
+    ["logistics"] = {craft = "transport-belt", count = 10, after = {"ttc-first-iron"}},
     ["stone-wall"] = {craft = "stone-brick", count = 100, after = {"ttc-reach-floor-1"}},
     ["gate"] = {craft = "stone-wall", count = 100},
 
@@ -83,9 +92,11 @@ return {
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
     ["fast-inserter"] = {craft = "electronic-circuit", count = 100, after = {"electronics"}},
     ["circuit-network"] = {craft = "electronic-circuit", count = 200, after = {"electronics"}},
+    ["steel-processing"] = {floor = 3},
+    -- With the power connector (prototypes/technologies.lua).
+    ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10},
 
-    -- Floor 4: steel, sulfur and oil; the green tier completes.
-    ["steel-processing"] = {floor = 4},
+    -- Floor 4: sulfur and oil; the green tier completes.
     -- The first military technologies: enemies are to come from floor 4.
     ["military"] = {floor = 4},
     ["gun-turret"] = {floor = 4},
@@ -94,14 +105,14 @@ return {
     ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 200},
     ["weapon-shooting-speed-2"] = {craft = "firearm-magazine", count = 200},
     ["heavy-armor"] = {craft = "steel-plate", count = 20},
-    ["automation-2"] = {craft = "steel-plate", count = 50},
-    ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 50},
     ["military-2"] = {craft = "steel-plate", count = 50},
     ["engine"] = {craft = "steel-plate", count = 100},
     ["solar-energy"] = {craft = "steel-plate", count = 100},
     ["advanced-material-processing"] = {craft = "steel-plate", count = 200},
     ["concrete"] = {craft = "stone-brick", count = 1000},
-    ["fluid-handling"] = {craft = "engine-unit", count = 10},
+    -- Its barrels are for floor 4's oil, though engines come with floor 3's
+    -- steel.
+    ["fluid-handling"] = {craft = "engine-unit", count = 10, after = {"ttc-reach-floor-4"}},
     ["automobilism"] = {craft = "engine-unit", count = 20},
     ["railway"] = {craft = "engine-unit", count = 50},
     ["automated-rail-transportation"] = {build = "locomotive"},

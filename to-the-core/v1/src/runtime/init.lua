@@ -1,22 +1,28 @@
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
 local builder = require("runtime.builder")
+local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local pusher = require("runtime.pusher")
+local radar = require("runtime.radar")
+local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
 local transfer = require("runtime.transfer")
+local tunnel = require("runtime.tunnel")
+local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
 
--- A normal start has nothing but what survived the crash: the core drill and
--- a few wooden drill heads in the ship, and in the wreckage a little coal to
+-- A normal start has nothing but what survived the crash: the core drill, a
+-- few wooden drill heads and a resource radar in the ship, and in the
+-- wreckage a little coal to
 -- start the drill with (freeplay's default would be iron). Wood and stone
 -- come from trees and rocks.
 local starter = {
   player = {},
-  ship = {["ttc-core-drill"] = 1, ["ttc-wooden-drill-head"] = 5},
+  ship = {["ttc-core-drill"] = 1, ["ttc-wooden-drill-head"] = 5, [radar_config.item] = 1},
   debris = {coal = 2}
 }
 
@@ -113,6 +119,10 @@ local function on_built(event)
   elseif entity.name == "ttc-winnower" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
+  -- Built from a ghost or blueprint: its settings come with it.
+  if entity.valid then
+    entity_settings.on_built(entity, event.tags)
+  end
 end
 
 local function on_removed(event)
@@ -143,11 +153,27 @@ local function on_rotated(event)
   end
 end
 
+-- Bumped when the walls' look changes: saves from before get theirs rebuilt
+-- (the old pieces are gone with their prototypes).
+local wall_style = 2
+
 local function initialize()
   state()
   bore.rescan()
   shaft.rescan()
+  if storage.ttc.wall_style ~= wall_style then
+    for _, layer in ipairs(layer_configs) do
+      local surface = game.surfaces[layer.surface_name]
+      if surface then
+        tunnel.rebuild_all(surface)
+      end
+    end
+    storage.ttc.wall_style = wall_style
+  end
   for _, force in pairs(game.forces) do
+    -- Recipes match the researched technologies again, should an update
+    -- have moved an unlock.
+    force.reset_technology_effects()
     enable_starter_recipes(force)
   end
 end
@@ -162,6 +188,11 @@ remote.add_interface("to-the-core", {
     local vein = veins.at(game.surfaces[surface_index], position)
     return vein and vein.name
   end,
+  -- Which single vein the rock at position belongs to.
+  vein_key_at = function(surface_index, position)
+    local _, key = veins.at(game.surfaces[surface_index], position)
+    return key
+  end,
   -- What a bore's wall panel sets: options = {read_hits, read_blocked,
   -- mine_walls, mine_veins, use_loaders}.
   set_bore_options = function(unit_number, options)
@@ -172,6 +203,27 @@ remote.add_interface("to-the-core", {
   end,
   set_builder_options = function(unit_number, options)
     builder.set_options(unit_number, options)
+  end,
+  -- The panel settings of a builder, pusher or bore, or of its ghost.
+  get_settings = function(entity)
+    return entity_settings.get(entity)
+  end,
+  -- What copy-paste does between two of them.
+  paste_settings = function(source, destination)
+    entity_settings.on_settings_pasted({source = source, destination = destination})
+  end,
+  -- What setting up a blueprint does: puts their settings in it.
+  tag_blueprint = function(blueprint, mapping)
+    entity_settings.tag_blueprint(blueprint, mapping)
+  end,
+  -- Uses a resource radar at position: the revealed tile, the vein's name
+  -- and the direction, or why it found nothing.
+  locate_vein = function(surface_index, position)
+    local tile, vein, direction = radar.locate(game.surfaces[surface_index], position)
+    if not tile then
+      return {reason = vein}
+    end
+    return {position = tile, vein = vein.name, direction = direction}
   end,
   travel_target = function(surface_index, position, direction)
     local surface, target = shaft.travel_target(game.surfaces[surface_index], position, direction)
@@ -206,6 +258,7 @@ script.on_event(defines.events.on_gui_opened, function(event)
   pusher.on_gui_opened(event)
   builder.on_gui_opened(event)
 end)
+script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
@@ -215,6 +268,8 @@ script.on_event({
   pusher.on_gui_changed(event)
 end)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
+script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
+script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
 script.on_event(defines.events.on_tick, signals.end_pulses)
 script.on_nth_tick(10, function()
   bore.tick()

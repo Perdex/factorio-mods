@@ -7,9 +7,8 @@
 -- Runs in data-final-fixes so every recipe and technology is known.
 local transfer = require("shared.transfer")
 
--- The first tiers' up ends wait for floor 3; faster tiers' come with their
--- down ends, which unlock later anyway.
-local up_unlock = {["underground-belt"] = "ttc-reach-floor-3", ["pipe-to-ground"] = "ttc-reach-floor-3"}
+-- The pipe up waits for floor 3; belts' up ends come with their down ends.
+local up_unlock = {["pipe-to-ground"] = "ttc-reach-floor-3"}
 
 local function half(amount)
   return math.max(1, math.ceil(amount / 2))

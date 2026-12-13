@@ -1,12 +1,13 @@
--- Tunnel bore: a burner furnace whose dig recipe wears out drill heads while
--- burning fuel; the inserted head picks the recipe (runtime/wear.lua). Each
--- hit brings out some of the rock it lands on. One craft is one head's whole
+-- Tunnel bore: a furnace (burning fuel, or electric for the electric and
+-- large bores) whose dig recipe wears out drill heads; the inserted head
+-- picks the recipe (runtime/wear.lua). Each hit brings out some of the rock it lands on. One craft is one head's whole
 -- life: its hits land on the wall ahead as the craft progresses, one tile at
 -- a time in turn (see face()). A bore doesn't move itself: once nothing is left
 -- standing in front it waits for a pusher (runtime/pusher.lua). Only the hidden
 -- lane bore moves on by itself, laying its own belt lanes (see step()).
 local layers = require("shared.layers")
 local bore_config = require("shared.bore")
+local entity_settings = require("runtime.entity_settings")
 local progression_config = require("shared.progression")
 local research = require("runtime.research")
 local signals = require("runtime.signals")
@@ -20,8 +21,10 @@ local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_
 local update_ticks = 10
 
 local layers_by_surface = {}
-for _, layer in ipairs(layers) do
+local floor_of = {}
+for index, layer in ipairs(layers) do
   layers_by_surface[layer.surface_name] = layer
+  floor_of[layer.surface_name] = index
 end
 
 local forward_vectors = {
@@ -98,10 +101,13 @@ local function uses_loaders(state)
   return state.has_loaders and state.use_loaders ~= false
 end
 
+-- Remembers which way each loader was turned (a player may flip them), so
+-- they come back the same.
 local function destroy_loaders(state)
   for _, key in ipairs({"input_loader", "output_loader"}) do
     local loader = state[key]
     if loader and loader.valid then
+      state[key .. "_type"] = loader.loader_type
       loader.destroy()
     end
     state[key] = nil
@@ -149,10 +155,10 @@ local function attach_loaders(state)
     end
   end
   if not (state.input_loader and state.input_loader.valid) then
-    state.input_loader = create_loader(entity, input_position, "input")
+    state.input_loader = create_loader(entity, input_position, state.input_loader_type or "input")
   end
   if not (state.output_loader and state.output_loader.valid) then
-    state.output_loader = create_loader(entity, output_position, "output")
+    state.output_loader = create_loader(entity, output_position, state.output_loader_type or "output")
   end
 end
 
@@ -210,12 +216,41 @@ local function face(entity, layer)
   return rock, remaining, hardest
 end
 
--- The face's progress as hits dealt and hits needed since the bore last
--- moved; the two are equal once the face is gone. A lane bore still has its
--- step to make, which one hit is enough for.
+-- Hits that went into tiles already broken out of a bore's face. They are
+-- kept by the spot the bore stands on and the way it faces, not by the bore,
+-- so a bore taken away and put back still counts the face's whole wall. A
+-- bore forgets the record of a spot it moves or turns away from.
+local function broken_hits(state)
+  local entity = state.entity
+  local position = entity.position
+  local key = entity.surface.index .. ":" .. entity.name .. ":" .. position.x .. "," .. position.y .. ":"
+    .. entity.direction
+  storage.ttc.face_broken = storage.ttc.face_broken or {}
+  local records = storage.ttc.face_broken
+  if state.face_key ~= key then
+    if state.face_key then
+      records[state.face_key] = nil
+    end
+    state.face_key = key
+  end
+  return records, key
+end
+
+-- The hits a tile takes in all, as whole hits.
+local function whole_hits(tile)
+  return math.ceil(tile.needed - 0.001)
+end
+
+-- The face's progress as hits dealt and hits needed, counting the tiles
+-- already broken out of it; the two are equal once the face is gone. A lane
+-- bore still has its step to make, which one hit is enough for.
 local function face_progress(state, layer)
-  local _, remaining, hardest = face(state.entity, layer)
-  local hits = state.hits
+  local rock, remaining, hardest = face(state.entity, layer)
+  local records, key = broken_hits(state)
+  local hits = records[key] or 0
+  for _, tile in ipairs(rock) do
+    hits = hits + whole_hits(tile) - tile.left
+  end
   return hits, hits + math.max(remaining, state.lays_belts and 1 or 0), hardest
 end
 
@@ -292,7 +327,6 @@ end
 function bore.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
-  state.hits = 0
   state.has_loaders = bore_config.tiers[entity.name].has_loaders
   state.coolant = bore_config.tiers[entity.name].coolant
   state.hits_signal = bore_config.hits_signal
@@ -317,6 +351,19 @@ function bore.unregister(entity, buffer)
   end
 end
 
+-- A bore's loaders that are there.
+function bore.loaders(entity)
+  local state = bores()[entity.unit_number]
+  local loaders = {}
+  for _, key in ipairs({"input_loader", "output_loader"}) do
+    local loader = state and state[key]
+    if loader and loader.valid then
+      loaders[#loaders + 1] = loader
+    end
+  end
+  return loaders
+end
+
 -- Pushing: the loaders can't be moved, so they come off before and go back
 -- on after, and the new wall ahead starts from scratch.
 function bore.before_move(entity)
@@ -329,7 +376,6 @@ end
 function bore.after_move(entity)
   local state = bores()[entity.unit_number]
   if state then
-    state.hits = 0
     state.next_tile = 0
     signals.follow(state)
     attach_loaders(state)
@@ -340,7 +386,6 @@ end
 function bore.on_rotated(entity)
   local state = bores()[entity.unit_number]
   if state then
-    state.hits = 0
     state.next_tile = 0
     destroy_loaders(state)
     attach_loaders(state)
@@ -370,12 +415,92 @@ local function show_progress(state, layer)
   end
 end
 
+-- Settings ---------------------------------------------------------------------
+
+-- The wall panel's settings, and which way the loaders are turned; also on
+-- ghosts and in blueprints (runtime/entity_settings.lua).
+local tag_key = "ttc_bore"
+local loader_type = entity_settings.one_of("input", "output")
+local setting_keys = {
+  read_hits = entity_settings.boolean,
+  read_blocked = entity_settings.boolean,
+  hits_signal = entity_settings.signal,
+  blocked_signal = entity_settings.signal,
+  mine_walls = entity_settings.boolean,
+  mine_veins = entity_settings.boolean,
+  use_loaders = entity_settings.boolean,
+  read_moved = entity_settings.boolean,
+  stop_without_stock = entity_settings.boolean,
+  input_loader_type = loader_type,
+  output_loader_type = loader_type
+}
+
+local function current_loader_type(state, key)
+  local loader = state[key]
+  if loader and loader.valid then
+    return loader.loader_type
+  end
+  return state[key .. "_type"]
+end
+
+-- Sets the bore's circuit outputs again from its settings.
+local function refresh_signals(state)
+  local layer = layers_by_surface[state.entity.surface.name]
+  if layer then
+    local hits, needed = face_progress(state, layer)
+    output_signals(state, needed - hits, #face(state.entity, layer) > 0)
+  end
+end
+
+entity_settings.register(tag_key, {
+  names = bore_names,
+  keys = setting_keys,
+  get = function(entity)
+    local state = bores()[entity.unit_number]
+    if not state then
+      return nil
+    end
+    local settings = {}
+    for key in pairs(setting_keys) do
+      settings[key] = state[key]
+    end
+    settings.input_loader_type = current_loader_type(state, "input_loader")
+    settings.output_loader_type = current_loader_type(state, "output_loader")
+    return settings
+  end,
+  set = function(entity, settings)
+    local state = bores()[entity.unit_number]
+    if not state then
+      return
+    end
+    -- Loaders turned another way are put back turned that way.
+    for _, key in ipairs({"input_loader", "output_loader"}) do
+      local wanted = settings[key .. "_type"]
+      if wanted and wanted ~= current_loader_type(state, key) then
+        destroy_loaders(state)
+      end
+    end
+    for key, value in pairs(settings) do
+      state[key] = value
+    end
+    attach_loaders(state)
+    refresh_signals(state)
+  end
+})
+
 -- Wall bar ---------------------------------------------------------------------
 
 -- A panel beside the bore's window, like the core drill's depth bar: the
 -- crafting bar there is the drill head's wear, so the wall ahead gets its own
 -- bar, with the vein's resource shown when the bore is in one.
 local wall_frame = "ttc-bore-wall"
+
+local wall_anchor = {
+  gui = defines.relative_gui_type.furnace_gui,
+  position = defines.relative_gui_position.right,
+  names = bore_names,
+  ghost_mode = "both"
+}
 
 local function wall_panel(player)
   local frame = player.gui.relative[wall_frame]
@@ -391,11 +516,7 @@ local function wall_panel(player)
       name = wall_frame,
       caption = {"ttc.bore-wall-title"},
       direction = "vertical",
-      anchor = {
-        gui = defines.relative_gui_type.furnace_gui,
-        position = defines.relative_gui_position.right,
-        names = bore_names
-      }
+      anchor = wall_anchor
     })
     local row = frame.add({type = "flow", name = "row", direction = "horizontal"})
     row.style.vertical_align = "center"
@@ -425,27 +546,40 @@ local function wall_panel(player)
     local hint = circuit.add({type = "label", caption = {"ttc.bore-circuit-hint"}})
     hint.style.single_line = false
     hint.style.maximal_width = 220
+  else
+    -- Panels from before ghosts had settings.
+    frame.anchor = wall_anchor
   end
   return frame
 end
 
+-- On a ghost only the settings: the circuit ones always, as its wires may
+-- come later.
 local function show_wall(player, entity)
   local frame = wall_panel(player)
-  local state = bores()[entity.unit_number]
+  local ghost = entity_settings.is_ghost(entity)
+  local settings = entity_settings.get(entity)
+  local state = not ghost and bores()[entity.unit_number]
   local layer = layers_by_surface[entity.surface.name]
   local row = frame.row
-  frame.circuit.visible = state ~= nil and signals.wired(entity)
-  frame.stops.visible = state ~= nil
-  if state then
-    frame.stops["ttc-bore-mine-walls"].state = state.mine_walls ~= false
-    frame.stops["ttc-bore-mine-veins"].state = state.mine_veins ~= false
+  frame.circuit.visible = settings ~= nil and (ghost or signals.wired(entity))
+  frame.stops.visible = settings ~= nil
+  if settings then
+    frame.stops["ttc-bore-mine-walls"].state = settings.mine_walls ~= false
+    frame.stops["ttc-bore-mine-veins"].state = settings.mine_veins ~= false
     local loaders = frame.stops["ttc-bore-use-loaders"]
-    loaders.visible = state.has_loaders or false
-    loaders.state = state.use_loaders ~= false
+    loaders.visible = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
+    loaders.state = settings.use_loaders ~= false
     for _, option in ipairs({"hits", "blocked"}) do
-      frame.circuit[option]["ttc-bore-read-" .. option].state = state["read_" .. option] or false
-      frame.circuit[option]["ttc-bore-signal-" .. option].elem_value = state[option .. "_signal"]
+      frame.circuit[option]["ttc-bore-read-" .. option].state = settings["read_" .. option] or false
+      frame.circuit[option]["ttc-bore-signal-" .. option].elem_value = settings[option .. "_signal"]
+        or bore_config[option .. "_signal"]
     end
+  end
+  row.visible = not ghost
+  frame.bar.visible = not ghost
+  if ghost then
+    return
   end
   if not (state and layer) then
     row.vein.visible = false
@@ -472,46 +606,29 @@ end
 
 function bore.on_gui_opened(event)
   local entity = event.entity
-  if entity and entity.valid and bore.handles(entity) then
+  if entity_settings.is(entity, tag_key) then
     show_wall(game.get_player(event.player_index), entity)
   end
 end
 
--- The circuit options in the panel apply to the bore the player has open.
-local function opened_state(player)
-  local opened = player.opened
-  if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and bore.handles(opened) then
-    return bores()[opened.unit_number]
-  end
-end
-
+-- The panel's options apply to the bore (or ghost) the player has open.
 function bore.on_gui_changed(event)
   local element = event.element
   if not (element.valid and element.name:find("^ttc%-bore%-")) then
     return
   end
   local option, setting = element.tags.option, element.tags.setting
-  local state = (option or setting) and opened_state(game.get_player(event.player_index))
-  if not state then
+  local opened = (option or setting) and entity_settings.opened(game.get_player(event.player_index), tag_key)
+  if not opened then
     return
   end
   if setting then
-    state[setting] = element.state
-    attach_loaders(state)
-    return
-  end
-  if element.type == "checkbox" then
-    state["read_" .. option] = element.state
-  elseif element.elem_value then
-    state[option .. "_signal"] = element.elem_value
+    entity_settings.set(opened, {[setting] = element.state})
+  elseif element.type == "checkbox" then
+    entity_settings.set(opened, {["read_" .. option] = element.state})
   else
     -- An emptied signal button falls back to the default signal.
-    state[option .. "_signal"] = bore_config[option .. "_signal"]
-  end
-  local layer = layers_by_surface[state.entity.surface.name]
-  if layer then
-    local hits, needed = face_progress(state, layer)
-    output_signals(state, needed - hits, #face(state.entity, layer) > 0)
+    entity_settings.set(opened, {[option .. "_signal"] = element.elem_value or bore_config[option .. "_signal"]})
   end
 end
 
@@ -533,8 +650,8 @@ end
 
 local function refresh_wall_panels()
   for _, player in pairs(game.connected_players) do
-    local opened = player.opened
-    if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and bore.handles(opened) then
+    local opened = entity_settings.opened(player, tag_key)
+    if opened then
       show_wall(player, opened)
     end
   end
@@ -631,7 +748,7 @@ local function front_blocker(entity, layer)
     type = {"resource", "item-entity", "entity-ghost", "tile-ghost", "corpse", "highlight-box"},
     invert = true
   })
-  -- Things nothing collides with (cliff faces, vein ore, the landing under a
+  -- Things nothing collides with (rock walls, vein ore, the landing under a
   -- core drill) don't stand in the way.
   for _, blocker in pairs(blockers) do
     if next(blocker.prototype.collision_mask.layers) then
@@ -698,7 +815,6 @@ local function step(state, layer)
   if not advance(state, layer) then
     return "front-blocked"
   end
-  state.hits = 0
   state.next_tile = 0
   state.moved = true
   local turn = turn_wanted(entity)
@@ -768,9 +884,10 @@ local function dig(state, layer, count)
       state.next_tile = target.index
       local dealt = tile_hits(entity.surface)
       dealt[target.key] = target.hits + 1
-      state.hits = state.hits + 1
       wear.roll(state, target.drops, 1)
       if target.hits + 1 >= target.needed - 0.001 then
+        local records, key = broken_hits(state)
+        records[key] = (records[key] or 0) + whole_hits(target)
         break_rock(entity.surface, {target.position}, layer)
         if state.lays_belts and #face(entity, layer) == 0 then
           stop = step(state, layer)
@@ -806,7 +923,7 @@ local function update(state)
     return
   end
 
-  local dealt, whole = wear.update(state, entity, bore_config.recipe_heads)
+  local dealt, whole = wear.update(state, entity, bore_config.recipe_heads, floor_of[entity.surface.name])
   if coolant and dealt > 0 then
     entity.remove_fluid(1, per_update)
   end

@@ -7,6 +7,7 @@ Each frame is the body plus a tile on every side (64 px per tile, drawn at
 scale 0.5), so the cutter head can reach past the body into the wall in
 front. Output: <tier>-bore-<dir>.png (8 frames in a row),
 <tier>-bore-<dir>-shadow.png and <tier>-bore-icon.png into the given directory.
+The Mk2's and Mk3's icons show their loaders behind them (loader_gfx.py).
 
 Usage: python3 bore_gfx.py <output-dir>
 """
@@ -14,6 +15,8 @@ import math
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter
+
+import loader_gfx
 
 out = sys.argv[1]
 SS = 4
@@ -167,8 +170,30 @@ def shadow_image(img):
     return shadow
 
 
-for tier, hull, width, length in (("mk1", wooden_hull_layer, 2, 2), ("mk2", hull_layer, 2, 2),
-                                  ("mk3", cooled_hull_layer, 3, 3)):
+def with_loaders(east, width):
+    """An east-facing frame with the loaders on the tiles behind it, as the
+    game puts them: input at the rear left (north), output at the rear
+    right (south)."""
+    img = east.copy()
+    for lane, toward_machine in ((0, True), (width - 1, False)):
+        # The loader's tile sits in the middle of its two-tile frame.
+        loader = loader_gfx.frame(1, toward_machine).resize((128, 128), Image.LANCZOS)
+        img.alpha_composite(loader, (-32, 64 + lane * 64 - 32))
+    return img
+
+
+def fitted_icon(img):
+    """A 64x64 icon of everything drawn, centred."""
+    left, top, right, bottom = img.getbbox()
+    side = max(right - left, bottom - top) + 4
+    cx, cy = (left + right) // 2, (top + bottom) // 2
+    square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    square.alpha_composite(img.crop((cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side)))
+    return square.resize((64, 64), Image.LANCZOS)
+
+
+for tier, hull, width, length, loaders in (("mk1", wooden_hull_layer, 2, 2, False), ("mk2", hull_layer, 2, 2, True),
+                                           ("mk3", cooled_hull_layer, 3, 3, True)):
     frames = [frame_image(f, hull, width, length) for f in range(FRAMES)]
     for name, angle in (("north", 0), ("east", -90), ("south", 180), ("west", 90)):
         turned = [f.rotate(angle, expand=True) for f in frames]
@@ -179,9 +204,13 @@ for tier, hull, width, length in (("mk1", wooden_hull_layer, 2, 2), ("mk2", hull
         sheet.save(f"{out}/{tier}-bore-{name}.png", optimize=True)
         shadow_image(turned[0]).save(f"{out}/{tier}-bore-{name}-shadow.png", optimize=True)
 
-    # 64x64 icon facing east: crop to the body plus cutter.
+    # 64x64 icon facing east: crop to the body plus cutter, and the loaders.
     east = frames[0].rotate(-90, expand=True)
-    w, h = east.size
-    side = min(w, h) - 64
-    icon = east.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((64, 64), Image.LANCZOS)
+    if loaders:
+        icon = fitted_icon(with_loaders(east, width))
+    else:
+        w, h = east.size
+        side = min(w, h) - 64
+        icon = east.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((64, 64),
+                                                                                                     Image.LANCZOS)
     icon.save(f"{out}/{tier}-bore-icon.png", optimize=True)

@@ -2,6 +2,7 @@
 -- checks print PASS/FAIL.
 local tunnel = require("__to-the-core__/runtime/tunnel")
 local layer_configs = require("__to-the-core__/shared/layers")
+local wall_config = require("__to-the-core__/shared/tunnel")
 
 local function L(...)
   local n = select("#", ...)
@@ -43,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -67,7 +68,7 @@ local function count_tiles(left_top, right_bottom, name)
   return count
 end
 
--- Distinct tiles holding any cliff piece.
+-- Distinct tiles holding a rock wall.
 local function wall_tiles(area)
   local seen, tiles = {}, {}
   for _, wall in pairs(S.find_entities_filtered({name = tunnel.wall_names, area = area})) do
@@ -80,6 +81,25 @@ local function wall_tiles(area)
   table.sort(tiles)
   return tiles
 end
+
+-- Underground floors get power in a grid (data.lua), for the electric
+-- bores: poles 128 tiles apart, each supplying 64 tiles around it.
+script.on_event(defines.events.on_surface_created, function(event)
+  local surface = game.surfaces[event.surface_index]
+  if not surface.name:find("^ttc%-floor%-") then
+    return
+  end
+  for x = -192, 320, 128 do
+    for y = -64, 64, 128 do
+      local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
+      if not surface.is_chunk_generated(chunk) then
+        surface.set_chunk_generated_status(chunk, defines.chunk_generated_status.entities)
+      end
+      surface.create_entity({name = "ttc-test-generator", position = {x + 0.5, y + 0.5}, force = "player"})
+      surface.create_entity({name = "ttc-test-pole", position = {x + 0.5, y + 0.5}, force = "player"})
+    end
+  end
+end)
 
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
@@ -131,7 +151,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("origin platform survives generation",
       count_tiles({x = -6, y = -5}, {x = 6, y = 5}, "stone-path") == 143)
     -- 13x11 platform: cliffs on the 2*13 + 2*11 rock tiles along its sides.
-    check("origin platform walled", #wall_tiles({{-8, -7}, {8, 7}}) == 48)
+    -- 48 along the sides and 4 touching the corners.
+    check("origin platform walled", #wall_tiles({{-8, -7}, {8, 7}}) == 52, #wall_tiles({{-8, -7}, {8, 7}}))
 
     -- Bore platform near a chunk border, digging east into ungenerated chunks.
     tunnel.open_area(S, {x = 18, y = -5}, {x = 29, y = 5}, "stone-path")
@@ -162,10 +183,10 @@ script.on_event(defines.events.on_tick, function(event)
       not game.forces.player.recipes["ttc-iron-drill-head"].enabled)
 
     -- A second bore on the origin platform, never given belts: wooden heads
-    -- last 10 hits, so a 40-hit clay tile takes four of them.
+    -- last 10 hits, so a 20-hit clay face (two tiles) takes two of them.
     W = S.create_entity({name = "ttc-mk1-bore", position = {6, 0}, direction = east, force = "player", raise_built = true})
     W.insert({name = "wood", count = 20})
-    W.insert({name = "ttc-wooden-drill-head", count = 4})
+    W.insert({name = "ttc-wooden-drill-head", count = 2})
     pusher_at(S, {4.5, 0.5})
 
     -- A Mk3 on the origin platform's west edge, with heads and fuel but no
@@ -176,8 +197,8 @@ script.on_event(defines.events.on_tick, function(event)
     C.insert({name = "ttc-clay-drill-head", count = 3})
     C.insert({name = "coal", count = 10})
 
-    -- The main bore: four clay heads (25 hits each), two 40-hit tiles and
-    -- 20 hits into the next.
+    -- The main bore: two clay heads (25 hits each), two 20-hit faces and
+    -- 10 hits into the next.
     -- Getting rid of rock: a grinder on stone, a winnower on dust, and a
     -- winnower wrongly built underground.
     local nauvis = game.surfaces.nauvis
@@ -196,7 +217,9 @@ script.on_event(defines.events.on_tick, function(event)
     winnower = nauvis.create_entity({name = "ttc-winnower", position = {-75.5, -60.5}, force = "player", raise_built = true})
     winnower.insert({name = "ttc-dust", count = 10})
 
-    -- Ten furnaces smelting 10 iron ore each: 100 plates unlock automation.
+    -- Ten furnaces smelting 10 iron ore each: 100 plates, before floor 2,
+    -- unlock belts and arms once it's reached (crafts count from the start,
+    -- not from when a technology's prerequisites are done).
     for i = 1, 10 do
       local furnace = game.surfaces.nauvis.create_entity({name = "stone-furnace", position = {-40 + i * 3, -40}, force = "player"})
       furnace.insert({name = "iron-ore", count = 10})
@@ -205,7 +228,7 @@ script.on_event(defines.events.on_tick, function(event)
 
     B = S.create_entity({name = "ttc-mk2-bore", position = {29, 0}, direction = east, force = "player", raise_built = true})
     B.insert({name = "wood", count = 30})
-    B.insert({name = "ttc-clay-drill-head", count = 4})
+    B.insert({name = "ttc-clay-drill-head", count = 2})
     -- A pusher where its loader would be, and a wire that should stay on.
     remote.call("to-the-core", "set_bore_options", B.unit_number, {use_loaders = false})
     pusher_at(S, {27.5, 0.5})
@@ -214,11 +237,15 @@ script.on_event(defines.events.on_tick, function(event)
       .connect_to(B.get_wire_connector(defines.wire_connector_id.circuit_green, true))
     snap("start")
   elseif tick > 1 and tick % 300 == 0 and tick <= 9900 then
-    -- Keep the core drill's sand and clay from filling its output.
+    -- Keep the core drill's sand and clay from filling its output, leaving
+    -- some clay for the checks once it moves down.
     if D.valid then
       local output = D.get_output_inventory()
-      if output.get_item_count("ttc-sand") >= 40 or output.get_item_count("ttc-clay") >= 60 then
-        output.clear()
+      if output.get_item_count("ttc-sand") >= 40 then
+        output.remove({name = "ttc-sand", count = 40})
+      end
+      if output.get_item_count("ttc-clay") >= 60 then
+        output.remove({name = "ttc-clay", count = 50})
       end
     end
     if tick == 300 then
@@ -272,7 +299,7 @@ script.on_event(defines.events.on_tick, function(event)
         and unlocked_by("ttc-clay-drill-head")["ttc-clay-drill-head"]
         and unlocked_by("ttc-clay-drill-head")["ttc-unfired-clay-drill-head"], serpent.line(clay_trigger))
       check("drill heads unlock floor by floor", head_floors["ttc-clay-drill-head"] == nil
-        and head_floors["ttc-iron-drill-head"] == 2 and head_floors["ttc-reinforced-drill-head"] == 4
+        and unlocked_by("electronics")["ttc-iron-drill-head"] and head_floors["ttc-reinforced-drill-head"] == 4
         and head_floors["ttc-hardened-drill-head"] == 5 and head_floors["ttc-carbide-drill-head"] == 6
         and not unlocked_by("ttc-iron-discovery")["ttc-iron-drill-head"]
         and prototypes.technology["ttc-reinforced-drill-head"] == nil, serpent.line(head_floors))
@@ -285,7 +312,7 @@ script.on_event(defines.events.on_tick, function(event)
       -- Clay heads hit once a second and the Mk2 runs at speed 2: 5 s in,
       -- about 10 hits, as the first head wears out.
       local label = B.custom_status and B.custom_status.label
-      check("hits accrue while the head wears", label and tonumber(label[2]) >= 8 and tonumber(label[2]) <= 11 and label[3] == "40",
+      check("hits accrue while the head wears", label and tonumber(label[2]) >= 8 and tonumber(label[2]) <= 11 and label[3] == "20",
         serpent.line(label))
     end
     if tick == 9300 then
@@ -334,12 +361,12 @@ script.on_event(defines.events.on_tick, function(event)
     end
   elseif tick == 9901 then
     snap("end")
-    check("bore dug 2 tiles with 4 clay heads", B.position.x == 31, B.position.x)
+    check("bore dug 2 tiles with 2 clay heads", B.position.x == 31, B.position.x)
     check("a bore lays nothing behind it", #S.find_entities_filtered({name = "transport-belt", area = {{20, -3}, {40, 3}}}) == 0)
     W.rotate()
     check("a placed Mk1 can be turned", W.direction == defines.direction.south, W.direction)
     W.rotate({reverse = true})
-    check("4 wooden heads dig one tile", W.position.x == 7, W.position.x)
+    check("2 wooden heads dig one tile", W.position.x == 7, W.position.x)
     local green = defines.wire_connector_id.circuit_green
     local bore_wire = B.get_wire_connector(green, false)
     local combinator_wire = combinator.get_wire_connector(green, false)
@@ -351,23 +378,31 @@ script.on_event(defines.events.on_tick, function(event)
     check("tunnel survives generation", count_tiles({x = 30, y = -1}, {x = 31, y = 0}, "dirt-7") == 4)
     local walls = wall_tiles({{29, -3}, {37, 3}})
     L("tunnel walls", table.concat(walls, " "))
-    local pieces = {}
+    -- Each wall shows the shape of its open neighbours, in one of its variants.
+    local shaped, count = true, 0
     for _, wall in pairs(S.find_entities_filtered({name = tunnel.wall_names, area = {{29, -3}, {37, 3}}})) do
-      pieces[wall.name] = (pieces[wall.name] or 0) + 1
+      local mask = 0
+      for bit, offset in ipairs(wall_config.neighbours) do
+        if not tunnel.is_void(S, {x = wall.position.x + offset.x, y = wall.position.y + offset.y}) then
+          mask = mask + 2 ^ (bit - 1)
+        end
+      end
+      local shape = wall_config.shape_index[wall_config.normalise(mask)]
+      local variants = wall_config.rock_wall.variants
+      shaped = shaped and shape ~= nil and math.ceil(wall.graphics_variation / variants) == shape
+      count = count + 1
     end
-    L("wall pieces", pieces)
-    check("tunnel has cliff faces on both sides and ahead",
-      pieces["ttc-tunnel-wall-s"] and pieces["ttc-tunnel-wall-n"] and pieces["ttc-tunnel-wall-w"])
-    local face = S.find_entities_filtered({name = "ttc-tunnel-wall-s", area = {{29, -3}, {37, 3}}})
-    local variations = {}
-    for _, wall in pairs(face) do
-      variations[#variations + 1] = wall.graphics_variation
+    check("each rock wall shows the shape of its open neighbours", shaped and count > 0, count)
+    -- Saves from before the rock walls get theirs rebuilt from the tiles.
+    for _, wall in pairs(S.find_entities_filtered({name = tunnel.wall_names, area = {{29, -3}, {37, 3}}})) do
+      wall.destroy()
     end
-    table.sort(variations)
-    check("neighbouring cliff faces continue one cliff run", #variations >= 2 and variations[2] == variations[1] + 1,
-      serpent.line(variations))
-    -- 2 per dug column, 2 ahead, plus 2 of the platform's own side walls.
-    check("tunnel walled on both sides and ahead", #walls == 8, #walls)
+    tunnel.rebuild_all(S)
+    check("rock walls can be rebuilt from the tiles alone", #wall_tiles({{29, -3}, {37, 3}}) == count,
+      #wall_tiles({{29, -3}, {37, 3}}))
+    -- 2 per dug column, 2 ahead and 2 at its corners, plus 2 of the
+    -- platform's own side walls.
+    check("tunnel walled on both sides and ahead", #walls == 10, #walls)
     check("no spilled items", #S.find_entities_filtered({type = "item-entity", area = {{-10, -10}, {40, 10}}}) == 0)
 
     local nauvis = game.surfaces.nauvis
@@ -387,6 +422,11 @@ script.on_event(defines.events.on_tick, function(event)
     check("clay heads pay out their life's drops",
       game.forces.player.get_item_production_statistics(S).get_input_count("ttc-clay") >= 20)
     check("no iron on floor 1", game.forces.player.get_item_production_statistics(S).get_input_count("iron-ore") == 0)
+    local recipes = game.forces.player.recipes
+    check("belts, inserters and arms wait for iron; the burner mining drill never comes",
+      not recipes["transport-belt"].enabled and not recipes["burner-inserter"].enabled
+      and not recipes["firearm-magazine"].enabled and not recipes["light-armor"].enabled
+      and not recipes["burner-mining-drill"].enabled and not recipes["ttc-sort-iron-rich-rock"].enabled)
     check("the burner inserter needs no fuel", prototypes.entity["burner-inserter"].burner_prototype == nil
       and prototypes.entity["burner-inserter"].void_energy_source_prototype ~= nil)
     check("pipes need glass", (function()
@@ -501,17 +541,20 @@ script.on_event(defines.events.on_tick, function(event)
     local function trigger(name)
       return prototypes.technology[name].research_trigger
     end
-    check("automation takes 30 iron plates, from floor 2", trigger("automation").count == 30
-      and not game.forces.player.technologies["automation"].researched)
     local function needs(name, prerequisite)
       return prototypes.technology[name].prerequisites[prerequisite] ~= nil
     end
+    check("the first grinder crafted unlocks automation", trigger("automation").item.name == "ttc-grinder"
+      and trigger("automation").count == 1 and needs("automation", "ttc-reach-floor-2"))
     check("technologies keep what the science packs needed", needs("military-3", "military-2")
       and needs("military-3", "advanced-circuit") and needs("defender", "military-2")
       and needs("advanced-oil-processing", "sulfur-processing") and needs("processing-unit", "advanced-circuit"))
     check("floor technologies wait for their floor", needs("military", "ttc-reach-floor-4")
       and needs("military-3", "ttc-reach-floor-5") and needs("uranium-processing", "ttc-reach-floor-5")
       and needs("steam-power", "ttc-reach-floor-3") and needs("landfill", "ttc-reach-floor-6"))
+    check("floors are named one by one, not as levels of one technology",
+      prototypes.technology["ttc-reach-floor-2"].localised_name[1] == "technology-name.ttc-reach-floor-2"
+      and prototypes.technology["ttc-reach-floor-2"].localised_description[1] == "technology-description.ttc-reach-floor-2")
     check("only the first floor shows from the start", (function()
       for name, technology in pairs(prototypes.technology) do
         if not technology.hidden and name ~= "ttc-reach-floor-1" and not next(technology.prerequisites) then
@@ -596,10 +639,13 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("the first assembling machine burns fuel and needs no circuits", assembler.burner_prototype ~= nil
       and not assembler_parts["electronic-circuit"], serpent.line(assembler_parts))
-    check("power waits for the first copper-rich rock, pipes come with floor 2",
+    local steam = {}
+    for _, effect in ipairs(prototypes.technology["steam-power"].effects) do
+      steam[effect.recipe or ""] = true
+    end
+    check("power waits for the first copper-rich rock, and pipes with it",
       prototypes.technology["steam-power"].research_trigger.type == "scripted"
-      and unlocked_on_floor("pipe") == 2 and unlocked_on_floor("offshore-pump") == 2
-      and unlocked_on_floor("ttc-pipe-down") == 2)
+      and steam["pipe"] and steam["offshore-pump"] and steam["ttc-pipe-down"] and not unlocked_on_floor("pipe"))
     local smelt = prototypes.recipe["ttc-copper-plate-from-granules"]
     check("granules smelt 4:1 into plates", smelt.categories[1] == "smelting" and smelt.ingredients[1].amount == 4
       and smelt.products[1].name == "copper-plate" and smelt.products[1].amount == 1)
@@ -617,10 +663,18 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[2].shaft.drops) do
       shaft_drops[drop.name] = drop.chance
     end
-    check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable from floor 2",
+    local function unlocks_recipe(technology, recipe)
+      for _, effect in ipairs(prototypes.technology[technology].effects) do
+        if effect.type == "unlock-recipe" and effect.recipe == recipe then
+          return true
+        end
+      end
+      return false
+    end
+    check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable once a bore digs some up",
       shaft_drops.stone == 0.1 and shaft_drops["ttc-iron-rich-rock"] == 0.01
       and not game.forces.player.recipes["ttc-sort-iron-rich-rock"].enabled
-      and unlocked_on_floor("ttc-sort-iron-rich-rock") == 2, serpent.line(shaft_drops))
+      and unlocks_recipe("ttc-iron-discovery", "ttc-sort-iron-rich-rock"), serpent.line(shaft_drops))
     local deep = {}
     for _, drop in ipairs(layer_configs[4].shaft.drops) do
       deep[drop.name] = true
@@ -638,10 +692,44 @@ script.on_event(defines.events.on_tick, function(event)
     check("the second grinder unlocks the winnower", winnower_item == "ttc-grinder" and winnower_count == 2,
       {winnower_item, winnower_count})
     local builder_item, builder_count = craft_trigger("ttc-builder-inserter")
+    local machinery_item, machinery_count = craft_trigger("ttc-electric-machinery")
+    local electric_grinder = prototypes.entity["ttc-electric-grinder"]
+    check("the first steam engine brings electric machinery: the electric grinder and assembling machine 2",
+      machinery_item == "steam-engine" and machinery_count == 1
+      and unlocks_recipe("ttc-electric-machinery", "ttc-electric-grinder")
+      and unlocks_recipe("ttc-electric-machinery", "assembling-machine-2")
+      and prototypes.technology["automation-2"].hidden and #prototypes.technology["automation-2"].effects == 0,
+      {machinery_item, machinery_count})
+    check("the electric grinder grinds twice as fast, on electricity",
+      electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()
+      and electric_grinder.electric_energy_source_prototype ~= nil
+      and electric_grinder.crafting_categories["ttc-grinding"] ~= nil)
+    local steel_tech = prototypes.technology["steel-processing"]
+    local steel_prerequisites = {}
+    for name in pairs(steel_tech.prerequisites) do
+      steel_prerequisites[#steel_prerequisites + 1] = name
+    end
+    check("steel comes with floor 3", #steel_prerequisites == 1 and steel_prerequisites[1] == "ttc-reach-floor-3"
+      and not unlocks_recipe("ttc-reach-floor-4", "ttc-power-connector"), steel_prerequisites)
+    local distribution_item, distribution_count = craft_trigger("electric-energy-distribution-1")
+    check("10 steel plates unlock power distribution and the power connector", distribution_item == "steel-plate"
+      and distribution_count == 10 and unlocks_recipe("electric-energy-distribution-1", "ttc-power-connector"),
+      {distribution_item, distribution_count})
+    local mechanical, electric = prototypes.entity["burner-inserter"], prototypes.entity["inserter"]
+    local builder_proto = prototypes.entity["ttc-builder-inserter"]
+    check("mechanical inserters are slower, electric ones faster, builders as they were",
+      math.abs(mechanical.get_inserter_rotation_speed() / builder_proto.get_inserter_rotation_speed() - 0.85) < 0.001
+      and math.abs(electric.get_inserter_rotation_speed() - 0.014 * 1.2) < 0.0005,
+      {mechanical.get_inserter_rotation_speed(), electric.get_inserter_rotation_speed(),
+        builder_proto.get_inserter_rotation_speed()})
     check("10 mobile floor unlock the builder inserter", builder_item == "ttc-mobile-floor" and builder_count == 10,
       {builder_item, builder_count})
-    check("mobile floor takes 4 bricks and 2 iron plates and comes with floor 2",
-      unlocked_on_floor("ttc-mobile-floor") == 2 and #prototypes.recipe["ttc-mobile-floor"].ingredients == 2)
+    local with_automation = {}
+    for _, effect in ipairs(prototypes.technology["automation"].effects) do
+      with_automation[effect.recipe or ""] = true
+    end
+    check("mobile floor takes 4 bricks and 2 iron plates and comes with automation",
+      with_automation["ttc-mobile-floor"] and not unlocked_on_floor("ttc-mobile-floor") and #prototypes.recipe["ttc-mobile-floor"].ingredients == 2)
     check("a head lasts its stated hits in the core drill, which hits 20 times as fast",
       prototypes.recipe["ttc-shaft-clay"].energy == 25 and prototypes.recipe["ttc-dig-clay"].energy == 25
       and prototypes.entity["ttc-core-drill"].get_crafting_speed() == 20 and layer_configs[1].shaft.hits == 100,
@@ -666,8 +754,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("uranium only in veins", not wall_uranium)
     check("floor 2 has stone and coal veins, no iron", floor_2_veins.stone and floor_2_veins.coal
       and not floor_2_veins["iron-ore"])
-    check("floor 2's walls take 80 hits a tile, 40 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 80
-      and layer_configs[2].drops[1].chance * 80 * 2 == 40)
+    check("floor 2's walls take 40 hits a tile, 20 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 40
+      and layer_configs[2].drops[1].chance * 40 * 2 == 20)
     check("a grinder grinds stone to gravel", grinder.get_output_inventory().get_item_count("ttc-gravel") > 0,
       serpent.line(grinder.get_output_inventory().get_contents()))
     check("a winnower lets dust blow away on the surface",
@@ -678,6 +766,19 @@ script.on_event(defines.events.on_tick, function(event)
     check("bore Mk1 is bricks and glass, no iron", uses("ttc-mk1-bore", "stone-brick") and uses("ttc-mk1-bore", "ttc-glass")
       and not uses("ttc-mk1-bore", "iron-plate"))
     check("bore Mk2 takes plenty of iron", uses("ttc-mk2-bore", "iron-plate"))
+    check("the burner bore burns fuel, the electric and large bores run on electricity",
+      prototypes.entity["ttc-mk1-bore"].burner_prototype ~= nil
+      and prototypes.entity["ttc-mk2-bore"].electric_energy_source_prototype ~= nil
+      and prototypes.entity["ttc-mk3-bore"].electric_energy_source_prototype ~= nil)
+    local head_rows = {}
+    for _, name in ipairs({"ttc-wooden-drill-head", "ttc-clay-drill-head", "ttc-iron-drill-head",
+      "ttc-carbide-drill-head"}) do
+      head_rows[prototypes.recipe[name].subgroup.name] = true
+    end
+    check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and next(head_rows, next(head_rows)) == nil
+      and prototypes.recipe["ttc-mk1-bore"].subgroup.name == "ttc-boring", head_rows)
+    check("the electric bore comes with electric machinery", unlocks_recipe("ttc-electric-machinery", "ttc-mk2-bore")
+      and not unlocks_recipe("ttc-iron-discovery", "ttc-mk2-bore") and uses("ttc-mk2-bore", "electronic-circuit"))
     check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
       and prototypes.recipe["ttc-core-drill"] == nil)
     check("lamps need glass, boilers and steam engines bricks", uses("small-lamp", "ttc-glass")
@@ -705,8 +806,8 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.recipe["underground-belt"].hidden and unlocks("logistics", "ttc-underground-belt-down")
       and down["ttc-underground-belt-down"] == 1 and table_size(down) == 1
       and up["ttc-underground-belt-up"] == 1 and table_size(up) == 1, serpent.line({down, up}))
-    check("up ends unlock on floor 3", unlocks("ttc-reach-floor-3", "ttc-underground-belt-up")
-      and unlocks("ttc-reach-floor-3", "ttc-pipe-up") and not unlocks("logistics", "ttc-underground-belt-up")
+    check("belt up ends come with their down ends, the pipe up on floor 3", unlocks("logistics", "ttc-underground-belt-up")
+      and unlocks("ttc-reach-floor-3", "ttc-pipe-up") and not unlocks("ttc-reach-floor-3", "ttc-underground-belt-up")
       and unlocks("logistics-2", "ttc-fast-underground-belt-up"))
     local fast_down = amounts(prototypes.recipe["ttc-fast-underground-belt-down"].ingredients)
     local fast_up = amounts(prototypes.recipe["ttc-fast-underground-belt-up"].ingredients)
@@ -720,6 +821,67 @@ script.on_event(defines.events.on_tick, function(event)
       and #game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8}) > 0)
   elseif tick == 9940 then
     M.insert({name = "coal", count = 50})
+  elseif tick == 10050 then
+    -- Resource radar: nothing above ground; underground the nearest vein not
+    -- yet found, other than stone, with its ore shown on its nearest tile.
+    local why = remote.call("to-the-core", "locate_vein", game.surfaces.nauvis.index, {x = 0, y = 0}).reason
+    check("the resource radar does nothing above ground", why == "radar-above-ground", why)
+    check("the ship carries a resource radar", prototypes.item["ttc-resource-radar"].type == "capsule"
+      and prototypes.technology["ttc-resource-radar"].research_trigger.item.name == "advanced-circuit"
+      and prototypes.technology["ttc-resource-radar"].research_trigger.count == 5)
+    local function key_at(position)
+      return remote.call("to-the-core", "vein_key_at", S.index, position)
+    end
+    -- Far from the tunnels: open up the nearest clay vein's nearest tile, so
+    -- the radar has to look past it.
+    local origin = {x = 3000.5, y = -3000.5}
+    local opened
+    for r = 0, 80 do
+      for dx = -r, r do
+        for _, dy in ipairs({-r, r}) do
+          for _, offset in ipairs({{dx, dy}, {dy, dx}}) do
+            local position = {x = origin.x + offset[1], y = origin.y + offset[2]}
+            if not opened and remote.call("to-the-core", "vein_at", S.index, position) == "ttc-clay" then
+              opened = position
+            end
+          end
+        end
+      end
+      if opened then
+        break
+      end
+    end
+    tunnel.open(S, {opened}, "dirt-7")
+    local function locate()
+      local found = remote.call("to-the-core", "locate_vein", S.index, origin)
+      return not found.reason and found or nil, found.reason
+    end
+    local first, why_not = locate()
+    local second = first and locate()
+    local function shows_ore(found)
+      return S.count_entities_filtered({name = "ttc-vein-" .. found.vein, position = found.position}) == 1
+        and tunnel.is_void(S, found.position)
+    end
+    check("the radar finds a vein through the rock", first and first.vein ~= "stone"
+      and remote.call("to-the-core", "vein_at", S.index, first.position) == first.vein and shows_ore(first),
+      serpent.line({first, why_not}))
+    check("the radar looks past a vein a tunnel has reached", first and key_at(first.position) ~= key_at(opened),
+      serpent.line({first, opened}))
+    check("each use finds a different vein", second and second.vein ~= "stone" and shows_ore(second)
+      and key_at(second.position) ~= key_at(first.position) and key_at(second.position) ~= key_at(opened),
+      serpent.line(second))
+    local function expected(found)
+      local angle = math.deg(math.atan2(found.position.x - origin.x, origin.y - found.position.y)) % 360
+      local names = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"}
+      return names[math.floor((angle + 22.5) / 45) % 8 + 1]
+    end
+    check("the radar says which way the vein is", first and first.direction == expected(first)
+      and second.direction == expected(second), serpent.line({first and first.direction, second and second.direction}))
+    -- The revealed tile keeps its ore when the rock next to it is dug.
+    if first then
+      tunnel.open(S, {{x = first.position.x + 1, y = first.position.y}}, "dirt-7")
+      check("a revealed tile's ore stays when the rock around it changes", shows_ore(first))
+    end
   elseif tick == 10001 then
     local loaders = S.find_entities_filtered({name = "ttc-loader", position = M.position, radius = 4})
     check("a core drill loader appears once its spot is dug", #loaders == 1 and loaders[1].loader_type == "output"
@@ -727,7 +889,7 @@ script.on_event(defines.events.on_tick, function(event)
       loaders[1] and loaders[1].position)
     -- Veins from here on: everything set up below sees them.
     remote.call("to-the-core", "set_veins", true)
-    -- A Mk3 (3 wide) on floor 1: each tile still takes 20 hits.
+    -- A Mk3 (3 wide) on floor 1: each tile still takes 10 hits.
     tunnel.open_area(S, {x = 119, y = 44}, {x = 121, y = 46}, "stone-path")
     wide_bore = S.create_entity({name = "ttc-mk3-bore", position = {120.5, 45.5}, direction = east, force = "player",
       raise_built = true})
@@ -827,6 +989,122 @@ script.on_event(defines.events.on_tick, function(event)
     -- A pole built near one with a red wire but no green.
     tunnel.open_area(S, {x = 170, y = 51}, {x = 176, y = 52}, "stone-path")
     builder_at(51.5, 171.5, "small-electric-pole", 1, "left")
+    -- A builder's settings go into a blueprint, onto its ghosts and the
+    -- builders built from them.
+    local copied = S.create_entity({name = "ttc-builder-inserter", position = {171.5, 49.5},
+      direction = defines.direction.west, force = "player", raise_built = true})
+    remote.call("to-the-core", "set_builder_options", copied.unit_number, {rotation = 3, side = "right"})
+    local print_inventory = game.create_inventory(1)
+    print_inventory.insert({name = "blueprint"})
+    local print_stack = print_inventory[1]
+    local mapping = print_stack.create_blueprint({surface = S, force = "player", area = {{171, 49}, {172, 50}}})
+    remote.call("to-the-core", "tag_blueprint", print_stack, mapping)
+    local ghosts = print_stack.build_blueprint({surface = S, force = "player", position = {174.5, 49.5},
+      build_mode = defines.build_mode.forced})
+    local ghost = ghosts[1]
+    local ghost_tags = ghost and ghost.tags and ghost.tags.ttc_builder
+    local _, revived = ghost.revive({raise_revive = true})
+    local options = revived and remote.call("to-the-core", "get_settings", revived)
+    check("a builder's settings go through blueprints and ghosts", ghost_tags and ghost_tags.rotation == 3
+      and options and options.rotation == 3 and options.side == "right", {ghost_tags, options})
+    revived.destroy({raise_destroy = true})
+    copied.destroy({raise_destroy = true})
+    print_inventory.destroy()
+    -- And a pusher's and a bore's, with one of the bore's loaders flipped.
+    tunnel.open_area(S, {x = 200, y = 44}, {x = 222, y = 49}, "stone-path")
+    local source_pusher = pusher_at(S, {201.5, 44.5})
+    remote.call("to-the-core", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
+    local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
+      force = "player", raise_built = true})
+    remote.call("to-the-core", "set_bore_options", source_bore.unit_number, {mine_veins = false})
+    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
+      if loader.loader_type == "output" then
+        loader.rotate()
+      end
+    end
+    print_inventory = game.create_inventory(1)
+    print_inventory.insert({name = "blueprint"})
+    print_stack = print_inventory[1]
+    mapping = print_stack.create_blueprint({surface = S, force = "player", area = {{200, 44}, {207, 49}}})
+    remote.call("to-the-core", "tag_blueprint", print_stack, mapping)
+    local copies = {}
+    for _, built_ghost in pairs(print_stack.build_blueprint({surface = S, force = "player", position = {214, 47},
+      build_mode = defines.build_mode.forced})) do
+      local ghost_name = built_ghost.ghost_name
+      if ghost_name == "ttc-burner-pusher" or ghost_name == "ttc-mk2-bore" then
+        local _, copy = built_ghost.revive({raise_revive = true})
+        copies[ghost_name] = copy
+      else
+        built_ghost.destroy()
+      end
+    end
+    local pusher_copy, bore_copy = copies["ttc-burner-pusher"], copies["ttc-mk2-bore"]
+    local pusher_options = pusher_copy and remote.call("to-the-core", "get_settings", pusher_copy)
+    local bore_options = bore_copy and remote.call("to-the-core", "get_settings", bore_copy)
+    check("a pusher's settings go through blueprints and ghosts", pusher_options and pusher_options.read_moved == true,
+      pusher_options)
+    check("a bore's settings and loaders go through blueprints and ghosts", bore_options
+      and bore_options.mine_veins == false and bore_options.output_loader_type == "input"
+      and bore_options.input_loader_type == "input", bore_options)
+    local flipped = 0
+    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = bore_copy.position, radius = 3})) do
+      flipped = flipped + (loader.loader_type == "input" and 1 or 0)
+    end
+    check("a bore built from a blueprint turns its loaders that way", flipped == 2, flipped)
+    local pasted = S.create_entity({name = "entity-ghost", inner_name = "ttc-burner-pusher", position = {220.5, 44.5},
+      force = "player"})
+    remote.call("to-the-core", "paste_settings", source_pusher, pasted)
+    local pasted_options = remote.call("to-the-core", "get_settings", pasted)
+    check("settings paste onto ghosts", pasted_options and pasted_options.read_moved == true, pasted_options)
+    for _, placed in pairs({source_pusher, source_bore, pusher_copy, bore_copy, pasted}) do
+      if placed and placed.valid then
+        placed.destroy({raise_destroy = true})
+      end
+    end
+    print_inventory.destroy()
+    -- A Mk2 on a platform with a loader flipped: pushed, it stays flipped.
+    tunnel.open_area(S, {x = 147, y = 78}, {x = 166, y = 79}, "dirt-7")
+    local flip_tiles = {}
+    for x = 150, 154 do
+      for y = 78, 79 do
+        flip_tiles[#flip_tiles + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+      end
+    end
+    S.set_tiles(flip_tiles)
+    pusher_at(S, {150.5, 78.5})
+    flip_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 79}, direction = east, force = "player",
+      raise_built = true})
+    -- A bore taken away mid-face and put back (checked at 10351 and 10391).
+    -- Vein rock ahead would take far longer: plain rock, wherever that is.
+    regrown_x = 200
+    while remote.call("to-the-core", "vein_at", S.index, {x = regrown_x + 3.5, y = 52.5})
+      or remote.call("to-the-core", "vein_at", S.index, {x = regrown_x + 3.5, y = 53.5}) do
+      regrown_x = regrown_x + 3
+    end
+    tunnel.open_area(S, {x = regrown_x, y = 52}, {x = regrown_x + 2, y = 53}, "stone-path")
+    regrown_bore = S.create_entity({name = "ttc-mk1-bore", position = {regrown_x + 2, 53}, direction = east,
+      force = "player", raise_built = true})
+    regrown_bore.insert({name = "ttc-iron-drill-head", count = 1})
+    regrown_bore.insert({name = "coal", count = 5})
+    -- Another with a chest where one of its loaders would go: pushed, the
+    -- chest comes along and the loader stays off it.
+    tunnel.open_area(S, {x = 147, y = 81}, {x = 166, y = 82}, "dirt-7")
+    local crowded_tiles = {}
+    for x = 149, 153 do
+      for y = 81, 82 do
+        crowded_tiles[#crowded_tiles + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+      end
+    end
+    S.set_tiles(crowded_tiles)
+    pusher_at(S, {149.5, 81.5})
+    crowded_chest = S.create_entity({name = "iron-chest", position = {151.5, 82.5}, force = "player"})
+    crowded_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 82}, direction = east, force = "player",
+      raise_built = true})
+    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = flip_bore.position, radius = 2})) do
+      if loader.loader_type == "output" then
+        loader.rotate()
+      end
+    end
     built_pole_source = S.create_entity({name = "small-electric-pole", position = {175.5, 51.5}, force = "player"})
     S.create_entity({name = "constant-combinator", position = {175.5, 52.5}, force = "player"})
       .get_wire_connector(defines.wire_connector_id.circuit_red, true)
@@ -939,8 +1217,8 @@ script.on_event(defines.events.on_tick, function(event)
       tunnel.open(S, body, "dirt-7")
       V = S.create_entity({name = "ttc-mk1-bore", position = {vein_tile.x - 1, vein_tile.y + 1}, direction = east,
         force = "player", raise_built = true})
-      -- Iron heads: 3 hits a second, so the plain rock (40 hits) breaks
-      -- within 15 s while the vein (800) holds.
+      -- Iron heads: 3 hits a second, so the plain rock (10 hits) breaks
+      -- within a few seconds while the vein (400) holds.
       V.insert({name = "ttc-iron-drill-head", count = 5})
       V.insert({name = "coal", count = 10})
       check("exposed vein rock shows its ore", S.find_entity("ttc-vein-stone", {vein_tile.x + 0.5, vein_tile.y + 0.5}) ~= nil)
@@ -1017,6 +1295,16 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     check("floor 4 has oil pockets", oil_tile ~= nil)
+    -- A clay head on floor 4: too soft, a quarter of the hits.
+    local soft_x = 0
+    while remote.call("to-the-core", "vein_at", deep.index, {x = soft_x + 3.5, y = 80.5})
+      or remote.call("to-the-core", "vein_at", deep.index, {x = soft_x + 3.5, y = 81.5}) do
+      soft_x = soft_x + 3
+    end
+    tunnel.open_area(deep, {x = soft_x, y = 80}, {x = soft_x + 2, y = 81}, "dry-dirt")
+    soft_bore = deep.create_entity({name = "ttc-mk2-bore", position = {soft_x + 2, 81}, direction = east,
+      force = "player", raise_built = true})
+    soft_bore.insert({name = "ttc-clay-drill-head", count = 2})
     if oil_tile then
       local body = {}
       for dx = -3, -1 do
@@ -1052,6 +1340,31 @@ script.on_event(defines.events.on_tick, function(event)
         and travelling_pole.get_wire_connector(id, false).is_connected_to(wire_pole.get_wire_connector(id, false)),
         travelling_pole.position)
     end
+  elseif tick == 10401 then
+    -- Started at 10101: an electric bore hits twice a second with clay heads,
+    -- so ~10 hits in 5 s anywhere else; a quarter on floor 4, while the head
+    -- wears at the usual pace (a head's life is 12.5 s).
+    local label = soft_bore and soft_bore.valid and soft_bore.custom_status and soft_bore.custom_status.label
+    local soft_hits = label and tonumber(label[2])
+    check("a clay head on floor 4 hits a quarter as fast, wearing as fast", soft_hits and soft_hits >= 1
+      and soft_hits <= 4 and soft_bore.crafting_progress > 0.25, {label, soft_bore and soft_bore.crafting_progress})
+  elseif tick == 10341 then
+    -- The Mk3's face, while it's still digging (3 tiles at 5 hits a second).
+    wide_label = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label
+  elseif tick == 10351 then
+    regrown_label = regrown_bore.custom_status and regrown_bore.custom_status.label
+    check("a bore digs past a tile of its face", regrown_label and regrown_label[1]:find("digging", 1, true)
+      and (tonumber(regrown_label[2]) or 0) * 2 > (tonumber(regrown_label[3]) or 0) and (tonumber(regrown_label[2]) or 0) < (tonumber(regrown_label[3]) or 0), regrown_label)
+    regrown_bore.destroy({raise_destroy = true})
+    regrown_bore = S.create_entity({name = "ttc-mk1-bore", position = {regrown_x + 2, 53}, direction = east,
+      force = "player", raise_built = true})
+    regrown_bore.insert({name = "ttc-iron-drill-head", count = 1})
+    regrown_bore.insert({name = "coal", count = 5})
+  elseif tick == 10391 then
+    local after = regrown_bore.valid and regrown_bore.custom_status and regrown_bore.custom_status.label
+    check("a bore put back counts the face's whole wall", regrown_label and after and after[1] == regrown_label[1]
+      and after[3] == regrown_label[3] and tonumber(after[2]) >= tonumber(regrown_label[2]),
+      {regrown_label, after})
   elseif tick == 11102 then
     local belt = S.find_entity("transport-belt", {172.5, 44.5})
     check("a builder inserter builds at the set rotation", belt and belt.direction == east, belt and belt.direction)
@@ -1104,6 +1417,17 @@ script.on_event(defines.events.on_tick, function(event)
     check("two bores on a platform wait for each other", paired_pusher.position.x == 149.5
       and paired_digging.position.x == 151 and paired_idle.position.x == 151, paired_pusher.position)
   elseif tick == 11402 then
+    local flip_types = {}
+    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = flip_bore.position, radius = 2})) do
+      flip_types[#flip_types + 1] = loader.loader_type
+    end
+    local under_chest = S.count_entities_filtered({name = "ttc-loader", position = crowded_chest.position})
+    local crowded_loaders = S.count_entities_filtered({name = "ttc-loader", position = crowded_bore.position, radius = 2})
+    check("a pushed bore puts no loader under what moved in", crowded_bore.position.x > 153
+      and crowded_chest.position.x == crowded_bore.position.x - 1.5 and under_chest == 0 and crowded_loaders == 1,
+      {crowded_bore.position, crowded_chest.position, under_chest, crowded_loaders})
+    check("a pushed bore's loaders stay turned as they were", flip_bore.position.x > 153 and #flip_types == 2
+      and flip_types[1] == "input" and flip_types[2] == "input", {flip_bore.position, flip_types})
     check("a bore starts again once it may mine walls", wall_shy.custom_status
       and wall_shy.custom_status.label[1] ~= "ttc-status.wall-ahead", wall_shy.custom_status)
     check("a bore with its loaders off drops them", stocker and stocker.valid
@@ -1144,7 +1468,7 @@ script.on_event(defines.events.on_tick, function(event)
       and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "ttc-status.push-blocked", lone_pusher.position)
     check("a pusher pushes the bore until the rock", T and T.position.x == 63, T and T.position)
     local remaining = T and T.get_signal({type = "virtual", name = "signal-H"}, defines.wire_connector_id.circuit_red)
-    -- 40 hits a tile on floor 1, 20 times that if the map put a vein there.
+    -- 10 hits a tile on floor 1, 40 times that if the map put a vein there.
     check("the bore outputs the hits remaining", remaining and remaining > 0 and remaining <= 800, remaining)
     check("a pusher pulses for one tick per real push, none when blocked", pulses == 2, pulses)
     check("the bore outputs that it can't move", T and T.get_signal({type = "virtual", name = "signal-X"},
@@ -1154,7 +1478,7 @@ script.on_event(defines.events.on_tick, function(event)
       and tunnel.is_void(S, vein_tile), V and V.custom_status and V.custom_status.label)
     local label = V and V.custom_status and V.custom_status.label
     check("the bore keeps at the vein", V and V.position.x == vein_tile.x - 1
-      and label and label[1] == "ttc-status.digging-vein" and tonumber(label[2]) > 40 and label[3] == "420",
+      and label and label[1] == "ttc-status.digging-vein" and tonumber(label[2]) > 10 and label[3] == "410",
       serpent.line(label))
     check("a belt from below brings items up on their lane", lift and lift.valid
       and lift.get_transport_line(2).get_item_count("stone") == 1 and lift.get_transport_line(1).get_item_count() == 0,
@@ -1167,7 +1491,7 @@ script.on_event(defines.events.on_tick, function(event)
     local oil = oil_tile and game.surfaces["ttc-floor-4"].find_entities_filtered({name = "crude-oil",
       area = {{oil_tile.x - 1, oil_tile.y - 1}, {oil_tile.x + 3, oil_tile.y + 3}}})
     check("breaking into an oil pocket leaves crude oil", oil and #oil == 1, oil and #oil)
-  elseif tick == 10301 then
+  elseif tick == 10561 then
     local label = V and V.custom_status and V.custom_status.label
     local hardness = {}
     for _, vein in ipairs(layer_configs[1].veins) do
@@ -1176,9 +1500,9 @@ script.on_event(defines.events.on_tick, function(event)
     local face = 0
     for y = 44, 46 do
       local vein = remote.call("to-the-core", "vein_at", S.index, {x = 122.5, y = y + 0.5})
-      face = face + 20 * (vein and hardness[vein] or 1)
+      face = face + layer_configs[1].hits_per_tile * (vein and hardness[vein] or 1)
     end
-    local wide = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label
+    local wide = wide_label
     check("a Mk3's tiles take as many hits as anyone's", wide and tonumber(wide[3]) == face, {wide, face})
     -- 3x3, so it turns in place.
     local turned = wide_bore and wide_bore.valid and wide_bore.rotate()
@@ -1186,10 +1510,10 @@ script.on_event(defines.events.on_tick, function(event)
     local half = half_bore and half_bore.valid and half_bore.custom_status and half_bore.custom_status.label
     -- The solid half may be vein rock, depending on the map.
     local half_vein = remote.call("to-the-core", "vein_at", S.index, {x = 90.5, y = 45.5})
-    local expected = 20 * (half_vein and hardness[half_vein] or 1)
+    local expected = layer_configs[1].hits_per_tile * (half_vein and hardness[half_vein] or 1)
     check("a half-open face takes half the hits", half and tonumber(half[3]) == expected, {half, expected})
-    -- Half the face is vein (20 times 40 over 2 tiles), half plain rock.
-    check("a vein takes 20 times the hits", label and label[1] == "ttc-status.digging-vein" and label[3] == "420",
+    -- Half the face is stone vein (40 times 10), half plain rock.
+    check("a vein takes 40 times the hits", label and label[1] == "ttc-status.digging-vein" and label[3] == "410",
       serpent.line(label))
 
   elseif tick > 9940 and tick < 21000 and tick % 60 == 0 then
@@ -1213,10 +1537,11 @@ script.on_event(defines.events.on_tick, function(event)
     local uranium = hot and game.forces.player.get_item_production_statistics(hot).get_input_count("uranium-ore") or 0
     check("digging up uranium researches uranium processing", uranium > 0
       and game.forces.player.technologies["uranium-processing"].researched, uranium)
+    check("iron plates unlock belts and inserters, then arms", game.forces.player.technologies["ttc-first-iron"].researched
+      and game.forces.player.recipes["transport-belt"].enabled and game.forces.player.recipes["burner-inserter"].enabled
+      and game.forces.player.technologies["ttc-firearms"].researched and game.forces.player.recipes["light-armor"].enabled
+      and not game.forces.player.recipes["burner-mining-drill"].enabled)
     check("floor 3 technologies still wait", not game.forces.player.technologies["radar"].researched)
-    -- The plates were smelted before floor 2: crafts count from the start,
-    -- not from when a technology's prerequisites are done.
-    check("plates smelted earlier unlock automation on floor 2", game.forces.player.technologies["automation"].researched)
 
     -- Floor 1 now has shaft 1's landing (stairs north/south, up to the
     -- surface) and shaft 2's pit (stairs east/west, down to floor 2) on the

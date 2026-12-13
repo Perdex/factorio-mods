@@ -4,6 +4,7 @@
 -- A blocked push pauses the pusher until it can go.
 local bore = require("runtime.bore")
 local builder = require("runtime.builder")
+local entity_settings = require("runtime.entity_settings")
 local platform = require("runtime.platform")
 local pusher_config = require("shared.pusher")
 local signals = require("runtime.signals")
@@ -47,6 +48,27 @@ function pusher.unregister(entity)
   end
 end
 
+-- The pulse option, also on ghosts and in blueprints.
+local tag_key = "ttc_pusher"
+
+entity_settings.register(tag_key, {
+  names = names,
+  keys = {read_moved = entity_settings.boolean, moved_signal = entity_settings.signal},
+  get = function(entity)
+    local state = pushers()[entity.unit_number]
+    return state and {read_moved = state.read_moved or false, moved_signal = state.moved_signal}
+  end,
+  set = function(entity, settings)
+    local state = pushers()[entity.unit_number]
+    if state then
+      if settings.read_moved ~= nil then
+        state.read_moved = settings.read_moved
+      end
+      state.moved_signal = settings.moved_signal or state.moved_signal
+    end
+  end
+})
+
 local function after_move(entity)
   if bore.handles(entity) then
     bore.after_move(entity)
@@ -84,7 +106,15 @@ local function push(state)
     entities = target and {entity, target} or {entity}
     squares = platform.squares_under(entities)
   end
-  if not platform.can_move(surface, squares, entities, vector) then
+  local carried = {}
+  for _, moving in ipairs(entities) do
+    if bore.handles(moving) then
+      for _, loader in ipairs(bore.loaders(moving)) do
+        carried[#carried + 1] = loader
+      end
+    end
+  end
+  if not platform.can_move(surface, squares, entities, vector, carried) then
     return "push-blocked"
   end
   platform.move(surface, squares, entities, vector, platform.connected(surface, entity.position) ~= nil, hooks)
@@ -126,19 +156,25 @@ end
 -- The pulse option, in a panel beside the pusher's window once it's wired.
 local panel_name = "ttc-pusher-panel"
 
+local anchor = {
+  gui = defines.relative_gui_type.assembling_machine_gui,
+  position = defines.relative_gui_position.right,
+  names = names,
+  ghost_mode = "both"
+}
+
 local function panel(player)
   local frame = player.gui.relative[panel_name]
-  if not frame then
+  if frame then
+    -- Panels from before ghosts had settings.
+    frame.anchor = anchor
+  else
     frame = player.gui.relative.add({
       type = "frame",
       name = panel_name,
       caption = {"ttc.bore-circuit-title"},
       direction = "horizontal",
-      anchor = {
-        gui = defines.relative_gui_type.assembling_machine_gui,
-        position = defines.relative_gui_position.right,
-        names = names
-      }
+      anchor = anchor
     })
     frame.style.vertical_align = "center"
     frame.add({type = "checkbox", name = "ttc-pusher-read-moved", state = false, caption = {"ttc.pusher-read-moved"}})
@@ -148,19 +184,21 @@ local function panel(player)
   return frame
 end
 
+-- Shown once a pusher is wired; on a ghost always, as its wires may come
+-- later.
 local function show_panel(player, entity)
   local frame = panel(player)
-  local state = pushers()[entity.unit_number]
-  frame.visible = state ~= nil and signals.wired(entity)
-  if state then
-    frame["ttc-pusher-read-moved"].state = state.read_moved or false
-    frame["ttc-pusher-signal-moved"].elem_value = state.moved_signal
+  local settings = entity_settings.get(entity)
+  frame.visible = settings ~= nil and (entity_settings.is_ghost(entity) or signals.wired(entity))
+  if settings then
+    frame["ttc-pusher-read-moved"].state = settings.read_moved or false
+    frame["ttc-pusher-signal-moved"].elem_value = settings.moved_signal or pusher_config.moved_signal
   end
 end
 
 function pusher.on_gui_opened(event)
   local entity = event.entity
-  if entity and entity.valid and pusher.handles(entity) then
+  if entity_settings.is(entity, tag_key) then
     show_panel(game.get_player(event.player_index), entity)
   end
 end
@@ -170,17 +208,14 @@ function pusher.on_gui_changed(event)
   if not (element.valid and element.name:find("^ttc%-pusher%-")) then
     return
   end
-  local player = game.get_player(event.player_index)
-  local opened = player.opened
-  local state = player.opened_gui_type == defines.gui_type.entity and opened and opened.valid
-    and pushers()[opened.unit_number]
-  if not state then
+  local opened = entity_settings.opened(game.get_player(event.player_index), tag_key)
+  if not opened then
     return
   end
   if element.type == "checkbox" then
-    state.read_moved = element.state
+    entity_settings.set(opened, {read_moved = element.state})
   else
-    state.moved_signal = element.elem_value or pusher_config.moved_signal
+    entity_settings.set(opened, {moved_signal = element.elem_value or pusher_config.moved_signal})
   end
 end
 
@@ -202,8 +237,8 @@ function pusher.tick()
     end
   end
   for _, player in pairs(game.connected_players) do
-    local opened = player.opened
-    if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and pusher.handles(opened) then
+    local opened = entity_settings.opened(player, tag_key)
+    if opened then
       show_panel(player, opened)
     end
   end

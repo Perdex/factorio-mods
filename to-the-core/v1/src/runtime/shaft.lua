@@ -401,7 +401,8 @@ local function update(state)
     return
   end
 
-  local dealt, whole = wear.update(state, drill, shaft_config.recipe_heads)
+  local _, floor = layers.of_surface(drill.surface)
+  local dealt, whole = wear.update(state, drill, shaft_config.recipe_heads, floor or 0)
   state.hits = state.hits + dealt
   if whole > 0 then
     wear.roll(state, below.shaft.drops, whole)

@@ -33,10 +33,22 @@ local technologies = {
     name = "ttc-reach-floor-2",
     prerequisites = {"ttc-reach-floor-1"},
     icon = icons .. "grinder.png",
-    -- Iron heads come with the iron, but floor 2's walls don't pay for them:
-    -- worth it for finding veins, not for digging out room.
-    recipes = {"ttc-grinder", "ttc-sort-iron-rich-rock", "ttc-iron-plate-from-granules", "ttc-iron-drill-head",
-      "ttc-mobile-floor"}
+    recipes = {"ttc-grinder", "ttc-iron-plate-from-granules"}
+  },
+  {
+    -- Belts and inserters are made of iron: they wait for the first plate.
+    name = "ttc-first-iron",
+    prerequisites = {"ttc-reach-floor-2"},
+    icon = "__base__/graphics/icons/iron-plate.png",
+    recipes = {"transport-belt", "burner-inserter"},
+    trigger = {type = "craft-item", item = "iron-plate", count = 1}
+  },
+  {
+    name = "ttc-firearms",
+    prerequisites = {"ttc-first-iron"},
+    icon = "__base__/graphics/icons/firearm-magazine.png",
+    recipes = {"firearm-magazine", "light-armor"},
+    trigger = {type = "craft-item", item = "iron-plate", count = 20}
   },
   {
     -- Dust only piles up once there's more than one grinder at work.
@@ -49,25 +61,44 @@ local technologies = {
   {
     -- For building out a platform that has got some size to it.
     name = "ttc-builder-inserter",
-    prerequisites = {"ttc-reach-floor-2"},
+    prerequisites = {"automation"},
     icon = "__base__/graphics/icons/burner-inserter.png",
     recipes = {"ttc-builder-inserter"},
     trigger = {type = "craft-item", item = "ttc-mobile-floor", count = 10}
   },
   {
+    -- The first iron-rich rock a bore digs up (`unlocks` in shared/layers.lua);
+    -- what the shaft brought up waits for it.
     name = "ttc-iron-discovery",
     prerequisites = {"ttc-reach-floor-2"},
     icon = "__base__/graphics/icons/iron-ore.png",
-    recipes = {"ttc-mk2-bore"}
+    recipes = {"ttc-sort-iron-rich-rock"}
   },
   -- Drill heads come floor by floor: clay heads from floor 1, iron heads from
   -- floor 2 (where clay heads from floor 1 still do most of the digging),
   -- reinforced from floor 4, hardened from floor 5 and carbide from floor 6.
   {
+    -- Advanced circuits come long after the ship's own radar was used.
+    name = "ttc-resource-radar",
+    icons = require("prototypes.radar").icons,
+    prerequisites = {"advanced-circuit"},
+    recipes = {"ttc-resource-radar"},
+    trigger = {type = "craft-item", item = "advanced-circuit", count = 5}
+  },
+  {
     name = "ttc-reach-floor-3",
     prerequisites = {"ttc-reach-floor-2"},
     icon = icons .. "core-drill.png",
     recipes = {"ttc-sort-copper-rich-rock", "ttc-copper-plate-from-granules"}
+  },
+  {
+    -- Electricity for machines: the first steam engine. Takes over automation
+    -- 2, which is out of the tree (shared/progression.lua).
+    name = "ttc-electric-machinery",
+    prerequisites = {"steam-power", "electronics", "steel-processing"},
+    icons = {{icon = icons .. "grinder.png", icon_size = 64, tint = {r = 0.7, g = 0.85, b = 1}}},
+    recipes = {"ttc-electric-grinder", "ttc-mk2-bore", "assembling-machine-2"},
+    trigger = {type = "craft-item", item = "steam-engine", count = 1}
   },
   {
     -- Researched halfway down the shaft to floor 4 (`unlocks` in the shaft
@@ -81,7 +112,7 @@ local technologies = {
     name = "ttc-reach-floor-4",
     prerequisites = {"ttc-reach-floor-3"},
     icon = icons .. "reinforced-drill-head.png",
-    recipes = {"ttc-power-connector", "ttc-reinforced-drill-head"}
+    recipes = {"ttc-reinforced-drill-head"}
   },
   {
     name = "ttc-reach-floor-5",
@@ -107,7 +138,13 @@ for index, technology in ipairs(technologies) do
     {
       type = "technology",
       name = technology.name,
+      -- Named outright: the game reads a name ending in -N as level N of a
+      -- series, named and described as ttc-reach-floor plus " N",
+      -- like military-2.
+      localised_name = {"technology-name." .. technology.name},
+      localised_description = {"technology-description." .. technology.name},
       icon = technology.icon,
+      icons = technology.icons,
       icon_size = 64,
       prerequisites = technology.prerequisites,
       effects = effects,
@@ -122,12 +159,28 @@ for index, technology in ipairs(technologies) do
   })
 end
 
--- The Mk3 bore needs bore coolant: first made with petroleum gas, so it comes
--- with oil processing; lubricant makes it cheaper later.
+-- Automation 2 is out of the tree; its assembling machine 2 comes with
+-- electric machinery, so a save that had it researched doesn't keep it.
+data.raw.technology["automation-2"].effects = {}
+
+-- Enabled from the start in the base game; here they come with iron
+-- (ttc-first-iron, ttc-firearms). The burner mining drill stays, but never
+-- unlocks: there is no ore to mine.
+for _, name in ipairs({"transport-belt", "burner-inserter", "firearm-magazine", "light-armor", "burner-mining-drill"}) do
+  data.raw.recipe[name].enabled = false
+end
+
+-- Unlocks added to base technologies. The Mk3 bore needs bore coolant: first
+-- made with petroleum gas, so it comes with oil processing; lubricant makes
+-- it cheaper later.
 for technology, recipes in pairs({
   ["oil-processing"] = {"ttc-mk3-bore", "ttc-coolant-from-petroleum"},
   ["lubricant"] = {"ttc-coolant-from-lubricant"},
-  ["electronics"] = {"ttc-electric-pusher"}
+  -- Iron heads take a circuit: they come with electronics, on floor 3.
+  ["electronics"] = {"ttc-electric-pusher", "ttc-iron-drill-head"},
+  ["electric-energy-distribution-1"] = {"ttc-power-connector"},
+  -- With the first grinder (shared/progression.lua).
+  ["automation"] = {"ttc-mobile-floor"}
 }) do
   for _, recipe in ipairs(recipes) do
     table.insert(data.raw.technology[technology].effects, {type = "unlock-recipe", recipe = recipe})

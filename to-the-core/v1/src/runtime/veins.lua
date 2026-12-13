@@ -36,6 +36,25 @@ local function enabled()
   return not setting or setting.value
 end
 
+local function salt_of(index, vein_index)
+  return seed() + index * 1009 + vein_index * 7919
+end
+
+-- The centre and radius of the vein in cell (cx, cy), if the cell holds one.
+local function cell_vein(vein, salt, cx, cy)
+  if hash(cx, cy, salt) >= vein.chance then
+    return nil
+  end
+  local center_x = (cx + hash(cx, cy, salt + 1)) * vein.cell
+  local center_y = (cy + hash(cx, cy, salt + 2)) * vein.cell
+  local radius = vein.radius[1] + (vein.radius[2] - vein.radius[1]) * hash(cx, cy, salt + 3)
+  return center_x, center_y, radius
+end
+
+local function vein_key(index, vein_index, cx, cy)
+  return index .. ":" .. vein_index .. ":" .. cx .. ":" .. cy
+end
+
 -- The vein (its config) the rock at `position` belongs to, if any, and a key
 -- naming that one vein.
 function veins.at(surface, position)
@@ -46,25 +65,59 @@ function veins.at(surface, position)
   end
   local x, y = math.floor(position.x), math.floor(position.y)
   for vein_index, vein in ipairs(list) do
-    local salt = seed() + index * 1009 + vein_index * 7919
-    local cell = vein.cell
-    local home_x, home_y = math.floor(x / cell), math.floor(y / cell)
+    local salt = salt_of(index, vein_index)
+    local home_x, home_y = math.floor(x / vein.cell), math.floor(y / vein.cell)
     -- Radii stay below a cell, so only the neighbouring cells can reach here.
     for cx = home_x - 1, home_x + 1 do
       for cy = home_y - 1, home_y + 1 do
-        if hash(cx, cy, salt) < vein.chance then
-          local center_x = (cx + hash(cx, cy, salt + 1)) * cell
-          local center_y = (cy + hash(cx, cy, salt + 2)) * cell
-          local radius = vein.radius[1] + (vein.radius[2] - vein.radius[1]) * hash(cx, cy, salt + 3)
+        local center_x, center_y, radius = cell_vein(vein, salt, cx, cy)
+        if center_x then
           local edge = radius * (0.8 + 0.4 * hash(x, y, salt + 4))
           local dx, dy = x + 0.5 - center_x, y + 0.5 - center_y
           if dx * dx + dy * dy <= edge * edge then
-            return vein, index .. ":" .. vein_index .. ":" .. cx .. ":" .. cy
+            return vein, vein_key(index, vein_index, cx, cy)
           end
         end
       end
     end
   end
+end
+
+-- Every vein on the surface whose centre lies within `range` tiles of
+-- `position`, nearest edge first: {vein, key, center, radius, distance}, the
+-- distance to its edge (0 when standing in it). `wanted(vein)` filters them.
+function veins.nearby(surface, position, range, wanted)
+  local index = index_by_surface_name[surface.name]
+  local list = index and layer_configs[index].veins
+  local found = {}
+  if not list or not enabled() then
+    return found
+  end
+  for vein_index, vein in ipairs(list) do
+    if wanted(vein) then
+      local salt = salt_of(index, vein_index)
+      local cell = vein.cell
+      for cx = math.floor((position.x - range) / cell), math.floor((position.x + range) / cell) do
+        for cy = math.floor((position.y - range) / cell), math.floor((position.y + range) / cell) do
+          local center_x, center_y, radius = cell_vein(vein, salt, cx, cy)
+          if center_x then
+            local distance = math.sqrt((center_x - position.x) ^ 2 + (center_y - position.y) ^ 2)
+            if distance <= range then
+              found[#found + 1] = {
+                vein = vein,
+                key = vein_key(index, vein_index, cx, cy),
+                center = {x = center_x, y = center_y},
+                radius = radius,
+                distance = math.max(0, distance - radius)
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+  table.sort(found, function(a, b) return a.distance < b.distance end)
+  return found
 end
 
 -- The sprite of what a vein holds: its ore, or the fluid of a pocket.

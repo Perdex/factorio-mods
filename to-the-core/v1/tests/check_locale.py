@@ -146,8 +146,13 @@ def find_missing(raw, keys):
             item = find(ITEM_TYPES, main)
             return bool(item) and resolves("item", main, item, seen)
         if kind == "technology":
-            return (f"technology-name.{name}" in keys
-                    or f"technology-name.{re.sub(r'-[0-9]+$', '', name)}" in keys)
+            # A name ending in -N is level N of a series: the game only
+            # looks up the name without the number, for the description too.
+            series = re.sub(r'-[0-9]+$', '', name)
+            if prototype.get("localised_description") is None and series != name \
+                    and f"technology-description.{series}" not in keys and name.startswith("ttc-"):
+                report(f"technology-description.{series}", f"technology {name}")
+            return f"technology-name.{series}" in keys
         return f"{kind}-name.{name}" in keys
 
     for type_name, prototypes in raw.items():
@@ -169,7 +174,8 @@ def find_missing(raw, keys):
             if kind == "entity" and not name.startswith("ttc-"):
                 continue  # base entities: checked through the items placing them
             if not resolves(kind, name, prototype):
-                report(f"{kind}-name.{name}", where)
+                shown = re.sub(r'-[0-9]+$', '', name) if kind == "technology" else name
+                report(f"{kind}-name.{shown}", where)
     return missing
 
 

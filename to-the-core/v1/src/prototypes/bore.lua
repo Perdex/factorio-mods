@@ -83,7 +83,11 @@ local function bore_entity(name, tier)
       cant_insert_at_source_message_key = "ttc.bore-needs-drill-head",
       crafting_speed = tier.speed,
       energy_usage = tier.energy,
-      energy_source = {
+      energy_source = tier.electric and {
+        type = "electric",
+        usage_priority = "secondary-input",
+        emissions_per_minute = {pollution = 3}
+      } or {
         type = "burner",
         fuel_categories = {"chemical"},
         effectivity = 1,
@@ -158,11 +162,13 @@ local function recipe(name, ingredients)
   data:extend({result})
 end
 
--- Mk1: timber and fired clay, no iron, so it can dig out the first iron.
+-- Burner bore (Mk1): timber and fired clay, no iron, so it can dig out the
+-- first iron.
 recipe("ttc-mk1-bore", {{"wood", 20}, {"stone-brick", 10}, {"ttc-glass", 10}})
--- Mk2 has loaders at its rear and digs twice as fast.
-recipe("ttc-mk2-bore", {{"iron-plate", 20}, {"iron-gear-wheel", 10}, {"stone-brick", 10}, {"ttc-glass", 10}})
--- Mk3 digs five times as fast as a Mk1, cooled with bore coolant.
+-- Electric bore (Mk2): loaders at its rear, twice as fast, on electricity.
+recipe("ttc-mk2-bore", {{"iron-plate", 20}, {"iron-gear-wheel", 10}, {"stone-brick", 10}, {"ttc-glass", 10},
+  {"electronic-circuit", 5}})
+-- Large bore (Mk3): five times as fast as a Mk1, cooled with bore coolant.
 recipe("ttc-mk3-bore", {{"ttc-mk2-bore", 1}, {"steel-plate", 50}, {"iron-gear-wheel", 40},
   {"electronic-circuit", 20}, {"pipe", 20}})
 
@@ -199,6 +205,10 @@ end
 
 for head_name, head in pairs(bore.heads) do
   local stats = {"ttc.drill-head-description", tostring(head.durability), string.format("%.2g", 1 / head.hit_time)}
+  if head.weak_from then
+    stats = {"", stats, "\n", {"ttc.drill-head-weak", tostring(head.weak_from),
+      tostring(math.floor(100 * (1 - bore.weak_factor) + 0.5))}}
+  end
   data.raw.item[head.item].localised_description = head.own_description
     and {"", stats, "\n", {"item-description." .. head.item}} or stats
 

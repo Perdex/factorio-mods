@@ -37,6 +37,18 @@ local function shaded_animation(name, width, height, shift)
   }
 end
 
+-- The electric grinder's colour, over the grinder's sprites.
+local electric_tint = {r = 0.7, g = 0.85, b = 1}
+
+local function tinted(animation)
+  for _, layer in ipairs(animation.layers) do
+    if not layer.draw_as_shadow then
+      layer.tint = electric_tint
+    end
+  end
+  return animation
+end
+
 local function machine(name, size, extra)
   local half = size / 2
   local entity = {
@@ -59,6 +71,9 @@ local function machine(name, size, extra)
   }
   for key, value in pairs(extra) do
     entity[key] = value
+  end
+  if extra.icons then
+    entity.icon = nil
   end
   return entity
 end
@@ -109,6 +124,10 @@ local function building_recipe(name, ingredients)
   return result
 end
 
+local electric_item = item("ttc-electric-grinder", "f[grinding]-b[electric-grinder]")
+electric_item.icon = nil
+electric_item.icons = {{icon = graphics .. "icons/grinder.png", icon_size = 64, tint = electric_tint}}
+
 data:extend({
   {type = "recipe-category", name = "ttc-grinding"},
   {type = "recipe-category", name = "ttc-winnowing"},
@@ -136,6 +155,23 @@ data:extend({
     drawing_box_vertical_extension = 0.5,
     working_sound = burner_drill and burner_drill.working_sound
   }),
+  -- Twice as fast, on electricity (electric machinery: the first steam
+  -- engine). For now the grinder's look, tinted.
+  machine("ttc-electric-grinder", 2, {
+    icons = {{icon = graphics .. "icons/grinder.png", icon_size = 64, tint = electric_tint}},
+    crafting_categories = {"ttc-grinding"},
+    crafting_speed = 2,
+    result_inventory_size = 3,
+    energy_usage = "150kW",
+    energy_source = {
+      type = "electric",
+      usage_priority = "secondary-input",
+      emissions_per_minute = {pollution = 2}
+    },
+    graphics_set = {animation = tinted(shaded_animation("grinder", 256, 256, {0, -0.5}))},
+    drawing_box_vertical_extension = 0.5,
+    working_sound = burner_drill and burner_drill.working_sound
+  }),
   -- Runs on the wind: no fuel, but only under open sky (runtime/init.lua).
   machine("ttc-winnower", 3, {
     crafting_categories = {"ttc-winnowing"},
@@ -146,8 +182,11 @@ data:extend({
     impact_category = "wood"
   }),
   item("ttc-grinder", "f[grinding]-a[grinder]"),
-  item("ttc-winnower", "f[grinding]-b[winnower]"),
+  item("ttc-winnower", "f[grinding]-c[winnower]"),
+  electric_item,
   building_recipe("ttc-grinder", {{"iron-plate", 10}, {"iron-gear-wheel", 10}, {"stone", 20}, {"stone-brick", 5}}),
+  building_recipe("ttc-electric-grinder",
+    {{"ttc-grinder", 1}, {"electronic-circuit", 5}, {"iron-gear-wheel", 10}, {"steel-plate", 5}}),
   building_recipe("ttc-winnower", {{"wood", 30}, {"stone-brick", 10}, {"iron-gear-wheel", 10}, {"iron-plate", 5}})
 })
 

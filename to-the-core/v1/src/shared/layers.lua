@@ -11,7 +11,8 @@
 -- reached_unlocks: technologies researched when a shaft first reaches the layer.
 -- hits_per_tile: wall hardness, the hits it takes to break one tile, whatever
 --   the bore (a vein's tile takes `hardness` times as many). Meant to grow
---   steeply with depth.
+--   steeply with depth. Plain rock is quick to dig and gives little; veins
+--   are where the digging pays.
 -- drops: wall material per tunnel bore hit, as chance (0..1) and inclusive
 --   amounts. Rolled once per hit, for the tile the hit lands on; a bore's
 --   hits take turns over the tiles in front of it (runtime/bore.lua). So a
@@ -48,10 +49,10 @@ local layers = {
       }
     },
     reached_unlocks = {"ttc-reach-floor-1"},
-    -- Clay: 20 hits a tile, so a 2-wide step takes 1.6 clay heads and 40 s in
-    -- a Mk1, or four wooden heads.
-    hits_per_tile = 20,
-    -- Per step: ~12 clay, ~6 stone (rubble to get rid of), ~1.65 coal (the
+    -- Clay: 10 hits a tile, so a 2-wide step takes 0.8 clay heads and 20 s in
+    -- a Mk1, or two wooden heads.
+    hits_per_tile = 10,
+    -- Per step: ~6 clay, ~3 stone (rubble to get rid of), ~0.8 coal (the
     -- clay heads' fuel) and the odd bit of sand.
     drops = {
       -- Clay heads use 0.2 clay a hit, so a third of the heads made from
@@ -64,10 +65,10 @@ local layers = {
     -- Solid stone: nothing to gain, just rock to dig around (or through).
     -- Clay: soft pockets of pure clay, quicker to dig than solid stone.
     veins = {
-      {name = "stone", cell = 20, chance = 0.4, radius = {2, 5}, hardness = 20,
+      {name = "stone", cell = 20, chance = 0.4, radius = {2, 5}, hardness = 40,
         drops = {{name = "stone", chance = 1, minimum = 1, maximum = 2}}},
-      {name = "ttc-clay", sprite = "stone", tint = {r = 0.85, g = 0.55, b = 0.4}, cell = 24, chance = 0.77,
-        radius = {2, 4}, hardness = 10, drops = {{name = "ttc-clay", chance = 1, minimum = 1, maximum = 2}}}
+      {name = "ttc-clay", sprite = "stone", tint = {r = 0.85, g = 0.55, b = 0.4}, cell = 24, chance = 0.385,
+        radius = {3.5, 7}, hardness = 20, drops = {{name = "ttc-clay", chance = 1, minimum = 1, maximum = 2}}}
     }
   },
   {
@@ -75,8 +76,8 @@ local layers = {
     surface_name = "ttc-floor-2",
     tunnel_tile = "dirt-4",
     -- 80 clay heads. 2 stone and 0.2 of floor 2's iron-rich rock a second
-    -- (~200 and ~20 in all); the rock can only be sorted once floor 2 is
-    -- reached.
+    -- (~200 and ~20 in all); the rock can only be sorted once a bore digs
+    -- it up on floor 2.
     shaft = {
       hits = 2000,
       drops = {
@@ -87,22 +88,22 @@ local layers = {
     reached_unlocks = {"ttc-reach-floor-2"},
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
-    hits_per_tile = 80,
-    -- Per step: 40 iron-rich rock and ~5 coal (about 80% of the clay heads'
-    -- fuel). No copper. Sorted by hand, the rock gives ~8 iron ore; ground,
-    -- ~32 iron granules (4 make a plate):
-    -- 8 iron plates, just what the 2 iron heads a step would take, so iron
+    hits_per_tile = 40,
+    -- Per step: 20 iron-rich rock and ~2.5 coal (about 80% of the clay heads'
+    -- fuel). No copper. Sorted by hand, the rock gives ~4 iron ore; ground,
+    -- ~16 iron granules (4 make a plate):
+    -- 4 iron plates, just what the 1 iron head a step would take, so iron
     -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
       {name = "coal", chance = 0.0306, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 20,
+      {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 40,
         drops = {{name = "stone", chance = 1, minimum = 1, maximum = 2}}},
       -- Fuel for the bores, little needed until power grows: small but
       -- common, found within ~63 tiles of tunnel, ~37 000 coal a vein.
-      {name = "coal", cell = 24, chance = 0.8, radius = {3, 4.5}, hardness = 20,
+      {name = "coal", cell = 24, chance = 0.8, radius = {3, 4.5}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}}
     },
     unlocks = {
@@ -114,11 +115,11 @@ local layers = {
     name = "floor_3",
     surface_name = "ttc-floor-3",
     tunnel_tile = "red-desert-2",
-    -- The deep shafts are projects: 2000 clay heads, and the drill stops
-    -- whenever its output isn't cleared. 8 stone a second (~20 000 in all)
+    -- The deep shafts are projects: 1200 clay heads, and the drill stops
+    -- whenever its output isn't cleared. 8 stone a second (~12 000 in all)
     -- and a touch of floor 2's iron-rich rock and coal.
     shaft = {
-      hits = 50000,
+      hits = 30000,
       drops = {
         {name = "stone", chance = 0.2, minimum = 2, maximum = 2},
         {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1},
@@ -126,24 +127,23 @@ local layers = {
       }
     },
     reached_unlocks = {"ttc-reach-floor-3"},
-    hits_per_tile = 320,
-    -- Per step: ~64 iron-rich and ~64 copper-rich rock (~13 plates of each
-    -- when ground), ~10 coal. Plain ore only in the veins.
+    hits_per_tile = 160,
+    -- Per step: ~32 iron-rich and ~32 copper-rich rock (~6.5 plates of each
+    -- when ground). Plain ore and coal only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
-      {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.015, minimum = 1, maximum = 1}
+      {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "copper-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 20,
+      {name = "copper-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "coal", cell = 30, chance = 0.6, radius = {2, 5}, hardness = 20,
+      {name = "coal", cell = 30, chance = 0.6, radius = {2, 5}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "iron-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 20,
+      {name = "iron-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   },
-  -- Sulfur and oil; steel arrives. Oil veins are soft pockets that leave a
+  -- Sulfur and oil. Oil veins are soft pockets that leave a
   -- crude oil well for a pumpjack once a tunnel breaks into them.
   {
     name = "floor_4",
@@ -161,22 +161,21 @@ local layers = {
       }
     },
     reached_unlocks = {"ttc-reach-floor-4"},
-    hits_per_tile = 1280,
-    -- Per step: ~50 iron-rich and ~50 copper-rich rock (~10 plates of each),
-    -- ~20 sulfur, ~20 coal.
+    hits_per_tile = 640,
+    -- Per step: ~26 iron-rich and ~26 copper-rich rock (~5 plates of each),
+    -- ~10 sulfur. Coal only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
-      {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.008, minimum = 1, maximum = 1}
+      {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "sulfur", sprite = "stone", tint = {r = 1, g = 0.95, b = 0.35}, cell = 36, chance = 0.6,
-        radius = {3, 6}, hardness = 20, drops = {{name = "sulfur", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "coal", cell = 33, chance = 0.6, radius = {2, 5}, hardness = 20,
+        radius = {3, 6}, hardness = 40, drops = {{name = "sulfur", chance = 0.5, minimum = 1, maximum = 1}}},
+      {name = "coal", cell = 33, chance = 0.6, radius = {2, 5}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}},
       {name = "crude-oil", sprite = "coal", tint = {r = 0.45, g = 0.4, b = 0.55}, cell = 22, chance = 0.6,
-        radius = {2, 3}, hardness = 1, resource = {name = "crude-oil", amount = 600000},
+        radius = {2, 3}, hardness = 2, resource = {name = "crude-oil", amount = 600000},
         drops = {{name = "stone", chance = 0.02, minimum = 1, maximum = 1}}}
     }
   },
@@ -195,20 +194,20 @@ local layers = {
       }
     },
     reached_unlocks = {"ttc-reach-floor-5"},
-    hits_per_tile = 5120,
-    -- Per step: ~150 iron-rich and ~150 copper-rich rock (~30 plates of
-    -- each), ~20 sulfur. Uranium only in its veins.
+    hits_per_tile = 2560,
+    -- Per step: ~77 iron-rich and ~77 copper-rich rock (~15 plates of
+    -- each), ~10 sulfur. Uranium only in its veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.015, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.015, minimum = 1, maximum = 1},
       {name = "sulfur", chance = 0.002, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "uranium-ore", cell = 29, chance = 0.6, radius = {2, 5}, hardness = 20,
+      {name = "uranium-ore", cell = 29, chance = 0.6, radius = {2, 5}, hardness = 40,
         drops = {{name = "uranium-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "iron-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 20,
+      {name = "iron-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "copper-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 20,
+      {name = "copper-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   }

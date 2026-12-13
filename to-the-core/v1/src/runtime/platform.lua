@@ -139,8 +139,13 @@ function platform.building_at(surface, position, except)
 end
 
 -- Whether squares and the entities on them can all move by `vector`.
-function platform.can_move(surface, squares, entities, vector)
+-- carried: the loaders of the bores among them, which come along; other
+-- bores' loaders are in the way like any building.
+function platform.can_move(surface, squares, entities, vector, carried)
   local moving = {}
+  for _, loader in ipairs(carried or {}) do
+    moving[loader] = true
+  end
   for _, entity in ipairs(entities) do
     if fixed(entity) then
       return false
@@ -162,7 +167,8 @@ function platform.can_move(surface, squares, entities, vector)
         return false
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
-        if not moving[entity] and not passive(entity) and not rider_types[entity.type]
+        local loader = entity.name == bore_config.loader_entity
+        if not moving[entity] and (loader or not passive(entity)) and not rider_types[entity.type]
           and next(entity.prototype.collision_mask.layers) then
           return false
         end
@@ -217,8 +223,10 @@ local function move_tiles(surface, squares, vector)
 end
 
 -- Moves everything, frontmost first so each spot is free for the one behind.
--- `hooks.before` and `hooks.after` are called per entity. move_floor: whether
--- the squares are floor tiles to take along.
+-- `hooks.before` is called per entity before anything moves, `hooks.after`
+-- once everything has: a bore's loaders go back on only where nothing has
+-- moved in (a teleport doesn't check what's there). move_floor: whether the
+-- squares are floor tiles to take along.
 function platform.move(surface, squares, entities, vector, move_floor, hooks)
   table.sort(entities, function(a, b)
     return a.position.x * vector.x + a.position.y * vector.y > b.position.x * vector.x + b.position.y * vector.y
@@ -229,12 +237,16 @@ function platform.move(surface, squares, entities, vector, move_floor, hooks)
   if move_floor then
     move_tiles(surface, squares, vector)
   end
+  local moved = {}
   for _, entity in ipairs(entities) do
     if belt_types[entity.type] or not entity.teleport(vector.x, vector.y) then
       clone(surface, entity, vector)
     else
-      hooks.after(entity)
+      moved[#moved + 1] = entity
     end
+  end
+  for _, entity in ipairs(moved) do
+    hooks.after(entity)
   end
 end
 

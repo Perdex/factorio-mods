@@ -13,8 +13,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 ## Next up
 
 1. **Playtest from an empty start** against the pacing target (20–40 h in
-   total, 5–10 h to floor 5, 1–2 h for speedrunners; see `FLOORS.md`): soft-locks, pacing of floors 1–5, stair feel, the left cliff
-   wall, vein visibility, the core drill depth bar.
+   total, 5–10 h to floor 5, 1–2 h for speedrunners; see `FLOORS.md`): soft-locks, pacing of floors 1–5, stair feel, the rock walls, vein visibility, the core drill depth bar.
 2. **Getting rid of rock** — grinders (3:2 per step, 3x slower per step: 2, 6, 18 s,
    from floor 2) and surface-only winnowers. Playtest whether it's hard
    enough, and whether dust should also be usable (e.g. as filler).
@@ -33,8 +32,10 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 1. Tunnel bore
 
-- [x] Three tiers: Mk1 (speed 1), Mk2 (speed 2, loaders at its rear,
-  unlocked by finding iron), Mk3 (speed 5, bore coolant 100 a second while
+- [x] Three tiers, named in game burner, electric and large tunnel bore:
+  Mk1 (speed 1, burns fuel), Mk2 (speed 2, electric, loaders at its rear,
+  unlocked by electric machinery: the first steam engine), Mk3 (speed 5,
+  electric, bore coolant 100 a second while
   digging, unlocked with oil processing along with coolant from 100 water,
   20 petroleum gas and 2 dust; lubricant brings a recipe with 4 lubricant
   instead of the petroleum).
@@ -79,27 +80,38 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [ ] Move the remaining sprites onto `tools/render3d.py` (bores, core drill,
   winnower, loader, transfer ends, manhole, shafts), so all share its camera
   and sun. Grinder and pushers are done.
+- [ ] Electric grinder graphics of its own (now the grinder's, tinted blue).
 - [ ] Not yet tried in a live game: panels, carrying the player, a builder
-  on a moving platform, the look of the pusher and tile.
+  on a moving platform, the look of the pusher and tile, panels on ghosts,
+  settings in blueprints made by hand and copy-paste.
+- [x] Panel settings of builders, pushers and bores also on ghosts, in
+  blueprints and copy-paste (`runtime/entity_settings.lua`); a bore's loaders
+  keep which way they're turned through pushes, turns and blueprints.
+- [x] A pushed bore's loaders go back on only once everything has moved, so
+  never under a building that moved in; another bore's loaders block a push.
 - [x] Wall bar panel beside the bore's window (like the core drill's depth
   bar), with the vein's icon when digging one. Each push (and turning)
   starts the hit count over.
 - [ ] Meeting another tunnel or the map edge.
-- [ ] Higher tiers (Mk2/Mk3): faster, wider tunnels, electric or fluid fuel.
+- [x] Mk2/Mk3 run on electricity (power connectors bring it down).
+- [x] Soft heads on hard rock: wooden from floor 2, clay from floor 3 hit and
+  last 75% less (`weak_from` in `shared/bore.lua`), bores and core drill.
 - [ ] Hit and break-through sounds; dust.
 - [ ] Map visibility of tunnels (chart dug tiles).
 
 ## 2. Floors
 
-- [x] Floors 1–3 in `shared/layers.lua`: clay with lots of loose stone (20
-  hits/tile), stone with a little iron (80), copper, coal and more iron (320,
+- [x] Floors 1–3 in `shared/layers.lua`: clay with lots of loose stone (10
+  hits/tile), stone with a little iron (40), copper, coal and more iron (160,
   rough). Surfaces `ttc-floor-N`.
-- [x] Cliff walls cut from the base game's cliff textures, continuing 4-tile
-  runs along a wall; thin walls get a short face.
+- [x] Rock walls of their own: one picture per rock tile touching open
+  ground, picked from 46 shapes by its 8 neighbours (4 variants each), lit
+  like `tools/render3d.py`'s sprites; rendered by `tools/wall_gfx.py`. Old
+  saves rebuild their walls once.
 - [x] Floors 4 (sulfur, oil pockets) and 5 (hot rock: Mk3 only, uranium).
 - [ ] Floors 6+ for the second half of the game.
 - [x] Ore veins in the rock (`veins` per floor, `runtime/veins.lua`): placed
-  from the map seed, shown by base ore sprites on exposed rock, 20x harder,
+  from the map seed, shown by base ore sprites on exposed rock, 40x harder,
   rich in their resource, with an icon on every third exposed tile. Floor 1 stone and clay; floor 2 stone, iron and coal; floor 3
   copper, coal and iron. "Ore veins" setting; remote `set_veins`/`vein_at`.
 - [x] Walls give metal-rich rock instead of stone and plain ore: iron-rich
@@ -114,11 +126,11 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   machine burns fuel (bricks instead of circuits); pipes and the offshore
   pump come with floor 2, steam power with copper, the splitter and
   long-handed inserter with electronics (`prototypes/power.lua`).
-- [x] Floor 2 (80 hits a tile, soft enough to go looking for its coal
-  veins; no iron veins): 40 iron-rich rock a step, ground to ~8 iron
+- [x] Floor 2 (40 hits a tile, soft enough to go looking for its coal
+  veins; no iron veins): 20 iron-rich rock a step, ground to ~4 iron
   plates, the cost of the iron heads a
-  step would take: clay heads from floor 1 dig floor 2; iron heads come with
-  floor 2 too (for reaching veins), reinforced with floor 4, hardened with
+  step would take: clay heads from floor 1 dig floor 2; iron heads (with a
+  circuit) come with electronics on floor 3, reinforced with floor 4, hardened with
   floor 5, carbide with floor 6. Deeper shafts bring up both floors' wall
   materials, but nothing the floor above lacks; uranium only in veins.
 - [x] The core drill hits 20 times as fast as a Mk1, making it the main sink
@@ -127,9 +139,11 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   to floor 5. The first shaft is 100 hits (10 wooden heads).
 - [ ] Pacing of the head-per-floor ladder: shafts now take ~40-55 min each
   (clay heads to floor 3, iron to floor 4, reinforced to floor 5); floor 3's
-  walls (320 a tile) are now only twice floor 2's.
+  walls (160 a tile) are four times floor 2's.
+- [x] Plain rock halved (hits and so drops a tile); veins kept as hard, so
+  they are 40x the rock around them (clay 20x).
 - [x] Vein frequency and size tuned (FLOORS.md, Walls and ore veins): on
-  average no more than ~4 h of one bore's tunnelling to find any vein, ~75
+  average no more than ~4 h of one bore's tunnelling to find any vein, ~100
   tiles for floor 1's clay (~63 for floor 2's coal); key veins at least a
   starter patch (floor 3 iron and copper ~316k ore; floor 2 coal only
   ~37k, as little coal is needed there before power grows).
@@ -137,20 +151,21 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Heat on floor 5: bores without coolant stop.
 - [ ] More hazards: gas, flooding, collapses.
 - [ ] Power and pollution underground: how does electricity get down?
-- [ ] Wall polish: cliff shadows, corner pieces, per-floor tint.
+- [ ] Wall polish: shadows on the floor, per-floor tint.
 - [ ] Per-floor ambience: lighting, tunnel tile, wall tint.
 
 ## 3. Core drill, shafts and travel
 
 - [x] 5x5 burner furnace taking any drill head (crafting speed 20). Shafts are
   `hits` deep with per-hit drops: 100 to floor 1 (sand, clay), 2 000 to
-  floor 2 (both dug by hand-fed drills), then 50 000 to floor 3, 200 000 to
+  floor 2 (both dug by hand-fed drills), then 30 000 to floor 3, 200 000 to
   floor 4 and 500 000 to floor 5 (~15–20 min of digging each), leaving
   2 000–5 000 stone: getting rid of it is the real limit. There is one core
   drill, from the crashed ship: it can't be mined once placed and has no
   recipe (for now). Each break-through message hints at the ground below.
 - [x] The burner inserter is a mechanical inserter (no fuel), so floor 2
-  can be automated.
+  can be automated; 15% slower than the base game's, and the electric
+  inserter 20% faster (`prototypes/inserters.lua`).
 - [x] Break-through clears the site (buildings are mined and dropped on the
   ground with their contents), leaves a 7x7 pit with stairs along two rims,
   and opens a landing below: the drill's spot plus, on the two stair sides
@@ -165,7 +180,8 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   pits for older saves. Stair travel covered by the engine test.
 - [x] Underground belts and pipes-to-ground replaced by down and up ends
   (linked belts keep lanes; pipes move 1200/s), with the other end created
-  directly below; up ends from floor 3. Power connector (floor 4: hidden
+  directly below; belt up ends with the down ends, the pipe up from floor 3.
+  Power connector (electric energy distribution 1, 10 steel plates: hidden
   energy interfaces under twin poles).
 - [x] Manhole (2x2, halfway down the shaft to floor 4, with a chat line):
   step in to land on the floor below; chains through holes below it.
@@ -215,8 +231,11 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 5. Start and items
 
-- [x] No ore on the surface. Crash site: core drill and 5 wooden drill heads
-  in the ship, 2 coal in the wreckage, empty pockets.
+- [x] No ore on the surface. Crash site: core drill, 5 wooden drill heads
+  and a resource radar in the ship, 2 coal in the wreckage, empty pockets.
+- [x] Resource radar (`runtime/radar.lua`): a one-use capsule that reveals
+  the nearest vein not yet found on a floor and gives its direction. Craftable
+  after 5 advanced circuits. Icon is the base radar's, tinted: needs its own.
 - [x] Drill heads: wooden (wood, stone), unfired clay (shaped; one hit),
   clay (shaped, then fired; both unlock with the first Mk1 bore crafted, so
   the first shaft's clay can't go to heads and leave too little for its
@@ -226,6 +245,8 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Rock disposal from floor 2: grinder (burner, 2x2, 3:2 per step) and
   winnower (3x3, wind-powered, surface only), `prototypes/grinding.lua`, art
   from `tools/grinding_gfx.py`. The electric mining drill is removed: ore comes from digging.
+- [x] Electric grinder (twice as fast) and assembling machine 2 in electric
+  machinery, from the first steam engine; automation 2 is out of the tree.
 - [x] Hardened (floor 5) and carbide (floor 6) drill heads; Mk3 bores use
   bore coolant (water, petroleum gas or lubricant, dust).
 - [ ] Balance pass on dig times, fuel, heads and drops per floor.

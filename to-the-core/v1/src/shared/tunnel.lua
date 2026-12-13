@@ -1,18 +1,44 @@
 -- Tunnel wall constants shared by the data and control stages.
 local tunnel = {
-  -- Cliff-face pieces, cut from the base game's cliff textures, for the sides
-  -- of a rock tile that face open ground: "s" the full rock face (open ground
-  -- to the south), "s_short" the same where the rock is one tile thin, "n"
-  -- the cliff's top lip, "e" and "w" the side faces.
-  wall_pieces = {"n", "e", "s", "s_short", "w"},
-  -- The base cliff sheet has 8 variations of 4-tile cliff runs; each piece
-  -- variation is one 1-tile slice of one run.
-  cliff_frames = 8,
-  cliff_slices = 4
+  -- One rock wall entity on each rock tile that touches open ground, also
+  -- only at a corner. Its picture is picked by which of the 8 neighbours are
+  -- open: bit 0 north, then clockwise (1 north-east, 2 east ... 7 north-west).
+  wall_name = "ttc-tunnel-wall",
+  -- The sheet rendered by v1/tools/wall_gfx.py; these must match it. Frames
+  -- are a tile wide and `height` px tall: the tile (128 px, scale 0.5) and
+  -- `top` px of rock rising above it; `variants` of each shape in a row.
+  rock_wall = {width = 128, height = 211, top = 83, columns = 8, variants = 4}
 }
 
-function tunnel.wall_name(piece)
-  return "ttc-tunnel-wall-" .. piece
+tunnel.neighbours = {
+  {x = 0, y = -1}, {x = 1, y = -1}, {x = 1, y = 0}, {x = 1, y = 1},
+  {x = 0, y = 1}, {x = -1, y = 1}, {x = -1, y = 0}, {x = -1, y = -1}
+}
+
+-- A diagonal only changes the picture when both sides next to it are rock.
+function tunnel.normalise(mask)
+  for diagonal = 1, 7, 2 do
+    local before, after = 2 ^ ((diagonal - 1) % 8), 2 ^ ((diagonal + 1) % 8)
+    if math.floor(mask / before) % 2 == 1 or math.floor(mask / after) % 2 == 1 then
+      local bit = 2 ^ diagonal
+      if math.floor(mask / bit) % 2 == 1 then
+        mask = mask - bit
+      end
+    end
+  end
+  return mask
+end
+
+-- The distinct shapes (47 less the all-rock one), in the sheet's order, and
+-- each normalised mask's index in it.
+tunnel.shapes = {}
+tunnel.shape_index = {}
+for mask = 1, 255 do
+  local shape = tunnel.normalise(mask)
+  if not tunnel.shape_index[shape] then
+    tunnel.shapes[#tunnel.shapes + 1] = shape
+    tunnel.shape_index[shape] = #tunnel.shapes
+  end
 end
 
 -- Ore showing in exposed rock that belongs to a vein (shared/layers.lua).

@@ -3,6 +3,8 @@
 -- whole life, so its hits accrue with the crafting progress. Each whole hit
 -- rolls the rock's drops, which wait in `state.pending` until they fit in the
 -- machine's output.
+local bore_config = require("shared.bore")
+
 local wear = {}
 
 -- The dig recipe in use, or between heads the one last used.
@@ -31,18 +33,21 @@ function wear.new_state(entity)
 end
 
 -- Advances the hit count from the machine's progress. `recipe_heads` maps
--- dig recipe names to drill heads. Returns the hits dealt since the last
--- call (fractional) and how many whole hits that completed.
-function wear.update(state, entity, recipe_heads)
+-- dig recipe names to drill heads; `floor` is the floor the machine stands on
+-- (0 for the surface), where a head too weak for the rock deals only part of
+-- its hits (shared/bore.lua). Returns the hits dealt since the last call
+-- (fractional) and how many whole hits that completed.
+function wear.update(state, entity, recipe_heads, floor)
   local current = recipe_name(entity)
   local head = recipe_heads[current]
   local finished = entity.products_finished
+  local hits = head and head.durability * bore_config.head_factor(head, floor) or 0
   -- Worn-out heads plus the wear on the one in use. A recipe change restarts
   -- the craft, so any progress since then already belongs to the new head.
-  local dealt = head and (finished + entity.crafting_progress) * head.durability or 0
+  local dealt = (finished + entity.crafting_progress) * hits
   if state.recipe_name ~= current then
     state.recipe_name = current
-    state.dealt = head and finished * head.durability or 0
+    state.dealt = finished * hits
   end
   local delta = math.max(0, dealt - state.dealt)
   state.dealt = dealt
