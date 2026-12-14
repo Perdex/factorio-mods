@@ -114,18 +114,20 @@ local function push(state)
       end
     end
   end
-  if not platform.can_move(surface, squares, entities, vector, carried) then
-    return "push-blocked"
+  local can, reason, blocker = platform.can_move(surface, squares, entities, vector, carried)
+  if not can then
+    -- Named, for the status: what can't move, or is in the way.
+    return "push-" .. reason, blocker and blocker.valid and blocker.localised_name or nil
   end
   platform.move(surface, squares, entities, vector, platform.connected(surface, entity.position) ~= nil, hooks)
   return nil
 end
 
-local function set_status(entity, status_key)
+local function set_status(entity, status_key, ...)
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
     diode = defines.entity_status_diode.yellow,
-    label = {"ttc-status." .. status_key}
+    label = {"ttc-status." .. status_key, ...}
   } or nil
 end
 
@@ -143,8 +145,12 @@ local function update(state)
     set_status(entity, nil)
     return
   end
-  local stop = push(state)
-  set_status(entity, stop)
+  local stop, blocker = push(state)
+  if blocker then
+    set_status(entity, stop, blocker)
+  else
+    set_status(entity, stop)
+  end
   if not stop then
     state.waiting = false
     if state.read_moved then

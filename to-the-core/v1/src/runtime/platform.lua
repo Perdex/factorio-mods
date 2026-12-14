@@ -28,8 +28,15 @@ for _, kind in pairs(transfer_config.kinds) do
 end
 for _, axis in ipairs(shaft_config.axes) do
   fixed_names[shaft_config.top_name(axis)] = true
-  fixed_names[shaft_config.bottom_name(axis)] = true
   fixed_names[shaft_config.stair_blocker_name(axis)] = true
+end
+
+-- A shaft's landing is 7x7 round the drill, but only its stairs (stair
+-- blockers) and the drill itself are in the way: its other edge rows are
+-- plain ground a platform may cross.
+local landing_names = {}
+for _, axis in ipairs(shaft_config.axes) do
+  landing_names[shaft_config.bottom_name(axis)] = true
 end
 
 -- Neither move nor block: effects and the like, and what bores and pushers
@@ -57,6 +64,7 @@ end
 local function passive(entity)
   return passive_types[entity.type] or tunnel.is_wall(entity) or entity.name == bore_config.loader_entity
     or entity.name == bore_config.signal_entity or entity.name == pusher_config.builder_chest
+    or landing_names[entity.name] == true
 end
 
 local function fixed(entity)
@@ -140,7 +148,12 @@ end
 
 -- Whether squares and the entities on them can all move by `vector`.
 -- carried: the loaders of the bores among them, which come along; other
--- bores' loaders are in the way like any building.
+-- bores' loaders are in the way like any building. If not, also why, as a
+-- reason key, and the entity in the way, if any:
+--   "cant-move"     an entity on the platform that never moves
+--   "partly-on"     an entity only partly on the platform
+--   "floor-blocked" an entity in the way of the platform
+--   "floor-rock"    rock (or the unknown) in the way of the platform
 function platform.can_move(surface, squares, entities, vector, carried)
   local moving = {}
   for _, loader in ipairs(carried or {}) do
@@ -148,13 +161,13 @@ function platform.can_move(surface, squares, entities, vector, carried)
   end
   for _, entity in ipairs(entities) do
     if fixed(entity) then
-      return false
+      return false, "cant-move", entity
     end
     moving[entity] = true
     if not rider_types[entity.type] then
       for _, tile in ipairs(footprint(entity)) do
         if not squares[key(tile[1], tile[2])] then
-          return false
+          return false, "partly-on", entity
         end
       end
     end
@@ -164,13 +177,13 @@ function platform.can_move(surface, squares, entities, vector, carried)
     if not squares[key(x, y)] then
       local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
       if not surface.is_chunk_generated(chunk) or surface.get_tile(x, y).collides_with("player") then
-        return false
+        return false, "floor-rock"
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
         local loader = entity.name == bore_config.loader_entity
         if not moving[entity] and (loader or not passive(entity)) and not rider_types[entity.type]
           and next(entity.prototype.collision_mask.layers) then
-          return false
+          return false, "floor-blocked", entity
         end
       end
     end

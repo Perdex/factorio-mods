@@ -44,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -1435,6 +1435,23 @@ script.on_event(defines.events.on_tick, function(event)
         travelling_pole.position)
     end
   elseif tick == 10401 then
+    -- Mobile floor in the row below a floor 2 core drill's spot, inside its
+    -- 7x7 landing but off its stairs (on the left and right): it moves.
+    tunnel.open_area(S, {x = 242, y = 61}, {x = 248, y = 72}, "dirt-7")
+    S.create_entity({name = "ttc-shaft-bottom-we", position = {245.5, 64.5}, force = "player"})
+    local landing_floor = {}
+    for x = 244, 246 do
+      for y = 67, 68 do
+        landing_floor[#landing_floor + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+      end
+    end
+    -- And a one-tile platform with a chest in its way.
+    tunnel.open_area(S, {x = 252, y = 61}, {x = 255, y = 61}, "dirt-7")
+    landing_floor[#landing_floor + 1] = {name = "ttc-mobile-floor", position = {252, 61}}
+    S.set_tiles(landing_floor)
+    landing_pusher = pusher_at(S, {245.5, 67.5}, defines.direction.south)
+    chest_pusher = pusher_at(S, {252.5, 61.5})
+    S.create_entity({name = "iron-chest", position = {253.5, 61.5}, force = "player"})
     -- A bore left without drill heads.
     tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
     headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
@@ -1524,9 +1541,11 @@ script.on_event(defines.events.on_tick, function(event)
     check("a platform's tiles move, leaving what they covered",
       S.get_tile(155, 60).name == "ttc-mobile-floor" and S.get_tile(151, 60).name == "dirt-7", S.get_tile(151, 60).name)
     check("a platform stops at rock, all of it", platform_pusher.custom_status
-      and platform_pusher.custom_status.label[1] == "ttc-status.push-blocked")
-    check("a building sticking out past the tiles blocks the platform", stuck_pusher.position.x == 150.5
-      and S.get_tile(150, 64).name == "ttc-mobile-floor")
+      and platform_pusher.custom_status.label[1] == "ttc-status.push-floor-rock")
+    local stuck_label = stuck_pusher.custom_status and stuck_pusher.custom_status.label
+    check("a building sticking out past the tiles blocks the platform, and is named", stuck_pusher.position.x == 150.5
+      and S.get_tile(150, 64).name == "ttc-mobile-floor" and stuck_label and stuck_label[1] == "ttc-status.push-partly-on"
+      and stuck_label[2] and stuck_label[2][1] == "entity-name.stone-furnace", stuck_label)
     check("two bores on a platform wait for each other", paired_pusher.position.x == 149.5
       and paired_digging.position.x == 151 and paired_idle.position.x == 151, paired_pusher.position)
   elseif tick == 11402 then
@@ -1578,7 +1597,7 @@ script.on_event(defines.events.on_tick, function(event)
     local left = game.surfaces.nauvis.count_entities_filtered({name = "ttc-manhole", position = {81, 45}, radius = 2})
     check("a manhole over rock is refunded", left == 0 and refunded == 1, {left = left, refunded = refunded})
     check("a pusher with nothing in front moves by itself, up to the rock", lone_pusher.position.x == 60.5
-      and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "ttc-status.push-blocked", lone_pusher.position)
+      and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "ttc-status.push-floor-rock", lone_pusher.position)
     check("a pusher pushes the bore until the rock", T and T.position.x == 63, T and T.position)
     local remaining = T and T.get_signal({type = "virtual", name = "signal-H"}, defines.wire_connector_id.circuit_red)
     -- 10 hits a tile on floor 1, 40 times that if the map put a vein there.
@@ -1604,6 +1623,12 @@ script.on_event(defines.events.on_tick, function(event)
     local oil = oil_tile and game.surfaces["ttc-floor-4"].find_entities_filtered({name = "crude-oil",
       area = {{oil_tile.x - 1, oil_tile.y - 1}, {oil_tile.x + 3, oil_tile.y + 3}}})
     check("breaking into an oil pocket leaves crude oil", oil and #oil == 1, oil and #oil)
+  elseif tick == 10761 then
+    check("mobile floor beside a core drill's landing moves", landing_pusher.position.y > 67.5,
+      {landing_pusher.position, landing_pusher.custom_status})
+    local chest_label = chest_pusher.custom_status and chest_pusher.custom_status.label
+    check("a platform names what blocks its floor", chest_label and chest_label[1] == "ttc-status.push-floor-blocked"
+      and chest_label[2] and chest_label[2][1] == "entity-name.iron-chest", chest_label)
   elseif tick == 10561 then
     local label = V and V.custom_status and V.custom_status.label
     local hardness = {}
