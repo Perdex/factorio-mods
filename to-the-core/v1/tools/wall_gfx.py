@@ -33,7 +33,7 @@ from PIL import Image
 
 from render3d import AMBIENT, DIRECT, RISE, SUN
 
-PX = 128  # pixels per tile in the sheet (scale 0.5 in game)
+PX = 128  # pixels per tile in the sheet (scale 0.25 in game: 32 px a tile at scale 1)
 SS = 2  # supersampling
 HEIGHT = 0.8  # tiles
 BEVEL = 0.32  # how far into a tile the face reaches before the top

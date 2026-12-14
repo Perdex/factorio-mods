@@ -13,7 +13,8 @@ for index = 0, #tunnel.shapes * sheet.variants - 1 do
     y = math.floor(index / sheet.columns) * sheet.height,
     width = sheet.width,
     height = sheet.height,
-    scale = 0.5,
+    -- 128 px a tile: twice the detail of the game's usual 64 px at scale 0.5.
+    scale = 0.25,
     -- The tile is the frame's bottom; the rock rises above it.
     shift = {0, (sheet.height - 2 * sheet.top - sheet.width) / (2 * sheet.width)}
   }
