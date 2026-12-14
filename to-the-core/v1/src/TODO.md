@@ -145,7 +145,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Vein frequency and size tuned (FLOORS.md, Walls and ore veins): on
   average no more than ~4 h of one bore's tunnelling to find any vein, ~100
   tiles for floor 1's clay (~63 for floor 2's coal); key veins at least a
-  starter patch (floor 3 iron and copper ~316k ore; floor 2 coal only
+  starter patch (floor 3 iron and copper ~157k ore; floor 2 coal only
   ~37k, as little coal is needed there before power grows).
 - [ ] Rare finds (geodes, artifacts).
 - [x] Heat on floor 5: bores without coolant stop.

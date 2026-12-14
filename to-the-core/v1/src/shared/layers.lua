@@ -137,11 +137,11 @@ local layers = {
       {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "copper-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 40,
+      {name = "copper-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}},
       {name = "coal", cell = 30, chance = 0.6, radius = {2, 5}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "iron-ore", cell = 30, chance = 0.6, radius = {4, 7}, hardness = 40,
+      {name = "iron-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   },

@@ -123,7 +123,7 @@ leans on:
 | 1 | stone | ~90 tiles (~0.5 h) | ~41 tiles | ~25 000 stone |
 | 2 | coal | ~63 tiles (~0.7 h) | ~46 tiles | ~37 000 coal (10 h) |
 | 2 | stone | ~150 tiles (~1.7 h) | ~67 tiles | ~160 000 stone |
-| 3 | iron, copper | ~100 tiles (~1.5 h) | ~99 tiles | ~316 000 ore each (29 h) |
+| 3 | iron, copper | ~127 tiles (~1.9 h) | ~49 tiles | ~157 000 ore each (14.5 h) |
 | 3 | coal | ~136 tiles (~2 h) | ~41 tiles | ~132 000 coal |
 | 4 | oil pocket | ~90 tiles (~1 h) | ~20 tiles | a crude oil well |
 | 4 | sulfur, coal | ~165 tiles (~2 h) | ~41–67 tiles | ~530 000–855 000 |
@@ -334,7 +334,7 @@ What that means upstream and downstream:
 - **Arrival unlocks:** sorting copper-rich rock and smelting its granules;
   the pipe up, so fluids can come back up; steel. 10 steel plates crafted
   unlock electric energy distribution 1 with the power connector.
-- **Shaft to floor 4:** 100 000 hits — 1 250 steel heads (30 000 iron plates' and 3 750 copper plates' worth, about a tenth of an iron vein), about 28 minutes of
+- **Shaft to floor 4:** 100 000 hits — 1 250 steel heads (30 000 iron plates' and 3 750 copper plates' worth, about a fifth of an iron vein), about 28 minutes of
   digging: hardened stone, 5 a second (~8 300). Halfway down: the
   manhole.
 
