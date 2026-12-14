@@ -69,9 +69,10 @@ def shapes():
 
 
 TOP = math.ceil(RISE * (HEIGHT + 0.12) * PX)  # pixels of rock above the tile
-# The rock's foot reaches this far onto open ground, so the frame has this
-# much more on the sides and the bottom.
-MARGIN = 6
+# The rock's foot reaches `FOOT` px onto open ground, rubble a little
+# further, so the frame has `MARGIN` px more on the sides and the bottom.
+FOOT = 6
+MARGIN = 10
 FRAME_W, FRAME_H = PX + 2 * MARGIN, TOP + PX + MARGIN
 
 
@@ -148,7 +149,7 @@ def worley(rng, cells, n):
 
 # Facets: a cell pattern of the variant's own, the shared one near the
 # tile's edges, so edges match. Each facet leans its own way.
-FACET_CELLS = 5
+FACET_CELLS = 7
 
 
 def facets(seed):
@@ -172,6 +173,9 @@ for _v in range(VARIANTS):
 COLUMNS_ACROSS = 9
 COLUMN_OUT = [np.random.default_rng(50 + v).uniform(-1, 1, COLUMNS_ACROSS) for v in range(VARIANTS)]
 COLUMN_SHADE = [np.random.default_rng(60 + v).uniform(-1, 1, COLUMNS_ACROSS) for v in range(VARIANTS)]
+# How high each column stands before the top: crumbled ones stop short.
+COLUMN_TOP = [np.random.default_rng(90 + v).choice([1.0, 0.88, 0.72, 0.55], COLUMNS_ACROSS)
+              for v in range(VARIANTS)]
 # Where each column is broken across, as a share of the rock's height.
 COLUMN_BREAK = [np.random.default_rng(70 + v).uniform(0.25, 0.8, COLUMNS_ACROSS) for v in range(VARIANTS)]
 # Columns of uneven widths: their edges wander, the same at both tile edges.
@@ -179,7 +183,21 @@ WANDER = [0.05 * (periodic_noise(np.random.default_rng(80 + v), 3, N)[0] - 0.5) 
 
 
 MS = MARGIN * SS
-M = MARGIN / PX  # the margin in tiles
+M = MARGIN / PX  # the frame's margin in tiles
+M_FOOT = FOOT / PX
+
+# Rubble: stones fallen to the foot of the rock, in a pattern that repeats
+# every tile. Each cell of it may hold one, of its own size and shade.
+RUBBLE_CELLS = 18
+_rubble_rng = np.random.default_rng(100)
+_r1, _, _rubble_index = worley(_rubble_rng, RUBBLE_CELLS, N)
+_sizes = _rubble_rng.uniform(0.018, 0.045, RUBBLE_CELLS ** 2) * (_rubble_rng.random(RUBBLE_CELLS ** 2) < 0.8)
+RUBBLE = np.sqrt(np.clip(_sizes[_rubble_index] ** 2 - _r1 ** 2, 0, None)) * 1.8
+RUBBLE_SHADE = _rubble_rng.uniform(-1, 1, RUBBLE_CELLS ** 2)[_rubble_index]
+# Chips knocked out of the faces: darker, rougher patches.
+CHIPS = fractal(np.random.default_rng(110), N, ((6, 0.5), (12, 0.3), (24, 0.2)))
+# The ragged edge where open ground lies north.
+RAGGED = periodic_noise(np.random.default_rng(120), 10, N)[0]
 # Samples over the tile and the margin around it, in tiles from the tile's
 # north-west corner; noise is looked up wrapped, as it repeats every tile.
 _xs = (np.arange(N + 2 * MS) - MS + 0.5) / N
@@ -197,6 +215,13 @@ def square_distance(dx, dy):
     return np.hypot(ex, ey), ex, PY - (dy + 1)
 
 
+def smooth_min(a, b, k=0.12):
+    """min(a, b), rounded where they're within k of each other: rock corners
+    that stick out into open ground come out rounded, not creased."""
+    blend = np.clip(k - np.abs(a - b), 0, None) / k
+    return np.minimum(a, b) - blend * blend * k / 4
+
+
 def render_tile(mask, variant):
     # The ground: which samples stand on which square, and how far into the
     # rock (or, in the margin, how far onto the floor) each one is.
@@ -204,46 +229,64 @@ def render_tile(mask, variant):
     own_square = (square_x == 0) & (square_y == 0)
     on_open = np.zeros(PY.shape, bool)
     d_open = np.full(PY.shape, 9.0)
-    north = np.zeros(PY.shape)  # how much the nearest open ground lies north
+    # How far the rock shows on screen from open ground: open ground to the
+    # north sees its top from the far edge, the rising part hidden behind it.
+    lip = HEIGHT * RISE - BEVEL
+    seen_open = np.full(PY.shape, 9.0)
     cap = np.full(PY.shape, 9.0)
     for bit, (dx, dy) in enumerate(OFFSETS):
         if not mask & (1 << bit):
             continue
         on_open |= (square_x == dx) & (square_y == dy)
         dist, across, up = square_distance(dx, dy)
-        nearer = dist < d_open
-        north = np.where(nearer, np.clip(up / np.maximum(dist, 1e-6), 0, 1) if dy == -1 else 0, north)
-        d_open = np.minimum(d_open, dist)
+        north = np.clip(up / np.maximum(dist, 1e-6), 0, 1) if dy == -1 else 0
+        d_open = smooth_min(d_open, dist)
+        seen_open = smooth_min(seen_open, dist - lip * north)
         if dy == -1:
             # Open ground to the north: the rock may rise only as far up the
-            # screen as that ground's edge (and the margin), straight north;
-            # beside it, freely.
-            cap = np.minimum(cap, (up + M) / RISE + 10 * across)
+            # screen as that ground's edge (and its foot), straight north;
+            # beside it, freely. The edge is ragged.
+            ragged = 0.035 * (RAGGED[_wrap][None, :] - 0.5)
+            cap = np.minimum(cap, (up + M_FOOT + ragged) / RISE + 10 * across)
     d_own, _, _ = square_distance(0, 0)
-    d = d_open + M - d_own
-    # Drawn only on its own tile and the open ground around it.
-    ground = (own_square | on_open) & (d > 0)
+    d = d_open + M_FOOT - d_own
+    d_frame = d_open + M - d_own
+    # Drawn only on its own tile and the open ground around it, as far as
+    # the frame's margin, and tapering rubble to nothing at its edge.
+    ground = (own_square | on_open) & (d_frame > 0)
 
     # Along the face: x where it runs east-west, y where it runs north-south,
-    # from which way the distance to open ground grows.
+    # from which way the distance to open ground grows, turning smoothly
+    # round corners.
     gy, gx = np.gradient(d)
-    east_west = np.abs(gy) >= np.abs(gx)
+    east_west = gy * gy / np.maximum(gx * gx + gy * gy, 1e-12)
+    east_west = np.clip((east_west - 0.5) / 0.3 + 0.5, 0, 1)
     wander = WANDER[variant][_wrap]
-    along = np.where(east_west, PXS + wander[None, :], PY + wander[:, None])
+    along = east_west * (PXS + wander[None, :]) + (1 - east_west) * (PY + wander[:, None])
     column = np.floor(along * COLUMNS_ACROSS).astype(int) % COLUMNS_ACROSS
     seam = np.abs(along * COLUMNS_ACROSS - np.round(along * COLUMNS_ACROSS))
 
     own_noise, own_fine = OWN[variant][WRAP], OWN_FINE[variant][WRAP]
     rough = 1.3 * (own_noise - 0.5)
+    # Chips knocked out of the faces: set back into the rock, darker.
+    chips = np.clip((CHIPS[WRAP] - 0.55) / 0.06, 0, 1)
     # Jagged faces: columns stand out by turns and the noise moves the rest,
     # but the rock always meets the floor at its foot.
-    jag = (rough * 0.12 + COLUMN_OUT[variant][column] * 0.07) * np.clip(d / 0.12, 0, 1)
+    jag = (rough * 0.12 + COLUMN_OUT[variant][column] * 0.07 - chips * 0.06) * np.clip(d / 0.12, 0, 1)
     reach = np.clip((d + jag) / BEVEL, 0, 1)
     crack_lines, tilt, facet_shade = (a[WRAP] for a in OWN_FACETS[variant])
     # Bumps on the top only: on the steep faces they'd catch the light in
     # streaks that repeat every tile.
-    h = HEIGHT * reach ** 0.6 + (0.06 * (own_fine - 0.5) + 0.05 * rough) * reach ** 6
+    # Crumbled columns stop short of the top and step up to it at the back.
+    column_top = COLUMN_TOP[variant][column]
+    profile = reach ** 0.6 * (column_top + (1 - column_top) * reach ** 10)
+    h = HEIGHT * profile + (0.06 * (own_fine - 0.5) + 0.05 * rough) * reach ** 6
+    # Rubble at the foot, on the floor and against the face.
+    near_foot = np.clip(1 - d / 0.25, 0, 1) * np.clip(d_frame / (M - M_FOOT), 0, 1)
+    rubble = RUBBLE[WRAP] * near_foot
+    h = np.maximum(h, rubble)
     h = np.clip(np.minimum(h, cap), 0, None)
+    ground &= (d > 0) | (rubble > 0.002)
 
     # Shading from the height field's slope, each facet of the top leaning
     # its own way.
@@ -264,22 +307,22 @@ def render_tile(mask, variant):
     face_grain = 0.5 + 1.4 * (FACE_OWN[variant][texture_rows, texture_columns] - 0.5)
     column_shade = COLUMN_SHADE[variant][column]
     grain = 0.5 + 0.6 * (own_fine - 0.5) + 0.8 * (own_noise - 0.5)
-    texture = (face * (0.25 * column_shade + 0.5 * (face_grain - 0.5))
-               + (1 - face) * (0.5 * (grain - 0.5) + 0.18 * facet_shade))
+    texture = (face * (0.25 * column_shade + 0.5 * (face_grain - 0.5) - 0.4 * chips)
+               + (1 - face) * (0.5 * (grain - 0.5) + 0.18 * facet_shade - 0.15 * chips))
+    on_rubble = (rubble > 0.002) & (rubble >= h - 1e-6)
+    texture = np.where(on_rubble, 0.3 * RUBBLE_SHADE[WRAP] - 0.05, texture)
     mix = np.clip(0.5 + texture, 0, 1)
     colour = ROCK_DARK[None, None, :] * (1 - mix[..., None]) + ROCK[None, None, :] * mix[..., None]
     colour *= light[..., None]
     # Cracks: between the top's facets and between the face's columns.
-    cracks = np.clip(1 - crack_lines / 0.025, 0, 1) * (1 - face)
+    cracks = np.clip(1 - crack_lines / 0.03, 0, 1) * (1 - face) * ~on_rubble
     cracks = np.maximum(cracks, np.clip(1 - seam / 0.06, 0, 1) * face * np.clip(d / 0.05, 0, 1))
     broken = np.abs(h / HEIGHT - COLUMN_BREAK[variant][column])
     cracks = np.maximum(cracks, np.clip(1 - broken / 0.025, 0, 1) * face * np.clip(d / 0.05, 0, 1))
     colour *= (1 - 0.55 * cracks)[..., None]
     # Into the rock, the top fades to the void's black, by how far it shows on
-    # screen from the open ground: open ground to the north sees the top from
-    # its far edge, the rising part hidden behind it.
-    lip = HEIGHT * RISE - BEVEL
-    seen = d - lip * north
+    # screen from the open ground.
+    seen = seen_open + M_FOOT - d_own
     inner = np.clip((seen - BEVEL) / 0.1, 0, 1)
     colour *= (1 - 0.5 * inner)[..., None]
     fade = np.clip(1 - (seen - BEVEL) / 0.45, 0, 1) ** 1.4

@@ -7,8 +7,9 @@ local tunnel = {
   -- The sheet rendered by v1/tools/wall_gfx.py; these must match it. Frames
   -- are `width` x `height` px: the tile (`tile` px, scale 0.25), `top` px of
   -- rock rising above it, and `margin` px on the sides and below where the
-  -- rock's foot reaches onto open ground; `variants` of each shape in a row.
-  rock_wall = {tile = 128, width = 140, height = 217, top = 83, margin = 6, columns = 8, variants = 4}
+  -- rock's foot and rubble reach onto open ground; `variants` of each shape
+  -- in a row.
+  rock_wall = {tile = 128, width = 148, height = 221, top = 83, margin = 10, columns = 8, variants = 4}
 }
 
 tunnel.neighbours = {
