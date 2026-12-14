@@ -199,7 +199,8 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   opposite of its facing, which the art allows for.
 - [x] A yellow output loader on each side of the core drill without stairs,
   appearing once its spot is dug out (like a bore's); what's on them moves
-  down with the drill.
+  down with the drill. Only with "Use loaders" ticked in its panel (off by
+  default; older saves' drills with loaders keep them).
 - [x] Shaft drops retuned per second: ~120 clay and ~45 sand to floor 1; 2 stone and
   0.2 iron-rich rock a second to floor 2; 8 stone a second to floor 3;
   hardened stone (stack 1, not sortable) at 5 and 15 a second to floors 4

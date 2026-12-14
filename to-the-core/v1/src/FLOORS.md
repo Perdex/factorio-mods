@@ -258,9 +258,10 @@ What that means upstream and downstream:
 - **Shaft to floor 1:** 100 hits (10 wooden heads), one hit in 5 bringing up
   5–7 clay and 3 hits in 20 bringing up 3 sand (~120 clay, ~45 sand to start with). The core drill takes any
   drill head and hits 20 times as fast as a burner bore with it. The
-  core drill is the factory's main sink for drill heads. A yellow loader
-  on each side without stairs carries its drops out (up to 30 a second),
-  once that side is dug out, like a bore's.
+  core drill is the factory's main sink for drill heads. With "Use
+  loaders" ticked in its panel (off by default), a yellow loader on each
+  side without stairs carries its drops out (up to 30 a second), once that
+  side is dug out, like a bore's.
 
 ## Floor 1 — clay (hardness 10) ✔
 

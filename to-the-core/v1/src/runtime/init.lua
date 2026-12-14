@@ -198,6 +198,10 @@ remote.add_interface("to-the-core", {
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,
+  -- What the core drill's depth panel sets: options = {use_loaders}.
+  set_core_drill_options = function(unit_number, options)
+    shaft.set_options(unit_number, options)
+  end,
   set_pusher_options = function(unit_number, options)
     pusher.set_options(unit_number, options)
   end,
@@ -265,6 +269,7 @@ script.on_event({
   defines.events.on_gui_elem_changed
 }, function(event)
   bore.on_gui_changed(event)
+  shaft.on_gui_changed(event)
   pusher.on_gui_changed(event)
 end)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)

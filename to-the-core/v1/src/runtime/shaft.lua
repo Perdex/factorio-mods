@@ -95,7 +95,8 @@ end
 -- A yellow output loader in the middle of each side of the drill without
 -- stairs: across the axis of the shaft that reached its floor (on the
 -- starting surface, across the "we" axis), facing away. They empty the drill
--- far faster than inserters could.
+-- far faster than inserters could. Off unless "Use loaders" is ticked in the
+-- depth panel.
 local loader_name = require("shared.bore").loader_entity
 
 local function loader_spots(drill)
@@ -122,7 +123,15 @@ end
 
 -- Creates the loaders that are missing, where there's room: like a bore's,
 -- one appears once its spot is dug out (and free).
+local destroy_loaders
+
 local function attach_loaders(state)
+  if not state.use_loaders then
+    if state.loaders and next(state.loaders) then
+      destroy_loaders(state)
+    end
+    return
+  end
   local drill = state.entity
   local surface = drill.surface
   state.loaders = state.loaders or {}
@@ -148,7 +157,7 @@ end
 
 -- Removes the drill's loaders. What's on them goes into `into` (item name ->
 -- count) when given, else onto the ground.
-local function destroy_loaders(state, into)
+function destroy_loaders(state, into)
   for _, loader in pairs(state.loaders or {}) do
     if loader.valid then
       for line = 1, loader.get_max_transport_line_index() do
@@ -171,6 +180,7 @@ function shaft.register(entity)
   state.entity = entity
   state.hits = 0
   state.full_hits = true
+  state.use_loaders = false
   drills()[entity.unit_number] = state
   attach_loaders(state)
   return state
@@ -379,7 +389,11 @@ local function break_through(state, below, below_index)
     moved.get_inventory(defines.inventory.crafter_input).insert(item)
   end
   -- The output only takes drops once the drill digs again.
-  shaft.register(moved).pending = pending
+  local moved_state = shaft.register(moved)
+  moved_state.pending = pending
+  -- It keeps its loader setting on the new floor.
+  moved_state.use_loaders = state.use_loaders
+  attach_loaders(moved_state)
 
   connect(surface, lower, position)
   for _, technology in ipairs(below.reached_unlocks or {}) do
@@ -441,6 +455,11 @@ local depth_frame = "ttc-core-drill-depth"
 
 local function depth_panel(player)
   local frame = player.gui.relative[depth_frame]
+  if frame and not frame["ttc-core-drill-use-loaders"] then
+    -- Built by an older version.
+    frame.destroy()
+    frame = nil
+  end
   if not frame then
     frame = player.gui.relative.add({
       type = "frame",
@@ -455,6 +474,9 @@ local function depth_panel(player)
     })
     frame.add({type = "label", name = "depth"})
     frame.add({type = "progressbar", name = "bar"}).style.width = 220
+    frame.add({type = "line"})
+    frame.add({type = "checkbox", name = "ttc-core-drill-use-loaders", state = false,
+      caption = {"ttc.bore-use-loaders"}})
   end
   return frame
 end
@@ -462,6 +484,7 @@ end
 local function show_depth(player, drill)
   local frame = depth_panel(player)
   local state = drills()[drill.unit_number]
+  frame["ttc-core-drill-use-loaders"].state = state and state.use_loaders or false
   local below = layers.below(drill.surface)
   if not (state and below) then
     frame.depth.caption = {"ttc-status.deepest-layer"}
@@ -476,6 +499,27 @@ function shaft.on_gui_opened(event)
   local entity = event.entity
   if entity and entity.valid and entity.name == drill_name then
     show_depth(game.get_player(event.player_index), entity)
+  end
+end
+
+-- What the depth panel sets: use_loaders. For scenarios and the engine test too.
+function shaft.set_options(unit_number, options)
+  local state = drills()[unit_number]
+  if state and options.use_loaders ~= nil then
+    state.use_loaders = options.use_loaders
+    attach_loaders(state)
+  end
+end
+
+function shaft.on_gui_changed(event)
+  local element = event.element
+  if not (element.valid and element.name == "ttc-core-drill-use-loaders") then
+    return
+  end
+  local player = game.get_player(event.player_index)
+  local opened = player.opened
+  if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and opened.name == drill_name then
+    shaft.set_options(opened.unit_number, {use_loaders = element.state})
   end
 end
 
@@ -514,7 +558,15 @@ function shaft.rescan()
   for unit_number, state in pairs(known) do
     if not (state.entity and state.entity.valid) then
       known[unit_number] = nil
-    elseif not state.full_hits then
+    elseif state.use_loaders == nil then
+      -- Saves from before the option: a drill that has loaders keeps them.
+      local has_loaders = false
+      for _, loader in pairs(state.loaders or {}) do
+        has_loaders = has_loaders or loader.valid
+      end
+      state.use_loaders = has_loaders
+    end
+    if state.entity and state.entity.valid and not state.full_hits then
       -- Saves from when a head lasted a fifth of its hits and shafts were a
       -- fifth as deep.
       state.full_hits = true

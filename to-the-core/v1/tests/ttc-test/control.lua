@@ -524,8 +524,12 @@ script.on_event(defines.events.on_tick, function(event)
     check("south stairs up: east end walking east", lands(travel(S, 2, 3, d.northeast), nauvis, 0, 3))
     check("no ascent walking down the stairs", travel(S, -2, -3, d.east) == nil)
   elseif tick == 9930 then
-    -- Dig out the core drill's east loader spot (checked at 10001).
+    -- Dig out the core drill's east loader spot (checked at 10001); the
+    -- loaders are off until ticked.
     tunnel.open(S, {{x = M.position.x + 3, y = M.position.y}}, "dirt-7")
+    check("a core drill uses no loaders until told to",
+      S.count_entities_filtered({name = "ttc-loader", position = M.position, radius = 4}) == 0)
+    remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = true})
     -- Science is gone: red, green, military and blue technologies unlock by
     -- progression.
     local mapped_packs = {
@@ -973,6 +977,10 @@ script.on_event(defines.events.on_tick, function(event)
     check("a core drill loader appears once its spot is dug", #loaders == 1 and loaders[1].loader_type == "output"
       and loaders[1].position.x == M.position.x + 3 and loaders[1].position.y == M.position.y,
       loaders[1] and loaders[1].position)
+    remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = false})
+    check("unticked, the core drill's loaders go",
+      S.count_entities_filtered({name = "ttc-loader", position = M.position, radius = 4}) == 0)
+    remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = true})
     -- Veins from here on: everything set up below sees them.
     remote.call("to-the-core", "set_veins", true)
     -- A Mk3 (3 wide) on floor 1: each tile still takes 10 hits.
