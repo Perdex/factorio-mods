@@ -77,9 +77,9 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Mine walls and mine veins, set in the wall panel: a bore digs only the
   ticked kinds of tile in front of it and stops before the rest.
 - [ ] Corner bore, for platforms moving in several directions.
-- [ ] Move the remaining sprites onto `tools/render3d.py` (bores, core drill,
+- [ ] Move the remaining sprites onto `tools/render3d.py` (core drill,
   winnower, loader, transfer ends, manhole, shafts), so all share its camera
-  and sun. Grinder and pushers are done.
+  and sun. Grinder, pushers and tunnel bores are done.
 - [ ] Electric grinder graphics of its own (now the grinder's, tinted blue).
 - [ ] Not yet tried in a live game: panels, carrying the player, a builder
   on a moving platform, the look of the pusher and tile, panels on ghosts,

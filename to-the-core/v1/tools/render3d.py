@@ -69,9 +69,10 @@ class Scene:
             j = (i + 1) % 4
             self.quad(lo[i], lo[j], hi[j], hi[i], colour)
 
-    def ring(self, cu, cv, outer, inner, z0, z1, colour, sides=32, turn=0.0, top=None):
+    def ring(self, cu, cv, outer, inner, z0, z1, colour, sides=32, turn=0.0, top=None, glow=False):
         """A tube, or a solid cylinder with inner 0. `top` is its top's colour,
-        or a function of the side's index for a patterned top."""
+        or a function of the side's index for a patterned top. `glow`: lit
+        from within, not by the sun."""
         for i in range(sides):
             a0 = turn + 2 * math.pi * i / sides
             a1 = turn + 2 * math.pi * (i + 1) / sides
@@ -81,16 +82,16 @@ class Scene:
                 return (cu + radius * cos, cv + radius * sin, z)
 
             self.quad(rim(outer, ca0, sa0, z0), rim(outer, ca1, sa1, z0), rim(outer, ca1, sa1, z1), rim(outer, ca0, sa0, z1),
-                      colour)
+                      colour, glow)
             if inner > 0:
                 self.quad(rim(inner, ca0, sa0, z0), rim(inner, ca1, sa1, z0), rim(inner, ca1, sa1, z1), rim(inner, ca0, sa0, z1),
-                          colour)
+                          colour, glow)
             face = top(i) if callable(top) else (top or colour)
             self.quad(rim(inner, ca0, sa0, z1), rim(inner, ca1, sa1, z1), rim(outer, ca1, sa1, z1), rim(outer, ca0, sa0, z1),
-                      face)
+                      face, glow)
 
-    def cylinder(self, cu, cv, radius, z0, z1, colour, sides=32, turn=0.0, top=None):
-        self.ring(cu, cv, radius, 0, z0, z1, colour, sides, turn, top)
+    def cylinder(self, cu, cv, radius, z0, z1, colour, sides=32, turn=0.0, top=None, glow=False):
+        self.ring(cu, cv, radius, 0, z0, z1, colour, sides, turn, top, glow)
 
 
 def fill(triangle, width, height, want_depth=False):

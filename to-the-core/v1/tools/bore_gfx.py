@@ -1,173 +1,278 @@
-"""Render the tunnel bores: Mk1 (wood and clay bricks) and Mk2 (steel, with
-belt ports), 2x2, and Mk3 (cooled, with a coolant inlet), 3x3. 4 directions,
-8-frame cutter animation.
+"""Render the tunnel bores with the shared 3D renderer (render3d.py), so they
+stand in the game's perspective, in brass, copper, iron and timber: the
+burner bore (Mk1: a steam-driven timber sledge with a brick firebox), the
+electric bore (Mk2: riveted iron on tracks, a copper-wound motor, belt
+ports), 2x2, and the large bore (Mk3: cooled, with a copper coolant tank and
+inlet), 3x3.
+4 directions, 8-frame cutter animation: the cutter drums at the front turn.
 
-Drawn facing north at 4x supersampling, then rotated for the other directions.
 Each frame is the body plus a tile on every side (64 px per tile, drawn at
-scale 0.5), so the cutter head can reach past the body into the wall in
-front. Output: <tier>-bore-<dir>.png (8 frames in a row),
-<tier>-bore-<dir>-shadow.png and <tier>-bore-icon.png into the given directory.
-The Mk2's and Mk3's icons show their loaders behind them (loader_gfx.py).
+scale 0.5), centred on the bore, so the cutters can reach past the body into
+the wall in front and the rock can rise up the screen. Output:
+<tier>-bore-<dir>.png (8 frames in a row), <tier>-bore-<dir>-shadow.png and
+<tier>-bore-icon.png into the given directory. The electric and large
+bores' icons show their loaders behind them (loader_gfx.py).
 
 Usage: python3 bore_gfx.py <output-dir>
 """
 import math
+import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 import loader_gfx
+import render3d
 
 out = sys.argv[1]
-SS = 4
-FRAME = 256
-S = FRAME * SS
-# Body-local coordinates: (0, 0) is the body's front-left corner, one tile in
-# from the frame's; 64 px per tile.
-ORIGIN = 64
 FRAMES = 8
+# (forward, right) on the ground for each direction, as in pusher_gfx.py.
+FACINGS = {
+    "north": ((0, -1), (1, 0)),
+    "east": ((1, 0), (0, 1)),
+    "south": ((0, 1), (-1, 0)),
+    "west": ((-1, 0), (0, -1)),
+}
+
+TREAD_DARK, TREAD_LIGHT = (40, 40, 42), (72, 72, 76)
+TEETH = (210, 210, 214)
 
 
-def px(v):
-    return int(round((v + ORIGIN) * SS))
+def axial(axis, centre, along, radius, angle):
+    """A point on a cylinder lying along `axis` ("u" or "v"): `along` from
+    `centre` on the axis, at `radius` and `angle` round it (0 is across,
+    pi/2 is up)."""
+    cu, cv, cz = centre
+    across, up = radius * math.cos(angle), radius * math.sin(angle)
+    if axis == "u":
+        return (cu + along, cv + across, cz + up)
+    return (cu + across, cv + along, cz + up)
 
 
-def pt(x, y):
-    return (px(x), px(y))
+def lying_cylinder(scene, axis, centre, radius, half_length, colour, sides=24, turn=0.0, cap=None):
+    """A cylinder on its side; `cap(i)` colours the end caps' wedges."""
+    for i in range(sides):
+        a0 = turn + 2 * math.pi * i / sides
+        a1 = turn + 2 * math.pi * (i + 1) / sides
+        scene.quad(axial(axis, centre, -half_length, radius, a0), axial(axis, centre, half_length, radius, a0),
+                   axial(axis, centre, half_length, radius, a1), axial(axis, centre, -half_length, radius, a1), colour)
+        face = cap(i) if cap else colour
+        for end in (-half_length, half_length):
+            middle = axial(axis, centre, end, 0, 0)
+            edge0, edge1 = axial(axis, centre, end, radius, a0), axial(axis, centre, end, radius, a1)
+            scene.quad(middle, edge0, edge1, edge1, face)
 
 
-def hull_layer(img, draw):
-    # tracks
-    for x0 in (4, 108):
-        draw.rounded_rectangle([px(x0), px(12), px(x0 + 16), px(124)], radius=4 * SS, fill=(38, 38, 40))
-        for y in range(14, 122, 7):
-            draw.rectangle([px(x0 + 1), px(y), px(x0 + 15), px(y + 3)], fill=(70, 70, 72))
-    # body
-    draw.rounded_rectangle([px(16), px(16), px(112), px(122)], radius=8 * SS, fill=(86, 90, 96), outline=(30, 30, 32), width=2 * SS)
-    draw.rounded_rectangle([px(22), px(30), px(106), px(116)], radius=6 * SS, fill=(110, 114, 120))
-    # hazard band at the front, under the cutter mount
-    band = Image.new("RGBA", (96 * SS, 12 * SS), (230, 180, 40, 255))
-    band_draw = ImageDraw.Draw(band)
-    for i in range(-2, 12):
-        x = i * 9
-        band_draw.polygon([(x * SS, 12 * SS), ((x + 5) * SS, 12 * SS), ((x + 17) * SS, 0), ((x + 12) * SS, 0)], fill=(30, 30, 30))
-    img.paste(band, pt(16, 16))
-    draw.rectangle([px(16), px(16), px(112), px(28)], outline=(30, 30, 32), width=2 * SS)
-    # cutter arm
-    draw.rectangle([px(54), px(4), px(74), px(30)], fill=(64, 66, 70), outline=(30, 30, 32), width=2 * SS)
-    # engine block / exhaust
-    draw.rounded_rectangle([px(42), px(48), px(86), px(88)], radius=4 * SS, fill=(70, 74, 80), outline=(40, 40, 44), width=2 * SS)
-    for y in (56, 64, 72, 80):
-        draw.line([px(48), px(y), px(80), px(y)], fill=(50, 52, 56), width=2 * SS)
-    draw.ellipse([px(90), px(42), px(100), px(52)], fill=(40, 40, 40), outline=(20, 20, 20), width=SS)
-    # rear ports for the belt lanes: input (blue, left) and output (green, right)
-    draw.rounded_rectangle([px(24), px(100), px(56), px(118)], radius=3 * SS, fill=(60, 130, 190), outline=(25, 45, 70), width=2 * SS)
-    draw.rounded_rectangle([px(72), px(100), px(104), px(118)], radius=3 * SS, fill=(70, 160, 90), outline=(25, 60, 35), width=2 * SS)
-    draw.polygon([pt(40, 103), pt(33, 115), pt(47, 115)], fill=(210, 230, 250))
-    draw.polygon([pt(88, 115), pt(81, 103), pt(95, 103)], fill=(215, 245, 220))
+def cutter(scene, centre, radius, half_length, frame, teeth=12):
+    """A cutter drum lying across the bore's front, its teeth turning with
+    the frame."""
+    turn = 2 * math.pi * frame / (FRAMES * teeth)
+    lying_cylinder(scene, "v", centre, radius, half_length, (150, 118, 58), sides=teeth * 2, turn=turn,
+                   cap=lambda i: (120, 94, 46) if i % 4 < 2 else (170, 136, 70))
+    # Teeth: a ridge across the drum at each tooth.
+    for k in range(teeth):
+        a = turn + 2 * math.pi * k / teeth
+        width = 0.12
+        base0, base1 = a - width, a + width
+        tip = radius + 0.09
+        for along0, along1 in ((-half_length, half_length),):
+            p = [axial("v", centre, along0, radius - 0.01, base0), axial("v", centre, along1, radius - 0.01, base0),
+                 axial("v", centre, along1, tip, a), axial("v", centre, along0, tip, a)]
+            q = [axial("v", centre, along0, tip, a), axial("v", centre, along1, tip, a),
+                 axial("v", centre, along1, radius - 0.01, base1), axial("v", centre, along0, radius - 0.01, base1)]
+            scene.quad(*p, TEETH)
+            scene.quad(*q, TEETH)
+    # The hub, a brass cap on each end.
+    lying_cylinder(scene, "v", centre, 0.1, half_length + 0.03, (206, 166, 72), sides=12)
 
 
-def cooled_hull_layer(img, draw):
-    """Mk3: 3x3 tiles (192 px body), coolant tank, coolant inlet in the
-    middle of its back between the belt ports."""
-    # tracks
-    for x0 in (4, 172):
-        draw.rounded_rectangle([px(x0), px(12), px(x0 + 16), px(188)], radius=4 * SS, fill=(38, 38, 40))
-        for y in range(14, 186, 7):
-            draw.rectangle([px(x0 + 1), px(y), px(x0 + 15), px(y + 3)], fill=(70, 70, 72))
-    # body
-    draw.rounded_rectangle([px(16), px(16), px(176), px(186)], radius=8 * SS, fill=(70, 82, 100), outline=(30, 30, 32), width=2 * SS)
-    draw.rounded_rectangle([px(22), px(30), px(170), px(158)], radius=6 * SS, fill=(84, 98, 120))
-    band = Image.new("RGBA", (160 * SS, 12 * SS), (230, 180, 40, 255))
-    band_draw = ImageDraw.Draw(band)
-    for i in range(-2, 20):
-        x = i * 9
-        band_draw.polygon([(x * SS, 12 * SS), ((x + 5) * SS, 12 * SS), ((x + 17) * SS, 0), ((x + 12) * SS, 0)], fill=(30, 30, 30))
-    img.paste(band, pt(16, 16))
-    draw.rectangle([px(16), px(16), px(176), px(28)], outline=(30, 30, 32), width=2 * SS)
-    # two cutter arms
-    for cx in (52, 140):
-        draw.rectangle([px(cx - 10), px(4), px(cx + 10), px(30)], fill=(64, 66, 70), outline=(30, 30, 32), width=2 * SS)
-    # coolant tank across the middle
-    draw.rounded_rectangle([px(40), px(52), px(152), px(140)], radius=14 * SS, fill=(70, 150, 190), outline=(24, 50, 70), width=2 * SS)
-    draw.rounded_rectangle([px(48), px(60), px(70), px(132)], radius=5 * SS, fill=(150, 210, 235))
-    for y in (74, 96, 118):
-        draw.line([px(42), px(y), px(150), px(y)], fill=(40, 90, 120), width=SS)
-    # rear: supply port (left), coolant inlet (middle), output port (right)
-    draw.rounded_rectangle([px(24), px(164), px(60), px(182)], radius=3 * SS, fill=(60, 130, 190), outline=(25, 45, 70), width=2 * SS)
-    draw.rounded_rectangle([px(132), px(164), px(168), px(182)], radius=3 * SS, fill=(70, 160, 90), outline=(25, 60, 35), width=2 * SS)
-    draw.polygon([pt(42, 167), pt(35, 179), pt(49, 179)], fill=(210, 230, 250))
-    draw.polygon([pt(150, 179), pt(143, 167), pt(157, 167)], fill=(215, 245, 220))
-    draw.rectangle([px(84), px(160), px(108), px(192)], fill=(110, 114, 120), outline=(40, 42, 46), width=2 * SS)
-    draw.rectangle([px(80), px(186), px(112), px(192)], fill=(80, 84, 90))
-    draw.ellipse([px(90), px(166), px(102), px(178)], fill=(80, 150, 190))
+def tracks(scene, length, inner, outer, links=9):
+    step = length / links
+    for left, right in ((-outer, -inner), (inner, outer)):
+        for i in range(links):
+            back = -length / 2 + i * step
+            scene.box(back, back + step, left, right, 0, 0.2, TREAD_LIGHT if i % 2 else TREAD_DARK)
 
 
-def wooden_hull_layer(img, draw):
-    """Mk1: a timber sledge with a clay-brick firebox, no belt ports."""
-    # runners
-    for x0 in (6, 108):
-        draw.rounded_rectangle([px(x0), px(14), px(x0 + 14), px(124)], radius=5 * SS, fill=(92, 62, 34), outline=(52, 34, 18), width=2 * SS)
-    # plank deck
-    draw.rounded_rectangle([px(16), px(18), px(112), px(122)], radius=4 * SS, fill=(150, 104, 58), outline=(70, 46, 24), width=2 * SS)
-    for x in range(20, 112, 12):
-        draw.line([px(x), px(20), px(x), px(120)], fill=(118, 80, 42), width=2 * SS)
-    for y in (30, 74, 112):
-        for x in range(22, 110, 12):
-            draw.ellipse([px(x + 2), px(y - 1), px(x + 4), px(y + 1)], fill=(60, 44, 30))
-    # cutter frame
-    draw.rectangle([px(54), px(4), px(74), px(30)], fill=(120, 84, 46), outline=(60, 40, 20), width=2 * SS)
-    draw.rectangle([px(18), px(18), px(110), px(28)], fill=(128, 88, 48), outline=(60, 40, 20), width=2 * SS)
-    # clay-brick firebox with a chimney
-    draw.rectangle([px(36), px(50), px(92), px(100)], fill=(168, 84, 56), outline=(80, 38, 24), width=2 * SS)
-    for row, y in enumerate(range(50, 100, 8)):
-        draw.line([px(36), px(y), px(92), px(y)], fill=(122, 60, 40), width=SS)
-        offset = 0 if row % 2 == 0 else 7
-        for x in range(36 + offset, 92, 14):
-            draw.line([px(x), px(y), px(x), px(min(y + 8, 100))], fill=(122, 60, 40), width=SS)
-    draw.rectangle([px(54), px(86), px(74), px(98)], fill=(40, 20, 12))
-    draw.rectangle([px(56), px(88), px(72), px(96)], fill=(230, 120, 40))
-    draw.ellipse([px(88), px(36), px(102), px(50)], fill=(150, 76, 52), outline=(70, 34, 22), width=2 * SS)
-    draw.ellipse([px(91), px(39), px(99), px(47)], fill=(30, 26, 24))
+def plank_deck(scene, back, front, left, right, z0, z1, planks, wood):
+    """Planks running along the bore, all of one wood, with dark seams between
+    them and darker grain streaks and the odd knot on top. Seeded, so every
+    frame and direction gets the same wood."""
+    rng = random.Random(7)
+    seam = 0.012
+    width = (right - left) / planks
+    # The seams: a darker bed just under the planks' tops.
+    scene.box(back, front, left, right, z0, z1 - 0.01, (70, 46, 24))
+    for i in range(planks):
+        v0, v1 = left + i * width + seam / 2, left + (i + 1) * width - seam / 2
+        shade = rng.uniform(-6, 6)
+        base = tuple(max(0, min(255, c + shade)) for c in wood)
+        scene.box(back, front, v0, v1, z0 + 0.02, z1, base)
+        # Grain: thin streaks along the plank, lying on its top.
+        top = z1 + 0.002
+        for _ in range(7):
+            v = rng.uniform(v0 + 0.01, v1 - 0.02)
+            w = rng.uniform(0.005, 0.014)
+            start = rng.uniform(back, front - 0.3)
+            end = min(front, start + rng.uniform(0.3, 1.2))
+            dark = rng.uniform(0.78, 0.9)
+            scene.box(start, end, v, v + w, top - 0.001, top, tuple(c * dark for c in base))
+        # A knot or two.
+        for _ in range(rng.randint(0, 2)):
+            u = rng.uniform(back + 0.1, front - 0.1)
+            v = rng.uniform(v0 + 0.03, v1 - 0.05)
+            scene.box(u, u + 0.05, v, v + 0.035, top, top + 0.001, tuple(c * 0.6 for c in base))
 
 
-def cutter_layer(draw, frame, cx=64):
-    # Centre sits at the front edge of the body; the head reaches ~0.6 tiles past it.
-    cy, r = -10, 30
-    draw.ellipse([px(cx - r - 3), px(cy - r - 3), px(cx + r + 3), px(cy + r + 3)], fill=(40, 40, 42))
-    teeth = 14
-    for i in range(teeth):
-        a = 2 * math.pi * (i / teeth + frame / (FRAMES * teeth))
-        tip = (cx + (r + 4) * math.cos(a), cy + (r + 4) * math.sin(a))
-        b1 = (cx + (r - 6) * math.cos(a - 0.16), cy + (r - 6) * math.sin(a - 0.16))
-        b2 = (cx + (r - 6) * math.cos(a + 0.16), cy + (r - 6) * math.sin(a + 0.16))
-        draw.polygon([pt(*tip), pt(*b1), pt(*b2)], fill=(200, 200, 205))
-    draw.ellipse([px(cx - r + 4), px(cy - r + 4), px(cx + r - 4), px(cy + r - 4)], fill=(150, 120, 60), outline=(60, 50, 30), width=2 * SS)
-    for i in range(5):
-        a = 2 * math.pi * (i / 5 + frame / (FRAMES * 5))
-        draw.line([pt(cx, cy), pt(cx + (r - 6) * math.cos(a), cy + (r - 6) * math.sin(a))], fill=(80, 64, 32), width=4 * SS)
-    draw.ellipse([px(cx - 7), px(cy - 7), px(cx + 7), px(cy + 7)], fill=(230, 180, 40), outline=(40, 40, 40), width=2 * SS)
+COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
+BRASS, BRASS_DARK = (206, 166, 72), (150, 116, 46)
+IRON = (62, 60, 58)
+IRON_PLATE = (96, 94, 92)
 
 
-def frame_image(frame, hull, width=2, length=2):
-    """A frame (width + 2) tiles across and (length + 2) along; wide bores
-    get one cutter per outer tile."""
-    across, along = (width + 2) * 64, (length + 2) * 64
-    img = Image.new("RGBA", (across * SS, along * SS), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    hull(img, draw)
-    for cx in ((64,) if width == 2 else (52, 140)):
-        cutter_layer(draw, frame, cx)
-    return img.resize((across, along), Image.LANCZOS)
+def burner_bore(facing, frame):
+    """Mk1, steam-driven: a timber sledge held by riveted iron straps, a
+    clay-brick firebox under a copper boiler with brass bands, a steam dome
+    and pressure gauge, a flywheel at its side, copper pipes to the cutter on
+    its wooden frame, and a banded chimney."""
+    scene = render3d.Scene(*facing)
+    wood, wood_dark = (150, 104, 58), (110, 74, 40)
+    # Runners and the plank deck, planks running along the sledge.
+    for left, right in ((-0.92, -0.72), (0.72, 0.92)):
+        scene.block(-0.92, 0.8, left, right, 0, 0.16, 0.16, (92, 62, 34))
+    plank_deck(scene, -0.88, 0.78, -0.8, 0.8, 0.16, 0.26, 8, wood)
+    # Iron straps across the deck, riveted in brass.
+    for u in (-0.78, 0.66):
+        scene.box(u, u + 0.06, -0.8, 0.8, 0.262, 0.266, IRON)
+        for v in (-0.7, -0.35, 0.0, 0.35, 0.7):
+            scene.box(u + 0.015, u + 0.045, v - 0.015, v + 0.015, 0.266, 0.27, BRASS)
+    # Firebox of fired clay bricks in iron bands, its door glowing at the back.
+    brick = (160, 80, 54)
+    scene.box(-0.62, 0.12, -0.42, 0.42, 0.26, 0.66, brick)
+    for z in (0.34, 0.58):
+        scene.box(-0.63, 0.13, -0.43, 0.43, z, z + 0.04, IRON)
+    scene.box(-0.64, -0.6, -0.14, 0.14, 0.3, 0.48, (240, 130, 40), glow=True)
+    # The copper boiler on top, brass-banded, with its steam dome and gauge.
+    lying_cylinder(scene, "u", (-0.25, 0, 0.84), 0.2, 0.36, COPPER, sides=20)
+    for u in (-0.55, -0.25, 0.05):
+        lying_cylinder(scene, "u", (u, 0, 0.84), 0.215, 0.025, BRASS, sides=20)
+    scene.cylinder(-0.38, 0, 0.09, 0.95, 1.1, COPPER, sides=14, top=BRASS)
+    scene.cylinder(-0.38, 0, 0.05, 1.1, 1.16, BRASS, sides=10)
+    scene.cylinder(-0.08, -0.12, 0.06, 0.98, 1.02, BRASS_DARK, sides=12, top=(236, 230, 206))
+    # A flywheel at the side, its spokes catching the light.
+    lying_cylinder(scene, "v", (-0.2, -0.5, 0.5), 0.2, 0.025, BRASS, sides=16,
+                   turn=2 * math.pi * frame / (FRAMES * 4), cap=lambda i: BRASS_DARK if i % 4 == 0 else BRASS)
+    # The chimney, copper with brass bands and a flared crown.
+    scene.cylinder(-0.42, 0.52, 0.09, 0.26, 1.05, COPPER_DARK, sides=12)
+    for z in (0.5, 0.8):
+        scene.cylinder(-0.42, 0.52, 0.105, z, z + 0.04, BRASS, sides=12)
+    scene.cylinder(-0.42, 0.52, 0.14, 1.05, 1.12, BRASS, sides=12, top=(30, 26, 24))
+    # Copper steam pipes to the cutter, along its timber frame.
+    scene.box(0.12, 0.84, -0.1, 0.1, 0.26, 0.5, wood_dark)
+    scene.box(0.6, 0.78, -0.62, 0.62, 0.26, 0.4, wood)
+    for v in (-0.17, 0.17):
+        lying_cylinder(scene, "u", (0.32, v, 0.6), 0.04, 0.42, COPPER, sides=10)
+        lying_cylinder(scene, "u", (0.6, v, 0.6), 0.055, 0.02, BRASS, sides=10)
+    cutter(scene, (0.98, 0, 0.42), 0.4, 0.58, frame)
+    return scene
 
 
-def shadow_image(img):
-    canvas = Image.new("L", img.size, 0)
-    canvas.paste(img.split()[3], (6, 4))
-    canvas = canvas.filter(ImageFilter.GaussianBlur(1.5))
-    shadow = Image.new("LA", img.size, (0, 0))
-    shadow.putalpha(canvas)
-    return shadow
+def riveted_body(scene, back, front, left, right, z0, z1, colour, plates=3):
+    """A body of iron plates: seams across its top, brass rivets along them
+    and round the edge."""
+    scene.box(back, front, left, right, z0, z1, colour)
+    seam_colour = tuple(c * 0.7 for c in colour)
+    top = z1 + 0.002
+    step = (front - back) / plates
+    for i in range(1, plates):
+        u = back + i * step
+        scene.box(u - 0.012, u + 0.012, left, right, z1, top, seam_colour)
+    rivets = 7
+    for i in range(plates + 1):
+        u = min(max(back + i * step, back + 0.04), front - 0.04)
+        for k in range(rivets):
+            v = left + 0.06 + k * (right - left - 0.12) / (rivets - 1)
+            scene.box(u - 0.014, u + 0.014, v - 0.014, v + 0.014, top, top + 0.003, BRASS)
+
+
+def coil_motor(scene, centre, radius, half_length, turns=7):
+    """An electric motor lying along the bore: copper windings between brass
+    end caps."""
+    cu, cv, cz = centre
+    step = 2 * half_length / turns
+    for i in range(turns):
+        u = cu - half_length + (i + 0.5) * step
+        lying_cylinder(scene, "u", (u, cv, cz), radius, step / 2 * 0.92, COPPER if i % 2 else COPPER_DARK, sides=18)
+    for u in (cu - half_length - 0.03, cu + half_length + 0.03):
+        lying_cylinder(scene, "u", (u, cv, cz), radius + 0.03, 0.03, BRASS, sides=18)
+
+
+def valves(scene, spots, z):
+    """Glowing glass valves in brass sockets."""
+    for u, v in spots:
+        scene.cylinder(u, v, 0.05, z, z + 0.04, BRASS_DARK, sides=10)
+        scene.cylinder(u, v, 0.035, z + 0.04, z + 0.16, (120, 230, 255), sides=10, glow=True)
+
+
+def port(scene, back, front, left, right, z0, z1, colour):
+    """A belt port in a brass frame."""
+    scene.box(back, front, left, right, z0, z1, BRASS_DARK)
+    scene.box(back - 0.005, front, left + 0.04, right - 0.04, z0 + 0.04, z1 - 0.04, colour)
+
+
+def electric_bore(facing, frame):
+    """Mk2: riveted iron on tracks, an electric motor of copper windings with
+    glowing valves and a gauge, belt ports in brass frames at the back (blue
+    supply on the left, green output on the right), one cutter fed by copper
+    pipes."""
+    scene = render3d.Scene(*facing)
+    tracks(scene, 1.9, 0.68, 0.95)
+    riveted_body(scene, -0.88, 0.78, -0.68, 0.68, 0.14, 0.5, IRON_PLATE)
+    scene.box(0.78, 0.82, -0.68, 0.68, 0.36, 0.46, BRASS)
+    coil_motor(scene, (-0.25, 0, 0.72), 0.2, 0.34)
+    valves(scene, ((-0.25, -0.42), (-0.05, -0.42), (-0.45, -0.42)), 0.5)
+    scene.cylinder(0.25, 0.42, 0.07, 0.5, 0.56, BRASS_DARK, sides=12, top=(236, 230, 206))
+    port(scene, -0.96, -0.86, -0.6, -0.12, 0.16, 0.44, (60, 130, 190))
+    port(scene, -0.96, -0.86, 0.12, 0.6, 0.16, 0.44, (70, 160, 90))
+    # Cutter arm, with copper pipes along it.
+    scene.box(0.6, 0.86, -0.14, 0.14, 0.3, 0.56, IRON)
+    for v in (-0.2, 0.2):
+        lying_cylinder(scene, "u", (0.45, v, 0.58), 0.035, 0.32, COPPER, sides=10)
+    cutter(scene, (1.0, 0, 0.46), 0.44, 0.6, frame)
+    return scene
+
+
+def large_bore(facing, frame):
+    """Mk3: 3x3 riveted iron on tracks, a copper coolant tank across its back
+    half with a glowing sight glass, a big copper-wound motor at the front
+    with valves and gauges, the coolant inlet between the brass-framed belt
+    ports at the back, two cutters."""
+    scene = render3d.Scene(*facing)
+    tracks(scene, 2.9, 1.12, 1.45, links=13)
+    riveted_body(scene, -1.38, 1.22, -1.12, 1.12, 0.14, 0.62, IRON_PLATE, plates=4)
+    scene.box(1.22, 1.26, -1.12, 1.12, 0.44, 0.56, BRASS)
+    # Coolant tank, copper with brass bands and a sight glass of coolant.
+    lying_cylinder(scene, "v", (-0.45, 0, 0.98), 0.36, 0.92, COPPER, sides=24)
+    for v in (-0.92, -0.3, 0.3, 0.92):
+        lying_cylinder(scene, "v", (-0.45, v, 0.98), 0.38, 0.04, BRASS, sides=24)
+    lying_cylinder(scene, "v", (-0.45, 0.62, 0.98), 0.37, 0.12, (110, 200, 235), sides=24)
+    for u in (-0.8, -0.1):
+        scene.box(u - 0.06, u + 0.06, -0.8, 0.8, 0.62, 0.7, IRON)
+    # The motor, with its valves and gauges.
+    coil_motor(scene, (0.55, 0, 0.86), 0.22, 0.42)
+    valves(scene, ((0.3, -0.7), (0.55, -0.7), (0.8, -0.7)), 0.62)
+    for v in (0.62, 0.86):
+        scene.cylinder(0.55, v, 0.08, 0.62, 0.68, BRASS_DARK, sides=12, top=(236, 230, 206))
+    # Back: supply port (left), coolant inlet (middle), output port (right).
+    port(scene, -1.46, -1.36, -1.0, -0.34, 0.16, 0.44, (60, 130, 190))
+    port(scene, -1.46, -1.36, 0.34, 1.0, 0.16, 0.44, (70, 160, 90))
+    lying_cylinder(scene, "u", (-1.4, 0, 0.32), 0.13, 0.12, COPPER, sides=12)
+    lying_cylinder(scene, "u", (-1.5, 0, 0.32), 0.16, 0.02, BRASS, sides=12)
+    # Two cutters, one in front of each outer tile.
+    for v in (-0.69, 0.69):
+        scene.box(1.0, 1.3, v - 0.14, v + 0.14, 0.32, 0.6, IRON)
+        cutter(scene, (1.42, v, 0.5), 0.48, 0.42, frame)
+    return scene
 
 
 def with_loaders(east, width):
@@ -192,25 +297,28 @@ def fitted_icon(img):
     return square.resize((64, 64), Image.LANCZOS)
 
 
-for tier, hull, width, length, loaders in (("mk1", wooden_hull_layer, 2, 2, False), ("mk2", hull_layer, 2, 2, True),
-                                           ("mk3", cooled_hull_layer, 3, 3, True)):
-    frames = [frame_image(f, hull, width, length) for f in range(FRAMES)]
-    for name, angle in (("north", 0), ("east", -90), ("south", 180), ("west", 90)):
-        turned = [f.rotate(angle, expand=True) for f in frames]
-        w, h = turned[0].size
-        sheet = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
-        for i, f in enumerate(turned):
-            sheet.paste(f, (w * i, 0))
-        sheet.save(f"{out}/{tier}-bore-{name}.png", optimize=True)
-        shadow_image(turned[0]).save(f"{out}/{tier}-bore-{name}-shadow.png", optimize=True)
+def main():
+    for tier, model, size, loaders in (("mk1", burner_bore, 2, False), ("mk2", electric_bore, 2, True),
+                                       ("mk3", large_bore, 3, True)):
+        frame_tiles = size + 2
+        for name, facing in FACINGS.items():
+            frames = []
+            for f in range(FRAMES):
+                scene = model(facing, f)
+                frames.append(render3d.render(scene, frame_tiles, frame_tiles, frame_tiles / 2))
+                if f == 0:
+                    render3d.shadow(scene, frame_tiles, frame_tiles, frame_tiles / 2).save(
+                        f"{out}/{tier}-bore-{name}-shadow.png", optimize=True)
+            w, h = frames[0].size
+            sheet = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
+            for i, f in enumerate(frames):
+                sheet.paste(f, (w * i, 0))
+            sheet.save(f"{out}/{tier}-bore-{name}.png", optimize=True)
+            if name == "east":
+                east = frames[0]
+                icon = fitted_icon(with_loaders(east, size)) if loaders else fitted_icon(east)
+                icon.save(f"{out}/{tier}-bore-icon.png", optimize=True)
 
-    # 64x64 icon facing east: crop to the body plus cutter, and the loaders.
-    east = frames[0].rotate(-90, expand=True)
-    if loaders:
-        icon = fitted_icon(with_loaders(east, width))
-    else:
-        w, h = east.size
-        side = min(w, h) - 64
-        icon = east.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2)).resize((64, 64),
-                                                                                                     Image.LANCZOS)
-    icon.save(f"{out}/{tier}-bore-icon.png", optimize=True)
+
+if __name__ == "__main__":
+    main()
