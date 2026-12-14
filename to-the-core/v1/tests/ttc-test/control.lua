@@ -616,7 +616,7 @@ script.on_event(defines.events.on_tick, function(event)
     local sorted = products("ttc-sort-iron-rich-rock")
     check("iron-rich rock is sorted only by hand", prototypes.recipe["ttc-sort-iron-rich-rock"].categories[1] == "hand-crafting"
       and prototypes.recipe["ttc-sort-iron-rich-rock"].energy == 2
-      and sorted["iron-ore"] == 0.2 and not sorted["copper-ore"] and sorted.coal == 0.02 and sorted.stone == 0.78,
+      and sorted["iron-ore"] == 0.2 and not sorted["copper-ore"] and not sorted.coal and math.abs(sorted.stone - 0.8) < 1e-9,
       serpent.line(sorted))
     local grains = products("ttc-grind-iron-rich-rock")
     local copper_grains = products("ttc-grind-copper-rich-rock")
@@ -704,6 +704,18 @@ script.on_event(defines.events.on_tick, function(event)
       electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()
       and electric_grinder.electric_energy_source_prototype ~= nil
       and electric_grinder.crafting_categories["ttc-grinding"] ~= nil)
+    local function drops_of(drops)
+      local names = {}
+      for _, drop in ipairs(drops) do
+        names[drop.name] = drop.chance
+      end
+      return names
+    end
+    local floor_1_drops, floor_2_drops = drops_of(layer_configs[1].drops), drops_of(layer_configs[2].drops)
+    check("plain rock holds no coal: floor 1 gives biomass, a quarter of coal, four times as often",
+      not floor_1_drops.coal and not floor_2_drops.coal and not drops_of(layer_configs[3].shaft.drops).coal
+      and floor_1_drops["ttc-biomass"] == 0.22 and prototypes.item["ttc-biomass"].fuel_value == 1000000,
+      {floor_1_drops, floor_2_drops})
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
     local tipped_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do

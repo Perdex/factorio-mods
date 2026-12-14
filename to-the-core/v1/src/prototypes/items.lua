@@ -64,6 +64,10 @@ make_item("ttc-carbide-drill-head", "carbide-drill-head", "ttc-drill-head-f", 50
 -- Shaft spoils and what they turn into.
 make_item("ttc-sand", "sand", "z[ttc]-sand", 50, "raw-resource")
 make_item("ttc-clay", "clay", "z[ttc]-clay", 100, "raw-resource")
+-- Old roots and peat in floor 1's clay: fuel, a quarter of coal's worth.
+make_item("ttc-biomass", "biomass", "z[ttc]-biomass", 50, "raw-resource")
+data.raw.item["ttc-biomass"].fuel_categories = {"chemical"}
+data.raw.item["ttc-biomass"].fuel_value = "1MJ"
 make_item("ttc-glass", "glass", "z[ttc]-glass", 100, "raw-material")
 -- Ground-down rock (prototypes/grinding.lua).
 make_item("ttc-gravel", "gravel", "z[ttc]-gravel", 40, "raw-resource")
@@ -101,12 +105,11 @@ for index, metal in ipairs({"iron", "copper"}) do
       enabled = false,
       energy_required = 2,
       ingredients = {{type = "item", name = rock, amount = 1}},
-      -- One roll per rock: 20% ore (as much metal as grinding gets out), 2%
-      -- coal, otherwise plain stone.
+      -- One roll per rock: 20% ore (as much metal as grinding gets out),
+      -- otherwise plain stone.
       results = {
         {type = "item", name = metal .. "-ore", amount = 1, shared_probability = {min = 0, max = 0.2}},
-        {type = "item", name = "coal", amount = 1, shared_probability = {min = 0.2, max = 0.22}},
-        {type = "item", name = "stone", amount = 1, shared_probability = {min = 0.22, max = 1}}
+        {type = "item", name = "stone", amount = 1, shared_probability = {min = 0.2, max = 1}}
       },
       icon = icons .. metal .. "-rich-rock.png",
       icon_size = 64,

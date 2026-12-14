@@ -33,10 +33,12 @@
 -- Coal: a bore burns the same per hit whatever its tier, by head: 450 kJ
 -- (wooden), 150 kJ (clay), 50 kJ (iron); coal holds 4 MJ. Floors 1 and 2 are
 -- dug with clay heads (0.0375 coal a hit). With the burner pusher (0.004 a
--- hit) and firing the heads (0.003) a plain floor 1 step costs 0.0445 a hit;
--- floor 1 gives 0.055, the spare paying for digging its veins, which give no
--- coal (about one vein hit for every four plain ones). Floor 2 gives about
--- 80% (0.0306): floor 1 feeds it until coal veins turn up.
+-- hit) and firing the heads (0.003) a plain floor 1 step costs 0.0445 a hit.
+-- Plain rock holds no coal: floor 1's gives biomass (1 MJ, a quarter of
+-- coal) at 0.22 a hit, 0.055 coal's worth, the spare paying for digging its
+-- veins, which give none (about one vein hit for every four plain ones).
+-- Floor 2's gives nothing to burn: floor 1's biomass feeds it until coal
+-- veins turn up.
 local layers = {
   {
     name = "floor_1",
@@ -54,7 +56,7 @@ local layers = {
     -- Clay: 10 hits a tile, so a 2-wide step takes 0.8 clay heads and 20 s in
     -- a Mk1, or two wooden heads.
     hits_per_tile = 10,
-    -- Per step: ~6 clay, ~3 stone (rubble to get rid of), ~1.1 coal (the
+    -- Per step: ~6 clay, ~3 stone (rubble to get rid of), ~4.4 biomass (the
     -- clay heads' fuel, the pusher's and some over for the veins) and the odd
     -- bit of sand.
     drops = {
@@ -62,7 +64,7 @@ local layers = {
       -- plain clay walls can be sent off; clay veins (1.5 a hit) give 87%.
       {name = "ttc-clay", chance = 0.3, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.15, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.055, minimum = 1, maximum = 1},
+      {name = "ttc-biomass", chance = 0.22, minimum = 1, maximum = 1},
       {name = "ttc-sand", chance = 0.05, minimum = 1, maximum = 1}
     },
     -- Solid stone: nothing to gain, just rock to dig around (or through).
@@ -92,14 +94,12 @@ local layers = {
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 40,
-    -- Per step: 20 iron-rich rock and ~2.5 coal (about 80% of the clay heads'
-    -- fuel). No copper. Sorted by hand, the rock gives ~4 iron ore; ground,
+    -- Per step: 20 iron-rich rock, nothing to burn. No copper. Sorted by hand, the rock gives ~4 iron ore; ground,
     -- ~16 iron granules (4 make a plate):
     -- 4 iron plates, just what the 1 iron head a step would take, so iron
     -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.0306, minimum = 1, maximum = 1}
+      {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 40,
@@ -125,8 +125,7 @@ local layers = {
       hits = 30000,
       drops = {
         {name = "stone", chance = 0.2, minimum = 2, maximum = 2},
-        {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1},
-        {name = "coal", chance = 0.005, minimum = 1, maximum = 1}
+        {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1}
       }
     },
     reached_unlocks = {"ttc-reach-floor-3"},

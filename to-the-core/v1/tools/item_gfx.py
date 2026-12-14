@@ -1,5 +1,5 @@
 """Render item icons: drill heads (wooden, unfired and fired clay, iron-tipped
-clay, hardened, carbide), sand, clay, glass, gravel and dust (64x64).
+clay, hardened, carbide), sand, clay, biomass, glass, gravel and dust (64x64).
 
 Usage: python3 item_gfx.py <output-dir>
 """
@@ -65,6 +65,23 @@ def pile(base, grain, seed, count, size):
         col = tuple(max(0, min(255, ch + v)) for ch in grain) + (255,)
         d.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=col)
     return img.filter(ImageFilter.SMOOTH)
+
+
+def biomass():
+    """A clump of old roots and peat dug out of the clay: dark, fibrous."""
+    img = pile((62, 54, 34, 255), (96, 92, 52), 17, 140, (0.015, 0.035))
+    d = ImageDraw.Draw(img)
+    rng = random.Random(23)
+    for _ in range(14):
+        x, y = rng.uniform(0.18, 0.82), rng.uniform(0.5, 0.78)
+        points = [(S * x, S * y)]
+        for _ in range(4):
+            x += rng.uniform(-0.07, 0.07)
+            y += rng.uniform(-0.06, 0.02)
+            points.append((S * x, S * y))
+        shade = rng.randint(-15, 15)
+        d.line(points, fill=(128 + shade, 104 + shade, 62 + shade, 255), width=SS * 2)
+    return img
 
 
 def clay():
@@ -146,3 +163,4 @@ save(metal_drill_head((96, 100, 108, 255), (36, 38, 42, 255), (230, 140, 40, 255
 save(metal_drill_head((40, 40, 46, 255), (14, 14, 16, 255), (70, 72, 82, 255), (190, 230, 255, 255)), "carbide-drill-head")
 save(pile((206, 178, 120, 255), (226, 198, 140), 5, 220, (0.012, 0.025)), "sand")
 save(clay(), "clay")
+save(biomass(), "biomass")

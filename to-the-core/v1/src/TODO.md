@@ -116,7 +116,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   copper, coal and iron. "Ore veins" setting; remote `set_veins`/`vein_at`.
 - [x] Walls give metal-rich rock instead of stone and plain ore: iron-rich
   from floor 2, copper-rich from floor 3 (same rate as iron there). Sorted
-  by hand (2 s: 20% ore, 2% coal, else stone) or ground (one gravel, 80%
+  by hand (2 s: 20% ore, else stone) or ground (one gravel, 80%
   granules); granules smelt 4:1 to plates. Plain ore only in veins. The
   first iron-rich rock is the iron discovery, the first copper-rich rock
   unlocks steam power. The shaft from floor 1 to floor 2 brings some up
@@ -251,8 +251,9 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Hardened (floor 5) and carbide (floor 6) drill heads; Mk3 bores use
   bore coolant (water, petroleum gas or lubricant, dust).
 - [ ] Balance pass on dig times, fuel, heads and drops per floor.
-  Coal: floor 1 gives back 110% of clay heads' fuel, floor 2 ~80% (FLOORS.md, Coal);
-  floors 3-5 and the core drill's shafts (~190 coal to floor 3) not yet
+  Fuel: no coal in plain rock; floor 1 gives biomass worth 124% of its
+  digging (bore, pusher, firing), floor 2 nothing (FLOORS.md, Fuel); coal
+  comes from coal veins. Floors 3-5 and the core drill's shafts not yet
   balanced.
 
 ## 6. Polish

@@ -70,24 +70,26 @@ sky, so the dust has to get back to the surface: carried up the stairs at
 first, then on belts coming up from below. On floor 1 the stone simply has to be
 stored. The sand on the way is welcome: it makes glass.
 
-## Coal
+## Fuel
 
 A tunnel bore burns the same per hit whatever its tier, by drill head:
-450 kJ with wooden heads, 150 kJ with clay and 50 kJ with iron (coal holds
-4 MJ). Floors 1 and 2 are dug with clay heads (0.0375 coal a hit). With
-the burner pusher (one 5 s push a step, 0.004 a hit) and firing the heads
-in a stone furnace (0.003 a hit), a plain floor 1 step costs 0.0445 coal a
-hit. Floor 1 gives 0.055 a hit, a quarter more, so it keeps itself going:
-its clay and stone veins give no coal (0.04 a hit to dig), and the spare
-pays for about one vein hit for every four plain ones (a whole clay vein,
-~18 000 hits, takes ~70 000 plain hits' spare). Floor 2 gives back about 80% (0.0306), so floor 1 has to feed it,
-with the surface's huge rocks (24–50 coal each) helping now and then, until
-coal veins turn up on floor 2. Wooden
-heads get only about 30% back. Not counted: the core drill (shafts give no
-coal), grinders (about 0.011 coal a hit's worth of rock, twice the coal hand
-sorting finds instead) and veins, whose own drops hold no coal unless they
-are coal veins. From floor 3 down the plain rock holds no coal at all: coal
-comes from coal veins (and the surface).
+450 kJ with wooden heads, 150 kJ with clay and 50 kJ with iron or
+iron-tipped clay (coal holds 4 MJ). Floors 1 and 2 are dug with clay heads
+(0.0375 coal a hit). With the burner pusher (one 5 s push a step, 0.004 a
+hit) and firing the heads in a stone furnace (0.003 a hit), a plain floor 1
+step costs 0.0445 coal a hit.
+
+Plain rock holds no coal anywhere. Floor 1's clay holds **biomass** (old
+roots and peat, 1 MJ, a quarter of coal) at 0.22 a hit: 0.055 coal's
+worth, a quarter more than its digging burns, so floor 1 keeps itself
+going: its clay and stone veins give nothing to burn (0.04 coal a hit to
+dig), and the spare pays for about one vein hit for every four plain ones
+(a whole clay vein, ~18 000 hits, takes ~70 000 plain hits' spare). Wooden
+heads get only about 50% back. Floor 2's rock gives nothing to burn, so
+floor 1's biomass (and the surface's huge rocks, 24–50 coal each) has to
+feed it until coal veins turn up on floor 2; from then on coal comes from
+coal veins. Not counted: the core drill (shafts give nothing to burn) and
+grinders (about 0.011 coal a hit's worth of rock).
 
 ## Walls and ore veins
 
@@ -103,8 +105,8 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
-| 1 | 10 | 3 clay, 1.5 stone, 0.55 coal, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
-| 2 | 40 | 10 iron-rich rock, 1.2 coal | stone 1600, 2400 stone; coal 1600, 800 coal |
+| 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
+| 2 | 40 | 10 iron-rich rock | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 16 iron-rich rock, 16 copper-rich rock | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur | uranium, iron and copper 102 400, 51 200 ore |
@@ -213,7 +215,7 @@ coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 |---|---|---|---|---|---|---|
 | Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
-| 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock, ~150 coal |
+| 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 200 000 | 2 500 iron | 10 000 iron plates (2 500 gears, 5 000 plates), 2 500 electronic circuits | ~250 coal | 56 min | ~16 700 hardened stone |
 | 4 → 5 | 500 000 | 1 000 reinforced | 3 000 steel (15 000 iron plates), 2 000 copper plates | ~210 coal | 46 min | ~41 700 hardened stone |
 
@@ -232,9 +234,8 @@ What that means upstream and downstream:
   grinders and 24 winnowers to finish it off); hardened stone (10 s a piece
   to gravel, for now) needs 50 grinders on the 3 → 4 shaft and 150 on the
   4 → 5 one, to keep up.
-- **The drill's spare coal:** the 2 → 3 shaft brings up ~150 coal against
-  its own ~115 coal of fuel, so it pays its fuel bill (not its heads'
-  firing); the others don't.
+- **The drill's fuel:** no shaft brings up anything to burn; the drill's
+  fuel comes from the floor it stands on.
 
 ## Surface (no ore)
 
@@ -268,7 +269,7 @@ What that means upstream and downstream:
   open, as wide as the drill; each side is reached by its own stairs, the
   rest has to be dug out.
 - **Walls give per step:** ~6 clay, ~3 stone (rubble to get rid of — a
-  central theme), ~1.1 coal, ~1 sand. 0.8 clay heads and 20 s per step in a
+  central theme), ~4.4 biomass (fuel), ~1 sand. 0.8 clay heads and 20 s per step in a
   burner bore.
 - **Clay balance:** a clay head (5 clay) lasts 25 hits, 0.2 clay a hit. Plain
   walls give 0.3 a hit, so only a third of the heads made can be sent to the
@@ -291,9 +292,9 @@ What that means upstream and downstream:
   a bore digs up the first. The first iron plate unlocks
   belts and mechanical inserters, 20 plates firearm magazines and light
   armour. The burner mining drill never unlocks: there's no ore to mine.
-- **Walls give per step:** 20 iron-rich rock, ~2.5 coal; no iron veins and
+- **Walls give per step:** 20 iron-rich rock, nothing to burn; no iron veins and
   **no copper at all**:
-  - **Sorted by hand** (2 s each): 20% iron ore, 2% coal, otherwise stone:
+  - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
     as much iron as grinding gets out (~4 iron ore a step), but slow, and
     it needs no machines.
   - **Ground** in a grinder (2 s each): one gravel, plus iron granules 80% of
@@ -311,8 +312,8 @@ What that means upstream and downstream:
   for floor 4.
 - **Shaft to floor 3:** 30 000 hits through floor 2's own rock — 1 200 clay
   heads (6 000 clay, about a quarter of a clay vein), about 25 minutes of
-  digging: 8 stone a second (~12 000) and a touch of iron-rich rock and
-  coal, a real load for floor 2's grinders. The drill stops whenever its
+  digging: 8 stone a second (~12 000) and a touch of iron-rich rock, a real
+  load for floor 2's grinders. The drill stops whenever its
   output isn't cleared away.
 - **Problem it poses:** glass for pipes comes from floor 1 sand, water from
   the surface — the first cross-floor supply chains, all flowing down.
