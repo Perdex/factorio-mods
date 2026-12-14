@@ -263,9 +263,10 @@ local function hit_effect(entity)
       surface.create_particle({
         name = "stone-particle",
         position = position,
+        -- Back from the wall and a little to the sides, not far.
         movement = {
-          -forward.x * 0.06 + (math.random() - 0.5) * 0.08,
-          -forward.y * 0.06 + (math.random() - 0.5) * 0.08
+          -forward.x * 0.03 + (math.random() - 0.5) * 0.04,
+          -forward.y * 0.03 + (math.random() - 0.5) * 0.04
         },
         height = 0.6,
         vertical_speed = 0.05 + math.random() * 0.05,
