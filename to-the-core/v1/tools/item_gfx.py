@@ -1,5 +1,5 @@
 """Render item icons: drill heads (wooden, unfired and fired clay, iron-tipped
-clay, hardened, carbide), sand, clay, biomass, glass, gravel and dust (64x64).
+clay, steel, hardened, carbide), sand, clay, biomass, glass, gravel and dust (64x64).
 
 Usage: python3 item_gfx.py <output-dir>
 """
@@ -159,6 +159,7 @@ save(iron_tipped_clay_drill_head(), "iron-tipped-clay-drill-head")
 save(glass(), "glass")
 save(pile((120, 114, 106, 255), (150, 144, 136), 9, 60, (0.04, 0.07)), "gravel")
 save(pile((200, 192, 176, 255), (226, 220, 206), 13, 320, (0.008, 0.015)), "dust")
+save(metal_drill_head((150, 156, 166, 255), (50, 52, 58, 255), (188, 194, 204, 255), (244, 248, 255, 255)), "steel-drill-head")
 save(metal_drill_head((96, 100, 108, 255), (36, 38, 42, 255), (230, 140, 40, 255), (255, 210, 120, 255)), "hardened-drill-head")
 save(metal_drill_head((40, 40, 46, 255), (14, 14, 16, 255), (70, 72, 82, 255), (190, 230, 255, 255)), "carbide-drill-head")
 save(pile((206, 178, 120, 255), (226, 198, 140), 5, 220, (0.012, 0.025)), "sand")

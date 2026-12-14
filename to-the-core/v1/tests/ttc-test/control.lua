@@ -716,6 +716,14 @@ script.on_event(defines.events.on_tick, function(event)
       not floor_1_drops.coal and not floor_2_drops.coal and not drops_of(layer_configs[3].shaft.drops).coal
       and floor_1_drops["ttc-biomass"] == 0.22 and prototypes.item["ttc-biomass"].fuel_value == 1000000,
       {floor_1_drops, floor_2_drops})
+    local steel_parts = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-iron-drill-head"].ingredients) do
+      steel_parts[ingredient.name] = ingredient.amount
+    end
+    check("the steel drill head: 4 steel, 4 iron sticks and 2 circuits, sticks and all with electronics",
+      steel_parts["steel-plate"] == 4 and steel_parts["iron-stick"] == 4 and steel_parts["electronic-circuit"] == 2
+      and unlocks_recipe("electronics", "ttc-iron-drill-head") and unlocks_recipe("electronics", "iron-stick"),
+      steel_parts)
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
     local tipped_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do

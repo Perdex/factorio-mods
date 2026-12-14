@@ -184,8 +184,9 @@ end
 for technology, recipes in pairs({
   ["oil-processing"] = {"ttc-mk3-bore", "ttc-coolant-from-petroleum"},
   ["lubricant"] = {"ttc-coolant-from-lubricant"},
-  -- Iron heads take a circuit: they come with electronics, on floor 3.
-  ["electronics"] = {"ttc-electric-pusher", "ttc-iron-drill-head"},
+  -- Steel heads (ttc-iron-drill-head) take circuits and sticks: they come
+  -- with electronics, on floor 3, sticks and all.
+  ["electronics"] = {"ttc-electric-pusher", "ttc-iron-drill-head", "iron-stick"},
   ["electric-energy-distribution-1"] = {"ttc-power-connector"},
   -- With the first grinder (shared/progression.lua).
   ["automation"] = {"ttc-mobile-floor"}

@@ -129,13 +129,13 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Floor 2 (40 hits a tile, soft enough to go looking for its coal
   veins; no iron veins): 20 iron-rich rock a step, ground to ~4 iron
   plates, the cost of the iron heads a
-  step would take: clay heads from floor 1 dig floor 2; iron heads (with a
-  circuit) come with electronics on floor 3, reinforced with floor 4, hardened with
+  step would take: clay heads from floor 1 dig floor 2; steel heads (steel,
+  sticks, circuits; once iron heads) come with electronics on floor 3, reinforced with floor 4, hardened with
   floor 5, carbide with floor 6. Deeper shafts bring up both floors' wall
   materials, but nothing the floor above lacks; uranium only in veins.
 - [x] The core drill hits 20 times as fast as a Mk1, making it the main sink
   for heads, which last their stated hits: shafts take 80 clay heads to
-  floor 2, 2 000 to floor 3, 2 500 iron heads to floor 4, 1 000 reinforced
+  floor 2, 2 000 to floor 3, 2 500 steel heads to floor 4, 1 000 reinforced
   to floor 5. The first shaft is 100 hits (10 wooden heads).
 - [ ] Pacing of the head-per-floor ladder: shafts now take ~40-55 min each
   (clay heads to floor 3, iron to floor 4, reinforced to floor 5); floor 3's
