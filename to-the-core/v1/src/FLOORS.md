@@ -48,7 +48,9 @@ The loop on every floor:
   plates crafted): an electric pole whose twin below supplies
   the power drawn above, up to 10 MW.
 - All need the spot below to be dug out and free: otherwise the piece goes
-  back into your hand. Removing either end removes both.
+  back into your hand. Removing either end removes both. Their ghosts (from
+  blueprints, or placed by hand) obey the same rule, and show their other
+  end planned on the floor below until they're built.
 - **Manhole** (halfway down the shaft to floor 4): a 2x2 hole over ground
   that is dug out on the floor below. Step in and you land there; holes
   over holes drop you several floors at once. Back up is by the stairs.

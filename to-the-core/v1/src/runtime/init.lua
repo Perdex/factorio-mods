@@ -104,6 +104,11 @@ local function on_built(event)
     return
   end
 
+  if entity.type == "entity-ghost" then
+    transfer.on_ghost_built(entity, event.player_index and game.get_player(event.player_index))
+    return
+  end
+
   if entity.name == shaft.drill_name then
     shaft.register(entity)
   elseif bore.handles(entity) then

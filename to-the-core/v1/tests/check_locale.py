@@ -204,7 +204,7 @@ def require_key(key, where):
 literal = re.compile(r'"((?:ttc[a-z-]*|[a-z-]+-name|[a-z-]+-description)\.[A-Za-z0-9_-]+)"(?!\s*\.\.)')
 built = [
     (re.compile(r'set_status\([^,()]+,\s*"([a-z-]+)"'), "ttc-status.", ""),
-    (re.compile(r'refund\([^()]*"([a-z-]+)"\)'), "ttc.transfer-", ""),
+    (re.compile(r'refund\([^()]*"([a-z-]+)"\)'), "ttc.", ""),
     (re.compile(r'return nil, "([a-z-]+)"'), "ttc.", ""),
     # The bore's dig loop returns the status it stops with.
     (re.compile(r'^\s*return "([a-z]+(?:-[a-z]+)+)"\s*$'), "ttc-status.", "runtime/bore.lua"),

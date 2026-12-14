@@ -94,6 +94,11 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   starts the hit count over.
 - [ ] Meeting another tunnel or the map edge.
 - [x] Mk2/Mk3 run on electricity (power connectors bring it down).
+- [x] Underground ends' ghosts are refused where the floor below is blocked,
+  else show their other end below as a planned ghost (a copy of the bottom
+  end placed only by a hidden item); building the top end replaces it.
+- [ ] Check in a live game whether robots raise "missing materials" alerts
+  for the planned bottom ends' ghosts.
 - [x] A bore with no drill head left blinks a drill head over it, like the
   out-of-fuel icon (`show_no_head` in `runtime/bore.lua`).
 - [x] Soft heads on hard rock: wooden from floor 2, clay from floor 3 hit and

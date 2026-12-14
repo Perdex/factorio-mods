@@ -198,4 +198,39 @@ add({
   results = {{type = "item", name = power.item, amount = 1}}
 })
 
+-- Planned bottom ends, for top ends' ghosts (shared/transfer.lua): the
+-- bottom end's look and footprint, placed by the hidden plan item.
+local function planned(bottom)
+  for _, of_type in pairs(data.raw) do
+    local prototype = of_type[bottom]
+    if prototype then
+      local plan = table.deepcopy(prototype)
+      plan.name = transfer.plan_name(bottom)
+      plan.localised_name = {"entity-name." .. bottom}
+      plan.hidden = true
+      plan.placeable_by = {item = transfer.plan_item, count = 1}
+      plan.minable = nil
+      plan.next_upgrade = nil
+      plan.fast_replaceable_group = nil
+      plan.flags = {"placeable-neutral", "player-creation", "not-upgradable"}
+      return plan
+    end
+  end
+end
+
 data:extend(prototypes)
+local plans = {{
+  type = "item",
+  name = transfer.plan_item,
+  icon = graphics .. "icons/power-connector.png",
+  icon_size = 64,
+  hidden = true,
+  stack_size = 1
+}}
+for _, kind in pairs(transfer.kinds) do
+  local plan = data.raw.item[kind.item] and planned(kind.bottom)
+  if plan then
+    plans[#plans + 1] = plan
+  end
+end
+data:extend(plans)

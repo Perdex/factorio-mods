@@ -58,4 +58,13 @@ for _, underground in ipairs(transfer.undergrounds) do
   transfer.replaced[underground] = {"ttc-" .. underground .. "-down", "ttc-" .. underground .. "-up"}
 end
 
+-- A top end's ghost shows its bottom end as a ghost below: of a planned copy
+-- of the bottom end, placed only by a hidden item nobody has, so nobody (and
+-- no robot) builds it on its own. Building the top end replaces it.
+transfer.plan_item = "ttc-transfer-plan"
+
+function transfer.plan_name(bottom)
+  return bottom .. "-plan"
+end
+
 return transfer

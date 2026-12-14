@@ -44,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -1455,6 +1455,30 @@ script.on_event(defines.events.on_tick, function(event)
     landing_pusher = pusher_at(S, {245.5, 67.5}, defines.direction.south)
     chest_pusher = pusher_at(S, {252.5, 61.5})
     S.create_entity({name = "iron-chest", position = {253.5, 61.5}, force = "player"})
+    -- Ghosts of a top end: above open ground, their bottom end shows planned
+    -- below; above rock they're refused; built, the plan makes way.
+    local nauvis = game.surfaces.nauvis
+    local function top_ghost(position)
+      return nauvis.create_entity({name = "entity-ghost", inner_name = "ttc-pipe-down", position = position,
+        force = "player", raise_built = true})
+    end
+    local function plans_at(position)
+      return S.count_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = position})
+    end
+    local open_spot, rock_spot, dropped_spot = {x = 243.5, y = 71.5}, {x = 243.5, y = 80.5}, {x = 247.5, y = 71.5}
+    local planned = top_ghost(open_spot)
+    local refused = top_ghost(rock_spot)
+    check("an underground's ghost shows its other end planned below", planned.valid and plans_at(open_spot) == 1)
+    check("an underground's ghost is refused where the floor below is blocked", not (refused and refused.valid)
+      and plans_at(rock_spot) == 0)
+    local _, built = planned.revive({raise_revive = true})
+    check("built, its plan makes way for the real other end", built and built.valid and plans_at(open_spot) == 0
+      and S.count_entities_filtered({name = "ttc-pipe-down-outlet", position = open_spot}) == 1)
+    top_ghost(dropped_spot).destroy()
+    local stray_plan = S.create_entity({name = "entity-ghost", inner_name = "ttc-pipe-down-outlet-plan",
+      position = {245.5, 71.5}, force = "player", raise_built = true})
+    check("a planned end can't be placed on its own", not (stray_plan and stray_plan.valid))
+    dropped_plan_spot = dropped_spot
     -- A bore left without drill heads.
     tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
     headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
@@ -1626,6 +1650,9 @@ script.on_event(defines.events.on_tick, function(event)
     local oil = oil_tile and game.surfaces["ttc-floor-4"].find_entities_filtered({name = "crude-oil",
       area = {{oil_tile.x - 1, oil_tile.y - 1}, {oil_tile.x + 3, oil_tile.y + 3}}})
     check("breaking into an oil pocket leaves crude oil", oil and #oil == 1, oil and #oil)
+  elseif tick == 10421 then
+    check("a removed ghost's plan goes too",
+      S.count_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = dropped_plan_spot}) == 0)
   elseif tick == 10761 then
     check("mobile floor beside a core drill's landing moves", landing_pusher.position.y > 67.5,
       {landing_pusher.position, landing_pusher.custom_status})

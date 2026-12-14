@@ -1,7 +1,8 @@
 -- Links to the floor below (shared/transfer.lua): underground belts and
 -- pipes-to-ground going down or coming up, and power connectors. Placing a
 -- top end creates its bottom end directly below, which needs open ground
--- there; if it can't, the top end goes back into the player's hand. Removing
+-- there; if it can't, the top end goes back into the player's hand. A top
+-- end's ghost is refused there too, else its bottom end shows planned below. Removing
 -- either end removes both. Belt ends are linked belts, so items cross at belt
 -- speed on their own lane; every transfer tick fluid or energy moves along
 -- the link, never back.
@@ -9,12 +10,13 @@ local transfer_config = require("shared.transfer")
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
 
-local top_kinds, bottom_kinds = {}, {}
+local top_kinds, bottom_kinds, plan_names = {}, {}, {}
 for key, kind in pairs(transfer_config.kinds) do
   if prototypes.entity[kind.top] then
     kind.key = key
     top_kinds[kind.top] = kind
     bottom_kinds[kind.bottom] = kind
+    plan_names[transfer_config.plan_name(kind.bottom)] = true
   end
 end
 
@@ -68,7 +70,7 @@ local function refund(entity, kind, player, reason)
   entity.destroy()
   transfer.give_back(player, {name = kind.item, count = 1}, surface, position)
   if player then
-    player.create_local_flying_text({text = {"ttc.transfer-" .. reason}, position = position})
+    player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
   end
 end
 
@@ -82,26 +84,103 @@ local function link_belts(kind, top, bottom)
   top.connect_linked_belts(bottom)
 end
 
+-- Planned bottom ends shown below top ends' ghosts, by the ghost's unit
+-- number: {top = ghost, plan = planned bottom end's ghost}.
+local function plans()
+  storage.ttc.transfer_plans = storage.ttc.transfer_plans or {}
+  return storage.ttc.transfer_plans
+end
+
+-- Where a top end at position needs its bottom end: the floor below, if the
+-- spot there is dug out and free. Else nil and why not.
+local function spot_below(surface, position, kind, direction, force)
+  local below = layers.below(surface)
+  local target = below and game.surfaces[below.surface_name]
+  if not target then
+    return nil, "transfer-no-floor-below"
+  end
+  if not tunnel.is_open(target, position)
+    or not target.can_place_entity({name = kind.bottom, position = position, direction = direction, force = force}) then
+    return nil, "transfer-blocked-below"
+  end
+  return target
+end
+
+local function plan_below(ghost, kind, target)
+  return target.create_entity({name = "entity-ghost", inner_name = transfer_config.plan_name(kind.bottom),
+    position = ghost.position, direction = ghost.direction, force = ghost.force})
+end
+
+-- A top end's ghost: refused where its bottom end couldn't go, as the top
+-- end itself would be; else its bottom end shows as a ghost below.
+function transfer.on_ghost_built(ghost, player)
+  -- Planned bottom ends come only from their top end's ghost (made here,
+  -- raising nothing), not from a blueprint.
+  if plan_names[ghost.ghost_name] then
+    ghost.destroy()
+    return
+  end
+  local kind = top_kinds[ghost.ghost_name]
+  if not kind then
+    return
+  end
+  local target, reason = spot_below(ghost.surface, ghost.position, kind, ghost.direction, ghost.force)
+  if not target then
+    local position = ghost.position
+    ghost.destroy()
+    if player then
+      player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
+    end
+    return
+  end
+  local plan = plan_below(ghost, kind, target)
+  if plan then
+    plans()[ghost.unit_number] = {top = ghost, plan = plan}
+  end
+end
+
+-- Planned bottom ends whose top end's ghost is gone (built, removed) go too;
+-- they turn with their ghost, and come back if removed by hand.
+local function tend_plans()
+  for number, entry in pairs(plans()) do
+    if not entry.top.valid then
+      if entry.plan.valid then
+        entry.plan.destroy()
+      end
+      plans()[number] = nil
+    elseif not entry.plan.valid then
+      local kind = top_kinds[entry.top.ghost_name]
+      local target = kind and spot_below(entry.top.surface, entry.top.position, kind, entry.top.direction,
+        entry.top.force)
+      entry.plan = target and plan_below(entry.top, kind, target) or entry.plan
+      if not entry.plan.valid then
+        plans()[number] = nil
+      end
+    elseif entry.plan.direction ~= entry.top.direction then
+      entry.plan.direction = entry.top.direction
+    end
+  end
+end
+
 function transfer.on_built(entity, player)
   local kind = top_kinds[entity.name]
   if not kind then
     -- A bottom end only comes from its top end (e.g. not from a blueprint).
     if not bottoms()[entity.unit_number] then
-      refund(entity, bottom_kinds[entity.name], player, "bottom-alone")
+      refund(entity, bottom_kinds[entity.name], player, "transfer-bottom-alone")
     end
     return
   end
 
-  local below = layers.below(entity.surface)
-  local target = below and game.surfaces[below.surface_name]
-  if not target then
-    return refund(entity, kind, player, "no-floor-below")
-  end
   local position = entity.position
-  if not tunnel.is_open(target, position)
-    or not target.can_place_entity({name = kind.bottom, position = position, direction = entity.direction,
-      force = entity.force}) then
-    return refund(entity, kind, player, "blocked-below")
+  local target, reason = spot_below(entity.surface, position, kind, entity.direction, entity.force)
+  if not target then
+    return refund(entity, kind, player, reason)
+  end
+  -- Its planned bottom end, if it was a ghost, makes way for the real one.
+  for _, plan in pairs(target.find_entities_filtered({ghost_name = transfer_config.plan_name(kind.bottom),
+    position = position})) do
+    plan.destroy()
   end
 
   local bottom = target.create_entity({name = kind.bottom, position = position, direction = entity.direction,
@@ -219,6 +298,7 @@ local function move_energy(link)
 end
 
 function transfer.tick()
+  tend_plans()
   for top_number, link in pairs(links()) do
     local kind = transfer_config.kinds[link.kind]
     if not (kind and link.top and link.top.valid and link.bottom and link.bottom.valid) then
