@@ -151,10 +151,10 @@ local layers = {
     name = "floor_4",
     surface_name = "ttc-floor-4",
     tunnel_tile = "dry-dirt",
-    -- 2500 iron heads; hardened stone that doesn't stack and can't be sorted
-    -- by hand, 5 a second (~16 700 in all).
+    -- 1250 steel heads; hardened stone that doesn't stack and can't be sorted
+    -- by hand, 5 a second (~8 300 in all).
     shaft = {
-      hits = 200000,
+      hits = 100000,
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       },

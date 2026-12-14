@@ -218,7 +218,7 @@ coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 | Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
-| 3 → 4 | 200 000 | 2 500 steel | 10 000 steel, 10 000 iron sticks, 5 000 electronic circuits (60 000 iron plates, 7 500 copper) | ~250 coal | 56 min | ~16 700 hardened stone |
+| 3 → 4 | 100 000 | 1 250 steel | 5 000 steel, 5 000 iron sticks, 2 500 electronic circuits (30 000 iron plates, 3 750 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
 | 4 → 5 | 500 000 | 1 000 reinforced | 3 000 steel (15 000 iron plates), 2 000 copper plates | ~210 coal | 46 min | ~41 700 hardened stone |
 
 What that means upstream and downstream:
@@ -334,8 +334,8 @@ What that means upstream and downstream:
 - **Arrival unlocks:** sorting copper-rich rock and smelting its granules;
   the pipe up, so fluids can come back up; steel. 10 steel plates crafted
   unlock electric energy distribution 1 with the power connector.
-- **Shaft to floor 4:** 200 000 hits — 2 500 steel heads (60 000 iron plates' and 7 500 copper plates' worth, about a fifth of an iron vein), about 55 minutes of
-  digging: hardened stone, 5 a second (~16 700). Halfway down: the
+- **Shaft to floor 4:** 100 000 hits — 1 250 steel heads (30 000 iron plates' and 3 750 copper plates' worth, about a tenth of an iron vein), about 28 minutes of
+  digging: hardened stone, 5 a second (~8 300). Halfway down: the
   manhole.
 
 ## Floor 4 — sulfur and oil (hardness 640)

@@ -135,7 +135,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   materials, but nothing the floor above lacks; uranium only in veins.
 - [x] The core drill hits 20 times as fast as a Mk1, making it the main sink
   for heads, which last their stated hits: shafts take 80 clay heads to
-  floor 2, 2 000 to floor 3, 2 500 steel heads to floor 4, 1 000 reinforced
+  floor 2, 2 000 to floor 3, 1 250 steel heads to floor 4, 1 000 reinforced
   to floor 5. The first shaft is 100 hits (10 wooden heads).
 - [ ] Pacing of the head-per-floor ladder: shafts now take ~40-55 min each
   (clay heads to floor 3, iron to floor 4, reinforced to floor 5); floor 3's
@@ -158,7 +158,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 - [x] 5x5 burner furnace taking any drill head (crafting speed 20). Shafts are
   `hits` deep with per-hit drops: 100 to floor 1 (sand, clay), 2 000 to
-  floor 2 (both dug by hand-fed drills), then 30 000 to floor 3, 200 000 to
+  floor 2 (both dug by hand-fed drills), then 30 000 to floor 3, 100 000 to
   floor 4 and 500 000 to floor 5 (~15–20 min of digging each), leaving
   2 000–5 000 stone: getting rid of it is the real limit. There is one core
   drill, from the crashed ship: it can't be mined once placed and has no
