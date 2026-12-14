@@ -58,13 +58,13 @@ The loop on every floor:
 Every floor yields far more stone than anything needs, and it's hard to get
 rid of. From floor 2 (they need iron and gears), a **grinder** (burner, 2x2)
 crushes stone to gravel, gravel to sand and sand to dust; each step turns 3
-items into 2 and takes three times as long (2, 6 and 18 s), so one stone
-grinder needs 2 gravel grinders, 4 sand grinders and 4 winnowers behind it.
+items into 2 and takes three times as long (1, 3 and 9 s), so one stone
+grinder needs 2 gravel grinders, 4 sand grinders and 8 winnowers behind it.
 With steam power, the **electric grinder** grinds twice as fast (electric
 machinery: the first steam engine crafted).
 Stone only stacks to 20 (gravel 40, sand and dust 50), so it can't simply be stockpiled. The deep shafts
 bring up **hardened stone**, which doesn't stack at all and can't be sorted
-by hand; for now a grinder takes 10 s to turn one into gravel. The **winnower**
+by hand; for now a grinder takes 5 s to turn one into gravel. The **winnower**
 (3x3, wind-driven, no fuel) lets the dust blow away — but only under open
 sky, so the dust has to get back to the surface: carried up the stairs at
 first, then on belts coming up from below. On floor 1 the stone simply has to be
@@ -230,11 +230,11 @@ What that means upstream and downstream:
 - **Iron:** the 3 → 4 shaft's 10 000 plates is ~40 000 iron granules, i.e.
   ~50 000 iron-rich rock ground (floor 3 walls give 0.1 a hit), or
   10 000 iron ore from veins.
-- **Steel:** the 4 → 5 shaft's 3 000 steel is 15 000 iron plates on top.
-- **Rock to get rid of:** the 2 → 3 shaft's 8 stone a second needs ~6
-  stone grinders (1.5 stone a second each, plus 12 gravel and 24 sand
-  grinders and 24 winnowers to finish it off); hardened stone (10 s a piece
-  to gravel, for now) needs 50 grinders on the 3 → 4 shaft and 150 on the
+- **Steel:** the 4 → 5 shaft's 10 000 steel is 50 000 iron plates on top.
+- **Rock to get rid of:** the 2 → 3 shaft's 8 stone a second needs ~3
+  stone grinders (3 stone a second each, plus 6 gravel and 12 sand
+  grinders and 24 winnowers to finish it off); hardened stone (5 s a piece
+  to gravel, for now) needs 25 grinders on the 3 → 4 shaft and 75 on the
   4 → 5 one, to keep up.
 - **The drill's fuel:** no shaft brings up anything to burn; the drill's
   fuel comes from the floor it stands on.
@@ -303,7 +303,7 @@ What that means upstream and downstream:
   - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
     as much iron as grinding gets out (~4 iron ore a step), but slow, and
     it needs no machines.
-  - **Ground** in a grinder (2 s each): one gravel, plus iron granules 80% of
+  - **Ground** in a grinder (1 s each): one gravel, plus iron granules 80% of
     the time: ~16 granules a step. Four smelt into a plate, so ~4 iron
     plates a step, but iron-tipped heads (6.4 plates a step) would eat more,
     belts and all. So floor 2 is dug with clay heads sent down from floor 1,

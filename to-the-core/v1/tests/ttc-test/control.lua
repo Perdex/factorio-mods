@@ -602,8 +602,8 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("bricks are fired from clay", uses("stone-brick", "ttc-clay") and not uses("stone-brick", "stone")
       and prototypes.recipe["stone-brick"].ingredients[1].amount == 4)
-    -- Grinding takes 2, 6 and 18 s; winnowing the dust away 27.
-    local steps = {{"ttc-grind-stone", 2}, {"ttc-grind-gravel", 6}, {"ttc-grind-sand", 18}, {"ttc-winnow-dust", 27}}
+    -- Grinding takes 1, 3 and 9 s; winnowing the dust away 27.
+    local steps = {{"ttc-grind-stone", 1}, {"ttc-grind-gravel", 3}, {"ttc-grind-sand", 9}, {"ttc-winnow-dust", 27}}
     local chain = true
     for _, step in ipairs(steps) do
       local recipe = prototypes.recipe[step[1]]
@@ -611,8 +611,10 @@ script.on_event(defines.events.on_tick, function(event)
         and (#recipe.products == 0 or recipe.products[1].amount == 2)
     end
     check("grinding turns 3 into 2, each step three times slower", chain)
-    check("metal-rich rock takes 2 s a piece to grind", prototypes.recipe["ttc-grind-iron-rich-rock"].energy == 2
-      and prototypes.recipe["ttc-grind-copper-rich-rock"].energy == 2)
+    check("metal-rich rock takes 1 s a piece to grind", prototypes.recipe["ttc-grind-iron-rich-rock"].energy == 1
+      and prototypes.recipe["ttc-grind-copper-rich-rock"].energy == 1
+      and prototypes.recipe["ttc-grind-stone"].energy == 1 and prototypes.recipe["ttc-grind-gravel"].energy == 3
+      and prototypes.recipe["ttc-grind-sand"].energy == 9)
     check("grinders wait for floor 2", not game.forces.player.recipes["ttc-grinder"].enabled)
     local ground = rock_grinder.get_output_inventory()
     check("ground iron-rich rock gives gravel and iron granules, no copper", ground.get_item_count("ttc-gravel") >= 30
@@ -821,9 +823,9 @@ script.on_event(defines.events.on_tick, function(event)
       and table_size(deep) == 1 and table_size(deepest) == 1, serpent.line({deep, deepest}))
     check("gravel stacks to 40, sand and dust to 50", prototypes.item["ttc-gravel"].stack_size == 40
       and prototypes.item["ttc-sand"].stack_size == 50 and prototypes.item["ttc-dust"].stack_size == 50)
-    check("stone stacks to 20, hardened stone not at all, and grinds in 10 s", prototypes.item["stone"].stack_size == 20
+    check("stone stacks to 20, hardened stone not at all, and grinds in 5 s", prototypes.item["stone"].stack_size == 20
       and prototypes.item["ttc-hardened-stone"].stack_size == 1
-      and prototypes.recipe["ttc-grind-hardened-stone"].energy == 10)
+      and prototypes.recipe["ttc-grind-hardened-stone"].energy == 5)
     local wall_uranium = false
     for _, drop in ipairs(layer_configs[5].drops) do
       wall_uranium = wall_uranium or drop.name == "uranium-ore"

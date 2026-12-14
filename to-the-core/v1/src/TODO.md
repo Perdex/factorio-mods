@@ -14,7 +14,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 1. **Playtest from an empty start** against the pacing target (20–40 h in
    total, 5–10 h to floor 5, 1–2 h for speedrunners; see `FLOORS.md`): soft-locks, pacing of floors 1–5, stair feel, the rock walls, vein visibility, the core drill depth bar.
-2. **Getting rid of rock** — grinders (3:2 per step, 3x slower per step: 2, 6, 18 s,
+2. **Getting rid of rock** — grinders (3:2 per step, 3x slower per step: 1, 3, 9 s,
    from floor 2) and surface-only winnowers. Playtest whether it's hard
    enough, and whether dust should also be usable (e.g. as filler).
 3. **Enemies from floor 4**, now that the military tier unlocks there.

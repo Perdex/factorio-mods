@@ -134,10 +134,10 @@ data:extend({
 
   -- Each step 3:2 and three times slower than the one before. With the
   -- winnowing, a stone grinder needs 2 gravel grinders, 4 sand grinders and
-  -- 4 winnowers behind it.
-  recipe("ttc-grind-stone", "ttc-grinding", 2, "stone", "ttc-gravel"),
-  recipe("ttc-grind-gravel", "ttc-grinding", 6, "ttc-gravel", "ttc-sand"),
-  recipe("ttc-grind-sand", "ttc-grinding", 18, "ttc-sand", "ttc-dust"),
+  -- 8 winnowers behind it.
+  recipe("ttc-grind-stone", "ttc-grinding", 1, "stone", "ttc-gravel"),
+  recipe("ttc-grind-gravel", "ttc-grinding", 3, "ttc-gravel", "ttc-sand"),
+  recipe("ttc-grind-sand", "ttc-grinding", 9, "ttc-sand", "ttc-dust"),
   recipe("ttc-winnow-dust", "ttc-winnowing", 27, "ttc-dust", nil),
   machine("ttc-grinder", 2, {
     crafting_categories = {"ttc-grinding"},
@@ -200,7 +200,7 @@ for _, metal in ipairs({"iron", "copper"}) do
       enabled = true,
       hide_from_player_crafting = true,
       allow_decomposition = false,
-      energy_required = 2,
+      energy_required = 1,
       ingredients = {{type = "item", name = "ttc-" .. metal .. "-rich-rock", amount = 1}},
       results = {
         {type = "item", name = "ttc-gravel", amount = 1},
@@ -223,7 +223,7 @@ data:extend({
     enabled = true,
     hide_from_player_crafting = true,
     allow_decomposition = false,
-    energy_required = 10,
+    energy_required = 5,
     ingredients = {{type = "item", name = "ttc-hardened-stone", amount = 1}},
     results = {{type = "item", name = "ttc-gravel", amount = 1}}
   }
