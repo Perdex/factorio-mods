@@ -71,8 +71,10 @@ and drill heads.
 Digging leaves far more stone than anything needs. From floor 2, grinders
 crush it to gravel, sand and dust (electric ones, twice as fast, once there
 is steam power), and winnowers on the surface let the wind
-carry the dust away; until then it has to be stored. Tunnels are edged with rock walls of their own tileset. Run `../deploy_local.sh` to link the mod
-into `~/.factorio/mods`, and `../tests/run.sh` for the headless engine test.
+carry the dust away; until then it has to be stored. Tunnels are edged with rock walls of their own tileset. To play the working copy, link this folder into the
+mods folder (`ln -s "$PWD" ~/.factorio/mods/to-the-core`, with no packaged
+to-the-core zip of the same version beside it). `../tests/run.sh` runs the
+headless engine test.
 
 ## Current scope
 
