@@ -22,7 +22,7 @@ local veins = require("runtime.veins")
 -- come from trees and rocks.
 local starter = {
   player = {},
-  ship = {["ttc-core-drill"] = 1, ["ttc-wooden-drill-head"] = 5, [radar_config.item] = 1},
+  ship = {["ttc-core-drill"] = 1, ["ttc-wooden-drill-head"] = 5, [radar_config.radars[1].item] = 1},
   debris = {coal = 2}
 }
 
@@ -216,10 +216,10 @@ remote.add_interface("to-the-core", {
   tag_blueprint = function(blueprint, mapping)
     entity_settings.tag_blueprint(blueprint, mapping)
   end,
-  -- Uses a resource radar at position: the revealed tile, the vein's name
-  -- and the direction, or why it found nothing.
-  locate_vein = function(surface_index, position)
-    local tile, vein, direction = radar.locate(game.surfaces[surface_index], position)
+  -- Uses a resource radar (made for `floor`, or any if nil) at position: the
+  -- revealed tile, the vein's name and the direction, or why it found nothing.
+  locate_vein = function(surface_index, position, floor)
+    local tile, vein, direction = radar.locate(game.surfaces[surface_index], position, floor)
     if not tile then
       return {reason = vein}
     end

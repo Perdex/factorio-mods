@@ -9,7 +9,7 @@ local technologies = {
   {
     name = "ttc-reach-floor-1",
     icon = icons .. "mk1-bore.png",
-    recipes = {"ttc-mk1-bore", "ttc-glass"}
+    recipes = {"ttc-mk1-bore", "ttc-glass", "ttc-resource-radar"}
   },
   {
     -- Only after the first bore: the first shaft's clay is what its bricks
@@ -33,7 +33,7 @@ local technologies = {
     name = "ttc-reach-floor-2",
     prerequisites = {"ttc-reach-floor-1"},
     icon = icons .. "grinder.png",
-    recipes = {"ttc-grinder", "ttc-iron-plate-from-granules"}
+    recipes = {"ttc-grinder", "ttc-iron-plate-from-granules", "ttc-resource-radar-2"}
   },
   {
     -- Belts and inserters are made of iron: they wait for the first plate.
@@ -78,18 +78,25 @@ local technologies = {
   -- floor 2 (where clay heads from floor 1 still do most of the digging),
   -- reinforced from floor 4, hardened from floor 5 and carbide from floor 6.
   {
-    -- Advanced circuits come long after the ship's own radar was used.
-    name = "ttc-resource-radar",
-    icons = require("prototypes.radar").icons,
-    prerequisites = {"advanced-circuit"},
-    recipes = {"ttc-resource-radar"},
-    trigger = {type = "craft-item", item = "advanced-circuit", count = 5}
+    -- The deeper floors' radars wait for their circuits too.
+    name = "ttc-resource-radar-4",
+    icons = require("prototypes.radar").icons(4),
+    prerequisites = {"ttc-reach-floor-4", "advanced-circuit"},
+    recipes = {"ttc-resource-radar-4"},
+    trigger = {type = "craft-item", item = "advanced-circuit", count = 10}
+  },
+  {
+    name = "ttc-resource-radar-5",
+    icons = require("prototypes.radar").icons(5),
+    prerequisites = {"ttc-reach-floor-5", "processing-unit"},
+    recipes = {"ttc-resource-radar-5"},
+    trigger = {type = "craft-item", item = "processing-unit", count = 10}
   },
   {
     name = "ttc-reach-floor-3",
     prerequisites = {"ttc-reach-floor-2"},
     icon = icons .. "core-drill.png",
-    recipes = {"ttc-sort-copper-rich-rock", "ttc-copper-plate-from-granules"}
+    recipes = {"ttc-sort-copper-rich-rock", "ttc-copper-plate-from-granules", "ttc-resource-radar-3"}
   },
   {
     -- Electricity for machines: the first steam engine. Takes over automation

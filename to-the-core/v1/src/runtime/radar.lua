@@ -1,7 +1,7 @@
--- The resource radar (shared/radar.lua): used on a floor, it finds the nearest
--- vein nobody has found yet, other than plain stone, shows its ore on the
--- tile of it nearest to the user and says which way that is. Above ground it
--- does nothing and is handed back.
+-- Resource radars (shared/radar.lua): used on its own floor, a radar finds the
+-- nearest vein nobody has found yet, other than plain stone, shows its ore on
+-- the tile of it nearest to the user and says which way that is. Anywhere
+-- else it does nothing and is handed back.
 local layers = require("runtime.layers")
 local radar_config = require("shared.radar")
 local tunnel = require("runtime.tunnel")
@@ -58,11 +58,16 @@ function radar.direction(from, to)
   return radar_config.directions[math.floor((angle + 22.5) / 45) % 8 + 1]
 end
 
--- Finds and reveals the nearest vein not yet found from position. Returns the
--- revealed tile, the vein config and the direction; or nil and why not.
-function radar.locate(surface, position)
-  if not layers.of_surface(surface) then
+-- Finds and reveals the nearest vein not yet found from position, for a
+-- radar made for `floor` (any floor if nil). Returns the revealed tile, the
+-- vein config and the direction; or nil and why not.
+function radar.locate(surface, position, floor)
+  local layer, index = layers.of_surface(surface)
+  if not layer then
     return nil, "radar-above-ground"
+  end
+  if floor and index ~= floor then
+    return nil, "radar-wrong-floor"
   end
   local seen = pointed_at()
   for _, candidate in ipairs(veins.nearby(surface, position, radar_config.range, wanted)) do
@@ -88,20 +93,21 @@ end
 -- The capsule is used up as it's used; a radar that found nothing is given
 -- back.
 function radar.on_player_used_capsule(event)
-  if event.item.name ~= radar_config.item then
+  local floor = radar_config.floor_of_item[event.item.name]
+  if not floor then
     return
   end
   local player = game.get_player(event.player_index)
   if not player then
     return
   end
-  local tile, vein, direction = radar.locate(player.surface, player.position)
+  local tile, vein, direction = radar.locate(player.surface, player.position, floor)
   if tile then
     player.print({"ttc.radar-points", {"ttc.direction-" .. direction}})
     return
   end
-  player.print({"ttc." .. vein})
-  player.insert({name = radar_config.item, count = 1, quality = event.quality})
+  player.print({"ttc." .. vein, tostring(floor)})
+  player.insert({name = event.item.name, count = 1, quality = event.quality})
 end
 
 return radar

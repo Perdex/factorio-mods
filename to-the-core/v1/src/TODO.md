@@ -233,9 +233,10 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 - [x] No ore on the surface. Crash site: core drill, 5 wooden drill heads
   and a resource radar in the ship, 2 coal in the wreckage, empty pockets.
-- [x] Resource radar (`runtime/radar.lua`): a one-use capsule that reveals
-  the nearest vein not yet found on a floor and gives its direction. Craftable
-  after 5 advanced circuits. Icon is the base radar's, tinted: needs its own.
+- [x] Resource radars (`runtime/radar.lua`): one-use capsules that reveal
+  the nearest vein not yet found on their own floor and give its direction;
+  one per floor, made of that floor's materials (floor 1's in the ship).
+  Icons are the base radar's, tinted, with the floor's number: need their own.
 - [x] Drill heads: wooden (wood, stone), unfired clay (shaped; one hit),
   clay (shaped, then fired; both unlock with the first Mk1 bore crafted, so
   the first shaft's clay can't go to heads and leave too little for its

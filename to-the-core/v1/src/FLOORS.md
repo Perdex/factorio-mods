@@ -237,10 +237,16 @@ What that means upstream and downstream:
 
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and a resource radar, and 2 coal
-  in the wreckage to start it with. The radar, used once on any floor,
+  in the wreckage to start it with. The radar, used once on floor 1,
   reveals one tile of the nearest vein not yet found (not stone) and says
-  which way it lies; more are made from advanced circuits, copper cable and
-  steel once 5 advanced circuits have been crafted. Lakes for water.
+  which way it lies. Each floor has its own radar, working only there and
+  made, dearly, of what that floor brings: floor 1's of 50 bricks, 25 glass
+  and 10 wood; floor 2's of 80 iron plates, 20 gears and 20 glass; floor 3's
+  of 25 electronic circuits, 50 copper cable and 20 steel (each with
+  reaching its floor); floor 4's of 10 advanced circuits, 20 plastic, 30
+  sulfur and 20 steel, and floor 5's of 10 processing units, 20 advanced
+  circuits and 50 steel (once 10 of their circuits are crafted there).
+  Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
 - **Shaft to floor 1:** 100 hits (10 wooden heads), one hit in 5 bringing up
   5–7 clay and 3 hits in 20 bringing up 3 sand (~120 clay, ~45 sand to start with). The core drill takes any

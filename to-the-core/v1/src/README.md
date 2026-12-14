@@ -11,9 +11,9 @@ and drill heads.
 
 1. The starting surface has no ore. Salvage the core drill, five wooden
    drill heads and a resource radar from the crashed ship and 2 coal from the
-   wreckage, and gather wood and stone. Used on a floor, the radar shows the
-   nearest vein no tunnel has found yet (not stone) and says which way it is;
-   more can be made once advanced circuits are. Wooden drill
+   wreckage, and gather wood and stone. Used on floor 1, the radar shows the
+   nearest vein no tunnel has found yet (not stone) and says which way it is.
+   Each floor has a radar of its own, dearly made of what that floor brings. Wooden drill
    heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
    it fuel and drill heads: it takes any head, like the tunnel bore, and wears
    them out hit by hit, 20 times as fast as a burner tunnel bore does. The

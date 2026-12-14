@@ -826,9 +826,23 @@ script.on_event(defines.events.on_tick, function(event)
     -- yet found, other than stone, with its ore shown on its nearest tile.
     local why = remote.call("to-the-core", "locate_vein", game.surfaces.nauvis.index, {x = 0, y = 0}).reason
     check("the resource radar does nothing above ground", why == "radar-above-ground", why)
-    check("the ship carries a resource radar", prototypes.item["ttc-resource-radar"].type == "capsule"
-      and prototypes.technology["ttc-resource-radar"].research_trigger.item.name == "advanced-circuit"
-      and prototypes.technology["ttc-resource-radar"].research_trigger.count == 5)
+    local function radar_unlocks(technology, recipe)
+      for _, effect in ipairs(prototypes.technology[technology].effects) do
+        if effect.type == "unlock-recipe" and effect.recipe == recipe then
+          return true
+        end
+      end
+      return false
+    end
+    check("each floor has a radar of its own, the first in the ship", prototypes.item["ttc-resource-radar"].type == "capsule"
+      and radar_unlocks("ttc-reach-floor-1", "ttc-resource-radar")
+      and radar_unlocks("ttc-reach-floor-2", "ttc-resource-radar-2")
+      and radar_unlocks("ttc-reach-floor-3", "ttc-resource-radar-3")
+      and prototypes.technology["ttc-resource-radar-4"].research_trigger.item.name == "advanced-circuit"
+      and prototypes.technology["ttc-resource-radar-5"].research_trigger.item.name == "processing-unit"
+      and prototypes.technology["ttc-resource-radar"] == nil)
+    local wrong = remote.call("to-the-core", "locate_vein", S.index, {x = 3000.5, y = -3000.5}, 2).reason
+    check("a radar works only on its own floor", wrong == "radar-wrong-floor", wrong)
     local function key_at(position)
       return remote.call("to-the-core", "vein_key_at", S.index, position)
     end
@@ -853,7 +867,7 @@ script.on_event(defines.events.on_tick, function(event)
     end
     tunnel.open(S, {opened}, "dirt-7")
     local function locate()
-      local found = remote.call("to-the-core", "locate_vein", S.index, origin)
+      local found = remote.call("to-the-core", "locate_vein", S.index, origin, 1)
       return not found.reason and found or nil, found.reason
     end
     local first, why_not = locate()

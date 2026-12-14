@@ -1,10 +1,27 @@
--- The resource radar: a one-use capsule that points at the nearest vein not
--- yet found on the floor it's used on (runtime/radar.lua). The base radar's
--- icon, tinted.
+-- Resource radars: one-use capsules that point at the nearest vein not yet
+-- found on their own floor (runtime/radar.lua). Each is made of what its
+-- floor brings, and dear. The base radar's icon, tinted, with the floor's
+-- number.
 local radar = require("shared.radar")
 
 local base_icon = data.raw.item["radar"]
-local icons = {{icon = base_icon.icon, icon_size = base_icon.icon_size or 64, tint = {r = 1, g = 0.75, b = 0.45}}}
+
+local function icons(floor)
+  return {
+    {icon = base_icon.icon, icon_size = base_icon.icon_size or 64, tint = {r = 1, g = 0.75, b = 0.45}},
+    {icon = "__base__/graphics/icons/signal/signal_" .. floor .. ".png", icon_size = 64, scale = 0.25,
+      shift = {8, 8}}
+  }
+end
+
+-- What each floor's radar is made of.
+local recipes = {
+  [1] = {{"stone-brick", 50}, {"ttc-glass", 25}, {"wood", 10}},
+  [2] = {{"iron-plate", 80}, {"iron-gear-wheel", 20}, {"ttc-glass", 20}},
+  [3] = {{"electronic-circuit", 25}, {"copper-cable", 50}, {"steel-plate", 20}},
+  [4] = {{"advanced-circuit", 10}, {"plastic-bar", 20}, {"sulfur", 30}, {"steel-plate", 20}},
+  [5] = {{"processing-unit", 10}, {"advanced-circuit", 20}, {"steel-plate", 50}}
+}
 
 -- Like a fish: eaten, as it were, on use; the script does the rest.
 local action = table.deepcopy(data.raw.capsule["raw-fish"].capsule_action)
@@ -13,29 +30,34 @@ action.attack_parameters.ammo_type.action.action_delivery.target_effects = {
   {type = "play-sound", sound = {filename = "__base__/sound/radar.ogg"}}
 }
 
-data:extend({
-  {
-    type = "capsule",
-    name = radar.item,
-    icons = icons,
-    subgroup = "ttc-boring",
-    order = "e[radar]",
-    stack_size = 10,
-    capsule_action = action
-  },
-  {
-    type = "recipe",
-    name = radar.item,
-    categories = {"crafting"},
-    enabled = false,
-    energy_required = 5,
-    ingredients = {
-      {type = "item", name = "advanced-circuit", amount = 5},
-      {type = "item", name = "copper-cable", amount = 20},
-      {type = "item", name = "steel-plate", amount = 5}
+for _, entry in ipairs(radar.radars) do
+  local ingredients = {}
+  for _, ingredient in ipairs(recipes[entry.floor]) do
+    ingredients[#ingredients + 1] = {type = "item", name = ingredient[1], amount = ingredient[2]}
+  end
+  data:extend({
+    {
+      type = "capsule",
+      name = entry.item,
+      localised_name = {"item-name.ttc-resource-radar", tostring(entry.floor)},
+      localised_description = {"item-description.ttc-resource-radar", tostring(entry.floor)},
+      icons = icons(entry.floor),
+      subgroup = "ttc-boring",
+      order = "e[radar]-" .. entry.floor,
+      stack_size = 10,
+      capsule_action = action
     },
-    results = {{type = "item", name = radar.item, amount = 1}}
-  }
-})
+    {
+      type = "recipe",
+      name = entry.item,
+      localised_name = {"item-name.ttc-resource-radar", tostring(entry.floor)},
+      categories = {"crafting"},
+      enabled = false,
+      energy_required = 10,
+      ingredients = ingredients,
+      results = {{type = "item", name = entry.item, amount = 1}}
+    }
+  })
+end
 
 return {icons = icons}
