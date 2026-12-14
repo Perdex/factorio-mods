@@ -753,6 +753,8 @@ script.on_event(defines.events.on_tick, function(event)
       and reinforced_parts["electronic-circuit"] == 2
       and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001 and not hardened_unlocked,
       {reinforced_parts, prototypes.recipe["ttc-dig-reinforced"].energy})
+    check("furnaces stack to 5", prototypes.item["stone-furnace"].stack_size == 5
+      and prototypes.item["steel-furnace"].stack_size == 5 and prototypes.item["electric-furnace"].stack_size == 5)
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
     local tipped_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do
