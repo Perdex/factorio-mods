@@ -629,9 +629,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    check("floor 3's walls give iron- and copper-rich rock alike, no plain ore or stone",
+    check("floor 3's walls give iron- and copper-rich rock alike and as much stone, no plain ore",
       floor_3["ttc-iron-rich-rock"] and floor_3["ttc-iron-rich-rock"] == floor_3["ttc-copper-rich-rock"]
-      and not floor_3.stone and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
+      and math.abs(floor_3.stone - floor_3["ttc-iron-rich-rock"] - floor_3["ttc-copper-rich-rock"]) < 1e-9
+      and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["assembling-machine-1"].ingredients) do
@@ -651,10 +652,23 @@ script.on_event(defines.events.on_tick, function(event)
       and smelt.products[1].name == "copper-plate" and smelt.products[1].amount == 1)
     local floor_2 = {}
     for _, drop in ipairs(layer_configs[2].drops) do
-      floor_2[drop.name] = true
+      floor_2[drop.name] = drop.chance
     end
-    check("floor 2's walls give iron-rich rock, not stone or iron ore", floor_2["ttc-iron-rich-rock"]
-      and not floor_2.stone and not floor_2["iron-ore"])
+    check("floor 2's walls give iron-rich rock and as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
+      and floor_2.stone == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
+    local half_stone = true
+    for index = 2, 5 do
+      local stone, useful = 0, 0
+      for _, drop in ipairs(layer_configs[index].drops) do
+        if drop.name == "stone" then
+          stone = stone + drop.chance
+        else
+          useful = useful + drop.chance
+        end
+      end
+      half_stone = half_stone and math.abs(stone - useful) < 1e-9
+    end
+    check("from floor 2 down, half of what walls give is stone", half_stone)
     local floor_2_veins = {}
     for _, vein in ipairs(layer_configs[2].veins) do
       floor_2_veins[vein.name] = true

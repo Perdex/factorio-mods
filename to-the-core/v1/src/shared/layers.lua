@@ -94,12 +94,15 @@ local layers = {
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 40,
-    -- Per step: 20 iron-rich rock, nothing to burn. No copper. Sorted by hand, the rock gives ~4 iron ore; ground,
+    -- Per step: 20 iron-rich rock and as much stone, nothing to burn. No
+    -- copper. Sorted by hand, the rock gives ~4 iron ore; ground,
     -- ~16 iron granules (4 make a plate):
     -- 4 iron plates, just what the 1 iron head a step would take, so iron
     -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1}
+      {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
+      -- From floor 2 down, half of what a wall gives is plain stone.
+      {name = "stone", chance = 0.25, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 40,
@@ -131,10 +134,11 @@ local layers = {
     reached_unlocks = {"ttc-reach-floor-3"},
     hits_per_tile = 160,
     -- Per step: ~32 iron-rich and ~32 copper-rich rock (~6.5 plates of each
-    -- when ground). Plain ore and coal only in the veins.
+    -- when ground) and ~64 stone. Plain ore and coal only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
-      {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1}
+      {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
+      {name = "stone", chance = 0.2, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "copper-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
@@ -165,11 +169,12 @@ local layers = {
     reached_unlocks = {"ttc-reach-floor-4"},
     hits_per_tile = 640,
     -- Per step: ~26 iron-rich and ~26 copper-rich rock (~5 plates of each),
-    -- ~10 sulfur. Coal only in the veins.
+    -- ~10 sulfur, ~61 stone. Coal only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
-      {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1}
+      {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1},
+      {name = "stone", chance = 0.048, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "sulfur", sprite = "stone", tint = {r = 1, g = 0.95, b = 0.35}, cell = 36, chance = 0.6,
@@ -198,11 +203,12 @@ local layers = {
     reached_unlocks = {"ttc-reach-floor-5"},
     hits_per_tile = 2560,
     -- Per step: ~77 iron-rich and ~77 copper-rich rock (~15 plates of
-    -- each), ~10 sulfur. Uranium only in its veins.
+    -- each), ~10 sulfur, ~164 stone. Uranium only in its veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.015, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.015, minimum = 1, maximum = 1},
-      {name = "sulfur", chance = 0.002, minimum = 1, maximum = 1}
+      {name = "sulfur", chance = 0.002, minimum = 1, maximum = 1},
+      {name = "stone", chance = 0.032, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "uranium-ore", cell = 29, chance = 0.6, radius = {2, 5}, hardness = 40,

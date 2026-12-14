@@ -106,10 +106,10 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
-| 2 | 40 | 10 iron-rich rock | stone 1600, 2400 stone; coal 1600, 800 coal |
-| 3 | 160 | 16 iron-rich rock, 16 copper-rich rock | copper, iron and coal 6400, 3200 ore or coal |
-| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
-| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur | uranium, iron and copper 102 400, 51 200 ore |
+| 2 | 40 | 10 iron-rich rock, 10 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
+| 3 | 160 | 16 iron-rich rock, 16 copper-rich rock, 32 stone | copper, iron and coal 6400, 3200 ore or coal |
+| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur, 31 stone | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
+| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
 
 How often veins turn up and how much they hold. "Found within" is the
 average straight 2-wide tunnel before one shows on its walls, and the time
@@ -294,7 +294,8 @@ What that means upstream and downstream:
   a bore digs up the first. The first iron plate unlocks
   belts and mechanical inserters, 20 plates firearm magazines and light
   armour. The burner mining drill never unlocks: there's no ore to mine.
-- **Walls give per step:** 20 iron-rich rock, nothing to burn; no iron veins and
+- **Walls give per step:** 20 iron-rich rock and 20 stone (from here
+  down, half of what walls give is stone), nothing to burn; no iron veins and
   **no copper at all**:
   - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
     as much iron as grinding gets out (~4 iron ore a step), but slow, and
@@ -323,7 +324,7 @@ What that means upstream and downstream:
 ## Floor 3 — copper and coal (hardness 160)
 
 - **Walls give per step:** ~32 iron-rich and ~32 copper-rich rock (~6.5
-  plates of each, ground), no coal; copper, iron and coal veins. A step
+  plates of each, ground), ~64 stone, no coal; copper, iron and coal veins. A step
   takes 4 steel heads (96 iron plates' worth, ~15 times what its walls
   give: plain rock is dug for room, iron veins pay for the heads); clay heads only hit a quarter
   as fast and last a quarter of the hits here.
@@ -341,7 +342,7 @@ What that means upstream and downstream:
 ## Floor 4 — sulfur and oil (hardness 640)
 
 - **Walls give per step:** ~26 iron-rich and ~26 copper-rich rock (~5
-  plates of each), ~10 sulfur, no coal. Veins of sulfur and coal; **oil
+  plates of each), ~10 sulfur, ~61 stone, no coal. Veins of sulfur and coal; **oil
   pockets** leave a crude oil well for a pumpjack when a tunnel breaks into
   them.
 - **Arrival unlocks:** reinforced drill heads, oil gathering,
@@ -360,7 +361,7 @@ What that means upstream and downstream:
 - **Hazard — heat:** only the coolant-cooled large tunnel bore can dig here; others
   stop with "too hot".
 - **Walls give per step:** ~77 iron-rich and ~77 copper-rich rock (~15
-  plates of each), ~10 sulfur; uranium, iron and copper veins. Uranium is
+  plates of each), ~10 sulfur, ~164 stone; uranium, iron and copper veins. Uranium is
   only in its veins.
 - **Arrival unlocks:** the blue tier (with blue crafting milestones along
   the way). Hardened drill heads don't unlock for now: floor 5 is dug with
