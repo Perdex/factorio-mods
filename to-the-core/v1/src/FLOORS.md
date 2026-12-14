@@ -216,7 +216,7 @@ coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 | Shaft | Hits | Heads | Head materials | Fuel | Time | Brings up |
 |---|---|---|---|---|---|---|
 | Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
-| 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
+| 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~75 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 1 250 steel | 5 000 steel, 5 000 iron sticks, 2 500 electronic circuits (30 000 iron plates, 3 750 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
 | 4 → 5 | 500 000 | 1 667 reinforced | 10 000 steel, 6 667 plastic, 6 667 sulfur, 3 333 electronic circuits (53 300 iron plates, 5 000 copper) | ~210 coal | 46 min | ~41 700 hardened stone |
@@ -280,9 +280,10 @@ What that means upstream and downstream:
   as many spare heads per hit. The clay veins are floor 1's real head
   factories. Stone veins give no clay at all.
 - **No iron here:** supplies are carried down the stairs.
-- **Shaft to floor 2:** 400 hits (80 clay heads, 400 clay): 2 stone and 0.2
-  of floor 2's iron-rich rock a second (~200 and ~20; the rock is sortable
-  once a bore digs some up on floor 2), so floor 1 has no iron of its own.
+- **Shaft to floor 2:** 2 000 hits (80 clay heads, 400 clay): 2 stone and
+  0.75 of floor 2's iron-rich rock a second (~200 and ~75; the rock is
+  sortable once a bore digs some up on floor 2, and sorted gives ~15 iron, a
+  head start on the first grinder), so floor 1 has no iron of its own.
 - **Base tech tier:** none yet (stone furnaces, hand crafting).
 
 ## Floor 2 — iron, no copper (hardness 40) ✔

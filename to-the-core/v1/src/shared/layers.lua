@@ -80,14 +80,14 @@ local layers = {
     name = "floor_2",
     surface_name = "ttc-floor-2",
     tunnel_tile = "dirt-4",
-    -- 80 clay heads. 2 stone and 0.2 of floor 2's iron-rich rock a second
-    -- (~200 and ~20 in all); the rock can only be sorted once a bore digs
-    -- it up on floor 2.
+    -- 80 clay heads. 2 stone and 0.75 of floor 2's iron-rich rock a second
+    -- (~200 and ~75 in all, a head start on the first grinder's iron); the
+    -- rock can only be sorted once a bore digs it up on floor 2.
     shaft = {
       hits = 2000,
       drops = {
         {name = "stone", chance = 0.1, minimum = 1, maximum = 1},
-        {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1}
+        {name = "ttc-iron-rich-rock", chance = 0.0375, minimum = 1, maximum = 1}
       }
     },
     reached_unlocks = {"ttc-reach-floor-2"},

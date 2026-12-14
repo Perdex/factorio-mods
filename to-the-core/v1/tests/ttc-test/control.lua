@@ -698,7 +698,7 @@ script.on_event(defines.events.on_tick, function(event)
       return false
     end
     check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable once a bore digs some up",
-      shaft_drops.stone == 0.1 and shaft_drops["ttc-iron-rich-rock"] == 0.01
+      shaft_drops.stone == 0.1 and shaft_drops["ttc-iron-rich-rock"] * 2000 == 75
       and not game.forces.player.recipes["ttc-sort-iron-rich-rock"].enabled
       and unlocks_recipe("ttc-iron-discovery", "ttc-sort-iron-rich-rock"), serpent.line(shaft_drops))
     local deep = {}
