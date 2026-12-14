@@ -900,8 +900,33 @@ local function dig(state, layer, count)
   end
 end
 
+-- Like the out-of-fuel icon: a blinking drill head over a bore that has
+-- none left, neither in its slot nor wearing down. It follows the bore.
+local function show_no_head(state)
+  local entity = state.entity
+  local empty = entity.get_inventory(defines.inventory.crafter_input).is_empty() and not entity.is_crafting()
+  local icon = state.no_head_icon
+  if empty and not (icon and icon.valid) then
+    state.no_head_icon = rendering.draw_sprite({
+      sprite = bore_config.no_head_sprite,
+      target = entity,
+      surface = entity.surface,
+      x_scale = 0.5,
+      y_scale = 0.5,
+      render_layer = "entity-info-icon-above",
+      blink_interval = 30
+    })
+  elseif not empty and icon then
+    if icon.valid then
+      icon.destroy()
+    end
+    state.no_head_icon = nil
+  end
+end
+
 local function update(state)
   local entity = state.entity
+  show_no_head(state)
   local layer = layers_by_surface[entity.surface.name]
   if not layer then
     set_status(state, "not-underground")

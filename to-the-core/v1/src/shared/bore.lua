@@ -20,6 +20,8 @@ local bore = {
       hidden = true, electric = true}
   },
   recipe_category = "ttc-dig",
+  -- Blinks over a bore with no drill head left (runtime/bore.lua).
+  no_head_sprite = "ttc-no-drill-head",
   -- The hidden 1x1 loader the Mk2, Mk3 and core drill use
   -- (prototypes/loader.lua).
   loader_entity = "ttc-loader",

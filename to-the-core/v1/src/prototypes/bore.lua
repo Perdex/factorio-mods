@@ -42,6 +42,14 @@ data:extend({
   {
     type = "recipe-category",
     name = bore.recipe_category
+  },
+  {
+    -- From v1/tools/item_gfx.py.
+    type = "sprite",
+    name = bore.no_head_sprite,
+    filename = graphics .. "icons/no-drill-head.png",
+    size = 64,
+    flags = {"icon"}
   }
 })
 

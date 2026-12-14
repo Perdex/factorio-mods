@@ -142,6 +142,19 @@ def metal_drill_head(body, edge, ring, glint):
     return img
 
 
+def no_drill_head_alert():
+    """Shown blinking over a tunnel bore with no drill head left, like the
+    base game's out-of-fuel icon: a drill head on a red warning disc."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    d.ellipse([S * 0.04, S * 0.04, S * 0.96, S * 0.96], fill=(170, 24, 20, 235), outline=(255, 210, 200, 255),
+              width=SS * 3)
+    head = clay_drill_head(True).resize((int(S * 0.66), int(S * 0.66)), Image.LANCZOS)
+    img.alpha_composite(head, (int(c - S * 0.33), int(c - S * 0.33)))
+    return img
+
+
 def glass():
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -165,3 +178,4 @@ save(metal_drill_head((40, 40, 46, 255), (14, 14, 16, 255), (70, 72, 82, 255), (
 save(pile((206, 178, 120, 255), (226, 198, 140), 5, 220, (0.012, 0.025)), "sand")
 save(clay(), "clay")
 save(biomass(), "biomass")
+save(no_drill_head_alert(), "no-drill-head")

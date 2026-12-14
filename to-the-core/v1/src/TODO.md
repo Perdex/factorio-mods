@@ -94,6 +94,8 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   starts the hit count over.
 - [ ] Meeting another tunnel or the map edge.
 - [x] Mk2/Mk3 run on electricity (power connectors bring it down).
+- [x] A bore with no drill head left blinks a drill head over it, like the
+  out-of-fuel icon (`show_no_head` in `runtime/bore.lua`).
 - [x] Soft heads on hard rock: wooden from floor 2, clay from floor 3 hit and
   last 75% less (`weak_from` in `shared/bore.lua`), bores and core drill.
 - [ ] Hit and break-through sounds; dust.

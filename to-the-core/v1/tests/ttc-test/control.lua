@@ -44,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -1427,6 +1427,10 @@ script.on_event(defines.events.on_tick, function(event)
         travelling_pole.position)
     end
   elseif tick == 10401 then
+    -- A bore left without drill heads.
+    tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
+    headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
+      raise_built = true})
     -- Started at 10101: an electric bore hits twice a second with clay heads,
     -- so ~10 hits in 5 s anywhere else; a quarter on floor 4, while the head
     -- wears at the usual pace (a head's life is 12.5 s).
@@ -1434,6 +1438,21 @@ script.on_event(defines.events.on_tick, function(event)
     local soft_hits = label and tonumber(label[2])
     check("a clay head on floor 4 hits a quarter as fast, wearing as fast", soft_hits and soft_hits >= 1
       and soft_hits <= 4 and soft_bore.crafting_progress > 0.25, {label, soft_bore and soft_bore.crafting_progress})
+  elseif tick == 10441 or tick == 10481 then
+    local blinking
+    for _, object in pairs(rendering.get_all_objects("to-the-core")) do
+      if object.valid and object.type == "sprite" and object.sprite == "ttc-no-drill-head"
+        and object.target and object.target.entity == headless_bore then
+        blinking = object
+      end
+    end
+    if tick == 10441 then
+      check("a bore out of drill heads blinks a drill head, like the out-of-fuel icon",
+        blinking and blinking.blink_interval > 0)
+      headless_bore.insert({name = "ttc-clay-drill-head", count = 1})
+    else
+      check("the blinking stops once it has a head", blinking == nil)
+    end
   elseif tick == 10341 then
     -- The Mk3's face, while it's still digging (3 tiles at 5 hits a second).
     wide_label = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label
