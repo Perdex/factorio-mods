@@ -74,10 +74,13 @@ stored. The sand on the way is welcome: it makes glass.
 
 A tunnel bore burns the same per hit whatever its tier, by drill head:
 450 kJ with wooden heads, 150 kJ with clay and 50 kJ with iron (coal holds
-4 MJ). Floors 1 and 2 are dug with clay heads (0.0375 coal a hit). Floor 1
-gives 10% more (0.04125 a hit), barely above that and firing the heads
-(0.003 a hit), with smelting still to pay for, until clay veins cut the clay
-to dig for; floor 2 gives back about 80% (0.0306), so floor 1 has to feed it,
+4 MJ). Floors 1 and 2 are dug with clay heads (0.0375 coal a hit). With
+the burner pusher (one 5 s push a step, 0.004 a hit) and firing the heads
+in a stone furnace (0.003 a hit), a plain floor 1 step costs 0.0445 coal a
+hit. Floor 1 gives 0.055 a hit, a quarter more, so it keeps itself going:
+its clay and stone veins give no coal (0.04 a hit to dig), and the spare
+pays for about one vein hit for every four plain ones (a whole clay vein,
+~18 000 hits, takes ~70 000 plain hits' spare). Floor 2 gives back about 80% (0.0306), so floor 1 has to feed it,
 with the surface's huge rocks (24–50 coal each) helping now and then, until
 coal veins turn up on floor 2. Wooden
 heads get only about 30% back. Not counted: the core drill (shafts give no
@@ -100,7 +103,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
-| 1 | 10 | 3 clay, 1.5 stone, 0.4 coal, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
+| 1 | 10 | 3 clay, 1.5 stone, 0.55 coal, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
 | 2 | 40 | 10 iron-rich rock, 1.2 coal | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 16 iron-rich rock, 16 copper-rich rock | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
@@ -256,7 +259,7 @@ What that means upstream and downstream:
   open, as wide as the drill; each side is reached by its own stairs, the
   rest has to be dug out.
 - **Walls give per step:** ~6 clay, ~3 stone (rubble to get rid of — a
-  central theme), ~0.8 coal, ~1 sand. 0.8 clay heads and 20 s per step in a
+  central theme), ~1.1 coal, ~1 sand. 0.8 clay heads and 20 s per step in a
   burner bore.
 - **Clay balance:** a clay head (5 clay) lasts 25 hits, 0.2 clay a hit. Plain
   walls give 0.3 a hit, so only a third of the heads made can be sent to the

@@ -32,9 +32,11 @@
 --
 -- Coal: a bore burns the same per hit whatever its tier, by head: 450 kJ
 -- (wooden), 150 kJ (clay), 50 kJ (iron); coal holds 4 MJ. Floors 1 and 2 are
--- dug with clay heads (0.0375 coal a hit). Floor 1 gives 10% more (0.04125),
--- barely above that and firing the heads (0.003 a hit), and floor 2 about 80%
--- (0.0306): floor 1 feeds it until coal veins turn up.
+-- dug with clay heads (0.0375 coal a hit). With the burner pusher (0.004 a
+-- hit) and firing the heads (0.003) a plain floor 1 step costs 0.0445 a hit;
+-- floor 1 gives 0.055, the spare paying for digging its veins, which give no
+-- coal (about one vein hit for every four plain ones). Floor 2 gives about
+-- 80% (0.0306): floor 1 feeds it until coal veins turn up.
 local layers = {
   {
     name = "floor_1",
@@ -52,14 +54,15 @@ local layers = {
     -- Clay: 10 hits a tile, so a 2-wide step takes 0.8 clay heads and 20 s in
     -- a Mk1, or two wooden heads.
     hits_per_tile = 10,
-    -- Per step: ~6 clay, ~3 stone (rubble to get rid of), ~0.8 coal (the
-    -- clay heads' fuel) and the odd bit of sand.
+    -- Per step: ~6 clay, ~3 stone (rubble to get rid of), ~1.1 coal (the
+    -- clay heads' fuel, the pusher's and some over for the veins) and the odd
+    -- bit of sand.
     drops = {
       -- Clay heads use 0.2 clay a hit, so a third of the heads made from
       -- plain clay walls can be sent off; clay veins (1.5 a hit) give 87%.
       {name = "ttc-clay", chance = 0.3, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.15, minimum = 1, maximum = 1},
-      {name = "coal", chance = 0.04125, minimum = 1, maximum = 1},
+      {name = "coal", chance = 0.055, minimum = 1, maximum = 1},
       {name = "ttc-sand", chance = 0.05, minimum = 1, maximum = 1}
     },
     -- Solid stone: nothing to gain, just rock to dig around (or through).
