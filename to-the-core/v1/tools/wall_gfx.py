@@ -11,6 +11,11 @@ pictures meet without seams.
 Seen with render3d.py's camera and sun: height slides things up the screen,
 so a picture is the tile plus the rock rising above it. The rock's top fades
 to black away from the open ground, into the solid rock (the black void).
+Nothing is drawn over open ground: where the ground lies north of a rock
+tile, the rock may not rise past their shared edge on screen.
+
+Styled after the base game's cliffs: brown rock in angular, flat-lit facets
+cracked apart on top, and faces split into vertical columns.
 
 The frame size, columns and variants are repeated in shared/tunnel.lua
 (`rock_wall`); change them together.
@@ -109,17 +114,71 @@ FACE_SHARED = fractal(np.random.default_rng(20), N, FACE_OCTAVES)
 FACE_OWN = [blended(FACE_SHARED, fractal(np.random.default_rng(21 + v), N, FACE_OCTAVES), SIDES)
             for v in range(VARIANTS)]
 
-ROCK = np.array((0.47, 0.41, 0.35))
-ROCK_DARK = np.array((0.30, 0.26, 0.22))
+ROCK = np.array((0.68, 0.55, 0.40))
+ROCK_DARK = np.array((0.30, 0.22, 0.15))
 
 
-def distance_to_open(mask):
-    """Distance in tiles from each sample of the tile to open ground."""
+def worley(rng, cells, n):
+    """Cellular noise over one tile, repeating every tile: for each sample the
+    distance to the nearest and second-nearest of `cells` x `cells` points,
+    and the nearest one's index."""
+    grid = (np.stack(np.meshgrid(np.arange(cells), np.arange(cells), indexing="ij"), -1)
+            + rng.uniform(0.15, 0.85, (cells, cells, 2))).reshape(-1, 2) / cells
+    t = (np.arange(n) + 0.5) / n
+    py, px = np.meshgrid(t, t, indexing="ij")
+    best = np.full((2, n, n), 9.0)
+    index = np.zeros((n, n), int)
+    for i, (gx, gy) in enumerate(grid):
+        dx = np.abs(px - gx)
+        dy = np.abs(py - gy)
+        dist = np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy))
+        nearer = dist < best[0]
+        best[1] = np.where(nearer, best[0], np.minimum(best[1], dist))
+        index = np.where(nearer, i, index)
+        best[0] = np.where(nearer, dist, best[0])
+    return best[0], best[1], index
+
+
+# Facets: a cell pattern of the variant's own, the shared one near the
+# tile's edges, so edges match. Each facet leans its own way.
+FACET_CELLS = 5
+
+
+def facets(seed):
+    rng = np.random.default_rng(seed)
+    f1, f2, index = worley(rng, FACET_CELLS, N)
+    tilt = rng.normal(0, 0.45, (FACET_CELLS * FACET_CELLS, 2))
+    shade = rng.uniform(-1, 1, FACET_CELLS * FACET_CELLS)
+    return f2 - f1, tilt[index], shade[index]
+
+
+SHARED_FACETS = facets(30)
+OWN_FACETS = []
+for _v in range(VARIANTS):
+    own = facets(31 + _v)
+    inside = WINDOW > 0.5
+    OWN_FACETS.append(tuple(np.where(inside[..., None] if a.ndim == 3 else inside, a, b)
+                            for a, b in zip(own, SHARED_FACETS)))
+
+# Columns down the faces: `COLUMNS_ACROSS` to a tile, each sticking out its
+# own way, with its own shade.
+COLUMNS_ACROSS = 9
+COLUMN_OUT = [np.random.default_rng(50 + v).uniform(-1, 1, COLUMNS_ACROSS) for v in range(VARIANTS)]
+COLUMN_SHADE = [np.random.default_rng(60 + v).uniform(-1, 1, COLUMNS_ACROSS) for v in range(VARIANTS)]
+# Where each column is broken across, as a share of the rock's height.
+COLUMN_BREAK = [np.random.default_rng(70 + v).uniform(0.25, 0.8, COLUMNS_ACROSS) for v in range(VARIANTS)]
+# Columns of uneven widths: their edges wander, the same at both tile edges.
+WANDER = [0.05 * (periodic_noise(np.random.default_rng(80 + v), 3, N)[0] - 0.5) for v in range(VARIANTS)]
+
+
+def distance_to_open(mask, bits=range(8)):
+    """Distance in tiles from each sample of the tile to open ground (only
+    the neighbours in `bits` counted)."""
     x = (np.arange(N) + 0.5) / N
     px, py = np.meshgrid(x, x)
     d = np.full((N, N), 9.0)
     for bit, (dx, dy) in enumerate(OFFSETS):
-        if mask & (1 << bit):
+        if mask & (1 << bit) and bit in bits:
             # Distance to the unit square [dx, dx+1] x [dy, dy+1].
             ex = np.maximum(np.maximum(dx - px, px - (dx + 1)), 0)
             ey = np.maximum(np.maximum(dy - py, py - (dy + 1)), 0)
@@ -129,38 +188,68 @@ def distance_to_open(mask):
 
 def render_tile(mask, variant):
     d = distance_to_open(mask)
+    t = (np.arange(N) + 0.5) / N
+    py, px = np.meshgrid(t, t, indexing="ij")
+    # Along the face: x where it runs east-west, y where it runs north-south,
+    # from which way the distance to open ground grows.
+    gy, gx = np.gradient(d)
+    east_west = np.abs(gy) >= np.abs(gx)
+    along = np.where(east_west, px + WANDER[variant][None, :], py + WANDER[variant][:, None])
+    column = np.floor(along * COLUMNS_ACROSS).astype(int) % COLUMNS_ACROSS
+    seam = np.abs(along * COLUMNS_ACROSS - np.round(along * COLUMNS_ACROSS))
+
     rough = 1.3 * (OWN[variant] - 0.5)
-    # Jagged faces: the noise moves where the face stands, but the rock
-    # always meets the floor at the tile's open edges.
-    reach = np.clip((d + rough * 0.14 * np.clip(d / 0.12, 0, 1)) / BEVEL, 0, 1)
+    # Jagged faces: columns stand out by turns and the noise moves the rest,
+    # but the rock always meets the floor at the tile's open edges.
+    jag = (rough * 0.12 + COLUMN_OUT[variant][column] * 0.07) * np.clip(d / 0.12, 0, 1)
+    reach = np.clip((d + jag) / BEVEL, 0, 1)
+    crack_lines, tilt, facet_shade = OWN_FACETS[variant]
     # Bumps on the top only: on the steep faces they'd catch the light in
     # streaks that repeat every tile.
     h = HEIGHT * reach ** 0.6 + (0.06 * (OWN_FINE[variant] - 0.5) + 0.05 * rough) * reach ** 6
+    if mask & 1:
+        # Open ground to the north: rising no further up the screen than the
+        # tile's own top edge.
+        h = np.minimum(h, py / RISE)
 
-    # Shading from the height field's slope.
+    # Shading from the height field's slope, each facet of the top leaning
+    # its own way.
     step = 1 / N
-    gy, gx = np.gradient(h, step)
-    normal = np.stack([-gx, -gy, np.ones_like(h)], axis=-1)
+    hy, hx = np.gradient(h, step)
+    top = reach ** 3
+    hx = hx + tilt[..., 0] * top
+    hy = hy + tilt[..., 1] * top
+    normal = np.stack([-hx, -hy, np.ones_like(h)], axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
     light = AMBIENT + DIRECT * np.clip(normal @ SUN, 0, None)
 
     # Rock colour. The faces are textured by height and position along the
-    # face (x, as faces facing the camera run east-west), so they don't
-    # smear; the top by its ground position.
+    # face, and split into columns; the top by its facets and ground position.
     face = 1 - reach ** 4
     rows = np.clip((h / (HEIGHT + 0.1)) * (N - 1), 0, N - 1).astype(int)
     columns = np.broadcast_to(np.arange(N)[None, :], rows.shape)
     face_grain = 0.5 + 1.4 * (FACE_OWN[variant][rows, columns] - 0.5)
-    strata = 0.5 + 0.5 * np.sin(h * 30 + (face_grain - 0.5) * 3)
+    column_shade = COLUMN_SHADE[variant][column]
     grain = 0.5 + 0.6 * (OWN_FINE[variant] - 0.5) + 0.8 * (OWN[variant] - 0.5)
-    texture = face * (0.35 * strata + 0.6 * (face_grain - 0.5)) + (1 - face) * 0.6 * (grain - 0.5)
-    mix = np.clip(0.45 + texture, 0, 1)
+    texture = (face * (0.25 * column_shade + 0.5 * (face_grain - 0.5))
+               + (1 - face) * (0.5 * (grain - 0.5) + 0.18 * facet_shade))
+    mix = np.clip(0.5 + texture, 0, 1)
     colour = ROCK_DARK[None, None, :] * (1 - mix[..., None]) + ROCK[None, None, :] * mix[..., None]
     colour *= light[..., None]
-    # Into the rock, the top fades to the void's black.
-    top = np.clip((d - BEVEL) / 0.1, 0, 1)
-    colour *= (1 - 0.5 * top)[..., None]
-    fade = np.clip(1 - (d - BEVEL) / 0.45, 0, 1) ** 1.4
+    # Cracks: between the top's facets and between the face's columns.
+    cracks = np.clip(1 - crack_lines / 0.025, 0, 1) * (1 - face)
+    cracks = np.maximum(cracks, np.clip(1 - seam / 0.06, 0, 1) * face * np.clip(d / 0.05, 0, 1))
+    broken = np.abs(h / HEIGHT - COLUMN_BREAK[variant][column])
+    cracks = np.maximum(cracks, np.clip(1 - broken / 0.025, 0, 1) * face * np.clip(d / 0.05, 0, 1))
+    colour *= (1 - 0.55 * cracks)[..., None]
+    # Into the rock, the top fades to the void's black, by how far it shows on
+    # screen from the open ground: open ground to the north sees the top from
+    # its far edge, the rising part hidden behind it.
+    lip = HEIGHT * RISE - BEVEL
+    seen = np.minimum(distance_to_open(mask, (1, 2, 3, 4, 5, 6, 7)), distance_to_open(mask, (0,)) - lip)
+    inner = np.clip((seen - BEVEL) / 0.1, 0, 1)
+    colour *= (1 - 0.5 * inner)[..., None]
+    fade = np.clip(1 - (seen - BEVEL) / 0.45, 0, 1) ** 1.4
     colour *= fade[..., None]
 
     # Each screen pixel shows the nearest (southmost) sample that rises to it.
@@ -171,6 +260,9 @@ def render_tile(mask, variant):
     covers = projected[None, :, :] <= rows
     owner = N - 1 - np.argmax(covers[:, ::-1, :], axis=1)
     covered = covers.any(axis=1) & (rows[:, 0, :] <= projected[-1][None, :] + 1)
+    if mask & 1:
+        # Nothing over the open ground to the north.
+        covered &= rows[:, 0, :] >= TOP * SS
     image = np.zeros((height_px, N, 4))
     columns = np.broadcast_to(np.arange(N)[None, :], owner.shape)
     image[..., :3] = colour[owner, columns]
