@@ -11,7 +11,7 @@ and drill heads.
 
 1. The starting surface has no ore. Salvage the core drill, five wooden
    drill heads and a resource radar from the crashed ship and 2 coal from the
-   wreckage, and gather wood and stone. Used on floor 1, the radar shows the
+   wreckage (you carry only a pistol and 10 rounds), and gather wood and stone. Used on floor 1, the radar shows the
    nearest vein no tunnel has found yet (not stone) and says which way it is.
    Each floor has a radar of its own, dearly made of what that floor brings. Wooden drill
    heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
@@ -84,7 +84,7 @@ electric and large) and six
 kinds of drill head. Red, green, military and blue technologies unlock by
 reaching floors and by crafting milestones; there is no science and no lab.
 Underground belts and pipes go through the floor below. A game
-starts with empty pockets.
+starts with nothing in your pockets but a pistol and 10 rounds.
 
 Floors, shafts, drops, veins and unlocks are configured in
 `shared/layers.lua`, drill heads and bore tiers in `shared/bore.lua`, the

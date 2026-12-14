@@ -426,7 +426,16 @@ script.on_event(defines.events.on_tick, function(event)
     check("belts, inserters and arms wait for iron; the burner mining drill never comes",
       not recipes["transport-belt"].enabled and not recipes["burner-inserter"].enabled
       and not recipes["firearm-magazine"].enabled and not recipes["light-armor"].enabled
+      and not recipes["stone-wall"].enabled
       and not recipes["burner-mining-drill"].enabled and not recipes["ttc-sort-iron-rich-rock"].enabled)
+    local military_0 = prototypes.technology["ttc-firearms"]
+    local walls_there = false
+    for _, effect in ipairs(military_0.effects) do
+      walls_there = walls_there or effect.recipe == "stone-wall"
+    end
+    check("military 0 brings ammunition, armour and walls; the wall technology is gone", walls_there
+      and prototypes.technology["stone-wall"].hidden and #prototypes.technology["stone-wall"].effects == 0
+      and prototypes.technology["gate"].prerequisites["ttc-firearms"] ~= nil)
     check("the burner inserter needs no fuel", prototypes.entity["burner-inserter"].burner_prototype == nil
       and prototypes.entity["burner-inserter"].void_energy_source_prototype ~= nil)
     check("pipes need glass", (function()
@@ -444,6 +453,9 @@ script.on_event(defines.events.on_tick, function(event)
       local ship = remote.call("freeplay", "get_ship_items")
       check("core drill waits in the crashed ship", ship["ttc-core-drill"] == 1, serpent.line(ship))
       check("wooden drill heads wait in the crashed ship", ship["ttc-wooden-drill-head"] == 5)
+      local carried = remote.call("freeplay", "get_created_items")
+      check("the player starts with a pistol and 10 rounds", carried.pistol == 1
+        and carried["firearm-magazine"] == 10, carried)
       local debris = remote.call("freeplay", "get_debris_items")
       check("only coal (no iron) in the wreckage", debris.coal == 2 and table_size(debris) == 1, serpent.line(debris))
       check("blades are gone", prototypes.item["ttc-blade"] == nil)

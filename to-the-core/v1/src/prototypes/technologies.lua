@@ -48,7 +48,8 @@ local technologies = {
     name = "ttc-firearms",
     prerequisites = {"ttc-first-iron"},
     icon = "__base__/graphics/icons/firearm-magazine.png",
-    recipes = {"firearm-magazine", "light-armor"},
+    -- Military 0: ammunition, armour and walls.
+    recipes = {"firearm-magazine", "light-armor", "stone-wall"},
     trigger = {type = "craft-item", item = "iron-plate", count = 20}
   },
   {
@@ -173,6 +174,8 @@ end
 -- Automation 2 is out of the tree; its assembling machine 2 comes with
 -- electric machinery, so a save that had it researched doesn't keep it.
 data.raw.technology["automation-2"].effects = {}
+-- The same for walls, which come with military 0 (ttc-firearms).
+data.raw.technology["stone-wall"].effects = {}
 
 -- Enabled from the start in the base game; here they come with iron
 -- (ttc-first-iron, ttc-firearms). The burner mining drill stays, but never

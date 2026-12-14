@@ -42,11 +42,14 @@ return {
     -- Ore comes from digging, not mining drills.
     "electric-mining-drill",
     -- Its assembling machine 2 comes with electric machinery.
-    "automation-2"
+    "automation-2",
+    -- Walls come with military 0 (ttc-firearms).
+    "stone-wall"
   },
 
   replaced_by = {
-    ["automation-2"] = "ttc-electric-machinery"
+    ["automation-2"] = "ttc-electric-machinery",
+    ["stone-wall"] = "ttc-firearms"
   },
 
   first_packs = {
@@ -76,7 +79,6 @@ return {
     -- floor 2 instead (prototypes/power.lua).
     ["steam-power"] = {discover = "ttc-copper-rich-rock"},
     ["logistics"] = {craft = "transport-belt", count = 10, after = {"ttc-first-iron"}},
-    ["stone-wall"] = {craft = "stone-brick", count = 100, after = {"ttc-reach-floor-1"}},
     ["gate"] = {craft = "stone-wall", count = 100},
 
     -- Floor 3: copper and coal, the start of the green tier. Electronics

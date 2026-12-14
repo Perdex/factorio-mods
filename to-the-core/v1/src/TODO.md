@@ -232,7 +232,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 ## 5. Start and items
 
 - [x] No ore on the surface. Crash site: core drill, 5 wooden drill heads
-  and a resource radar in the ship, 2 coal in the wreckage, empty pockets.
+  and a resource radar in the ship, 2 coal in the wreckage, a pistol and 10 rounds in the pockets.
 - [x] Resource radars (`runtime/radar.lua`): one-use capsules that reveal
   the nearest vein not yet found on their own floor and give its direction;
   one per floor, made of that floor's materials (floor 1's in the ship).

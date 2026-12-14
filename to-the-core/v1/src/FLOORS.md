@@ -243,7 +243,8 @@ What that means upstream and downstream:
 
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and a resource radar, and 2 coal
-  in the wreckage to start it with. The radar, used once on floor 1,
+  in the wreckage to start it with; the player carries a pistol and 10
+  rounds. The radar, used once on floor 1,
   reveals one tile of the nearest vein not yet found (not stone) and says
   which way it lies. Each floor has its own radar, working only there and
   made, dearly, of what that floor brings: floor 1's of 50 bricks, 25 glass
@@ -292,8 +293,8 @@ What that means upstream and downstream:
   inserters).
   Sorting iron-rich rock by hand (including what the shaft brought up) once
   a bore digs up the first. The first iron plate unlocks
-  belts and mechanical inserters, 20 plates firearm magazines and light
-  armour. The burner mining drill never unlocks: there's no ore to mine.
+  belts and mechanical inserters, 20 plates military 0: firearm magazines,
+  light armour and stone walls. The burner mining drill never unlocks: there's no ore to mine.
 - **Walls give per step:** 20 iron-rich rock and 20 stone (from here
   down, half of what walls give is stone), nothing to burn; no iron veins and
   **no copper at all**:
@@ -384,8 +385,8 @@ made before then still count towards a technology's trigger. Examples:
 |---|---|
 | Craft the first grinder (floor 2) | automation (burner assembling machine), mobile floor |
 | Dig up copper-rich rock (floor 3) | steam power, pipes, pipe down, offshore pump |
-| Craft 1 / 20 iron plates (floor 2) | belts and mechanical inserters / magazines and light armour |
-| Craft 10 belts, 100 bricks | logistics, stone walls |
+| Craft 1 / 20 iron plates (floor 2) | belts and mechanical inserters / military 0: magazines, light armour, stone walls |
+| Craft 10 belts | logistics |
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
 | Reach floor 3 | radar, logistics 2, toolbelt, steel |
