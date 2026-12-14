@@ -453,6 +453,8 @@ script.on_event(defines.events.on_tick, function(event)
       local ship = remote.call("freeplay", "get_ship_items")
       check("core drill waits in the crashed ship", ship["ttc-core-drill"] == 1, serpent.line(ship))
       check("wooden drill heads wait in the crashed ship", ship["ttc-wooden-drill-head"] == 5)
+      check("radars for floors 1 and 2 wait in the crashed ship", ship["ttc-resource-radar"] == 1
+        and ship["ttc-resource-radar-2"] == 1, ship)
       local carried = remote.call("freeplay", "get_created_items")
       check("the player starts with a pistol and 10 rounds", carried.pistol == 1
         and carried["firearm-magazine"] == 10, carried)

@@ -110,7 +110,8 @@ local layers = {
         drops = {{name = "stone", chance = 1, minimum = 1, maximum = 2}}},
       -- Fuel for the bores, little needed until power grows: small but
       -- common, found within ~63 tiles of tunnel, ~37 000 coal a vein.
-      {name = "coal", cell = 24, chance = 0.8, radius = {3, 4.5}, hardness = 40,
+      -- Rare: the crashed ship's floor 2 radar helps find the first.
+      {name = "coal", cell = 24, chance = 0.267, radius = {3, 4.5}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}}
     },
     unlocks = {

@@ -157,7 +157,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   they are 40x the rock around them (clay 20x).
 - [x] Vein frequency and size tuned (FLOORS.md, Walls and ore veins): on
   average no more than ~4 h of one bore's tunnelling to find any vein, ~100
-  tiles for floor 1's clay (~63 for floor 2's coal); key veins at least a
+  tiles for floor 1's clay (~190 for floor 2's coal, rare, with a radar for it in the ship); key veins at least a
   starter patch (floor 3 iron and copper ~157k ore; floor 2 coal only
   ~37k, as little coal is needed there before power grows).
 - [ ] Rare finds (geodes, artifacts).
@@ -246,7 +246,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 ## 5. Start and items
 
 - [x] No ore on the surface. Crash site: core drill, 5 wooden drill heads
-  and a resource radar in the ship, 2 coal in the wreckage, a pistol and 10 rounds in the pockets.
+  and floor 1 and 2 resource radars in the ship, 2 coal in the wreckage, a pistol and 10 rounds in the pockets.
 - [x] Resource radars (`runtime/radar.lua`): one-use capsules that reveal
   the nearest vein not yet found on their own floor and give its direction;
   one per floor, made of that floor's materials (floor 1's in the ship).

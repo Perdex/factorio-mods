@@ -123,7 +123,7 @@ leans on:
 |---|---|---|---|---|
 | 1 | clay | ~100 tiles (~0.55 h) | ~90 tiles | ~27 000 clay (2.4 h) |
 | 1 | stone | ~90 tiles (~0.5 h) | ~41 tiles | ~25 000 stone |
-| 2 | coal | ~63 tiles (~0.7 h) | ~46 tiles | ~37 000 coal (10 h) |
+| 2 | coal | ~190 tiles (~2.1 h; the ship's floor 2 radar finds the first) | ~46 tiles | ~37 000 coal (10 h) |
 | 2 | stone | ~150 tiles (~1.7 h) | ~67 tiles | ~160 000 stone |
 | 3 | iron, copper | ~127 tiles (~1.9 h) | ~49 tiles | ~157 000 ore each (14.5 h) |
 | 3 | coal | ~136 tiles (~2 h) | ~41 tiles | ~132 000 coal |
@@ -249,9 +249,10 @@ What that means upstream and downstream:
 ## Surface (no ore)
 
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
-  the ship along with 5 wooden drill heads and a resource radar, and 2 coal
+  the ship along with 5 wooden drill heads and resource radars for floors 1
+  and 2, and 2 coal
   in the wreckage to start it with; the player carries a pistol and 10
-  rounds. The radar, used once on floor 1,
+  rounds. The floor 1 radar, used once on floor 1,
   reveals one tile of the nearest vein not yet found (not stone) and says
   which way it lies. Each floor has its own radar, working only there and
   made, dearly, of what that floor brings: floor 1's of 50 bricks, 25 glass
