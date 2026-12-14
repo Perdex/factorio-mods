@@ -776,9 +776,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do
       tipped_parts[ingredient.name] = ingredient.amount
     end
-    check("an iron-tipped clay head: a clay head's life at an iron head's pace, with the first iron",
+    check("an iron-tipped clay head: a clay head's life at an iron head's pace on any floor, with the first iron",
       math.abs(tipped_dig.energy - 25 / 3) < 0.001 and tipped_parts["ttc-clay-drill-head"] == 1
-      and tipped_parts["iron-gear-wheel"] == 1 and unlocks_recipe("ttc-first-iron", "ttc-iron-tipped-clay-drill-head"),
+      and tipped_parts["iron-gear-wheel"] == 1 and unlocks_recipe("ttc-first-iron", "ttc-iron-tipped-clay-drill-head")
+      and prototypes.item["ttc-iron-tipped-clay-drill-head"].localised_description[1] == "ttc.drill-head-description",
       {tipped_dig.energy, tipped_parts})
     local steel_tech = prototypes.technology["steel-processing"]
     local steel_prerequisites = {}

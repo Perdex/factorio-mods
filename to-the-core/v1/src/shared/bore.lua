@@ -62,9 +62,9 @@ local bore = {
     unfired_clay = {item = "ttc-unfired-clay-drill-head", durability = 1, hit_time = 1, own_description = true,
       weak_from = 3},
     clay = {item = "ttc-clay-drill-head", durability = 25, hit_time = 1, weak_from = 3},
-    -- A clay head with iron teeth: an iron head's pace, a clay head's life
-    -- (and its weakness on hard rock).
-    iron_tipped_clay = {item = "ttc-iron-tipped-clay-drill-head", durability = 25, hit_time = 1 / 3, weak_from = 3},
+    -- A clay head with iron teeth: an iron head's pace, a clay head's life;
+    -- the iron does the cutting, so hard rock doesn't wear it down faster.
+    iron_tipped_clay = {item = "ttc-iron-tipped-clay-drill-head", durability = 25, hit_time = 1 / 3},
     -- The steel drill head, named iron inside, as it was.
     iron = {item = "ttc-iron-drill-head", durability = 80, hit_time = 1 / 3},
     -- Short-lived for their pace: deep digging needs head factories running
