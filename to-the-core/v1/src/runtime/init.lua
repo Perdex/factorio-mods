@@ -218,6 +218,10 @@ remote.add_interface("to-the-core", {
   rotate_platform = function(unit_number, way)
     rotator.request(unit_number, way)
   end,
+  -- How many times a rotator has turned.
+  rotator_turns = function(unit_number)
+    return rotator.turns(unit_number)
+  end,
   set_pusher_options = function(unit_number, options)
     pusher.set_options(unit_number, options)
   end,
@@ -293,7 +297,10 @@ script.on_event(defines.events.on_gui_selection_state_changed, builder.on_select
 script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
 script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
-script.on_event(defines.events.on_tick, signals.end_pulses)
+script.on_event(defines.events.on_tick, function()
+  signals.end_pulses()
+  rotator.on_tick()
+end)
 script.on_nth_tick(10, function()
   bore.tick()
   pusher.tick()

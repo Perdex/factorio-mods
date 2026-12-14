@@ -1,10 +1,11 @@
 -- Rotators (shared/pusher.lua): standing on mobile floor, a rotator turns the
 -- whole connected platform a quarter turn about its own tile, with
--- everything on it (runtime/platform.lua), when asked: by its panel's
--- buttons, or by the clockwise and anticlockwise arrow signals on its wires.
--- Each turn is one craft of its fixed recipe, so it turns at most once a
--- second, and it crafts only while a turn is wanted. Off mobile floor it
--- does nothing.
+-- everything on it (runtime/platform.lua). Like a pusher it charges all the
+-- time: each craft of its fixed recipe (a second) readies one turn, and then
+-- it waits with a full bar until asked: by its panel's buttons, or by a
+-- clockwise or anticlockwise arrow signal on its wires, even for a single
+-- tick (signals are read every tick, and one request is kept). Blocked, it
+-- waits on, full, until it can turn. Off mobile floor it does nothing.
 local builder = require("runtime.builder")
 local platform = require("runtime.platform")
 local pusher = require("runtime.pusher")
@@ -23,8 +24,7 @@ function rotator.handles(entity)
 end
 
 function rotator.register(entity)
-  entity.disabled_by_script = true
-  rotators()[entity.unit_number] = {entity = entity, finished = entity.products_finished}
+  rotators()[entity.unit_number] = {entity = entity, finished = entity.products_finished, turns = 0}
 end
 
 function rotator.unregister(entity)
@@ -50,14 +50,13 @@ local function set_status(entity, status_key, ...)
   } or nil
 end
 
--- "clockwise", "anticlockwise" or nil: a button press, else the stronger of
--- the arrow signals.
-local function wanted(state)
-  if state.request then
-    return state.request
+local red, green = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
+
+-- "clockwise", "anticlockwise" or nil: the stronger of the arrow signals.
+local function signalled(entity)
+  if not (entity.get_circuit_network(red) or entity.get_circuit_network(green)) then
+    return nil
   end
-  local entity = state.entity
-  local red, green = defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green
   local clockwise = entity.get_signal(config.clockwise_signal, red, green)
   local anticlockwise = entity.get_signal(config.anticlockwise_signal, red, green)
   if clockwise > anticlockwise then
@@ -67,44 +66,68 @@ local function wanted(state)
   end
 end
 
+-- Every tick: a signal, however short, becomes the rotator's request, unless
+-- it already has one.
+function rotator.on_tick()
+  for _, state in pairs(rotators()) do
+    if not state.request and state.entity.valid then
+      state.request = signalled(state.entity)
+    end
+  end
+end
+
+-- Holds the bar full: the craft is done, the turn not yet.
+local function hold(entity)
+  entity.disabled_by_script = true
+  if entity.is_crafting() and entity.crafting_progress < 0.999 then
+    entity.crafting_progress = 0.999
+  end
+end
+
 local function update(state)
   local entity = state.entity
-  if entity.products_finished > state.finished then
-    state.finished = entity.products_finished
-    state.turning = wanted(state)
-  end
-  if state.turning then
-    local turned, reason, blocker = platform.turn(entity.surface, entity.position, state.turning == "clockwise",
-      hooks)
-    if not turned then
-      -- Held, and tried again, until it can go.
-      entity.disabled_by_script = true
-      if reason == "not-on-platform" then
-        set_status(entity, "rotate-off-platform")
-      else
-        -- The pusher's reasons (push-floor-rock, push-cant-turn ...).
-        local status = "push-" .. reason
-        if blocker and blocker.valid and blocker.type == "character" and blocker.player then
-          set_status(entity, status, blocker.player.name)
-        elseif blocker and blocker.valid then
-          set_status(entity, status, blocker.localised_name)
-        else
-          set_status(entity, status)
-        end
-      end
+  if not state.ready then
+    if entity.products_finished > state.finished or entity.crafting_progress >= 0.99 then
+      state.finished = entity.products_finished
+      state.ready = true
+    else
+      entity.disabled_by_script = false
+      set_status(entity, nil)
       return
     end
-    state.turning = nil
-    state.request = nil
   end
-  local want = wanted(state)
-  if want and not platform.connected(entity.surface, entity.position) then
-    entity.disabled_by_script = true
-    set_status(entity, "rotate-off-platform")
+  hold(entity)
+  if not state.request then
+    set_status(entity, "rotate-idle")
     return
   end
-  entity.disabled_by_script = want == nil
-  set_status(entity, want == nil and "rotate-idle" or nil)
+  local turned, reason, blocker = platform.turn(entity.surface, entity.position, state.request == "clockwise",
+    hooks)
+  if not turned then
+    if reason == "not-on-platform" then
+      set_status(entity, "rotate-off-platform")
+    else
+      -- The pusher's reasons (push-floor-rock, push-cant-turn ...).
+      local status = "push-" .. reason
+      if blocker and blocker.valid and blocker.type == "character" and blocker.player then
+        set_status(entity, status, blocker.player.name)
+      elseif blocker and blocker.valid then
+        set_status(entity, status, blocker.localised_name)
+      else
+        set_status(entity, status)
+      end
+    end
+    return
+  end
+  state.request = nil
+  state.ready = false
+  state.turns = (state.turns or 0) + 1
+  -- Charge again, from empty.
+  if entity.is_crafting() then
+    entity.crafting_progress = 0
+  end
+  entity.disabled_by_script = false
+  set_status(entity, nil)
 end
 
 function rotator.tick()
@@ -115,6 +138,12 @@ function rotator.tick()
       rotators()[unit_number] = nil
     end
   end
+end
+
+-- How many times it has turned, for the engine test.
+function rotator.turns(unit_number)
+  local state = rotators()[unit_number]
+  return state and state.turns or 0
 end
 
 -- For the panel's buttons, scenarios and the engine test: turn once,
