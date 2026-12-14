@@ -181,6 +181,11 @@ heads, for something to move it:
 
 - **Burner pusher** (first burner bore crafted; wood, bricks): one push every 5 s, burns
   fuel. **Electric pusher** (electronics): one push a second.
+- **Rotator** (electric machinery): on mobile floor, turns the whole
+  platform a quarter turn about its own tile, from the buttons in its
+  window or while it gets a clockwise or anticlockwise arrow signal, at most
+  once a second. Buildings turn with it (builder inserters build turned the
+  same way); nothing moves unless all of it can turn onto clear ground.
 - A pusher moves itself, pushing any building directly in front of it. On
   **mobile floor** it moves the whole connected platform instead: tiles,
   buildings, ghosts, players, vehicles and items on the ground. All or nothing: anything

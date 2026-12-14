@@ -7,6 +7,7 @@ local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local pusher = require("runtime.pusher")
 local radar = require("runtime.radar")
+local rotator = require("runtime.rotator")
 local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
@@ -117,6 +118,8 @@ local function on_built(event)
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif pusher.handles(entity) then
     pusher.register(entity)
+  elseif rotator.handles(entity) then
+    rotator.register(entity)
   elseif builder.handles(entity) then
     builder.register(entity)
   elseif manhole.handles(entity) then
@@ -142,6 +145,8 @@ local function on_removed(event)
     bore.unregister(entity, event.buffer)
   elseif pusher.handles(entity) then
     pusher.unregister(entity)
+  elseif rotator.handles(entity) then
+    rotator.unregister(entity)
   elseif builder.handles(entity) then
     builder.unregister(entity, event.buffer)
   elseif transfer.handles(entity) then
@@ -207,6 +212,10 @@ remote.add_interface("to-the-core", {
   set_core_drill_options = function(unit_number, options)
     shaft.set_options(unit_number, options)
   end,
+  -- What the rotator's buttons do: way = "clockwise" or "anticlockwise".
+  rotate_platform = function(unit_number, way)
+    rotator.request(unit_number, way)
+  end,
   set_pusher_options = function(unit_number, options)
     pusher.set_options(unit_number, options)
   end,
@@ -265,6 +274,7 @@ script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
   pusher.on_gui_opened(event)
+  rotator.on_gui_opened(event)
   builder.on_gui_opened(event)
 end)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
@@ -278,12 +288,14 @@ script.on_event({
   pusher.on_gui_changed(event)
 end)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
+script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
 script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
 script.on_event(defines.events.on_tick, signals.end_pulses)
 script.on_nth_tick(10, function()
   bore.tick()
   pusher.tick()
+  rotator.tick()
   builder.tick()
   transfer.tick()
 end)

@@ -37,14 +37,36 @@ end
 
 local tag_key = "ttc_builder"
 
+-- The inserter's own facing as a quarter turn from north: 0 to 3.
+local function facing(entity)
+  return math.floor(entity.direction / 4) % 4
+end
+
 entity_settings.register(tag_key, {
   names = {pusher_config.builder},
   keys = {
     rotation = function(value)
       return rotations[value] ~= nil
     end,
+    -- In tags: the rotation as quarter turns from the inserter's own facing,
+    -- so it turns with a turned blueprint. Older tags have `rotation`.
+    turn = entity_settings.one_of(0, 1, 2, 3),
     side = entity_settings.one_of("left", "right")
   },
+  from_tags = function(entity, settings)
+    if settings.turn then
+      settings.rotation = (settings.turn + facing(entity)) % 4 + 1
+      settings.turn = nil
+    end
+    return settings
+  end,
+  to_tags = function(entity, settings)
+    local tags = {side = settings.side}
+    if settings.rotation then
+      tags.turn = (settings.rotation - 1 - facing(entity)) % 4
+    end
+    return tags
+  end,
   get = function(entity)
     local state = builders()[entity.unit_number]
     return state and {rotation = state.rotation, side = state.side}
@@ -225,6 +247,14 @@ function builder.tick()
       remove_chest(state)
       builders()[unit_number] = nil
     end
+  end
+end
+
+-- Turned with a platform: it builds turned the same way.
+function builder.turn(entity, clockwise)
+  local state = builders()[entity.unit_number]
+  if state then
+    state.rotation = (state.rotation - 1 + (clockwise and 1 or 3)) % 4 + 1
   end
 end
 

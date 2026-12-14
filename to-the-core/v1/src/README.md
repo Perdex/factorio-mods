@@ -48,7 +48,8 @@ and drill heads.
    A burner pusher (one push per 5 s) placed behind it pushes it and itself a
    tile forward; an electric pusher does so every second. Mobile floor makes
    whole platforms: a pusher standing on it moves all connected tiles with
-   everything on them, or nothing at all if anything is in the way. Builder
+   everything on them, or nothing at all if anything is in the way; a
+   rotator turns a platform a quarter turn, from a button or a signal. Builder
    inserters build what they pick up in front of them, so a platform can lay
    its own belts, pipes and poles behind it. The electric tunnel bore (floor 3, with
    steam power) runs on electricity and adds loaders at the bore's rear.

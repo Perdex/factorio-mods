@@ -213,6 +213,7 @@ local function clone(surface, entity, vector)
       end
     end
   end
+  return moved
 end
 
 -- Moves the floor tiles: new ones ahead first, then what they covered back
@@ -261,6 +262,195 @@ function platform.move(surface, squares, entities, vector, move_floor, hooks)
   for _, entity in ipairs(moved) do
     hooks.after(entity)
   end
+end
+
+-- Turning ---------------------------------------------------------------------
+
+-- A quarter turn about `centre` (a tile centre), clockwise on the screen or
+-- not: the offset (dx, dy) becomes (-dy, dx), or (dy, -dx).
+local function turn_offset(dx, dy, clockwise)
+  if clockwise then
+    return -dy, dx
+  end
+  return dy, -dx
+end
+
+local function turn_point(point, centre, clockwise)
+  local dx, dy = turn_offset(point.x - centre.x, point.y - centre.y, clockwise)
+  return {x = centre.x + dx, y = centre.y + dy}
+end
+
+local function turn_square(square, centre, clockwise)
+  local middle = turn_point({x = square[1] + 0.5, y = square[2] + 0.5}, centre, clockwise)
+  return {math.floor(middle.x), math.floor(middle.y)}
+end
+
+-- A quarter turn of a direction (16 to the circle).
+function platform.turn_direction(direction, clockwise)
+  return (direction + (clockwise and 4 or 12)) % 16
+end
+
+-- Whether an entity can face another way when turned; a footprint that's
+-- square doesn't need to.
+local function turnable(entity)
+  local box = entity.bounding_box
+  local width, height = box.right_bottom.x - box.left_top.x, box.right_bottom.y - box.left_top.y
+  return math.abs(width - height) < 0.01 or entity.prototype.supports_direction
+end
+
+-- Turns the platform under `centre` a quarter turn, with everything on it,
+-- if all of it can turn and the ground it turns onto is clear. Returns true,
+-- or false, why (as platform.can_move gives it, or "not-on-platform" or
+-- "cant-turn") and the entity in the way. `hooks.before` and `hooks.after`
+-- are called per entity as for a move, `hooks.turned` after it with whether
+-- it turned clockwise. `hooks.carried(entities)` gives what comes along
+-- without being on the platform (bores' loaders).
+function platform.turn(surface, centre, clockwise, hooks)
+  local squares = platform.connected(surface, centre)
+  if not squares then
+    return false, "not-on-platform"
+  end
+  local entities = platform.riders(surface, squares)
+  local moving = {}
+  for _, entity in ipairs(entities) do
+    if fixed(entity) then
+      return false, "cant-move", entity
+    end
+    moving[entity] = true
+    if not rider_types[entity.type] then
+      for _, tile in ipairs(footprint(entity)) do
+        if not squares[key(tile[1], tile[2])] then
+          return false, "partly-on", entity
+        end
+      end
+      if not turnable(entity) then
+        return false, "cant-turn", entity
+      end
+    end
+  end
+  for _, loader in ipairs(hooks.carried and hooks.carried(entities) or {}) do
+    moving[loader] = true
+  end
+  local turned = {}
+  for _, square in pairs(squares) do
+    local to = turn_square(square, centre, clockwise)
+    turned[key(to[1], to[2])] = to
+  end
+  for name, square in pairs(turned) do
+    if not squares[name] then
+      local x, y = square[1], square[2]
+      local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
+      if not surface.is_chunk_generated(chunk) or surface.get_tile(x, y).collides_with("player") then
+        return false, "floor-rock"
+      end
+      for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
+        local loader = entity.name == bore_config.loader_entity
+        if not moving[entity] and (loader or not passive(entity)) and not rider_types[entity.type]
+          and next(entity.prototype.collision_mask.layers) then
+          return false, "floor-blocked", entity
+        end
+      end
+    end
+  end
+
+  for _, entity in ipairs(entities) do
+    hooks.before(entity)
+  end
+  -- The floor: new tiles where it turns to, what they covered back where it
+  -- turned from.
+  local layer = layers.of_surface(surface)
+  local laid, uncovered = {}, {}
+  for name, square in pairs(turned) do
+    if not squares[name] then
+      laid[#laid + 1] = {name = floor_tile, position = {square[1], square[2]}}
+    end
+  end
+  for name, square in pairs(squares) do
+    if not turned[name] then
+      local tile = surface.get_tile(square[1], square[2])
+      local covered = tile.hidden_tile or (layer and layer.tunnel_tile) or "landfill"
+      uncovered[#uncovered + 1] = {name = covered, position = {square[1], square[2]}}
+    end
+  end
+  surface.set_tiles(laid, true, false, false)
+  surface.set_tiles(uncovered, true, false, false)
+
+  -- Most things teleport and turn. Belts can't teleport, and their new
+  -- spots may still hold belts that haven't moved yet: they're all taken up
+  -- first, items per lane and wires noted, then laid down turned.
+  local done, belts = {}, {}
+  for _, entity in ipairs(entities) do
+    local position = turn_point(entity.position, centre, clockwise)
+    local direction = entity.supports_direction and platform.turn_direction(entity.direction, clockwise)
+    if belt_types[entity.type] then
+      belts[#belts + 1] = {entity = entity, position = position, direction = direction}
+    else
+      local result = entity
+      if not entity.teleport(position) then
+        result = clone(surface, entity, {x = position.x - entity.position.x, y = position.y - entity.position.y})
+      end
+      if result and result.valid then
+        if direction and result.direction ~= direction then
+          result.direction = direction
+        end
+        done[#done + 1] = result
+      end
+    end
+  end
+  for _, belt in ipairs(belts) do
+    local entity = belt.entity
+    belt.name, belt.force, belt.number = entity.name, entity.force, entity.unit_number
+    belt.lanes = {}
+    for index = 1, entity.get_max_transport_line_index() do
+      belt.lanes[index] = entity.get_transport_line(index).get_contents()
+    end
+    belt.wires = {}
+    for _, id in ipairs(wire_ids) do
+      local connector = entity.get_wire_connector(id, false)
+      for _, connection in pairs(connector and connector.connections or {}) do
+        belt.wires[#belt.wires + 1] = {id = id, target = connection.target.owner,
+          number = connection.target.owner.unit_number, target_id = connection.target.wire_connector_id,
+          origin = connection.origin}
+      end
+    end
+  end
+  for _, belt in ipairs(belts) do
+    belt.entity.destroy()
+  end
+  local laid_belts = {}
+  for _, belt in ipairs(belts) do
+    local placed = surface.create_entity({name = belt.name, position = belt.position, direction = belt.direction,
+      force = belt.force})
+    if placed then
+      laid_belts[belt.number] = placed
+      for index, items in pairs(belt.lanes) do
+        local line = placed.get_transport_line(index)
+        for _, item in ipairs(items) do
+          for _ = 1, item.count do
+            line.insert_at_back({name = item.name, quality = item.quality, count = 1})
+          end
+        end
+      end
+      done[#done + 1] = placed
+    end
+  end
+  for _, belt in ipairs(belts) do
+    local placed = laid_belts[belt.number]
+    for _, wire in ipairs(placed and belt.wires or {}) do
+      local target = wire.target.valid and wire.target or laid_belts[wire.number]
+      if target then
+        placed.get_wire_connector(wire.id, true).connect_to(target.get_wire_connector(wire.target_id, true), false,
+          wire.origin)
+      end
+    end
+  end
+  for _, entity in ipairs(done) do
+    hooks.after(entity)
+    if hooks.turned then
+      hooks.turned(entity, clockwise)
+    end
+  end
+  return true
 end
 
 return platform

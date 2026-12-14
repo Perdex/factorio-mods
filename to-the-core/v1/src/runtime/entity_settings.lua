@@ -6,8 +6,12 @@
 --     keys = {setting = check(value) -> bool},
 --     get = function(entity) -> settings table or nil,
 --     set = function(entity, settings)  -- only checked keys, some may be absent
+--     from_tags = function(entity, settings) -> settings  -- optional, see below
+--     to_tags = function(entity, settings) -> settings    -- optional
 --   })
--- get and set only see real entities; for ghosts the tags are used.
+-- get and set only see real entities; for ghosts the tags are used. Tags may
+-- hold settings in their own terms: e.g. relative to the entity's direction,
+-- so they turn with a turned blueprint. from_tags and to_tags translate.
 local entity_settings = {}
 
 local kind_of_name = {}
@@ -89,10 +93,16 @@ function entity_settings.get(entity)
   end
   if is_ghost(entity) then
     local tags = entity.tags
-    return checked(kind, tags and tags[kind.tag_key])
+    local values = checked(kind, tags and tags[kind.tag_key])
+    return kind.from_tags and kind.from_tags(entity, values) or values
   end
   local values = kind.get(entity)
   return values and checked(kind, values)
+end
+
+-- An entity's settings as tags keep them.
+local function as_tags(kind, entity, values)
+  return kind.to_tags and kind.to_tags(entity, values) or values
 end
 
 -- Sets some settings of an entity or ghost; others are kept.
@@ -103,12 +113,12 @@ function entity_settings.set(entity, values)
   end
   values = checked(kind, values)
   if is_ghost(entity) then
-    local tags = entity.tags or {}
-    local saved = checked(kind, tags[kind.tag_key])
+    local saved = entity_settings.get(entity)
     for key, value in pairs(values) do
       saved[key] = value
     end
-    tags[kind.tag_key] = saved
+    local tags = entity.tags or {}
+    tags[kind.tag_key] = as_tags(kind, entity, saved)
     entity.tags = tags
   else
     kind.set(entity, values)
@@ -119,7 +129,8 @@ end
 function entity_settings.on_built(entity, tags)
   local kind = kind_of(entity)
   if kind and tags and tags[kind.tag_key] and not is_ghost(entity) then
-    kind.set(entity, checked(kind, tags[kind.tag_key]))
+    local values = checked(kind, tags[kind.tag_key])
+    kind.set(entity, kind.from_tags and kind.from_tags(entity, values) or values)
   end
 end
 
@@ -145,7 +156,7 @@ function entity_settings.tag_blueprint(blueprint, mapping)
     if kind then
       local values = entity_settings.get(entity)
       if values and next(values) then
-        blueprint.set_blueprint_entity_tag(index, kind.tag_key, values)
+        blueprint.set_blueprint_entity_tag(index, kind.tag_key, as_tags(kind, entity, values))
       end
     end
   end

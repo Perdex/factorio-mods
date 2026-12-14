@@ -76,6 +76,12 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   settings give contents, ingredients and fuel; Mk2/Mk3 loaders can be off.
 - [x] Mine walls and mine veins, set in the wall panel: a bore digs only the
   ticked kinds of tile in front of it and stops before the rest.
+- [x] Rotator (`runtime/rotator.lua`, `platform.turn`): turns a platform a
+  quarter turn about itself, from buttons or arrow signals, once a second
+  at most; belts are relaid turned with their items per lane. Builder
+  inserters' rotation turns with it, and is kept in tags relative to the
+  inserter's facing, so it turns with a turned blueprint (a mirrored
+  blueprint doesn't mirror it).
 - [ ] Corner bore, for platforms moving in several directions.
 - [ ] Move the remaining sprites onto `tools/render3d.py` (core drill,
   winnower, loader, transfer ends, manhole, shafts), so all share its camera

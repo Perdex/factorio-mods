@@ -44,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -1100,11 +1100,23 @@ script.on_event(defines.events.on_tick, function(event)
       build_mode = defines.build_mode.forced})
     local ghost = ghosts[1]
     local ghost_tags = ghost and ghost.tags and ghost.tags.ttc_builder
+    local ghost_options = remote.call("to-the-core", "get_settings", ghost)
     local _, revived = ghost.revive({raise_revive = true})
     local options = revived and remote.call("to-the-core", "get_settings", revived)
-    check("a builder's settings go through blueprints and ghosts", ghost_tags and ghost_tags.rotation == 3
-      and options and options.rotation == 3 and options.side == "right", {ghost_tags, options})
+    check("a builder's settings go through blueprints and ghosts", ghost_tags and ghost_tags.turn == 3
+      and ghost_options and ghost_options.rotation == 3
+      and options and options.rotation == 3 and options.side == "right", {ghost_tags, ghost_options, options})
     revived.destroy({raise_destroy = true})
+    -- Placed turned a quarter clockwise: facing north, it builds facing west.
+    tunnel.open_area(S, {x = 206, y = 56}, {x = 208, y = 57}, "stone-path")
+    local turned_ghost = print_stack.build_blueprint({surface = S, force = "player", position = {207.5, 56.5},
+      direction = defines.direction.east, build_mode = defines.build_mode.forced})[1]
+    local _, turned_builder = turned_ghost.revive({raise_revive = true})
+    local turned_options = turned_builder and remote.call("to-the-core", "get_settings", turned_builder)
+    check("a builder's settings turn with a turned blueprint", turned_builder
+      and turned_builder.direction == defines.direction.north and turned_options and turned_options.rotation == 4
+      and turned_options.side == "right", {turned_builder and turned_builder.direction, turned_options})
+    turned_builder.destroy({raise_destroy = true})
     copied.destroy({raise_destroy = true})
     print_inventory.destroy()
     -- And a pusher's and a bore's, with one of the bore's loaders flipped.
@@ -1479,6 +1491,51 @@ script.on_event(defines.events.on_tick, function(event)
       position = {245.5, 71.5}, force = "player", raise_built = true})
     check("a planned end can't be placed on its own", not (stray_plan and stray_plan.valid))
     dropped_plan_spot = dropped_spot
+    -- Rotators. One on a 5x3 platform with a furnace, a belt carrying wood,
+    -- an inserter and a builder, turned clockwise from its button.
+    tunnel.open_area(S, {x = 264, y = 44}, {x = 276, y = 56}, "stone-path")
+    local function floor_tiles(x0, y0, x1, y1)
+      local tiles = {}
+      for x = x0, x1 do
+        for y = y0, y1 do
+          tiles[#tiles + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+        end
+      end
+      S.set_tiles(tiles)
+    end
+    floor_tiles(268, 49, 272, 51)
+    turner = S.create_entity({name = "ttc-rotator", position = {270.5, 50.5}, force = "player", raise_built = true})
+    S.create_entity({name = "stone-furnace", position = {272, 50}, force = "player"})
+    S.create_entity({name = "transport-belt", position = {268.5, 50.5}, direction = east, force = "player"})
+      .get_transport_line(1).insert_at_back({name = "wood", count = 1})
+    S.create_entity({name = "burner-inserter", position = {269.5, 49.5}, direction = defines.direction.north,
+      force = "player"})
+    turned_builder_inserter = S.create_entity({name = "ttc-builder-inserter", position = {271.5, 51.5},
+      direction = defines.direction.west, force = "player", raise_built = true})
+    remote.call("to-the-core", "set_builder_options", turned_builder_inserter.unit_number, {rotation = 1})
+    remote.call("to-the-core", "rotate_platform", turner.unit_number, "clockwise")
+    -- One whose turn would hit rock: a 3x1 platform in a corridor one tile tall.
+    tunnel.open_area(S, {x = 288, y = 50}, {x = 292, y = 50}, "stone-path")
+    floor_tiles(289, 50, 291, 50)
+    stuck_turner = S.create_entity({name = "ttc-rotator", position = {290.5, 50.5}, force = "player",
+      raise_built = true})
+    stuck_chest = S.create_entity({name = "iron-chest", position = {291.5, 50.5}, force = "player"})
+    remote.call("to-the-core", "rotate_platform", stuck_turner.unit_number, "clockwise")
+    -- One off mobile floor.
+    lost_turner = S.create_entity({name = "ttc-rotator", position = {266.5, 45.5}, force = "player",
+      raise_built = true})
+    remote.call("to-the-core", "rotate_platform", lost_turner.unit_number, "anticlockwise")
+    -- One on a 3x3 platform, wired to a clockwise arrow signal.
+    tunnel.open_area(S, {x = 298, y = 48}, {x = 304, y = 54}, "stone-path")
+    floor_tiles(300, 50, 302, 52)
+    signal_turner = S.create_entity({name = "ttc-rotator", position = {301.5, 51.5}, force = "player",
+      raise_built = true})
+    local arrows = S.create_entity({name = "constant-combinator", position = {298.5, 51.5}, force = "player"})
+    arrows.get_control_behavior().get_section(1).set_slot(1, {value = {type = "virtual",
+      name = "signal-clockwise-circle-arrow", quality = "normal"}, min = 1})
+    arrows.get_wire_connector(defines.wire_connector_id.circuit_red, true)
+      .connect_to(signal_turner.get_wire_connector(defines.wire_connector_id.circuit_red, true), false)
+    signal_turns = signal_turner.products_finished
     -- A bore left without drill heads.
     tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
     headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
@@ -1653,6 +1710,34 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 10421 then
     check("a removed ghost's plan goes too",
       S.count_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = dropped_plan_spot}) == 0)
+  elseif tick == 10531 then
+    -- Turned clockwise about (270.5, 50.5): (dx, dy) becomes (-dy, dx).
+    local furnace = S.find_entity("stone-furnace", {271, 52})
+    local belt = S.find_entity("transport-belt", {270.5, 48.5})
+    local inserter = S.find_entity("burner-inserter", {271.5, 49.5})
+    local builder_state = turned_builder_inserter.valid
+      and remote.call("to-the-core", "get_settings", turned_builder_inserter)
+    check("a rotator turns the platform and what's on it", furnace ~= nil and belt ~= nil and inserter ~= nil
+      and S.get_tile(270, 48).name == "ttc-mobile-floor" and S.get_tile(268, 50).name ~= "ttc-mobile-floor",
+      {furnace ~= nil, belt ~= nil, inserter ~= nil, turner.custom_status})
+    check("turned things face the turned way, belts keep their items",
+      belt and belt.direction == defines.direction.south and belt.get_transport_line(1).get_item_count("wood") == 1
+      and inserter and inserter.direction == east
+      and turned_builder_inserter.valid and turned_builder_inserter.position.x == 269.5
+      and turned_builder_inserter.direction == defines.direction.north,
+      {belt and belt.direction, inserter and inserter.direction, turned_builder_inserter.position})
+    check("a turned builder builds turned the same way", builder_state and builder_state.rotation == 2, builder_state)
+    local stuck_label = stuck_turner.custom_status and stuck_turner.custom_status.label
+    check("a rotator won't turn onto rock, and says so", stuck_chest.valid and stuck_chest.position.x == 291.5
+      and stuck_label and stuck_label[1] == "ttc-status.push-floor-rock", stuck_label)
+    local lost_label = lost_turner.custom_status and lost_turner.custom_status.label
+    check("a rotator off mobile floor does nothing, and says so",
+      lost_label and lost_label[1] == "ttc-status.rotate-off-platform", lost_label)
+  elseif tick == 10571 then
+    -- 170 ticks since it was wired: two or three turns, never more than one
+    -- a second.
+    local turns = signal_turner.products_finished - signal_turns
+    check("a rotator turns once a second while it gets an arrow signal", turns >= 2 and turns <= 3, turns)
   elseif tick == 10761 then
     check("mobile floor beside a core drill's landing moves", landing_pusher.position.y > 67.5,
       {landing_pusher.position, landing_pusher.custom_status})

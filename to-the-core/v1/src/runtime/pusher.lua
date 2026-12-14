@@ -88,8 +88,22 @@ local hooks = {
       bore.before_move(entity)
     end
   end,
-  after = after_move
+  after = after_move,
+  -- The loaders of the bores among what moves come along.
+  carried = function(entities)
+    local carried = {}
+    for _, moving in ipairs(entities) do
+      if bore.handles(moving) then
+        for _, loader in ipairs(bore.loaders(moving)) do
+          carried[#carried + 1] = loader
+        end
+      end
+    end
+    return carried
+  end
 }
+-- For the rotator (runtime/rotator.lua), which moves things too.
+pusher.move_hooks = hooks
 
 -- Tries one push. Returns a status key if it can't.
 local function push(state)
@@ -106,15 +120,7 @@ local function push(state)
     entities = target and {entity, target} or {entity}
     squares = platform.squares_under(entities)
   end
-  local carried = {}
-  for _, moving in ipairs(entities) do
-    if bore.handles(moving) then
-      for _, loader in ipairs(bore.loaders(moving)) do
-        carried[#carried + 1] = loader
-      end
-    end
-  end
-  local can, reason, blocker = platform.can_move(surface, squares, entities, vector, carried)
+  local can, reason, blocker = platform.can_move(surface, squares, entities, vector, hooks.carried(entities))
   if not can then
     -- Named, for the status: what can't move, or is in the way.
     return "push-" .. reason, blocker and blocker.valid and blocker.localised_name or nil
