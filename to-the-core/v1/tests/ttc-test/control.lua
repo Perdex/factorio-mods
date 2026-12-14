@@ -300,7 +300,7 @@ script.on_event(defines.events.on_tick, function(event)
         and unlocked_by("ttc-clay-drill-head")["ttc-unfired-clay-drill-head"], serpent.line(clay_trigger))
       check("drill heads unlock floor by floor", head_floors["ttc-clay-drill-head"] == nil
         and unlocked_by("electronics")["ttc-iron-drill-head"] and head_floors["ttc-reinforced-drill-head"] == 4
-        and head_floors["ttc-hardened-drill-head"] == 5 and head_floors["ttc-carbide-drill-head"] == 6
+        and head_floors["ttc-hardened-drill-head"] == nil and head_floors["ttc-carbide-drill-head"] == 6
         and not unlocked_by("ttc-iron-discovery")["ttc-iron-drill-head"]
         and prototypes.technology["ttc-reinforced-drill-head"] == nil, serpent.line(head_floors))
     end
@@ -724,6 +724,21 @@ script.on_event(defines.events.on_tick, function(event)
       steel_parts["steel-plate"] == 4 and steel_parts["iron-stick"] == 4 and steel_parts["electronic-circuit"] == 2
       and unlocks_recipe("electronics", "ttc-iron-drill-head") and unlocks_recipe("electronics", "iron-stick"),
       steel_parts)
+    local reinforced_parts = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-reinforced-drill-head"].ingredients) do
+      reinforced_parts[ingredient.name] = ingredient.amount
+    end
+    local hardened_unlocked = false
+    for _, technology in pairs(prototypes.technology) do
+      for _, effect in ipairs(technology.effects) do
+        hardened_unlocked = hardened_unlocked or effect.recipe == "ttc-hardened-drill-head"
+      end
+    end
+    check("reinforced heads: floor 4's plastic and sulfur, 300 hits; hardened heads don't unlock",
+      reinforced_parts["steel-plate"] == 6 and reinforced_parts["plastic-bar"] == 4 and reinforced_parts["sulfur"] == 4
+      and reinforced_parts["electronic-circuit"] == 2
+      and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001 and not hardened_unlocked,
+      {reinforced_parts, prototypes.recipe["ttc-dig-reinforced"].energy})
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
     local tipped_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do
@@ -1561,7 +1576,7 @@ script.on_event(defines.events.on_tick, function(event)
 
   elseif tick > 9940 and tick < 21000 and tick % 60 == 0 then
     -- Each hit brings up a stone or two: keep the output clear.
-    -- Dig on to floor 2 (2 000 hits) with reinforced heads: 500 hits each
+    -- Dig on to floor 2 (2 000 hits) with reinforced heads: 300 hits each
     -- at 180 hits a second, 11 s in all. The head slot takes another kind of
     -- head only once the current kind is used up.
     if M.valid and not reinforced and M.get_inventory(defines.inventory.crafter_input).is_empty()

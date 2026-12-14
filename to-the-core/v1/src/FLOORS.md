@@ -142,8 +142,8 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Clay | 25 | 1 | 5 clay, shaped, then fired | first burner bore crafted (floor 1) |
 | Iron-tipped clay | 25 | 3 | 1 clay head, 1 gear | first iron plate (floor 2) |
 | Steel | 80 | 3 | 4 steel, 4 iron sticks, 2 electronic circuits (24 iron plates, 3 copper) | electronics (floor 3) |
-| Reinforced | 500 | 9 | 3 steel, 2 copper | floor 4 |
-| Hardened | 3000 | 27 | 5 steel, 2 plastic | floor 5 |
+| Reinforced | 300 | 9 | 6 steel, 4 plastic, 4 sulfur, 2 electronic circuits | floor 4 |
+| Hardened | 3000 | 27 | 5 steel, 2 plastic | not for now |
 | Carbide | 15 000 | 81 | 5 steel, 5 sulfur, 1 advanced circuit | floor 6 (not yet) |
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
@@ -219,7 +219,7 @@ coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~20 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 1 250 steel | 5 000 steel, 5 000 iron sticks, 2 500 electronic circuits (30 000 iron plates, 3 750 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
-| 4 → 5 | 500 000 | 1 000 reinforced | 3 000 steel (15 000 iron plates), 2 000 copper plates | ~210 coal | 46 min | ~41 700 hardened stone |
+| 4 → 5 | 500 000 | 1 667 reinforced | 10 000 steel, 6 667 plastic, 6 667 sulfur, 3 333 electronic circuits (53 300 iron plates, 5 000 copper) | ~210 coal | 46 min | ~41 700 hardened stone |
 
 What that means upstream and downstream:
 
@@ -352,7 +352,7 @@ What that means upstream and downstream:
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
   large bore uses 100 a second while digging, so the oil industry and the rock
   disposal both feed it.
-- **Shaft to floor 5:** 100 000 hits — 1 000 reinforced heads (3 000 steel, 2 000 copper), about 46
+- **Shaft to floor 5:** 500 000 hits — 1 667 reinforced heads (10 000 steel, 6 667 plastic and sulfur, 3 333 circuits: a head factory to run in parallel), about 46
   minutes: hardened stone at three times the rate, 15 a second (~41 700).
 
 ## Floor 5 — hot rock (hardness 2560)
@@ -362,8 +362,9 @@ What that means upstream and downstream:
 - **Walls give per step:** ~77 iron-rich and ~77 copper-rich rock (~15
   plates of each), ~10 sulfur; uranium, iron and copper veins. Uranium is
   only in its veins.
-- **Arrival unlocks:** hardened drill heads, and the blue tier
-  (with blue crafting milestones along the way).
+- **Arrival unlocks:** the blue tier (with blue crafting milestones along
+  the way). Hardened drill heads don't unlock for now: floor 5 is dug with
+  reinforced ones.
 - **Shaft to floor 6:** not yet — floor 5 is the deepest. Floor 6 is to
   bring carbide drill heads.
 

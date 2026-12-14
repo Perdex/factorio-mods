@@ -135,7 +135,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   materials, but nothing the floor above lacks; uranium only in veins.
 - [x] The core drill hits 20 times as fast as a Mk1, making it the main sink
   for heads, which last their stated hits: shafts take 80 clay heads to
-  floor 2, 2 000 to floor 3, 1 250 steel heads to floor 4, 1 000 reinforced
+  floor 2, 2 000 to floor 3, 1 250 steel heads to floor 4, 1 667 reinforced
   to floor 5. The first shaft is 100 hits (10 wooden heads).
 - [ ] Pacing of the head-per-floor ladder: shafts now take ~40-55 min each
   (clay heads to floor 3, iron to floor 4, reinforced to floor 5); floor 3's

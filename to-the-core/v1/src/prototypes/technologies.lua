@@ -77,7 +77,8 @@ local technologies = {
   },
   -- Drill heads come floor by floor: clay heads from floor 1, iron heads from
   -- floor 2 (where clay heads from floor 1 still do most of the digging),
-  -- reinforced from floor 4, hardened from floor 5 and carbide from floor 6.
+  -- reinforced from floor 4; hardened ones (floor 5) and carbide ones
+  -- (floor 6) don't unlock for now.
   {
     -- The deeper floors' radars wait for their circuits too.
     name = "ttc-resource-radar-4",
@@ -126,7 +127,9 @@ local technologies = {
     name = "ttc-reach-floor-5",
     prerequisites = {"ttc-reach-floor-4"},
     icon = icons .. "hardened-drill-head.png",
-    recipes = {"ttc-hardened-drill-head"}
+    -- Hardened heads don't unlock for now: floor 5 is dug with reinforced
+    -- heads.
+    recipes = {}
   },
   {
     -- There is no floor 6 yet: out of reach for now.

@@ -138,8 +138,9 @@ make_recipe("ttc-iron-tipped-clay-drill-head", false, 1,
   {{"ttc-clay-drill-head", 1}, {"iron-gear-wheel", 1}}, {{"ttc-iron-tipped-clay-drill-head", 1}})
 make_recipe("ttc-iron-drill-head", false, 2,
   {{"steel-plate", 4}, {"iron-stick", 4}, {"electronic-circuit", 2}}, {{"ttc-iron-drill-head", 1}})
-make_recipe("ttc-reinforced-drill-head", false, 3,
-  {{"steel-plate", 3}, {"copper-plate", 2}}, {{"ttc-reinforced-drill-head", 1}})
+-- Reinforced heads take floor 4's plastic and sulfur on top of steel.
+make_recipe("ttc-reinforced-drill-head", false, 4,
+  {{"steel-plate", 6}, {"plastic-bar", 4}, {"sulfur", 4}, {"electronic-circuit", 2}}, {{"ttc-reinforced-drill-head", 1}})
 make_recipe("ttc-hardened-drill-head", false, 5,
   {{"steel-plate", 5}, {"plastic-bar", 2}}, {{"ttc-hardened-drill-head", 1}})
 make_recipe("ttc-carbide-drill-head", false, 8,

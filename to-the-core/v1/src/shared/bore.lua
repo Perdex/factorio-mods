@@ -65,7 +65,10 @@ local bore = {
     iron_tipped_clay = {item = "ttc-iron-tipped-clay-drill-head", durability = 25, hit_time = 1 / 3, weak_from = 3},
     -- The steel drill head, named iron inside, as it was.
     iron = {item = "ttc-iron-drill-head", durability = 80, hit_time = 1 / 3},
-    reinforced = {item = "ttc-reinforced-drill-head", durability = 500, hit_time = 1 / 9},
+    -- Short-lived for their pace: deep digging needs head factories running
+    -- in parallel.
+    reinforced = {item = "ttc-reinforced-drill-head", durability = 300, hit_time = 1 / 9},
+    -- Its recipe never unlocks, for now (prototypes/technologies.lua).
     hardened = {item = "ttc-hardened-drill-head", durability = 3000, hit_time = 1 / 27},
     carbide = {item = "ttc-carbide-drill-head", durability = 15000, hit_time = 1 / 81}
   }
