@@ -704,6 +704,15 @@ script.on_event(defines.events.on_tick, function(event)
       electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()
       and electric_grinder.electric_energy_source_prototype ~= nil
       and electric_grinder.crafting_categories["ttc-grinding"] ~= nil)
+    local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
+    local tipped_parts = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do
+      tipped_parts[ingredient.name] = ingredient.amount
+    end
+    check("an iron-tipped clay head: a clay head's life at an iron head's pace, with the first iron",
+      math.abs(tipped_dig.energy - 25 / 3) < 0.001 and tipped_parts["ttc-clay-drill-head"] == 1
+      and tipped_parts["iron-gear-wheel"] == 1 and unlocks_recipe("ttc-first-iron", "ttc-iron-tipped-clay-drill-head"),
+      {tipped_dig.energy, tipped_parts})
     local steel_tech = prototypes.technology["steel-processing"]
     local steel_prerequisites = {}
     for name in pairs(steel_tech.prerequisites) do

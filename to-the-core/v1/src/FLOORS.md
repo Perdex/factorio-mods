@@ -138,6 +138,7 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Wooden | 10 hits | 0.33 | 2 wood, 1 stone | start |
 | Unfired clay | 1 | 1 | 5 clay, shaped | first burner bore crafted (floor 1) |
 | Clay | 25 | 1 | 5 clay, shaped, then fired | first burner bore crafted (floor 1) |
+| Iron-tipped clay | 25 | 3 | 1 clay head, 1 gear | first iron plate (floor 2) |
 | Iron | 80 | 3 | 1 gear, 2 iron plates, 1 electronic circuit | electronics (floor 3) |
 | Reinforced | 500 | 9 | 3 steel, 2 copper | floor 4 |
 | Hardened | 3000 | 27 | 5 steel, 2 plastic | floor 5 |
@@ -145,8 +146,10 @@ one before and lasts longer, so better heads keep up with harder rock.
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
-from floor 1. Iron heads take a circuit, so they come with electronics on
-floor 3 and take over there.
+from floor 1. With floor 2's iron they can get iron teeth: three times the
+pace (and a third of the fuel a hit), for a gear a head, more iron than
+floor 2's walls give (6.4 plates a step against 4). Iron heads take a
+circuit, so they come with electronics on floor 3 and take over there.
 
 Soft heads wear out on harder rock: wooden heads from floor 2 down, clay
 (and unfired clay) heads from floor 3 down, hit 75% slower and last 75%

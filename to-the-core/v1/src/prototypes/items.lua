@@ -55,6 +55,7 @@ end
 make_item("ttc-wooden-drill-head", "wooden-drill-head", "ttc-drill-head-a", 100, heads_subgroup)
 make_item("ttc-unfired-clay-drill-head", "unfired-clay-drill-head", "ttc-drill-head-b1", 100, heads_subgroup)
 make_item("ttc-clay-drill-head", "clay-drill-head", "ttc-drill-head-b2", 100, heads_subgroup)
+make_item("ttc-iron-tipped-clay-drill-head", "iron-tipped-clay-drill-head", "ttc-drill-head-b3", 100, heads_subgroup)
 make_item("ttc-iron-drill-head", "iron-drill-head", "ttc-drill-head-c", 100, heads_subgroup)
 make_item("ttc-reinforced-drill-head", "reinforced-drill-head", "ttc-drill-head-d", 100, heads_subgroup)
 make_item("ttc-hardened-drill-head", "hardened-drill-head", "ttc-drill-head-e", 50, heads_subgroup)
@@ -127,6 +128,10 @@ make_recipe("ttc-clay-drill-head", false, 3.2,
   {{"ttc-unfired-clay-drill-head", 1}}, {{"ttc-clay-drill-head", 1}}, "smelting")
 make_recipe("ttc-glass", false, 3.2,
   {{"ttc-sand", 2}}, {{"ttc-glass", 1}}, "smelting")
+-- Iron teeth on a clay head: floor 2's iron, before there are circuits for
+-- iron heads.
+make_recipe("ttc-iron-tipped-clay-drill-head", false, 1,
+  {{"ttc-clay-drill-head", 1}, {"iron-gear-wheel", 1}}, {{"ttc-iron-tipped-clay-drill-head", 1}})
 make_recipe("ttc-iron-drill-head", false, 2,
   {{"iron-gear-wheel", 1}, {"iron-plate", 2}, {"electronic-circuit", 1}}, {{"ttc-iron-drill-head", 1}})
 make_recipe("ttc-reinforced-drill-head", false, 3,

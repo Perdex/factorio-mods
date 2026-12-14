@@ -1,5 +1,5 @@
-"""Render item icons: drill heads (wooden, unfired and fired clay, hardened,
-carbide), sand, clay, glass, gravel and dust (64x64).
+"""Render item icons: drill heads (wooden, unfired and fired clay, iron-tipped
+clay, hardened, carbide), sand, clay, glass, gravel and dust (64x64).
 
 Usage: python3 item_gfx.py <output-dir>
 """
@@ -99,6 +99,18 @@ def clay_drill_head(fired):
     return img
 
 
+def iron_tipped_clay_drill_head():
+    """The fired clay head inside a ring of iron teeth."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = S / 2
+    gear(d, c, c, S * 0.48, S * 0.37, 12, (150, 154, 160, 255), (54, 56, 60, 255))
+    clay_head = clay_drill_head(True).resize((int(S * 0.82), int(S * 0.82)), Image.LANCZOS)
+    offset = int(S * 0.09)
+    img.alpha_composite(clay_head, (offset, offset))
+    return img
+
+
 def metal_drill_head(body, edge, ring, glint):
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -126,6 +138,7 @@ def glass():
 save(wooden_drill_head(), "wooden-drill-head")
 save(clay_drill_head(False), "unfired-clay-drill-head")
 save(clay_drill_head(True), "clay-drill-head")
+save(iron_tipped_clay_drill_head(), "iron-tipped-clay-drill-head")
 save(glass(), "glass")
 save(pile((120, 114, 106, 255), (150, 144, 136), 9, 60, (0.04, 0.07)), "gravel")
 save(pile((200, 192, 176, 255), (226, 220, 206), 13, 320, (0.008, 0.015)), "dust")

@@ -36,11 +36,12 @@ local technologies = {
     recipes = {"ttc-grinder", "ttc-iron-plate-from-granules", "ttc-resource-radar-2"}
   },
   {
-    -- Belts and inserters are made of iron: they wait for the first plate.
+    -- Belts, inserters and iron teeth for clay heads are made of iron: they
+    -- wait for the first plate.
     name = "ttc-first-iron",
     prerequisites = {"ttc-reach-floor-2"},
     icon = "__base__/graphics/icons/iron-plate.png",
-    recipes = {"transport-belt", "burner-inserter"},
+    recipes = {"transport-belt", "burner-inserter", "ttc-iron-tipped-clay-drill-head"},
     trigger = {type = "craft-item", item = "iron-plate", count = 1}
   },
   {

@@ -60,6 +60,9 @@ local bore = {
     unfired_clay = {item = "ttc-unfired-clay-drill-head", durability = 1, hit_time = 1, own_description = true,
       weak_from = 3},
     clay = {item = "ttc-clay-drill-head", durability = 25, hit_time = 1, weak_from = 3},
+    -- A clay head with iron teeth: an iron head's pace, a clay head's life
+    -- (and its weakness on hard rock).
+    iron_tipped_clay = {item = "ttc-iron-tipped-clay-drill-head", durability = 25, hit_time = 1 / 3, weak_from = 3},
     iron = {item = "ttc-iron-drill-head", durability = 80, hit_time = 1 / 3},
     reinforced = {item = "ttc-reinforced-drill-head", durability = 500, hit_time = 1 / 9},
     hardened = {item = "ttc-hardened-drill-head", durability = 3000, hit_time = 1 / 27},
