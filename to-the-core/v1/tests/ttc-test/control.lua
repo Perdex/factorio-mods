@@ -726,6 +726,9 @@ script.on_event(defines.events.on_tick, function(event)
     check("the second grinder unlocks the winnower", winnower_item == "ttc-grinder" and winnower_count == 2,
       {winnower_item, winnower_count})
     local builder_item, builder_count = craft_trigger("ttc-builder-inserter")
+    local circuits_item, circuits_count = craft_trigger("circuit-network")
+    check("20 electronic circuits unlock the circuit network", circuits_item == "electronic-circuit"
+      and circuits_count == 20, {circuits_item, circuits_count})
     local machinery_item, machinery_count = craft_trigger("ttc-electric-machinery")
     local electric_grinder = prototypes.entity["ttc-electric-grinder"]
     check("the first steam engine brings electric machinery: the electric grinder and assembling machine 2",

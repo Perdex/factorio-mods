@@ -401,7 +401,7 @@ made before then still count towards a technology's trigger. Examples:
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
 | Reach floor 3 | radar, logistics 2, toolbelt, steel |
-| Craft circuits (25/50/100/200) | lamps, repair packs, fast inserters, circuit network |
+| Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
 | Craft steel / engines / plastic | engines, railways, advanced circuits |
 | Reach floor 4 | oil gathering, plastics, sulfur, fluid handling (once 10 engines are crafted) |

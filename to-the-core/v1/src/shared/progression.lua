@@ -93,7 +93,7 @@ return {
     -- Lamps take circuits: they come with them, not with the glass.
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
     ["fast-inserter"] = {craft = "electronic-circuit", count = 100, after = {"electronics"}},
-    ["circuit-network"] = {craft = "electronic-circuit", count = 200, after = {"electronics"}},
+    ["circuit-network"] = {craft = "electronic-circuit", count = 20, after = {"electronics"}},
     ["steel-processing"] = {floor = 3},
     -- With the power connector (prototypes/technologies.lua).
     ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10},
