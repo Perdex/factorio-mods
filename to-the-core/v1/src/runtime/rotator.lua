@@ -84,7 +84,9 @@ local function update(state)
       else
         -- The pusher's reasons (push-floor-rock, push-cant-turn ...).
         local status = "push-" .. reason
-        if blocker and blocker.valid then
+        if blocker and blocker.valid and blocker.type == "character" and blocker.player then
+          set_status(entity, status, blocker.player.name)
+        elseif blocker and blocker.valid then
           set_status(entity, status, blocker.localised_name)
         else
           set_status(entity, status)

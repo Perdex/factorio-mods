@@ -299,9 +299,10 @@ local function turnable(entity)
 end
 
 -- Turns the platform under `centre` a quarter turn, with everything on it,
--- if all of it can turn and the ground it turns onto is clear. Returns true,
--- or false, why (as platform.can_move gives it, or "not-on-platform" or
--- "cant-turn") and the entity in the way. `hooks.before` and `hooks.after`
+-- if all of it can turn, the ground it turns onto is clear and nobody stands
+-- on either. Returns true, or false, why (as platform.can_move gives it, or
+-- "not-on-platform", "cant-turn" or "player-in-way") and the entity in the
+-- way. `hooks.before` and `hooks.after`
 -- are called per entity as for a move, `hooks.turned` after it with whether
 -- it turned clockwise. `hooks.carried(entities)` gives what comes along
 -- without being on the platform (bores' loaders).
@@ -335,6 +336,18 @@ function platform.turn(surface, centre, clockwise, hooks)
   for _, square in pairs(squares) do
     local to = turn_square(square, centre, clockwise)
     turned[key(to[1], to[2])] = to
+  end
+  -- Nobody may stand on the platform or the ground it turns onto: carried
+  -- round, or turned onto, they could end up inside a building.
+  for _, area_squares in ipairs({squares, turned}) do
+    for _, square in pairs(area_squares) do
+      local x, y = square[1], square[2]
+      local standing = surface.find_entities_filtered({type = "character",
+        area = {{x, y}, {x + 1, y + 1}}, limit = 1})[1]
+      if standing then
+        return false, "player-in-way", standing
+      end
+    end
   end
   for name, square in pairs(turned) do
     if not squares[name] then

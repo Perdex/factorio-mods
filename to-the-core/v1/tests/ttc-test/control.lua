@@ -44,7 +44,7 @@ local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -1538,6 +1538,14 @@ script.on_event(defines.events.on_tick, function(event)
     arrows.get_wire_connector(defines.wire_connector_id.circuit_red, true)
       .connect_to(signal_turner.get_wire_connector(defines.wire_connector_id.circuit_red, true), false)
     signal_turns = signal_turner.products_finished
+    -- One with someone standing on its platform.
+    tunnel.open_area(S, {x = 308, y = 48}, {x = 314, y = 54}, "stone-path")
+    floor_tiles(310, 50, 312, 52)
+    crowded_turner = S.create_entity({name = "ttc-rotator", position = {311.5, 51.5}, force = "player",
+      raise_built = true})
+    crowded_marker = S.create_entity({name = "iron-chest", position = {312.5, 51.5}, force = "player"})
+    bystander = S.create_entity({name = "character", position = {310.5, 50.5}, force = "player"})
+    remote.call("to-the-core", "rotate_platform", crowded_turner.unit_number, "clockwise")
     -- A bore left without drill heads.
     tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
     headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
@@ -1732,6 +1740,10 @@ script.on_event(defines.events.on_tick, function(event)
     local stuck_label = stuck_turner.custom_status and stuck_turner.custom_status.label
     check("a rotator won't turn onto rock, and says so", stuck_chest.valid and stuck_chest.position.x == 291.5
       and stuck_label and stuck_label[1] == "ttc-status.push-floor-rock", stuck_label)
+    local crowded_label = crowded_turner.custom_status and crowded_turner.custom_status.label
+    check("a rotator won't turn with someone on its platform, and says so", crowded_marker.position.x == 312.5
+      and crowded_label and crowded_label[1] == "ttc-status.push-player-in-way", crowded_label)
+    bystander.destroy()
     local lost_label = lost_turner.custom_status and lost_turner.custom_status.label
     check("a rotator off mobile floor does nothing, and says so",
       lost_label and lost_label[1] == "ttc-status.rotate-off-platform", lost_label)
@@ -1740,6 +1752,8 @@ script.on_event(defines.events.on_tick, function(event)
     -- a second.
     local turns = signal_turner.products_finished - signal_turns
     check("a rotator turns once a second while it gets an arrow signal", turns >= 2 and turns <= 3, turns)
+    check("once they step off, it turns", crowded_marker.valid and crowded_marker.position.x == 311.5
+      and crowded_marker.position.y == 52.5, crowded_marker.position)
   elseif tick == 10761 then
     check("mobile floor beside a core drill's landing moves", landing_pusher.position.y > 67.5,
       {landing_pusher.position, landing_pusher.custom_status})

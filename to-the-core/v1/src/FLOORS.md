@@ -185,7 +185,8 @@ heads, for something to move it:
   platform a quarter turn about its own tile, from the buttons in its
   window or while it gets a clockwise or anticlockwise arrow signal, at most
   once a second. Buildings turn with it (builder inserters build turned the
-  same way); nothing moves unless all of it can turn onto clear ground.
+  same way); nothing moves unless all of it can turn onto clear ground,
+  and nobody stands on the platform or where it turns to.
 - A pusher moves itself, pushing any building directly in front of it. On
   **mobile floor** it moves the whole connected platform instead: tiles,
   buildings, ghosts, players, vehicles and items on the ground. All or nothing: anything
