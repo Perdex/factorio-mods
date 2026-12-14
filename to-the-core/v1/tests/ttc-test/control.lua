@@ -670,10 +670,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[2].drops) do
       floor_2[drop.name] = drop.chance
     end
-    check("floor 2's walls give iron-rich rock and as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
-      and floor_2.stone == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
+    check("floor 2's walls give iron-rich rock and half as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
+      and floor_2.stone * 2 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
     local half_stone = true
-    for index = 2, 5 do
+    for index = 3, 5 do
       local stone, useful = 0, 0
       for _, drop in ipairs(layer_configs[index].drops) do
         if drop.name == "stone" then
@@ -684,7 +684,7 @@ script.on_event(defines.events.on_tick, function(event)
       end
       half_stone = half_stone and math.abs(stone - useful) < 1e-9
     end
-    check("from floor 2 down, half of what walls give is stone", half_stone)
+    check("from floor 3 down, half of what walls give is stone", half_stone)
     local floor_2_veins = {}
     for _, vein in ipairs(layer_configs[2].veins) do
       floor_2_veins[vein.name] = true

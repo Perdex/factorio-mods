@@ -106,7 +106,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
-| 2 | 40 | 10 iron-rich rock, 10 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
+| 2 | 40 | 10 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 16 iron-rich rock, 16 copper-rich rock, 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur, 31 stone | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
@@ -297,8 +297,8 @@ What that means upstream and downstream:
   a bore digs up the first. The first iron plate unlocks
   belts and mechanical inserters, 20 plates military 0: firearm magazines,
   light armour and stone walls. The burner mining drill never unlocks: there's no ore to mine.
-- **Walls give per step:** 20 iron-rich rock and 20 stone (from here
-  down, half of what walls give is stone), nothing to burn; no iron veins and
+- **Walls give per step:** 20 iron-rich rock and 10 stone (a third of what
+  walls give; from floor 3 down, half), nothing to burn; no iron veins and
   **no copper at all**:
   - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
     as much iron as grinding gets out (~4 iron ore a step), but slow, and

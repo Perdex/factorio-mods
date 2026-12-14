@@ -94,15 +94,16 @@ local layers = {
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 40,
-    -- Per step: 20 iron-rich rock and as much stone, nothing to burn. No
+    -- Per step: 20 iron-rich rock and 10 stone, nothing to burn. No
     -- copper. Sorted by hand, the rock gives ~4 iron ore; ground,
     -- ~16 iron granules (4 make a plate):
     -- 4 iron plates, just what the 1 iron head a step would take, so iron
     -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
-      -- From floor 2 down, half of what a wall gives is plain stone.
-      {name = "stone", chance = 0.25, minimum = 1, maximum = 1}
+      -- A third of what floor 2's walls give is plain stone; from floor 3
+      -- down, half.
+      {name = "stone", chance = 0.125, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 40,
