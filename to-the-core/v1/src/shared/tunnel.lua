@@ -5,9 +5,10 @@ local tunnel = {
   -- open: bit 0 north, then clockwise (1 north-east, 2 east ... 7 north-west).
   wall_name = "ttc-tunnel-wall",
   -- The sheet rendered by v1/tools/wall_gfx.py; these must match it. Frames
-  -- are a tile wide and `height` px tall: the tile (128 px, scale 0.25) and
-  -- `top` px of rock rising above it; `variants` of each shape in a row.
-  rock_wall = {width = 128, height = 211, top = 83, columns = 8, variants = 4}
+  -- are `width` x `height` px: the tile (`tile` px, scale 0.25), `top` px of
+  -- rock rising above it, and `margin` px on the sides and below where the
+  -- rock's foot reaches onto open ground; `variants` of each shape in a row.
+  rock_wall = {tile = 128, width = 140, height = 217, top = 83, margin = 6, columns = 8, variants = 4}
 }
 
 tunnel.neighbours = {
