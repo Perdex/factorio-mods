@@ -39,6 +39,29 @@ local function pipe_connections()
   return connections
 end
 
+-- Pipe stubs from the tile's middle out to a connected neighbour: halves of
+-- the base game's straight pipes, so they meet the neighbour's flange. Drawn
+-- behind the pipe end's block (transfer_gfx.py), which hides the cut. Each is
+-- placed relative to the neighbour's tile, where the engine draws it.
+local function pipe_stubs()
+  local base = "__base__/graphics/entity/pipe/pipe-straight-"
+  local function stub(file, x, y, width, height, shift)
+    return {
+      filename = base .. file .. ".png",
+      priority = "extra-high",
+      x = x, y = y, width = width, height = height,
+      scale = 0.5,
+      shift = shift
+    }
+  end
+  return {
+    north = stub("vertical", 0, 0, 128, 64, {0, 0.5}),
+    east = stub("horizontal", 64, 0, 64, 128, {-0.5, 0}),
+    south = stub("vertical", 0, 64, 128, 64, {0, -0.5}),
+    west = stub("horizontal", 0, 0, 64, 128, {0.5, 0})
+  }
+end
+
 local function storage_tank(name, item, picture, icons)
   return {
     type = "storage-tank",
@@ -53,7 +76,10 @@ local function storage_tank(name, item, picture, icons)
     fluid_box = {
       volume = 400,
       pipe_connections = pipe_connections(),
-      hide_connection_info = false
+      hide_connection_info = false,
+      pipe_picture = pipe_stubs(),
+      draw_only_when_connected = true,
+      secondary_draw_order = -1
     },
     two_direction_only = false,
     window_bounding_box = {{0, 0}, {0, 0}},

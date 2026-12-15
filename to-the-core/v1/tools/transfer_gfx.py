@@ -11,7 +11,9 @@ Outputs into <out>:
                                                     frame's)
   power-connector-icon.png                          64x64
 The pipe ends are modelled with render3d.py, in the tunnel bores' brass and
-copper, on a 2-tile frame centred on their tile.
+copper, on a 2-tile frame centred on their tile. Each stands on an iron block
+as high as the base game's pipes, which run into its sides (the stubs are
+the base pipe sprites, cropped in prototypes/transfer.lua).
 The pipe down's top end sits on the upper floor and swallows fluid; its
 bottom end hangs out of the ceiling of the floor below. The pipe from below
 uses the same shapes with the arrows turned around. Belt ends use the base
@@ -66,55 +68,59 @@ def arrow(scene, z, up, v=0.0, size=1.0):
     scene.quad((-stem, shaft, z), (stem, shaft, z), (stem, base, z), (-stem, base, z), BRASS)
 
 
-def flange(scene):
-    """The fitting set in the floor: a riveted iron ring round a dark opening,
-    brass bolts, a short collar."""
-    scene.ring(0, 0, 0.44, 0.2, 0, 0.1, IRON_PLATE, sides=24)
-    for k in range(8):
-        a = 2 * math.pi * k / 8
-        scene.cylinder(0.33 * math.cos(a), 0.33 * math.sin(a), 0.035, 0.1, 0.13, BRASS, sides=8)
-    scene.ring(0, 0, 0.24, 0.17, 0.1, 0.2, COPPER, sides=20)
-    scene.cylinder(0, 0, 0.17, 0, 0.02, (18, 15, 13), sides=20)
+# The junction block every pipe end is built on: as high as the base game's
+# pipes, so that their stubs (prototypes/transfer.lua crops them from the
+# base pipe sprites, drawn behind the block) run into its sides.
+BLOCK = 0.36   # half its width, tiles
+BLOCK_TOP = 0.42
+
+
+def block(scene):
+    """A riveted iron block, brass bolts at its top corners."""
+    scene.box(-BLOCK, BLOCK, -BLOCK, BLOCK, 0, BLOCK_TOP, IRON_PLATE)
+    scene.box(-BLOCK - 0.005, BLOCK + 0.005, -BLOCK - 0.005, BLOCK + 0.005, 0.3, 0.34, IRON_DARK)
+    for u in (-0.28, 0.28):
+        for v in (-0.28, 0.28):
+            scene.cylinder(u, v, 0.035, BLOCK_TOP, BLOCK_TOP + 0.03, BRASS, sides=8)
 
 
 def downpipe_top(up=False):
-    """The top end, on the upper floor: fluid goes down through it (or, for
-    the pipe up, comes out of a pump dome on it)."""
+    """The top end, on the upper floor: the pipes' fluid goes down through it
+    (or, for the pipe up, comes out of a pump dome on it)."""
     scene = render3d.Scene()
-    flange(scene)
+    block(scene)
     if up:
-        scene.cylinder(0, 0, 0.2, 0.2, 0.42, COPPER, sides=20, top=COPPER_DARK)
-        scene.ring(0, 0, 0.215, 0.2, 0.28, 0.32, BRASS, sides=20)
-        arrow(scene, 0.425, True)
+        scene.cylinder(0, 0, 0.2, BLOCK_TOP, 0.62, COPPER, sides=20, top=COPPER_DARK)
+        scene.ring(0, 0, 0.215, 0.2, 0.48, 0.52, BRASS, sides=20)
+        arrow(scene, 0.625, True)
     else:
-        # A sight glass in the collar, the fluid glowing in it.
-        scene.box(0.12, 0.2, 0.16, 0.2, 0.12, 0.18, COOLANT_GLOW, glow=True)
-        scene.box(-0.1, 0.1, 0.26, 0.42, 0.1, 0.11, IRON_DARK)
-        arrow(scene, 0.112, False, v=0.33, size=0.5)
+        # A copper collar round a sight glass, the fluid glowing in it on its
+        # way down, and an arrow plate.
+        scene.ring(0, 0, 0.22, 0.15, BLOCK_TOP, 0.5, COPPER, sides=20)
+        scene.cylinder(0, 0, 0.15, BLOCK_TOP, 0.46, COOLANT_GLOW, sides=20, glow=True)
+        arrow(scene, 0.465, False, size=0.6)
     return scene
 
 
 def downpipe_bottom(up=False):
     """The bottom end, on the floor below: a copper pipe out of the ceiling
-    (above the frame) into a valve body on a floor plate, with a sight tube;
-    for the pipe up, a pump with a brass flywheel."""
+    (above the frame) into a valve body on the block, with a sight tube; for
+    the pipe up, a pump with a brass flywheel."""
     scene = render3d.Scene()
-    scene.box(-0.38, 0.38, -0.38, 0.38, 0, 0.06, IRON_PLATE)
-    for u in (-0.3, 0.3):
-        for v in (-0.3, 0.3):
-            scene.cylinder(u, v, 0.03, 0.06, 0.08, BRASS, sides=8)
-    scene.cylinder(0, 0, 0.22, 0.06, 0.42, COPPER, sides=20, top=IRON_DARK)
-    scene.ring(0, 0, 0.24, 0.22, 0.2, 0.25, BRASS, sides=20)
+    block(scene)
+    top = BLOCK_TOP + 0.2
+    scene.cylinder(0, 0, 0.2, BLOCK_TOP, top, COPPER, sides=20, top=IRON_DARK)
+    scene.ring(0, 0, 0.22, 0.2, BLOCK_TOP + 0.08, BLOCK_TOP + 0.12, BRASS, sides=20)
     # The pipe from the ceiling, with a collar and a glowing sight tube.
-    scene.cylinder(0, 0, 0.09, 0.42, 1.6, COPPER, sides=14)
-    scene.ring(0, 0, 0.12, 0.09, 0.55, 0.6, BRASS, sides=14)
-    scene.box(-0.03, 0.03, 0.08, 0.1, 0.65, 0.95, COOLANT_GLOW, glow=True)
+    scene.cylinder(0, 0, 0.09, top, 1.8, COPPER, sides=14)
+    scene.ring(0, 0, 0.12, 0.09, top + 0.13, top + 0.18, BRASS, sides=14)
+    scene.box(-0.03, 0.03, 0.08, 0.1, top + 0.23, top + 0.53, COOLANT_GLOW, glow=True)
     if up:
-        scene.lying_cylinder("v", (0.3, 0.12, 0.3), 0.15, 0.03, BRASS, sides=14,
+        scene.lying_cylinder("v", (0.2, 0.2, top - 0.02), 0.11, 0.03, BRASS, sides=14,
                              cap=lambda i: BRASS_DARK if i % 3 == 0 else BRASS)
-        arrow(scene, 0.425, True)
+        arrow(scene, top + 0.005, True, size=0.8)
     else:
-        arrow(scene, 0.425, False)
+        arrow(scene, top + 0.005, False, size=0.8)
     return scene
 
 
