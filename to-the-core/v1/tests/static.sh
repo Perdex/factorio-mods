@@ -3,6 +3,8 @@
 # prototypes with and without the mod, then reports:
 # - every name or description that would show as an unknown key
 #   (tests/check_locale.py);
+# - every sprite or sound path that names a missing mod or file
+#   (mobile-platforms/tests/check_files.py);
 # - every recipe that unlocks before its ingredients can be had
 #   (tests/check_unlocks.py).
 # Uses its own write-data directories, so the normal Factorio profile is
@@ -41,6 +43,14 @@ python3 -I "$v1/tests/check_locale.py" \
   --mod-locale "$v1"/src/locale/en/*.cfg "$v1"/../../mobile-platforms/src/locale/en/*.cfg \
   --sources "$v1/src" \
   --runtime-keys "$work/runtime-keys.txt" || status=1
+
+# Sprites and sounds aren't loaded headless: every path must name an enabled
+# mod, and the files of these two must be there (not, say, an icon that moved
+# from here to mobile-platforms).
+python3 -I "$v1/../../mobile-platforms/tests/check_files.py" \
+  --dump "$work/mod/write/script-output/data-raw-dump.json" \
+  --mod core --mod base --mod to-the-core="$v1/src" \
+  --mod mobile-platforms="$v1/../../mobile-platforms/src" || status=1
 
 lua "$v1/tests/progression_export.lua" "$v1/src" > "$work/config.json"
 python3 -I "$v1/tests/check_unlocks.py" \

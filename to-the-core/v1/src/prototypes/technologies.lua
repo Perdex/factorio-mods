@@ -25,7 +25,7 @@ local technologies = {
     -- first one.
     name = "ttc-burner-pusher",
     prerequisites = {"ttc-reach-floor-1"},
-    icon = icons .. "burner-pusher.png",
+    icon = "__mobile-platforms__/graphics/icons/burner-pusher.png",
     recipes = {"ttc-burner-pusher"},
     trigger = {type = "craft-item", item = "ttc-mk1-bore", count = 1}
   },
