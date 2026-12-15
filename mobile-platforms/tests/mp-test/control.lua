@@ -5,6 +5,7 @@ local function check(name, ok, detail)
 end
 
 local east = defines.direction.east
+local unpushables
 local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest, tree_pusher, tree,
   wooded_pusher, wooded_tree
 
@@ -65,6 +66,20 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     wooded_pusher.insert({name = "coal", count = 5})
     wooded_tree = s.create_entity({name = "tree-01", position = {2.5, 14.5}})
+    -- Pushers facing a rock, a piece of wreckage and a cliff: each placed
+    -- first (cliffs snap to a grid of their own), the pusher just west of it.
+    unpushables = {}
+    for i, spec in ipairs({{name = "huge-rock"}, {name = "crash-site-spaceship-wreck-small-1"},
+      {name = "cliff", cliff_orientation = "west-to-east"}}) do
+      spec.position = {8, 18 + i * 8}
+      spec.force = spec.name:find("crash") and "neutral" or nil
+      local thing = s.create_entity(spec)
+      local box = thing.bounding_box
+      local pusher = s.create_entity({name = "ttc-burner-pusher", direction = east, force = "player",
+        position = {math.floor(box.left_top.x) - 0.5, math.floor(thing.position.y) + 0.5}, raise_built = true})
+      pusher.insert({name = "coal", count = 5})
+      unpushables[#unpushables + 1] = {pusher = pusher, thing = thing, x = thing.position.x, start = pusher.position.x}
+    end
     -- A powered rotator on a 3x3 platform with a chest, asked to turn.
     s.create_entity({name = "mp-test-generator", position = {20.5, 10.5}, force = "player"})
     s.create_entity({name = "mp-test-pole", position = {20.5, 10.5}, force = "player"})
@@ -98,6 +113,12 @@ script.on_event(defines.events.on_tick, function(event)
       tree_label)
     check("a platform with a tree on it doesn't move", wooded_tree.valid and wooded_tree.position.x == 2.5
       and wooded_pusher.position.x == 0.5, wooded_pusher.custom_status)
+    for _, case in ipairs(unpushables) do
+      local label = case.pusher.custom_status and case.pusher.custom_status.label
+      check("a pusher can't push " .. case.thing.name, case.thing.valid and case.thing.position.x == case.x
+        and case.pusher.position.x == case.start and label and label[1] == "mobile-platforms-status.push-cant-move",
+        {label, case.pusher.position, case.thing.valid and case.thing.position, case.thing.valid and case.thing.bounding_box})
+    end
     check("a rotator turns its platform", turned_chest.position.x == 20.5 and turned_chest.position.y == 11.5,
       {turned_chest.position, turner.custom_status})
   end

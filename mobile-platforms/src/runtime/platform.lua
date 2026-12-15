@@ -18,8 +18,8 @@ for _, name in ipairs({"straight-rail", "half-diagonal-rail", "curved-rail-a", "
   "elevated-half-diagonal-rail", "elevated-curved-rail-a", "elevated-curved-rail-b", "rail-ramp", "rail-support",
   "legacy-straight-rail", "legacy-curved-rail", "rail-signal", "rail-chain-signal", "train-stop", "locomotive",
   "cargo-wagon", "fluid-wagon", "artillery-wagon", "linked-belt",
-  -- Rooted in the ground.
-  "tree"}) do
+  -- Rooted in the ground, or part of it: trees, rocks and cliffs.
+  "tree", "simple-entity", "cliff"}) do
   fixed_types[name] = true
 end
 local fixed_names = {}
@@ -49,7 +49,7 @@ end
 -- put back themselves after a move.
 local passive_types = {}
 for _, name in ipairs({"resource", "corpse", "character-corpse", "fire", "sticker", "smoke-with-trigger", "explosion",
-  "highlight-box", "tile-ghost", "item-request-proxy", "deconstructible-tile-proxy", "cliff"}) do
+  "highlight-box", "tile-ghost", "item-request-proxy", "deconstructible-tile-proxy"}) do
   passive_types[name] = true
 end
 
@@ -72,7 +72,8 @@ local function passive(entity)
 end
 
 local function fixed(entity)
-  return fixed_types[entity.type] or fixed_names[entity.name]
+  -- The crash site's wreckage too, whatever it's built as.
+  return fixed_types[entity.type] or fixed_names[entity.name] or entity.name:find("^crash%-site%-") ~= nil
 end
 
 -- The tiles an entity stands on, as {x, y} of their corners.
