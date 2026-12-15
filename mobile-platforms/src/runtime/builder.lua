@@ -285,6 +285,12 @@ local anchor = {
 
 local function show_panel(player, entity)
   local frame = player.gui.relative[panel_name]
+  if frame and frame.get_mod() ~= script.mod_name then
+    -- Made by To the Core, from a save before this mod was split out of it:
+    -- its captions are To the Core's keys, and its events go to To the Core.
+    frame.destroy()
+    frame = nil
+  end
   if frame then
     -- Panels from before ghosts had settings.
     frame.anchor = anchor
