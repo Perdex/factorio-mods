@@ -297,8 +297,14 @@ script.on_event({
 end)
 script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
+script.on_event({
+  defines.events.on_pre_player_mined_item,
+  defines.events.on_marked_for_deconstruction
+}, entity_settings.on_removed_by_player)
+script.on_event(defines.events.on_undo_applied, entity_settings.on_undo_applied)
 script.on_event(defines.events.on_tick, function()
   signals.end_pulses()
+  entity_settings.tag_undo()
 end)
 script.on_nth_tick(10, function()
   bore.tick()

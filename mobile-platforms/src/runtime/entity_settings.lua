@@ -189,4 +189,85 @@ function entity_settings.opened(player, tag_key)
   end
 end
 
+-- Undo ---------------------------------------------------------------------
+-- A building a player mines or marks for deconstruction goes on their undo
+-- stack, and undo brings back its ghost; but the game keeps no script
+-- settings there. So they are written as a tag on the undo action, once the
+-- game has pushed it (the tick after), and put on the ghost when it is undone.
+
+local function same_position(a, b)
+  return math.abs(a.x - b.x) < 0.01 and math.abs(a.y - b.y) < 0.01
+end
+
+-- on_pre_player_mined_item and on_marked_for_deconstruction.
+function entity_settings.on_removed_by_player(event)
+  local entity = event.entity
+  local kind = event.player_index and kind_of(entity)
+  if not kind or is_ghost(entity) then
+    return
+  end
+  local values = entity_settings.get(entity)
+  if values and next(values) then
+    storage.entity_settings_undo = storage.entity_settings_undo or {}
+    table.insert(storage.entity_settings_undo, {
+      player_index = event.player_index, surface_index = entity.surface.index, name = entity.name,
+      position = entity.position, tag_key = kind.tag_key, tags = as_tags(kind, entity, values)
+    })
+  end
+end
+
+-- Puts a removed building's settings on its action among the player's latest
+-- undo items.
+local function tag_undo_action(removed)
+  local player = game.get_player(removed.player_index)
+  local stack = player and player.valid and player.undo_redo_stack
+  if not stack then
+    return
+  end
+  for item_index = 1, math.min(stack.get_undo_item_count(), 5) do
+    for action_index, action in ipairs(stack.get_undo_item(item_index)) do
+      local target = action.target
+      if action.type == "removed-entity" and target and target.name == removed.name
+        and action.surface_index == removed.surface_index and same_position(target.position, removed.position)
+        and not (action.tags and action.tags[removed.tag_key]) then
+        stack.set_undo_tag(item_index, action_index, removed.tag_key, removed.tags)
+        return
+      end
+    end
+  end
+end
+
+-- on_tick: tags the undo actions of the buildings removed last tick.
+function entity_settings.tag_undo()
+  local pending = storage.entity_settings_undo
+  if pending then
+    storage.entity_settings_undo = nil
+    for _, removed in ipairs(pending) do
+      tag_undo_action(removed)
+    end
+  end
+end
+
+-- The ghost (or building) an undone removal brought back takes its settings.
+function entity_settings.on_undo_applied(event)
+  for _, action in ipairs(event.actions) do
+    local target = action.target
+    local kind = action.type == "removed-entity" and target and kind_of_name[target.name]
+    local tags = kind and action.tags and action.tags[kind.tag_key]
+    local surface = tags and action.surface_index and game.get_surface(action.surface_index)
+    if surface then
+      local p = target.position
+      local area = {{p.x - 0.1, p.y - 0.1}, {p.x + 0.1, p.y + 0.1}}
+      for _, found in pairs(surface.find_entities_filtered({area = area, ghost_name = target.name})) do
+        local ghost_tags = found.tags or {}
+        ghost_tags[kind.tag_key] = tags
+        found.tags = ghost_tags
+      end
+      for _, found in pairs(surface.find_entities_filtered({area = area, name = target.name})) do
+        entity_settings.on_built(found, {[kind.tag_key] = tags})
+      end
+    end
+  end
+end
+
 return entity_settings
