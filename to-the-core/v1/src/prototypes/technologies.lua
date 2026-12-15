@@ -21,6 +21,15 @@ local technologies = {
     trigger = {type = "craft-item", item = "ttc-mk1-bore", count = 1}
   },
   {
+    -- Somewhere to keep the spoils: pots come once there's clay to spare for
+    -- drill heads too.
+    name = "ttc-clay-pot",
+    prerequisites = {"ttc-clay-drill-head"},
+    icon = icons .. "clay-pot.png",
+    recipes = {"ttc-unfired-clay-pot", "ttc-clay-pot"},
+    trigger = {type = "craft-item", item = "ttc-clay-drill-head", count = 1}
+  },
+  {
     -- A bore can't move itself, so a pusher has to be within reach of the
     -- first one.
     name = "ttc-burner-pusher",

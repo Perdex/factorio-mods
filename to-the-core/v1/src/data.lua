@@ -1,4 +1,5 @@
 require("prototypes.items")
+require("prototypes.clay_pot")
 require("prototypes.core_drill")
 require("prototypes.bore")
 require("prototypes.loader")

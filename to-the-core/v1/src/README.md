@@ -32,7 +32,9 @@ and drill heads.
    the burner tunnel bore (2x2, wood, clay bricks and glass), glass (smelted
    from sand) and bricks (fired from clay). Crafting the first bore unlocks
    clay drill heads (shape clay, then fire it in a furnace), so don't spend
-   the first shaft's clay on anything else. The bore can be placed anywhere on open
+   the first shaft's clay on anything else. Firing the first clay head unlocks
+   large clay pots (8 clay, fired): chests with 24 slots, between a wooden
+   chest and an iron one. The bore can be placed anywhere on open
    ground, facing the rock it will dig into.
 4. Open the bore. It works like a burner furnace: no recipe to choose, just
    put in any drill head you have unlocked and it digs with it, the way a

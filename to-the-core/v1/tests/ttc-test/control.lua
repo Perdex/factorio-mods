@@ -650,6 +650,16 @@ script.on_event(defines.events.on_tick, function(event)
       and copper_grains["ttc-copper-granules"] == 0.8, serpent.line({grains, copper_grains}))
     check("copper-rich rock is sorted and smelted from floor 3", unlocked_on_floor("ttc-sort-copper-rich-rock") == 3
       and unlocked_on_floor("ttc-copper-plate-from-granules") == 3)
+    local pot = prototypes.entity["ttc-clay-pot"]
+    local shaped, fired = prototypes.recipe["ttc-unfired-clay-pot"], prototypes.recipe["ttc-clay-pot"]
+    local wooden_slots = prototypes.entity["wooden-chest"].get_inventory_size(defines.inventory.chest)
+    local iron_slots = prototypes.entity["iron-chest"].get_inventory_size(defines.inventory.chest)
+    local pot_slots = pot.get_inventory_size(defines.inventory.chest)
+    check("a clay pot is 8 clay, fired, and holds more than wood, less than iron",
+      shaped.ingredients[1].name == "ttc-clay" and shaped.ingredients[1].amount == 8
+      and fired.categories[1] == "smelting" and fired.ingredients[1].name == "ttc-unfired-clay-pot"
+      and pot.type == "container" and wooden_slots < pot_slots and pot_slots < iron_slots,
+      serpent.line({wooden_slots, pot_slots, iron_slots}))
     local floor_3 = {}
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
