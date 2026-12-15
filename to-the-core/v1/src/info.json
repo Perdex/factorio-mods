@@ -8,6 +8,6 @@
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.23",
-    "mobile-platforms >= 0.0.1"
+    "mobile-platforms >= 0.1.1"
   ]
 }
