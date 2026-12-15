@@ -37,17 +37,6 @@ local function shaded_animation(name, width, height, shift)
   }
 end
 
--- The electric grinder's colour, over the grinder's sprites.
-local electric_tint = {r = 0.7, g = 0.85, b = 1}
-
-local function tinted(animation)
-  for _, layer in ipairs(animation.layers) do
-    if not layer.draw_as_shadow then
-      layer.tint = electric_tint
-    end
-  end
-  return animation
-end
 
 local function machine(name, size, extra)
   local half = size / 2
@@ -125,8 +114,6 @@ local function building_recipe(name, ingredients)
 end
 
 local electric_item = item("ttc-electric-grinder", "f[grinding]-b[electric-grinder]")
-electric_item.icon = nil
-electric_item.icons = {{icon = graphics .. "icons/grinder.png", icon_size = 64, tint = electric_tint}}
 
 data:extend({
   {type = "recipe-category", name = "ttc-grinding"},
@@ -156,9 +143,8 @@ data:extend({
     working_sound = burner_drill and burner_drill.working_sound
   }),
   -- Twice as fast, on electricity (electric machinery: the first steam
-  -- engine). For now the grinder's look, tinted.
+  -- engine): a motor where the firebox was.
   machine("ttc-electric-grinder", 2, {
-    icons = {{icon = graphics .. "icons/grinder.png", icon_size = 64, tint = electric_tint}},
     crafting_categories = {"ttc-grinding"},
     crafting_speed = 2,
     result_inventory_size = 3,
@@ -168,7 +154,7 @@ data:extend({
       usage_priority = "secondary-input",
       emissions_per_minute = {pollution = 2}
     },
-    graphics_set = {animation = tinted(shaded_animation("grinder", 256, 256, {0, -0.5}))},
+    graphics_set = {animation = shaded_animation("electric-grinder", 256, 256, {0, -0.5})},
     drawing_box_vertical_extension = 0.5,
     working_sound = burner_drill and burner_drill.working_sound
   }),
@@ -177,7 +163,7 @@ data:extend({
     crafting_categories = {"ttc-winnowing"},
     energy_usage = "1kW",
     energy_source = {type = "void"},
-    graphics_set = {animation = animation("winnower", 256, 320, {0, -1})},
+    graphics_set = {animation = shaded_animation("winnower", 384, 320, {0, -1})},
     drawing_box_vertical_extension = 1,
     impact_category = "wood"
   }),

@@ -29,17 +29,20 @@ local drill_animation = {
       frame_count = 1,
       repeat_count = 8,
       scale = 0.5,
-      shift = {1.5, -1},
+      -- 9x8 tiles, the footprint centred across, as render3d.py lays it out.
+      shift = {0, -1},
       draw_as_shadow = true
     }
   }
 }
 
+-- 8x8-tile frames centred on the 7x7 shaft (render3d.py): room for the
+-- landing's stairs to rise.
 local function shaft_picture(name)
   return {
     filename = graphics .. "entities/" .. name .. ".png",
-    width = 448,
-    height = 448,
+    width = 512,
+    height = 512,
     scale = 0.5
   }
 end

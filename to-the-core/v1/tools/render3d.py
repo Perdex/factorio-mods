@@ -93,6 +93,44 @@ class Scene:
     def cylinder(self, cu, cv, radius, z0, z1, colour, sides=32, turn=0.0, top=None, glow=False):
         self.ring(cu, cv, radius, 0, z0, z1, colour, sides, turn, top, glow)
 
+    def lying_cylinder(self, axis, centre, radius, half_length, colour, sides=24, turn=0.0, cap=None, glow=False):
+        """A cylinder on its side, along u or v (`axis`), `half_length` each
+        way of `centre` (u, v, z); `cap(i)` colours the end caps' wedges."""
+        cu, cv, cz = centre
+
+        def at(along, r, angle):
+            across, up = r * math.cos(angle), r * math.sin(angle)
+            if axis == "u":
+                return (cu + along, cv + across, cz + up)
+            return (cu + across, cv + along, cz + up)
+
+        for i in range(sides):
+            a0 = turn + 2 * math.pi * i / sides
+            a1 = turn + 2 * math.pi * (i + 1) / sides
+            self.quad(at(-half_length, radius, a0), at(half_length, radius, a0), at(half_length, radius, a1),
+                      at(-half_length, radius, a1), colour, glow)
+            face = cap(i) if cap else colour
+            for end in (-half_length, half_length):
+                middle, edge0, edge1 = at(end, 0, 0), at(end, radius, a0), at(end, radius, a1)
+                self.quad(middle, edge0, edge1, edge1, face, glow)
+
+    def strut(self, a, b, half, colour):
+        """A square beam from point a to point b (u, v, z), `half` its half
+        width: legs, braces, pipes at any slant."""
+        a, b = np.array(a, dtype=float), np.array(b, dtype=float)
+        along = b - a
+        along /= np.linalg.norm(along)
+        helper = np.array((0.0, 0.0, 1.0)) if abs(along[2]) < 0.9 else np.array((1.0, 0.0, 0.0))
+        side = np.cross(along, helper)
+        side /= np.linalg.norm(side)
+        up = np.cross(side, along)
+        corners = [side * half + up * half, -side * half + up * half, -side * half - up * half, side * half - up * half]
+        for i in range(4):
+            j = (i + 1) % 4
+            self.quad(tuple(a + corners[i]), tuple(b + corners[i]), tuple(b + corners[j]), tuple(a + corners[j]), colour)
+        self.quad(*(tuple(a + c) for c in corners), colour)
+        self.quad(*(tuple(b + c) for c in corners), colour)
+
 
 def fill(triangle, width, height, want_depth=False):
     """The pixels of a screen triangle: indices, and depth if wanted."""

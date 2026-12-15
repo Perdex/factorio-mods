@@ -6,13 +6,18 @@ local transfer = require("shared.transfer")
 local graphics = "__to-the-core__/graphics/"
 local flags = {"placeable-neutral", "placeable-player", "player-creation"}
 
+-- 2x2-tile frames centred on the tile, with a shadow layer (render3d.py).
 local function sprite(name)
-  return {
-    filename = graphics .. "entities/" .. name .. ".png",
-    width = 96,
-    height = 96,
-    scale = 0.5
-  }
+  local function layer(suffix, shadow)
+    return {
+      filename = graphics .. "entities/" .. name .. suffix .. ".png",
+      width = 128,
+      height = 128,
+      scale = 0.5,
+      draw_as_shadow = shadow
+    }
+  end
+  return {layers = {layer("", nil), layer("-shadow", true)}}
 end
 
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds.
@@ -144,6 +149,35 @@ local function power_pole(name)
   pole.fast_replaceable_group = nil
   -- Covers its own tile, where the hidden energy interface sits.
   pole.supply_area_distance = 0.5
+  -- A mast of its own (v1/tools/transfer_gfx.py), the wires on its
+  -- insulators: the tool prints these points.
+  pole.pictures = {
+    layers = {
+      {
+        filename = graphics .. "entities/power-connector.png",
+        width = 128,
+        height = 384,
+        direction_count = 1,
+        shift = {0, -2.5},
+        scale = 0.5
+      },
+      {
+        filename = graphics .. "entities/power-connector-shadow.png",
+        width = 512,
+        height = 256,
+        direction_count = 1,
+        shift = {0, 1},
+        draw_as_shadow = true,
+        scale = 0.5
+      }
+    }
+  }
+  pole.connection_points = {
+    {
+      wire = {copper = {0.2, -3.185}, red = {0.55, -2.8}, green = {-0.35, -2.8}},
+      shadow = {copper = {3.153, 2.361}, red = {3.146, 2.076}, green = {2.246, 2.076}}
+    }
+  }
   return pole
 end
 

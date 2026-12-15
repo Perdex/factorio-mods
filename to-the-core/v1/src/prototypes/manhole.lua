@@ -20,8 +20,8 @@ data:extend({
     render_layer = "floor",
     picture = {
       filename = graphics .. "entities/manhole.png",
-      width = 160,
-      height = 160,
+      width = 192,
+      height = 192,
       scale = 0.5
     }
   },
