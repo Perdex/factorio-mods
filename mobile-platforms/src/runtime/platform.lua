@@ -2,12 +2,11 @@
 -- it pushes. All or nothing: anything that can't move blocks the push.
 -- Everything else teleports, keeping its state and wires; belts and their kin
 -- can't, so they are cloned, which keeps their items on their lanes.
-local bore_config = require("shared.bore")
+-- Other mods name their own entities that never move, or neither move nor
+-- block, in the mod-data (prototypes/base.lua).
 local pusher_config = require("shared.pusher")
-local shaft_config = require("shared.shaft")
-local transfer_config = require("shared.transfer")
-local layers = require("runtime.layers")
-local tunnel = require("runtime.tunnel")
+
+local registered = prototypes.mod_data[pusher_config.mod_data].data
 
 local platform = {}
 
@@ -21,22 +20,27 @@ for _, name in ipairs({"straight-rail", "half-diagonal-rail", "curved-rail-a", "
   "cargo-wagon", "fluid-wagon", "artillery-wagon", "linked-belt"}) do
   fixed_types[name] = true
 end
-local fixed_names = {[shaft_config.drill_name] = true, ["ttc-manhole"] = true}
-for _, kind in pairs(transfer_config.kinds) do
-  fixed_names[kind.top] = true
-  fixed_names[kind.bottom] = true
-end
-for _, axis in ipairs(shaft_config.axes) do
-  fixed_names[shaft_config.top_name(axis)] = true
-  fixed_names[shaft_config.stair_blocker_name(axis)] = true
+local fixed_names = {}
+for _, name in ipairs(registered.fixed_names or {}) do
+  fixed_names[name] = true
 end
 
--- A shaft's landing is 7x7 round the drill, but only its stairs (stair
--- blockers) and the drill itself are in the way: its other edge rows are
--- plain ground a platform may cross.
-local landing_names = {}
-for _, axis in ipairs(shaft_config.axes) do
-  landing_names[shaft_config.bottom_name(axis)] = true
+local passive_names = {[pusher_config.builder_chest] = true, [pusher_config.signal_entity] = true}
+for _, name in ipairs(registered.passive_names or {}) do
+  passive_names[name] = true
+end
+
+-- Companions don't move with a platform (their owner puts them back), but
+-- one whose owner isn't moving is in the way like any building.
+local companion_names = {}
+for _, name in ipairs(registered.companion_names or {}) do
+  companion_names[name] = true
+  passive_names[name] = true
+end
+
+-- The ground mobile floor leaves where it moves off, if it hid none.
+local function ground_tile(surface)
+  return (registered.ground_tiles or {})[surface.name] or "landfill"
 end
 
 -- Neither move nor block: effects and the like, and what bores and pushers
@@ -62,9 +66,7 @@ local function key(x, y)
 end
 
 local function passive(entity)
-  return passive_types[entity.type] or tunnel.is_wall(entity) or entity.name == bore_config.loader_entity
-    or entity.name == bore_config.signal_entity or entity.name == pusher_config.builder_chest
-    or landing_names[entity.name] == true
+  return passive_types[entity.type] or passive_names[entity.name] == true
 end
 
 local function fixed(entity)
@@ -147,8 +149,8 @@ function platform.building_at(surface, position, except)
 end
 
 -- Whether squares and the entities on them can all move by `vector`.
--- carried: the loaders of the bores among them, which come along; other
--- bores' loaders are in the way like any building. If not, also why, as a
+-- carried: companions of what moves, which come along (e.g. a tunnel bore's
+-- loaders); other companions are in the way like any building. If not, also why, as a
 -- reason key, and the entity in the way, if any:
 --   "cant-move"     an entity on the platform that never moves
 --   "partly-on"     an entity only partly on the platform
@@ -180,8 +182,8 @@ function platform.can_move(surface, squares, entities, vector, carried)
         return false, "floor-rock"
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
-        local loader = entity.name == bore_config.loader_entity
-        if not moving[entity] and (loader or not passive(entity)) and not rider_types[entity.type]
+        local companion = companion_names[entity.name] == true
+        if not moving[entity] and (companion or not passive(entity)) and not rider_types[entity.type]
           and next(entity.prototype.collision_mask.layers) then
           return false, "floor-blocked", entity
         end
@@ -219,7 +221,6 @@ end
 -- Moves the floor tiles: new ones ahead first, then what they covered back
 -- where they were.
 local function move_tiles(surface, squares, vector)
-  local layer = layers.of_surface(surface)
   local ahead, behind = {}, {}
   for _, square in pairs(squares) do
     local x, y = square[1] + vector.x, square[2] + vector.y
@@ -228,7 +229,7 @@ local function move_tiles(surface, squares, vector)
     end
     if not squares[key(square[1] - vector.x, square[2] - vector.y)] then
       local tile = surface.get_tile(square[1], square[2])
-      local covered = tile.hidden_tile or (layer and layer.tunnel_tile) or "landfill"
+      local covered = tile.hidden_tile or ground_tile(surface)
       behind[#behind + 1] = {name = covered, position = {square[1], square[2]}}
     end
   end
@@ -357,8 +358,8 @@ function platform.turn(surface, centre, clockwise, hooks)
         return false, "floor-rock"
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
-        local loader = entity.name == bore_config.loader_entity
-        if not moving[entity] and (loader or not passive(entity)) and not rider_types[entity.type]
+        local companion = companion_names[entity.name] == true
+        if not moving[entity] and (companion or not passive(entity)) and not rider_types[entity.type]
           and next(entity.prototype.collision_mask.layers) then
           return false, "floor-blocked", entity
         end
@@ -371,7 +372,6 @@ function platform.turn(surface, centre, clockwise, hooks)
   end
   -- The floor: new tiles where it turns to, what they covered back where it
   -- turned from.
-  local layer = layers.of_surface(surface)
   local laid, uncovered = {}, {}
   for name, square in pairs(turned) do
     if not squares[name] then
@@ -381,7 +381,7 @@ function platform.turn(surface, centre, clockwise, hooks)
   for name, square in pairs(squares) do
     if not turned[name] then
       local tile = surface.get_tile(square[1], square[2])
-      local covered = tile.hidden_tile or (layer and layer.tunnel_tile) or "landfill"
+      local covered = tile.hidden_tile or ground_tile(surface)
       uncovered[#uncovered + 1] = {name = covered, position = {square[1], square[2]}}
     end
   end

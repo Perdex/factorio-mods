@@ -8,6 +8,7 @@ Outputs into <out>: burner-pusher.png, electric-pusher.png (the sheets), their
 (64x64, facing east).
 
 Usage: python3 pusher_gfx.py <output-dir>
+(the sprites belong in mobile-platforms/src/graphics)
 """
 import sys
 

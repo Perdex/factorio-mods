@@ -31,7 +31,7 @@ local function item(name, base, order)
     type = "item",
     name = name,
     icons = tinted(base),
-    subgroup = "ttc-boring",
+    subgroup = pusher.subgroup,
     order = order,
     place_result = name,
     stack_size = 50

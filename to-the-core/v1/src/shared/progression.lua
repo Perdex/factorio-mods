@@ -44,7 +44,11 @@ return {
     -- Its assembling machine 2 comes with electric machinery.
     "automation-2",
     -- Walls come with military 0 (ttc-firearms).
-    "stone-wall"
+    "stone-wall",
+    -- Mobile Platforms' own (science) unlocks: here they come with the
+    -- floors (prototypes/technologies.lua).
+    "mobile-platforms",
+    "mobile-platforms-2"
   },
 
   replaced_by = {

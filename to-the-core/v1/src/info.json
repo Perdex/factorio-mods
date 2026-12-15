@@ -7,6 +7,7 @@
   "description": "Early alpha! A full overhaul, removing all science from the game! Dig through underground layers and reach the core",
   "factorio_version": "2.1",
   "dependencies": [
-    "base >= 2.1.23"
+    "base >= 2.1.23",
+    "mobile-platforms >= 0.0.1"
   ]
 }

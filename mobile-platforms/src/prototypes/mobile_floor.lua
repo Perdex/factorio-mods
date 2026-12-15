@@ -20,7 +20,7 @@ data:extend({
     type = "item",
     name = name,
     icons = {{icon = concrete_item.icon, icon_size = concrete_item.icon_size or 64, tint = {r = 0.85, g = 0.78, b = 0.55}}},
-    subgroup = "ttc-boring",
+    subgroup = pusher.subgroup,
     order = "b[pusher]-z[mobile-floor]",
     stack_size = 100,
     place_as_tile = {result = name, condition_size = 1, condition = {layers = {water_tile = true, out_of_map = true}}}

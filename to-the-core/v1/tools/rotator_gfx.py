@@ -8,6 +8,7 @@ Outputs into <out>: rotator.png, rotator-shadow.png and rotator-icon.png
 (64x64).
 
 Usage: python3 rotator_gfx.py <output-dir>
+(the sprites belong in mobile-platforms/src/graphics)
 """
 import math
 import sys

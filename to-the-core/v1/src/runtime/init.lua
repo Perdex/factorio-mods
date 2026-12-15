@@ -1,13 +1,10 @@
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
-local builder = require("runtime.builder")
 local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
-local pusher = require("runtime.pusher")
 local radar = require("runtime.radar")
-local rotator = require("runtime.rotator")
 local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
@@ -118,12 +115,6 @@ local function on_built(event)
     bore.register(entity)
   elseif transfer.handles(entity) then
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
-  elseif pusher.handles(entity) then
-    pusher.register(entity)
-  elseif rotator.handles(entity) then
-    rotator.register(entity)
-  elseif builder.handles(entity) then
-    builder.register(entity)
   elseif manhole.handles(entity) then
     manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == "ttc-winnower" then
@@ -145,12 +136,6 @@ local function on_removed(event)
     shaft.unregister(entity)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
-  elseif pusher.handles(entity) then
-    pusher.unregister(entity)
-  elseif rotator.handles(entity) then
-    rotator.unregister(entity)
-  elseif builder.handles(entity) then
-    builder.unregister(entity, event.buffer)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
   end
@@ -169,8 +154,19 @@ end
 -- (the old pieces are gone with their prototypes).
 local wall_style = 2
 
+-- Saves from when pushers, rotators and builder inserters were part of this
+-- mod: Mobile Platforms has taken them over (and picks them up itself); the
+-- old records go, and the pushers' signal combinators with them.
+local function hand_over_platforms()
+  for _, state in pairs(storage.ttc.pushers or {}) do
+    signals.remove(state)
+  end
+  storage.ttc.pushers, storage.ttc.rotators, storage.ttc.builders = nil, nil, nil
+end
+
 local function initialize()
   state()
+  hand_over_platforms()
   bore.rescan()
   shaft.rescan()
   if storage.ttc.wall_style ~= wall_style then
@@ -214,21 +210,31 @@ remote.add_interface("to-the-core", {
   set_core_drill_options = function(unit_number, options)
     shaft.set_options(unit_number, options)
   end,
-  -- What the rotator's buttons do: way = "clockwise" or "anticlockwise".
-  rotate_platform = function(unit_number, way)
-    rotator.request(unit_number, way)
+  -- Mobile Platforms' hooks (prototypes/platforms.lua): a bore's loaders come
+  -- off before it moves and go back on after, and a moving bore's loaders
+  -- come along.
+  mobile_platforms_before_move = function(entity)
+    if entity.valid and bore.handles(entity) then
+      bore.before_move(entity)
+    end
   end,
-  -- How many times a rotator has turned.
-  rotator_turns = function(unit_number)
-    return rotator.turns(unit_number)
+  mobile_platforms_after_move = function(entity)
+    if entity.valid and bore.handles(entity) then
+      bore.after_move(entity)
+    end
   end,
-  set_pusher_options = function(unit_number, options)
-    pusher.set_options(unit_number, options)
+  mobile_platforms_carried = function(entities)
+    local carried = {}
+    for _, moving in ipairs(entities) do
+      if moving.valid and bore.handles(moving) then
+        for _, loader in ipairs(bore.loaders(moving)) do
+          carried[#carried + 1] = loader
+        end
+      end
+    end
+    return carried
   end,
-  set_builder_options = function(unit_number, options)
-    builder.set_options(unit_number, options)
-  end,
-  -- The panel settings of a builder, pusher or bore, or of its ghost.
+  -- The panel settings of a bore, or of its ghost.
   get_settings = function(entity)
     return entity_settings.get(entity)
   end,
@@ -279,9 +285,6 @@ script.on_event(defines.events.on_research_finished, progression.on_research_fin
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
-  pusher.on_gui_opened(event)
-  rotator.on_gui_opened(event)
-  builder.on_gui_opened(event)
 end)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
@@ -291,21 +294,14 @@ script.on_event({
 }, function(event)
   bore.on_gui_changed(event)
   shaft.on_gui_changed(event)
-  pusher.on_gui_changed(event)
 end)
-script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
-script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
 script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
 script.on_event(defines.events.on_tick, function()
   signals.end_pulses()
-  rotator.on_tick()
 end)
 script.on_nth_tick(10, function()
   bore.tick()
-  pusher.tick()
-  rotator.tick()
-  builder.tick()
   transfer.tick()
 end)
 script.on_nth_tick(30, shaft.tick)

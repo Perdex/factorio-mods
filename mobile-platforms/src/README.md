@@ -1,0 +1,47 @@
+# Mobile Platforms
+
+Mobile floor that moves with everything on it, for Factorio 2.1. Works in
+vanilla, and is what To the Core's tunnelling platforms are built from.
+
+- **Mobile floor**: a tile. All connected mobile floor is one platform.
+- **Pushers** (burner: a push every 5 s; electric: every second): each push
+  moves the pusher one tile forward. On mobile floor it moves the whole
+  platform, with buildings, ghosts, players, vehicles and items on it;
+  elsewhere it pushes the building in front of it. All or nothing: if
+  anything is in the way, nothing moves, and the pusher says what's in the
+  way. Circuit enable condition; can pulse a signal when it really moves.
+- **Rotator** (electric): turns the platform under it a quarter turn about
+  itself, from buttons in its window or a clockwise or anticlockwise arrow
+  signal (even a single tick), at most once a second. Buildings turn with it;
+  nothing moves unless all of it can turn onto clear ground and nobody
+  stands in the way.
+- **Builder inserter**: picks up only what it can build in front of it, and
+  builds it, at the rotation (and for wide buildings the side) set in its
+  window: a platform can lay its own belts, pipes and poles behind it.
+
+Pusher and builder settings live on ghosts and in blueprints (a builder's
+rotation turns with a turned blueprint) and copy-paste between buildings.
+
+Technologies: mobile floor, burner pushers and builder inserters after
+automation (red science); electric pushers and rotators after electronics
+(red and green).
+
+## For other mods
+
+Other mods tell platforms about their own entities through the `mod-data`
+prototype `mobile-platforms` (see `prototypes/base.lua`): entities that never
+move, entities that neither move nor block, companions that their owner moves
+itself, the ground left behind per surface, and remote interfaces to call
+before and after each moved entity (`mobile_platforms_before_move`,
+`mobile_platforms_after_move`, `mobile_platforms_carried`). The remote
+interface `mobile-platforms` sets panel options and turns rotators.
+
+The buildings are named `ttc-...`: they began in To the Core, and kept their
+names so saves and blueprints carry over.
+
+## Development
+
+`tests/run.sh` loads the mod with only the base game, checks its locale and
+runs a short map with the `mp-test` mod. `package.sh` builds
+`dist/mobile-platforms_<version>.zip`. The sprites are rendered by
+`to-the-core/v1/tools/pusher_gfx.py` and `rotator_gfx.py`.

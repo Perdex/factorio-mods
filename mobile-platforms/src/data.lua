@@ -1,0 +1,6 @@
+require("prototypes.base")
+require("prototypes.pusher")
+require("prototypes.rotator")
+require("prototypes.mobile_floor")
+require("prototypes.builder")
+require("prototypes.technologies")

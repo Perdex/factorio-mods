@@ -1,0 +1,131 @@
+-- Mobile Platforms' events: pushers, rotators and builder inserters register
+-- when built and go when removed; their windows' panels; settings on ghosts,
+-- in blueprints and copy-paste (runtime/entity_settings.lua).
+local builder = require("runtime.builder")
+local entity_settings = require("runtime.entity_settings")
+local pusher = require("runtime.pusher")
+local pusher_config = require("shared.pusher")
+local rotator = require("runtime.rotator")
+local signals = require("runtime.signals")
+
+local function on_built(event)
+  local entity = event.entity
+  if not (entity and entity.valid) then
+    return
+  end
+  if pusher.handles(entity) then
+    pusher.register(entity)
+  elseif rotator.handles(entity) then
+    rotator.register(entity)
+  elseif builder.handles(entity) then
+    builder.register(entity)
+  end
+  -- Built from a ghost or blueprint: its settings come with it.
+  if entity.valid then
+    entity_settings.on_built(entity, event.tags)
+  end
+end
+
+local function on_removed(event)
+  local entity = event.entity
+  if not (entity and entity.valid) then
+    return
+  end
+  if pusher.handles(entity) then
+    pusher.unregister(entity)
+  elseif rotator.handles(entity) then
+    rotator.unregister(entity)
+  elseif builder.handles(entity) then
+    builder.unregister(entity, event.buffer)
+  end
+end
+
+-- Picks up the buildings already on the map: in a new game none, in a save
+-- from before this mod (when they were part of To the Core) all of them, with
+-- their settings back to the defaults.
+local function rescan()
+  local names = {pusher_config.builder, pusher_config.rotator.name}
+  for name in pairs(pusher_config.tiers) do
+    names[#names + 1] = name
+  end
+  for _, surface in pairs(game.surfaces) do
+    for _, entity in pairs(surface.find_entities_filtered({name = names})) do
+      if pusher.handles(entity) then
+        pusher.adopt(entity)
+      elseif rotator.handles(entity) then
+        rotator.adopt(entity)
+      elseif builder.handles(entity) then
+        builder.adopt(entity)
+      end
+    end
+  end
+end
+
+script.on_init(rescan)
+script.on_configuration_changed(rescan)
+
+remote.add_interface("mobile-platforms", {
+  -- What a pusher's panel sets: options = {read_moved}.
+  set_pusher_options = function(unit_number, options)
+    pusher.set_options(unit_number, options)
+  end,
+  -- What a builder inserter's panel sets: options = {rotation = 1..4, side}.
+  set_builder_options = function(unit_number, options)
+    builder.set_options(unit_number, options)
+  end,
+  -- What a rotator's buttons do: way = "clockwise" or "anticlockwise".
+  rotate_platform = function(unit_number, way)
+    rotator.request(unit_number, way)
+  end,
+  -- How many times a rotator has turned.
+  rotator_turns = function(unit_number)
+    return rotator.turns(unit_number)
+  end,
+  -- The panel settings of a builder inserter or pusher, or of its ghost.
+  get_settings = function(entity)
+    return entity_settings.get(entity)
+  end,
+  -- What copy-paste does between two of them.
+  paste_settings = function(source, destination)
+    entity_settings.on_settings_pasted({source = source, destination = destination})
+  end,
+  -- What setting up a blueprint does: puts their settings in it.
+  tag_blueprint = function(blueprint, mapping)
+    entity_settings.tag_blueprint(blueprint, mapping)
+  end
+})
+
+script.on_event({
+  defines.events.on_built_entity,
+  defines.events.on_robot_built_entity,
+  defines.events.script_raised_built,
+  defines.events.script_raised_revive
+}, on_built)
+script.on_event({
+  defines.events.on_player_mined_entity,
+  defines.events.on_robot_mined_entity,
+  defines.events.on_entity_died,
+  defines.events.script_raised_destroy
+}, on_removed)
+script.on_event(defines.events.on_gui_opened, function(event)
+  pusher.on_gui_opened(event)
+  builder.on_gui_opened(event)
+  rotator.on_gui_opened(event)
+end)
+script.on_event({
+  defines.events.on_gui_checked_state_changed,
+  defines.events.on_gui_elem_changed
+}, pusher.on_gui_changed)
+script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
+script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
+script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
+script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
+script.on_event(defines.events.on_tick, function()
+  signals.end_pulses()
+  rotator.on_tick()
+end)
+script.on_nth_tick(10, function()
+  pusher.tick()
+  builder.tick()
+  rotator.tick()
+end)

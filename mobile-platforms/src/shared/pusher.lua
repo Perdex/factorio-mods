@@ -1,7 +1,15 @@
--- Pushers: what moves bores and platforms, one tile a push, shared by the data
--- and control stages. A pusher on mobile floor pushes the whole connected
+-- Mobile Platforms' constants, shared by the data and control stages. The
+-- buildings keep the ttc- names they had in To the Core, where they began.
+-- Pushers: what moves buildings and platforms, one tile a push. A pusher on mobile floor pushes the whole connected
 -- platform; otherwise itself and any entity in front (runtime/pusher.lua).
 return {
+  -- The item row everything here sorts into.
+  subgroup = "mobile-platforms",
+  -- The mod-data prototype other mods add to (prototypes/base.lua).
+  mod_data = "mobile-platforms",
+  -- A hidden constant combinator that puts a pusher's moved pulse on its
+  -- circuit network (runtime/signals.lua).
+  signal_entity = "ttc-platform-signals",
   recipe_category = "ttc-pushing",
   floor_tile = "ttc-mobile-floor",
   push_item = "ttc-push",

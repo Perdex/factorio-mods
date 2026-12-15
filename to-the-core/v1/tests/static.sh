@@ -20,8 +20,9 @@ trap 'rm -rf "$work"' EXIT
 dump() {
   mkdir -p "$1/mods" "$1/write"
   ln -s "$v1/src" "$1/mods/to-the-core"
+  ln -s "$v1/../../mobile-platforms/src" "$1/mods/mobile-platforms"
   cat > "$1/mods/mod-list.json" <<JSON
-{"mods":[{"name":"base","enabled":true},{"name":"to-the-core","enabled":$2},
+{"mods":[{"name":"base","enabled":true},{"name":"mobile-platforms","enabled":$2},{"name":"to-the-core","enabled":$2},
 {"name":"space-age","enabled":false},{"name":"quality","enabled":false},{"name":"elevated-rails","enabled":false},{"name":"recycler","enabled":false}]}
 JSON
   printf '[path]\nread-data=__PATH__system-read-data__\nwrite-data=%s\n' "$1/write" > "$1/config.ini"
@@ -37,7 +38,7 @@ python3 -I "$v1/tests/check_locale.py" \
   --dump "$work/mod/write/script-output/data-raw-dump.json" \
   --baseline "$work/base/write/script-output/data-raw-dump.json" \
   --base-locale "$game_data/core/locale/en/core.cfg" "$game_data/base/locale/en/base.cfg" \
-  --mod-locale "$v1"/src/locale/en/*.cfg \
+  --mod-locale "$v1"/src/locale/en/*.cfg "$v1"/../../mobile-platforms/src/locale/en/*.cfg \
   --sources "$v1/src" \
   --runtime-keys "$work/runtime-keys.txt" || status=1
 

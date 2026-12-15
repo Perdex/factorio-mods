@@ -74,7 +74,9 @@ crush it to gravel, sand and dust (electric ones, twice as fast, once there
 is steam power), and winnowers on the surface let the wind
 carry the dust away; until then it has to be stored. Tunnels are edged with rock walls of their own tileset. To play the working copy, link this folder into the
 mods folder (`ln -s "$PWD" ~/.factorio/mods/to-the-core`, with no packaged
-to-the-core zip of the same version beside it). `../tests/run.sh` runs the
+to-the-core zip of the same version beside it), and Mobile Platforms (which
+To the Core needs: mobile floor, pushers, rotators and builder inserters) the
+same way from `../../mobile-platforms/src`. `../tests/run.sh` runs the
 headless engine test.
 
 ## Current scope

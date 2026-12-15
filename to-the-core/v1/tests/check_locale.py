@@ -31,6 +31,8 @@ parser.add_argument("--base-locale", nargs="+", required=True)
 parser.add_argument("--mod-locale", nargs="+", required=True)
 parser.add_argument("--sources", required=True)
 parser.add_argument("--runtime-keys", required=True)
+parser.add_argument("--status-section", default="ttc-status",
+                    help="the locale section set_status(...) keys are in")
 options = parser.parse_args()
 
 
@@ -203,7 +205,7 @@ def require_key(key, where):
 # complete at run time.
 literal = re.compile(r'"((?:ttc[a-z-]*|[a-z-]+-name|[a-z-]+-description)\.[A-Za-z0-9_-]+)"(?!\s*\.\.)')
 built = [
-    (re.compile(r'set_status\([^,()]+,\s*"([a-z-]+)"'), "ttc-status.", ""),
+    (re.compile(r'set_status\([^,()]+,\s*"([a-z-]+)"'), options.status_section + ".", ""),
     (re.compile(r'refund\([^()]*"([a-z-]+)"\)'), "ttc.", ""),
     (re.compile(r'return nil, "([a-z-]+)"'), "ttc.", ""),
     # The bore's dig loop returns the status it stops with.

@@ -15,8 +15,8 @@ local config = pusher_config.rotator
 local rotator = {}
 
 local function rotators()
-  storage.ttc.rotators = storage.ttc.rotators or {}
-  return storage.ttc.rotators
+  storage.rotators = storage.rotators or {}
+  return storage.rotators
 end
 
 function rotator.handles(entity)
@@ -25,6 +25,12 @@ end
 
 function rotator.register(entity)
   rotators()[entity.unit_number] = {entity = entity, finished = entity.products_finished, turns = 0}
+end
+
+function rotator.adopt(entity)
+  if not rotators()[entity.unit_number] then
+    rotator.register(entity)
+  end
 end
 
 function rotator.unregister(entity)
@@ -46,7 +52,7 @@ local hooks = {
 local function set_status(entity, status_key, ...)
   entity.custom_status = status_key and {
     diode = defines.entity_status_diode.yellow,
-    label = {"ttc-status." .. status_key, ...}
+    label = {"mobile-platforms-status." .. status_key, ...}
   } or nil
 end
 
@@ -164,7 +170,7 @@ local function panel(player)
     frame = player.gui.relative.add({
       type = "frame",
       name = panel_name,
-      caption = {"ttc.rotator-title"},
+      caption = {"mobile-platforms.rotator-title"},
       direction = "vertical",
       anchor = {
         gui = defines.relative_gui_type.assembling_machine_gui,
@@ -173,9 +179,9 @@ local function panel(player)
       }
     })
     local buttons = frame.add({type = "flow", name = "buttons", direction = "horizontal"})
-    buttons.add({type = "button", name = "ttc-rotator-anticlockwise", caption = {"ttc.rotator-anticlockwise"}})
-    buttons.add({type = "button", name = "ttc-rotator-clockwise", caption = {"ttc.rotator-clockwise"}})
-    local hint = frame.add({type = "label", caption = {"ttc.rotator-hint"}})
+    buttons.add({type = "button", name = "ttc-rotator-anticlockwise", caption = {"mobile-platforms.rotator-anticlockwise"}})
+    buttons.add({type = "button", name = "ttc-rotator-clockwise", caption = {"mobile-platforms.rotator-clockwise"}})
+    local hint = frame.add({type = "label", caption = {"mobile-platforms.rotator-hint"}})
     hint.style.single_line = false
     hint.style.maximal_width = 240
   end

@@ -2,8 +2,8 @@
 -- the whole connected platform; otherwise itself and the building in front,
 -- if there is one.
 -- A blocked push pauses the pusher until it can go.
-local bore = require("runtime.bore")
 local builder = require("runtime.builder")
+local external = require("runtime.hooks")
 local entity_settings = require("runtime.entity_settings")
 local platform = require("runtime.platform")
 local pusher_config = require("shared.pusher")
@@ -24,8 +24,8 @@ for name in pairs(pusher_config.tiers) do
 end
 
 local function pushers()
-  storage.ttc.pushers = storage.ttc.pushers or {}
-  return storage.ttc.pushers
+  storage.pushers = storage.pushers or {}
+  return storage.pushers
 end
 
 function pusher.handles(entity)
@@ -38,6 +38,13 @@ function pusher.register(entity)
     finished = entity.products_finished,
     moved_signal = pusher_config.moved_signal
   }
+end
+
+-- Registers a pusher found on the map, unless known.
+function pusher.adopt(entity)
+  if not pushers()[entity.unit_number] then
+    pusher.register(entity)
+  end
 end
 
 function pusher.unregister(entity)
@@ -69,10 +76,10 @@ entity_settings.register(tag_key, {
   end
 })
 
+-- After a move: what this mod keeps beside its buildings follows them, and
+-- other mods' hooks (runtime/hooks.lua) do the same for theirs.
 local function after_move(entity)
-  if bore.handles(entity) then
-    bore.after_move(entity)
-  elseif pusher.handles(entity) then
+  if pusher.handles(entity) then
     local state = pushers()[entity.unit_number]
     if state then
       signals.follow(state)
@@ -80,27 +87,13 @@ local function after_move(entity)
   elseif builder.handles(entity) then
     builder.after_move(entity)
   end
+  external.after(entity)
 end
 
 local hooks = {
-  before = function(entity)
-    if bore.handles(entity) then
-      bore.before_move(entity)
-    end
-  end,
+  before = external.before,
   after = after_move,
-  -- The loaders of the bores among what moves come along.
-  carried = function(entities)
-    local carried = {}
-    for _, moving in ipairs(entities) do
-      if bore.handles(moving) then
-        for _, loader in ipairs(bore.loaders(moving)) do
-          carried[#carried + 1] = loader
-        end
-      end
-    end
-    return carried
-  end
+  carried = external.carried
 }
 -- For the rotator (runtime/rotator.lua), which moves things too.
 pusher.move_hooks = hooks
@@ -133,7 +126,7 @@ local function set_status(entity, status_key, ...)
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
     diode = defines.entity_status_diode.yellow,
-    label = {"ttc-status." .. status_key, ...}
+    label = {"mobile-platforms-status." .. status_key, ...}
   } or nil
 end
 
@@ -184,12 +177,12 @@ local function panel(player)
     frame = player.gui.relative.add({
       type = "frame",
       name = panel_name,
-      caption = {"ttc.bore-circuit-title"},
+      caption = {"mobile-platforms.circuit-title"},
       direction = "horizontal",
       anchor = anchor
     })
     frame.style.vertical_align = "center"
-    frame.add({type = "checkbox", name = "ttc-pusher-read-moved", state = false, caption = {"ttc.pusher-read-moved"}})
+    frame.add({type = "checkbox", name = "ttc-pusher-read-moved", state = false, caption = {"mobile-platforms.pusher-read-moved"}})
     frame.add({type = "choose-elem-button", name = "ttc-pusher-signal-moved", elem_type = "signal",
       style = "slot_button_in_shallow_frame"})
   end

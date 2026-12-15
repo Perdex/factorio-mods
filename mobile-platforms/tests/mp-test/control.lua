@@ -1,0 +1,87 @@
+-- Mobile Platforms on its own, in vanilla: its technologies, a push, a turn
+-- and a builder's settings through a blueprint. Logs "MP PASS/FAIL" lines.
+local function check(name, ok, detail)
+  log("MP " .. (ok and "PASS " or "FAIL ") .. name .. " " .. serpent.line(detail or ""))
+end
+
+local east = defines.direction.east
+local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest
+
+local function floor(x0, y0, x1, y1)
+  local tiles = {}
+  for x = x0, x1 do
+    for y = y0, y1 do
+      tiles[#tiles + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+    end
+  end
+  s.set_tiles(tiles)
+end
+
+script.on_event(defines.events.on_tick, function(event)
+  local tick = event.tick
+  if tick == 1 then
+    s = game.surfaces.nauvis
+    -- Flat ground to work on.
+    local tiles = {}
+    for x = -10, 40 do
+      for y = -10, 20 do
+        tiles[#tiles + 1] = {name = "grass-1", position = {x, y}}
+      end
+    end
+    s.set_tiles(tiles)
+    for _, entity in pairs(s.find_entities_filtered({area = {{-10, -10}, {41, 21}}, type = {"tree", "simple-entity",
+      "resource", "cliff"}})) do
+      entity.destroy()
+    end
+    local base_tech = prototypes.technology["mobile-platforms"]
+    local unlocks = {}
+    for _, effect in ipairs(base_tech.effects) do
+      unlocks[effect.recipe] = true
+    end
+    check("science unlocks mobile floor, burner pushers and builders", base_tech.research_unit_count == 50
+      and unlocks["ttc-mobile-floor"] and unlocks["ttc-burner-pusher"] and unlocks["ttc-builder-inserter"],
+      unlocks)
+    check("the electric pusher and rotator come later",
+      prototypes.technology["mobile-platforms-2"].prerequisites["mobile-platforms"] ~= nil)
+    -- A burner pusher on a 2x1 platform with a chest.
+    floor(0, 0, 1, 0)
+    floor_pusher = s.create_entity({name = "ttc-burner-pusher", position = {0.5, 0.5}, direction = east,
+      force = "player", raise_built = true})
+    floor_pusher.insert({name = "coal", count = 5})
+    floor_chest = s.create_entity({name = "iron-chest", position = {1.5, 0.5}, force = "player"})
+    -- A burner pusher off mobile floor, with a chest in front.
+    plain_pusher = s.create_entity({name = "ttc-burner-pusher", position = {0.5, 5.5}, direction = east,
+      force = "player", raise_built = true})
+    plain_pusher.insert({name = "coal", count = 5})
+    plain_chest = s.create_entity({name = "iron-chest", position = {1.5, 5.5}, force = "player"})
+    -- A powered rotator on a 3x3 platform with a chest, asked to turn.
+    s.create_entity({name = "mp-test-generator", position = {20.5, 10.5}, force = "player"})
+    s.create_entity({name = "mp-test-pole", position = {20.5, 10.5}, force = "player"})
+    floor(19, 9, 21, 11)
+    turner = s.create_entity({name = "ttc-rotator", position = {20.5, 10.5}, force = "player", raise_built = true})
+    turned_chest = s.create_entity({name = "iron-chest", position = {21.5, 10.5}, force = "player"})
+    remote.call("mobile-platforms", "rotate_platform", turner.unit_number, "clockwise")
+    -- A builder inserter through a blueprint.
+    local builder = s.create_entity({name = "ttc-builder-inserter", position = {30.5, 0.5},
+      direction = defines.direction.west, force = "player", raise_built = true})
+    remote.call("mobile-platforms", "set_builder_options", builder.unit_number, {rotation = 3, side = "right"})
+    local inventory = game.create_inventory(1)
+    inventory.insert({name = "blueprint"})
+    local mapping = inventory[1].create_blueprint({surface = s, force = "player", area = {{30, 0}, {31, 1}}})
+    remote.call("mobile-platforms", "tag_blueprint", inventory[1], mapping)
+    local ghost = inventory[1].build_blueprint({surface = s, force = "player", position = {34.5, 0.5},
+      build_mode = defines.build_mode.forced})[1]
+    local _, built = ghost.revive({raise_revive = true})
+    local settings = built and remote.call("mobile-platforms", "get_settings", built)
+    check("a builder's settings go through a blueprint", settings and settings.rotation == 3
+      and settings.side == "right", settings)
+    inventory.destroy()
+  elseif tick == 400 then
+    check("a pusher moves its platform", floor_pusher.position.x > 0.5 and floor_chest.position.x > 1.5,
+      {floor_pusher.position, floor_chest.position, floor_pusher.custom_status})
+    check("off mobile floor, a pusher pushes the building in front", plain_pusher.position.x > 0.5
+      and plain_chest.position.x > 1.5, {plain_pusher.position, plain_chest.position})
+    check("a rotator turns its platform", turned_chest.position.x == 20.5 and turned_chest.position.y == 11.5,
+      {turned_chest.position, turner.custom_status})
+  end
+end)

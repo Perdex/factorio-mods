@@ -82,6 +82,12 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   inserters' rotation turns with it, and is kept in tags relative to the
   inserter's facing, so it turns with a turned blueprint (a mirrored
   blueprint doesn't mirror it).
+- [x] Mobile floor, pushers, the rotator and builder inserters are their own
+  mod, Mobile Platforms (`../../mobile-platforms`), which works in vanilla
+  and which this mod depends on. This mod tells it about its own entities
+  through its mod-data (`prototypes/platforms.lua`) and answers its move
+  hooks for the bores' loaders (`runtime/init.lua`). The buildings keep
+  their ttc- names; old saves hand them over (settings reset).
 - [ ] Corner bore, for platforms moving in several directions.
 - [ ] Move the remaining sprites onto `tools/render3d.py` (core drill,
   winnower, loader, transfer ends, manhole, shafts), so all share its camera

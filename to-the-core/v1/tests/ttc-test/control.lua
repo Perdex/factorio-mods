@@ -1068,7 +1068,7 @@ script.on_event(defines.events.on_tick, function(event)
     hub.get_wire_connector(red, true).connect_to(T.get_wire_connector(red, true), false)
     hub.get_wire_connector(red, true).connect_to(T_pusher.get_wire_connector(red, true), false)
     remote.call("to-the-core", "set_bore_options", T.unit_number, {read_hits = true, read_blocked = true})
-    remote.call("to-the-core", "set_pusher_options", T_pusher.unit_number, {read_moved = true})
+    remote.call("mobile-platforms", "set_pusher_options", T_pusher.unit_number, {read_moved = true})
     pulses = 0
     -- A pusher in a short corridor, with nothing to push.
     tunnel.open_area(S, {x = 58, y = 48}, {x = 60, y = 48}, "stone-path")
@@ -1081,7 +1081,7 @@ script.on_event(defines.events.on_tick, function(event)
       source.insert({name = item, count = 1})
       local placed = S.create_entity({name = "ttc-builder-inserter", position = {x, y}, direction = defines.direction.west,
         force = "player", raise_built = true})
-      remote.call("to-the-core", "set_builder_options", placed.unit_number, {rotation = rotation, side = side})
+      remote.call("mobile-platforms", "set_builder_options", placed.unit_number, {rotation = rotation, side = side})
       return source
     end
     builder_at(44.5, 171.5, "transport-belt", 2, "left")
@@ -1095,19 +1095,19 @@ script.on_event(defines.events.on_tick, function(event)
     -- builders built from them.
     local copied = S.create_entity({name = "ttc-builder-inserter", position = {171.5, 49.5},
       direction = defines.direction.west, force = "player", raise_built = true})
-    remote.call("to-the-core", "set_builder_options", copied.unit_number, {rotation = 3, side = "right"})
+    remote.call("mobile-platforms", "set_builder_options", copied.unit_number, {rotation = 3, side = "right"})
     local print_inventory = game.create_inventory(1)
     print_inventory.insert({name = "blueprint"})
     local print_stack = print_inventory[1]
     local mapping = print_stack.create_blueprint({surface = S, force = "player", area = {{171, 49}, {172, 50}}})
-    remote.call("to-the-core", "tag_blueprint", print_stack, mapping)
+    remote.call("mobile-platforms", "tag_blueprint", print_stack, mapping)
     local ghosts = print_stack.build_blueprint({surface = S, force = "player", position = {174.5, 49.5},
       build_mode = defines.build_mode.forced})
     local ghost = ghosts[1]
     local ghost_tags = ghost and ghost.tags and ghost.tags.ttc_builder
-    local ghost_options = remote.call("to-the-core", "get_settings", ghost)
+    local ghost_options = remote.call("mobile-platforms", "get_settings", ghost)
     local _, revived = ghost.revive({raise_revive = true})
-    local options = revived and remote.call("to-the-core", "get_settings", revived)
+    local options = revived and remote.call("mobile-platforms", "get_settings", revived)
     check("a builder's settings go through blueprints and ghosts", ghost_tags and ghost_tags.turn == 3
       and ghost_options and ghost_options.rotation == 3
       and options and options.rotation == 3 and options.side == "right", {ghost_tags, ghost_options, options})
@@ -1117,7 +1117,7 @@ script.on_event(defines.events.on_tick, function(event)
     local turned_ghost = print_stack.build_blueprint({surface = S, force = "player", position = {207.5, 56.5},
       direction = defines.direction.east, build_mode = defines.build_mode.forced})[1]
     local _, turned_builder = turned_ghost.revive({raise_revive = true})
-    local turned_options = turned_builder and remote.call("to-the-core", "get_settings", turned_builder)
+    local turned_options = turned_builder and remote.call("mobile-platforms", "get_settings", turned_builder)
     check("a builder's settings turn with a turned blueprint", turned_builder
       and turned_builder.direction == defines.direction.north and turned_options and turned_options.rotation == 4
       and turned_options.side == "right", {turned_builder and turned_builder.direction, turned_options})
@@ -1127,7 +1127,7 @@ script.on_event(defines.events.on_tick, function(event)
     -- And a pusher's and a bore's, with one of the bore's loaders flipped.
     tunnel.open_area(S, {x = 200, y = 44}, {x = 222, y = 49}, "stone-path")
     local source_pusher = pusher_at(S, {201.5, 44.5})
-    remote.call("to-the-core", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
+    remote.call("mobile-platforms", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
     local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number, {mine_veins = false})
@@ -1141,6 +1141,7 @@ script.on_event(defines.events.on_tick, function(event)
     print_stack = print_inventory[1]
     mapping = print_stack.create_blueprint({surface = S, force = "player", area = {{200, 44}, {207, 49}}})
     remote.call("to-the-core", "tag_blueprint", print_stack, mapping)
+    remote.call("mobile-platforms", "tag_blueprint", print_stack, mapping)
     local copies = {}
     for _, built_ghost in pairs(print_stack.build_blueprint({surface = S, force = "player", position = {214, 47},
       build_mode = defines.build_mode.forced})) do
@@ -1153,7 +1154,7 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     local pusher_copy, bore_copy = copies["ttc-burner-pusher"], copies["ttc-mk2-bore"]
-    local pusher_options = pusher_copy and remote.call("to-the-core", "get_settings", pusher_copy)
+    local pusher_options = pusher_copy and remote.call("mobile-platforms", "get_settings", pusher_copy)
     local bore_options = bore_copy and remote.call("to-the-core", "get_settings", bore_copy)
     check("a pusher's settings go through blueprints and ghosts", pusher_options and pusher_options.read_moved == true,
       pusher_options)
@@ -1167,8 +1168,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("a bore built from a blueprint turns its loaders that way", flipped == 2, flipped)
     local pasted = S.create_entity({name = "entity-ghost", inner_name = "ttc-burner-pusher", position = {220.5, 44.5},
       force = "player"})
-    remote.call("to-the-core", "paste_settings", source_pusher, pasted)
-    local pasted_options = remote.call("to-the-core", "get_settings", pasted)
+    remote.call("mobile-platforms", "paste_settings", source_pusher, pasted)
+    local pasted_options = remote.call("mobile-platforms", "get_settings", pasted)
     check("settings paste onto ghosts", pasted_options and pasted_options.read_moved == true, pasted_options)
     for _, placed in pairs({source_pusher, source_bore, pusher_copy, bore_copy, pasted}) do
       if placed and placed.valid then
@@ -1517,19 +1518,19 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player"})
     turned_builder_inserter = S.create_entity({name = "ttc-builder-inserter", position = {271.5, 51.5},
       direction = defines.direction.west, force = "player", raise_built = true})
-    remote.call("to-the-core", "set_builder_options", turned_builder_inserter.unit_number, {rotation = 1})
-    remote.call("to-the-core", "rotate_platform", turner.unit_number, "clockwise")
+    remote.call("mobile-platforms", "set_builder_options", turned_builder_inserter.unit_number, {rotation = 1})
+    remote.call("mobile-platforms", "rotate_platform", turner.unit_number, "clockwise")
     -- One whose turn would hit rock: a 3x1 platform in a corridor one tile tall.
     tunnel.open_area(S, {x = 288, y = 50}, {x = 292, y = 50}, "stone-path")
     floor_tiles(289, 50, 291, 50)
     stuck_turner = S.create_entity({name = "ttc-rotator", position = {290.5, 50.5}, force = "player",
       raise_built = true})
     stuck_chest = S.create_entity({name = "iron-chest", position = {291.5, 50.5}, force = "player"})
-    remote.call("to-the-core", "rotate_platform", stuck_turner.unit_number, "clockwise")
+    remote.call("mobile-platforms", "rotate_platform", stuck_turner.unit_number, "clockwise")
     -- One off mobile floor.
     lost_turner = S.create_entity({name = "ttc-rotator", position = {266.5, 45.5}, force = "player",
       raise_built = true})
-    remote.call("to-the-core", "rotate_platform", lost_turner.unit_number, "anticlockwise")
+    remote.call("mobile-platforms", "rotate_platform", lost_turner.unit_number, "anticlockwise")
     -- One on a 3x3 platform, wired to a clockwise arrow signal.
     tunnel.open_area(S, {x = 298, y = 48}, {x = 304, y = 54}, "stone-path")
     floor_tiles(300, 50, 302, 52)
@@ -1540,7 +1541,7 @@ script.on_event(defines.events.on_tick, function(event)
       name = "signal-clockwise-circle-arrow", quality = "normal"}, min = 1})
     arrows.get_wire_connector(defines.wire_connector_id.circuit_red, true)
       .connect_to(signal_turner.get_wire_connector(defines.wire_connector_id.circuit_red, true), false)
-    signal_turns = remote.call("to-the-core", "rotator_turns", signal_turner.unit_number)
+    signal_turns = remote.call("mobile-platforms", "rotator_turns", signal_turner.unit_number)
     -- One that gets a single tick's pulse (at 10501), once it's charged.
     tunnel.open_area(S, {x = 316, y = 48}, {x = 322, y = 54}, "stone-path")
     floor_tiles(318, 50, 320, 52)
@@ -1560,7 +1561,7 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     crowded_marker = S.create_entity({name = "iron-chest", position = {312.5, 51.5}, force = "player"})
     bystander = S.create_entity({name = "character", position = {310.5, 50.5}, force = "player"})
-    remote.call("to-the-core", "rotate_platform", crowded_turner.unit_number, "clockwise")
+    remote.call("mobile-platforms", "rotate_platform", crowded_turner.unit_number, "clockwise")
     -- A bore left without drill heads.
     tunnel.open_area(S, {x = 200, y = 56}, {x = 202, y = 57}, "stone-path")
     headless_bore = S.create_entity({name = "ttc-mk1-bore", position = {202, 57}, direction = east, force = "player",
@@ -1650,10 +1651,10 @@ script.on_event(defines.events.on_tick, function(event)
     check("a platform's tiles move, leaving what they covered",
       S.get_tile(155, 60).name == "ttc-mobile-floor" and S.get_tile(151, 60).name == "dirt-7", S.get_tile(151, 60).name)
     check("a platform stops at rock, all of it", platform_pusher.custom_status
-      and platform_pusher.custom_status.label[1] == "ttc-status.push-floor-rock")
+      and platform_pusher.custom_status.label[1] == "mobile-platforms-status.push-floor-rock")
     local stuck_label = stuck_pusher.custom_status and stuck_pusher.custom_status.label
     check("a building sticking out past the tiles blocks the platform, and is named", stuck_pusher.position.x == 150.5
-      and S.get_tile(150, 64).name == "ttc-mobile-floor" and stuck_label and stuck_label[1] == "ttc-status.push-partly-on"
+      and S.get_tile(150, 64).name == "ttc-mobile-floor" and stuck_label and stuck_label[1] == "mobile-platforms-status.push-partly-on"
       and stuck_label[2] and stuck_label[2][1] == "entity-name.stone-furnace", stuck_label)
     check("two bores on a platform wait for each other", paired_pusher.position.x == 149.5
       and paired_digging.position.x == 151 and paired_idle.position.x == 151, paired_pusher.position)
@@ -1706,7 +1707,7 @@ script.on_event(defines.events.on_tick, function(event)
     local left = game.surfaces.nauvis.count_entities_filtered({name = "ttc-manhole", position = {81, 45}, radius = 2})
     check("a manhole over rock is refunded", left == 0 and refunded == 1, {left = left, refunded = refunded})
     check("a pusher with nothing in front moves by itself, up to the rock", lone_pusher.position.x == 60.5
-      and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "ttc-status.push-floor-rock", lone_pusher.position)
+      and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "mobile-platforms-status.push-floor-rock", lone_pusher.position)
     check("a pusher pushes the bore until the rock", T and T.position.x == 63, T and T.position)
     local remaining = T and T.get_signal({type = "virtual", name = "signal-H"}, defines.wire_connector_id.circuit_red)
     -- 10 hits a tile on floor 1, 40 times that if the map put a vein there.
@@ -1741,7 +1742,7 @@ script.on_event(defines.events.on_tick, function(event)
     local belt = S.find_entity("transport-belt", {270.5, 48.5})
     local inserter = S.find_entity("burner-inserter", {271.5, 49.5})
     local builder_state = turned_builder_inserter.valid
-      and remote.call("to-the-core", "get_settings", turned_builder_inserter)
+      and remote.call("mobile-platforms", "get_settings", turned_builder_inserter)
     check("a rotator turns the platform and what's on it", furnace ~= nil and belt ~= nil and inserter ~= nil
       and S.get_tile(270, 48).name == "ttc-mobile-floor" and S.get_tile(268, 50).name ~= "ttc-mobile-floor",
       {furnace ~= nil, belt ~= nil, inserter ~= nil, turner.custom_status})
@@ -1754,14 +1755,14 @@ script.on_event(defines.events.on_tick, function(event)
     check("a turned builder builds turned the same way", builder_state and builder_state.rotation == 2, builder_state)
     local stuck_label = stuck_turner.custom_status and stuck_turner.custom_status.label
     check("a rotator won't turn onto rock, and says so", stuck_chest.valid and stuck_chest.position.x == 291.5
-      and stuck_label and stuck_label[1] == "ttc-status.push-floor-rock", stuck_label)
+      and stuck_label and stuck_label[1] == "mobile-platforms-status.push-floor-rock", stuck_label)
     local crowded_label = crowded_turner.custom_status and crowded_turner.custom_status.label
     check("a rotator won't turn with someone on its platform, and says so", crowded_marker.position.x == 312.5
-      and crowded_label and crowded_label[1] == "ttc-status.push-player-in-way", crowded_label)
+      and crowded_label and crowded_label[1] == "mobile-platforms-status.push-player-in-way", crowded_label)
     bystander.destroy()
     local lost_label = lost_turner.custom_status and lost_turner.custom_status.label
     check("a rotator off mobile floor does nothing, and says so",
-      lost_label and lost_label[1] == "ttc-status.rotate-off-platform", lost_label)
+      lost_label and lost_label[1] == "mobile-platforms-status.rotate-off-platform", lost_label)
   elseif tick == 10501 then
     check("a charged rotator waits with a full bar", pulse_turner.crafting_progress >= 0.99
       and pulse_turner.status ~= defines.entity_status.working, {pulse_turner.crafting_progress, pulse_turner.status})
@@ -1772,12 +1773,12 @@ script.on_event(defines.events.on_tick, function(event)
     local pulse_label = pulse_turner.custom_status and pulse_turner.custom_status.label
     check("a single tick's signal turns a charged rotator, once", pulse_marker.valid
       and pulse_marker.position.x == 319.5 and pulse_marker.position.y == 52.5
-      and remote.call("to-the-core", "rotator_turns", pulse_turner.unit_number) == 1,
+      and remote.call("mobile-platforms", "rotator_turns", pulse_turner.unit_number) == 1,
       {pulse_marker.position, pulse_label})
   elseif tick == 10571 then
     -- 170 ticks since it was wired: two or three turns, never more than one
     -- a second.
-    local turns = remote.call("to-the-core", "rotator_turns", signal_turner.unit_number) - signal_turns
+    local turns = remote.call("mobile-platforms", "rotator_turns", signal_turner.unit_number) - signal_turns
     check("a rotator turns once a second while it gets an arrow signal", turns >= 2 and turns <= 3, turns)
     check("once they step off, it turns", crowded_marker.valid and crowded_marker.position.x == 311.5
       and crowded_marker.position.y == 52.5, crowded_marker.position)
@@ -1785,7 +1786,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("mobile floor beside a core drill's landing moves", landing_pusher.position.y > 67.5,
       {landing_pusher.position, landing_pusher.custom_status})
     local chest_label = chest_pusher.custom_status and chest_pusher.custom_status.label
-    check("a platform names what blocks its floor", chest_label and chest_label[1] == "ttc-status.push-floor-blocked"
+    check("a platform names what blocks its floor", chest_label and chest_label[1] == "mobile-platforms-status.push-floor-blocked"
       and chest_label[2] and chest_label[2][1] == "entity-name.iron-chest", chest_label)
   elseif tick == 10561 then
     local label = V and V.custom_status and V.custom_status.label

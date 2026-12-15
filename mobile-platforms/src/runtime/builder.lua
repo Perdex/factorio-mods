@@ -15,8 +15,8 @@ local belt_types = {["transport-belt"] = true, ["underground-belt"] = true, ["sp
   ["loader"] = true, ["linked-belt"] = true}
 
 local function builders()
-  storage.ttc.builders = storage.ttc.builders or {}
-  return storage.ttc.builders
+  storage.builders = storage.builders or {}
+  return storage.builders
 end
 
 function builder.handles(entity)
@@ -33,6 +33,12 @@ function builder.register(entity)
   -- Still until the first update has picked a filter, or it grabs anything.
   entity.disabled_by_script = true
   builders()[entity.unit_number] = {entity = entity, rotation = 1, side = "left"}
+end
+
+function builder.adopt(entity)
+  if not builders()[entity.unit_number] then
+    builder.register(entity)
+  end
 end
 
 local tag_key = "ttc_builder"
@@ -121,7 +127,9 @@ local function chest_of(state)
   local spot = {x = entity.position.x + vector.x, y = entity.position.y + vector.y}
   local chest = state.chest
   if not (chest and chest.valid) then
-    chest = entity.surface.create_entity({name = pusher_config.builder_chest, position = spot, force = entity.force})
+    -- One already there (a builder from an older save) is taken over.
+    chest = entity.surface.find_entity(pusher_config.builder_chest, spot)
+      or entity.surface.create_entity({name = pusher_config.builder_chest, position = spot, force = entity.force})
     chest.destructible = false
     state.chest = chest
   elseif chest.position.x ~= spot.x or chest.position.y ~= spot.y then
@@ -284,16 +292,16 @@ local function show_panel(player, entity)
     frame = player.gui.relative.add({
       type = "frame",
       name = panel_name,
-      caption = {"ttc.builder-title"},
+      caption = {"mobile-platforms.builder-title"},
       direction = "vertical",
       anchor = anchor
     })
-    frame.add({type = "label", caption = {"ttc.builder-rotation"}})
+    frame.add({type = "label", caption = {"mobile-platforms.builder-rotation"}})
     frame.add({type = "drop-down", name = "ttc-builder-rotation", items = {
-      {"ttc.builder-north"}, {"ttc.builder-east"}, {"ttc.builder-south"}, {"ttc.builder-west"}
+      {"mobile-platforms.builder-north"}, {"mobile-platforms.builder-east"}, {"mobile-platforms.builder-south"}, {"mobile-platforms.builder-west"}
     }, selected_index = 1})
-    frame.add({type = "label", caption = {"ttc.builder-side"}})
-    frame.add({type = "drop-down", name = "ttc-builder-side", items = {{"ttc.builder-left"}, {"ttc.builder-right"}},
+    frame.add({type = "label", caption = {"mobile-platforms.builder-side"}})
+    frame.add({type = "drop-down", name = "ttc-builder-side", items = {{"mobile-platforms.builder-left"}, {"mobile-platforms.builder-right"}},
       selected_index = 1})
   end
   local settings = entity_settings.get(entity)

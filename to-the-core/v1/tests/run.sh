@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Headless engine test: creates a map with to-the-core plus the ttc-test mod,
+# Headless engine test: creates a map with to-the-core (and mobile-platforms,
+# which it needs) plus the ttc-test mod,
 # runs it with --benchmark and prints the test's "TTC" log lines and errors.
 # Uses its own write-data directory, so the normal Factorio profile is untouched.
 #
@@ -13,9 +14,10 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/mods" "$work/write"
 ln -s "$v1/src" "$work/mods/to-the-core"
+ln -s "$v1/../../mobile-platforms/src" "$work/mods/mobile-platforms"
 ln -s "$v1/tests/ttc-test" "$work/mods/ttc-test"
 cat > "$work/mods/mod-list.json" <<JSON
-{"mods":[{"name":"base","enabled":true},{"name":"to-the-core","enabled":true},{"name":"ttc-test","enabled":true},
+{"mods":[{"name":"base","enabled":true},{"name":"mobile-platforms","enabled":true},{"name":"to-the-core","enabled":true},{"name":"ttc-test","enabled":true},
 {"name":"space-age","enabled":false},{"name":"quality","enabled":false},{"name":"elevated-rails","enabled":false},{"name":"recycler","enabled":false}]}
 JSON
 printf '[path]\nread-data=__PATH__system-read-data__\nwrite-data=%s\n' "$work/write" > "$work/config.ini"
