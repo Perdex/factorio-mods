@@ -6,7 +6,7 @@
 local pusher = require("shared.pusher")
 local rotator = pusher.rotator
 
-local graphics = "__to-the-core__/graphics/"
+local graphics = "__mobile-platforms__/graphics/"
 local icon = graphics .. "icons/rotator.png"
 
 local function layer(suffix, shadow)

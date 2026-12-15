@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Mobile Platforms on its own, with only the base game: loads it, checks its
-# names and descriptions have their locale keys, and runs a short map with the
+# Mobile Platforms on its own, with only the base game: loads it, checks every
+# sprite and sound path is in this mod or the game, checks its names and
+# descriptions have their locale keys, and runs a short map with the
 # mp-test mod (a push, a turn, a builder's settings through a blueprint).
 # Uses its own write-data directory; the normal Factorio profile is untouched.
 #
@@ -30,6 +31,11 @@ setup "$work/mod" true false
 setup "$work/base" false false
 run "$work/mod" --dump-data > "$work/mod/log.txt" || { cat "$work/mod/log.txt"; exit 1; }
 run "$work/base" --dump-data > "$work/base/log.txt" || { cat "$work/base/log.txt"; exit 1; }
+# Sprites and sounds aren't loaded headless: check each path names a mod that's
+# enabled here (not To the Core) and this mod's own files are there.
+python3 -I "$here/tests/check_files.py" \
+  --dump "$work/mod/write/script-output/data-raw-dump.json" \
+  --mod core --mod base --mod mobile-platforms="$here/src"
 : > "$work/no-keys.txt"
 python3 -I "$ttc_tests/check_locale.py" \
   --dump "$work/mod/write/script-output/data-raw-dump.json" \

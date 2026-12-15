@@ -4,7 +4,7 @@
 -- to-the-core/v1/tools/pusher_gfx.py.
 local pusher = require("shared.pusher")
 
-local graphics = "__to-the-core__/graphics/"
+local graphics = "__mobile-platforms__/graphics/"
 
 local function sheet(tier, column)
   local function layer(suffix, shadow)
