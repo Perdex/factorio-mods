@@ -17,7 +17,9 @@ local fixed_types = {}
 for _, name in ipairs({"straight-rail", "half-diagonal-rail", "curved-rail-a", "curved-rail-b", "elevated-straight-rail",
   "elevated-half-diagonal-rail", "elevated-curved-rail-a", "elevated-curved-rail-b", "rail-ramp", "rail-support",
   "legacy-straight-rail", "legacy-curved-rail", "rail-signal", "rail-chain-signal", "train-stop", "locomotive",
-  "cargo-wagon", "fluid-wagon", "artillery-wagon", "linked-belt"}) do
+  "cargo-wagon", "fluid-wagon", "artillery-wagon", "linked-belt",
+  -- Rooted in the ground.
+  "tree"}) do
   fixed_types[name] = true
 end
 local fixed_names = {}

@@ -1,10 +1,10 @@
 {
   "name": "mobile-platforms",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "title": "Mobile Platforms",
   "author": "Perdex",
   "homepage": "https://github.com/Perdex/factorio-mods",
-  "description": "Mobile floor that moves with everything on it: pushers shove it a tile at a time, rotators turn it, and builder inserters build what they pick up as it goes. Circuit controlled; works in vanilla.",
+  "description": "Mobile platforms that can be pushed around and turned, along with everything on them. Circuit controlled.",
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.23"

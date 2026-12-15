@@ -5,7 +5,8 @@ local function check(name, ok, detail)
 end
 
 local east = defines.direction.east
-local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest
+local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest, tree_pusher, tree,
+  wooded_pusher, wooded_tree
 
 local function floor(x0, y0, x1, y1)
   local tiles = {}
@@ -54,6 +55,16 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     plain_pusher.insert({name = "coal", count = 5})
     plain_chest = s.create_entity({name = "iron-chest", position = {1.5, 5.5}, force = "player"})
+    -- A burner pusher facing a tree, and one on a platform with a tree on it.
+    tree_pusher = s.create_entity({name = "ttc-burner-pusher", position = {0.5, 10.5}, direction = east,
+      force = "player", raise_built = true})
+    tree_pusher.insert({name = "coal", count = 5})
+    tree = s.create_entity({name = "tree-01", position = {1.5, 10.5}})
+    floor(0, 14, 2, 14)
+    wooded_pusher = s.create_entity({name = "ttc-burner-pusher", position = {0.5, 14.5}, direction = east,
+      force = "player", raise_built = true})
+    wooded_pusher.insert({name = "coal", count = 5})
+    wooded_tree = s.create_entity({name = "tree-01", position = {2.5, 14.5}})
     -- A powered rotator on a 3x3 platform with a chest, asked to turn.
     s.create_entity({name = "mp-test-generator", position = {20.5, 10.5}, force = "player"})
     s.create_entity({name = "mp-test-pole", position = {20.5, 10.5}, force = "player"})
@@ -81,6 +92,12 @@ script.on_event(defines.events.on_tick, function(event)
       {floor_pusher.position, floor_chest.position, floor_pusher.custom_status})
     check("off mobile floor, a pusher pushes the building in front", plain_pusher.position.x > 0.5
       and plain_chest.position.x > 1.5, {plain_pusher.position, plain_chest.position})
+    local tree_label = tree_pusher.custom_status and tree_pusher.custom_status.label
+    check("a pusher can't push a tree, and says so", tree.valid and tree.position.x == 1.5
+      and tree_pusher.position.x == 0.5 and tree_label and tree_label[1] == "mobile-platforms-status.push-cant-move",
+      tree_label)
+    check("a platform with a tree on it doesn't move", wooded_tree.valid and wooded_tree.position.x == 2.5
+      and wooded_pusher.position.x == 0.5, wooded_pusher.custom_status)
     check("a rotator turns its platform", turned_chest.position.x == 20.5 and turned_chest.position.y == 11.5,
       {turned_chest.position, turner.custom_status})
   end
