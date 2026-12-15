@@ -42,5 +42,5 @@ python3 -I "$ttc_tests/check_locale.py" \
 
 setup "$work/game" true true
 run "$work/game" --create "$work/test.zip" | grep -iA6 "error" && exit 1
-run "$work/game" --benchmark "$work/test.zip" --benchmark-ticks 420 | grep -iE "MP |error|traceback|__.*\.lua" \
+run "$work/game" --benchmark "$work/test.zip" --benchmark-ticks 480 | grep -iE "MP |error|traceback|__.*\.lua" \
   | sed 's/.*Script @__mp-test__\/control.lua:[0-9]*: //'

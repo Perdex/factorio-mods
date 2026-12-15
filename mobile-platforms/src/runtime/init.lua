@@ -65,6 +65,10 @@ script.on_init(rescan)
 script.on_configuration_changed(rescan)
 
 remote.add_interface("mobile-platforms", {
+  -- The "push other forces' buildings" setting, for scenarios.
+  set_push_foreign = function(enabled)
+    settings.global["mobile-platforms-push-foreign"] = {value = enabled}
+  end,
   -- What a pusher's panel sets: options = {read_moved}.
   set_pusher_options = function(unit_number, options)
     pusher.set_options(unit_number, options)

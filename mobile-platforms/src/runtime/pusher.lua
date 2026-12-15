@@ -113,7 +113,7 @@ local function push(state)
     entities = target and {entity, target} or {entity}
     squares = platform.squares_under(entities)
   end
-  local can, reason, blocker = platform.can_move(surface, squares, entities, vector, hooks.carried(entities))
+  local can, reason, blocker = platform.can_move(surface, squares, entities, vector, hooks.carried(entities), entity.force)
   if not can then
     -- Named, for the status: what can't move, or is in the way.
     return "push-" .. reason, blocker and blocker.valid and blocker.localised_name or nil

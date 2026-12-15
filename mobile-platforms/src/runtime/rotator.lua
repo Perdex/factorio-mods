@@ -108,7 +108,7 @@ local function update(state)
     return
   end
   local turned, reason, blocker = platform.turn(entity.surface, entity.position, state.request == "clockwise",
-    hooks)
+    hooks, entity.force)
   if not turned then
     if reason == "not-on-platform" then
       set_status(entity, "rotate-off-platform")

@@ -5,7 +5,7 @@ local function check(name, ok, detail)
 end
 
 local east = defines.direction.east
-local unpushables
+local unpushables, rival_pusher, rival_chest, rival_floor_pusher, rival_floor_chest
 local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest, tree_pusher, tree,
   wooded_pusher, wooded_tree
 
@@ -80,6 +80,19 @@ script.on_event(defines.events.on_tick, function(event)
       pusher.insert({name = "coal", count = 5})
       unpushables[#unpushables + 1] = {pusher = pusher, thing = thing, x = thing.position.x, start = pusher.position.x}
     end
+    -- A rival force's chests, one in front of a pusher and one on a
+    -- platform; with "push other forces' buildings" off.
+    local rival = game.create_force("rival")
+    remote.call("mobile-platforms", "set_push_foreign", false)
+    rival_pusher = s.create_entity({name = "ttc-burner-pusher", position = {20.5, 0.5}, direction = east,
+      force = "player", raise_built = true})
+    rival_pusher.insert({name = "coal", count = 5})
+    rival_chest = s.create_entity({name = "iron-chest", position = {21.5, 0.5}, force = rival})
+    floor(20, 4, 21, 4)
+    rival_floor_pusher = s.create_entity({name = "ttc-burner-pusher", position = {20.5, 4.5}, direction = east,
+      force = "player", raise_built = true})
+    rival_floor_pusher.insert({name = "coal", count = 5})
+    rival_floor_chest = s.create_entity({name = "iron-chest", position = {21.5, 4.5}, force = rival})
     -- A powered rotator on a 3x3 platform with a chest, asked to turn.
     s.create_entity({name = "mp-test-generator", position = {20.5, 10.5}, force = "player"})
     s.create_entity({name = "mp-test-pole", position = {20.5, 10.5}, force = "player"})
@@ -119,7 +132,16 @@ script.on_event(defines.events.on_tick, function(event)
         and case.pusher.position.x == case.start and label and label[1] == "mobile-platforms-status.push-cant-move",
         {label, case.pusher.position, case.thing.valid and case.thing.position, case.thing.valid and case.thing.bounding_box})
     end
+    local rival_label = rival_pusher.custom_status and rival_pusher.custom_status.label
+    check("with the setting off, a pusher leaves another force's building alone", rival_chest.position.x == 21.5
+      and rival_label and rival_label[1] == "mobile-platforms-status.push-foreign", rival_label)
+    check("with the setting off, a platform carrying one doesn't move", rival_floor_chest.position.x == 21.5,
+      rival_floor_pusher.custom_status)
+    remote.call("mobile-platforms", "set_push_foreign", true)
     check("a rotator turns its platform", turned_chest.position.x == 20.5 and turned_chest.position.y == 11.5,
       {turned_chest.position, turner.custom_status})
+  elseif tick == 460 then
+    check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
+      {rival_chest.position, rival_floor_chest.position})
   end
 end)

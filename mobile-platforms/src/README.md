@@ -19,6 +19,12 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   builds it, at the rotation (and for wide buildings the side) set in its
   window: a platform can lay its own belts, pipes and poles behind it.
 
+Some things never move, so a pusher facing one, or a platform with one on
+it, stays put: trees, rocks, cliffs, the crash site's wreckage, rails and
+trains. A map setting, "Push other forces' buildings" (on by default), can
+stop pushers and rotators moving buildings of other, unallied forces, for
+PvP.
+
 Pusher and builder settings live on ghosts and in blueprints (a builder's
 rotation turns with a turned blueprint) and copy-paste between buildings.
 

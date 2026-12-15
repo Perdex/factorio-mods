@@ -71,6 +71,16 @@ local function passive(entity)
   return passive_types[entity.type] or passive_names[entity.name] == true
 end
 
+-- Whether `force` may move an entity of another force: always its own, a
+-- friend's and neutral ones; others only with the "push other forces'
+-- buildings" setting on.
+local function foreign(entity, force)
+  if not force or entity.force == force or entity.force.name == "neutral" or force.get_friend(entity.force) then
+    return false
+  end
+  return not settings.global["mobile-platforms-push-foreign"].value
+end
+
 local function fixed(entity)
   -- The crash site's wreckage too, whatever it's built as.
   return fixed_types[entity.type] or fixed_names[entity.name] or entity.name:find("^crash%-site%-") ~= nil
@@ -159,7 +169,9 @@ end
 --   "partly-on"     an entity only partly on the platform
 --   "floor-blocked" an entity in the way of the platform
 --   "floor-rock"    rock (or the unknown) in the way of the platform
-function platform.can_move(surface, squares, entities, vector, carried)
+--   "foreign"       an entity of another force `force` may not move (a
+--                   setting, for PvP)
+function platform.can_move(surface, squares, entities, vector, carried, force)
   local moving = {}
   for _, loader in ipairs(carried or {}) do
     moving[loader] = true
@@ -167,6 +179,9 @@ function platform.can_move(surface, squares, entities, vector, carried)
   for _, entity in ipairs(entities) do
     if fixed(entity) then
       return false, "cant-move", entity
+    end
+    if not rider_types[entity.type] and foreign(entity, force) then
+      return false, "foreign", entity
     end
     moving[entity] = true
     if not rider_types[entity.type] then
@@ -310,7 +325,7 @@ end
 -- are called per entity as for a move, `hooks.turned` after it with whether
 -- it turned clockwise. `hooks.carried(entities)` gives what comes along
 -- without being on the platform (bores' loaders).
-function platform.turn(surface, centre, clockwise, hooks)
+function platform.turn(surface, centre, clockwise, hooks, force)
   local squares = platform.connected(surface, centre)
   if not squares then
     return false, "not-on-platform"
@@ -320,6 +335,9 @@ function platform.turn(surface, centre, clockwise, hooks)
   for _, entity in ipairs(entities) do
     if fixed(entity) then
       return false, "cant-move", entity
+    end
+    if not rider_types[entity.type] and foreign(entity, force) then
+      return false, "foreign", entity
     end
     moving[entity] = true
     if not rider_types[entity.type] then
