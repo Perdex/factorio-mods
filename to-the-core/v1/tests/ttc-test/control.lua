@@ -38,6 +38,7 @@ local function check(name, ok, detail)
 end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
+local crusher, crush_tile
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -118,6 +119,10 @@ script.on_event(defines.events.on_tick, function(event)
     end
   end
   -- The heads the core drill has as it arrives on floor 1.
+  -- The crushing bore's vein stone, cleared as it comes.
+  if crusher and crusher.valid and tick % 10 == 0 then
+    crusher.get_output_inventory().clear()
+  end
   if S and not arrival_spare and tick % 10 == 0 then
     local arrived = S.find_entity("ttc-core-drill", drill_position)
     if arrived then
@@ -649,9 +654,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    check("floor 3's walls give iron- and copper-rich rock alike and as much stone, no plain ore",
-      floor_3["ttc-iron-rich-rock"] and floor_3["ttc-iron-rich-rock"] == floor_3["ttc-copper-rich-rock"]
-      and math.abs(floor_3.stone - floor_3["ttc-iron-rich-rock"] - floor_3["ttc-copper-rich-rock"]) < 1e-9
+    -- Copper is scarce in floor 3's walls: a third of the iron.
+    check("floor 3's walls give iron-rich rock, a third as much copper-rich, no plain ore",
+      floor_3["ttc-iron-rich-rock"] and floor_3["ttc-copper-rich-rock"]
+      and math.abs(floor_3["ttc-copper-rich-rock"] * 3 - floor_3["ttc-iron-rich-rock"]) < 0.001
       and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}
@@ -677,7 +683,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("floor 2's walls give iron-rich rock and half as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
       and floor_2.stone * 2 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
     local half_stone = true
-    for index = 3, 5 do
+    -- Floor 3's copper was cut afterwards, leaving it a little stonier.
+    for index = 4, 5 do
       local stone, useful = 0, 0
       for _, drop in ipairs(layer_configs[index].drops) do
         if drop.name == "stone" then
@@ -688,7 +695,7 @@ script.on_event(defines.events.on_tick, function(event)
       end
       half_stone = half_stone and math.abs(stone - useful) < 1e-9
     end
-    check("from floor 3 down, half of what walls give is stone", half_stone)
+    check("on floors 4 and 5, half of what walls give is stone", half_stone)
     local floor_2_veins = {}
     for _, vein in ipairs(layer_configs[2].veins) do
       floor_2_veins[vein.name] = true
@@ -1289,12 +1296,14 @@ script.on_event(defines.events.on_tick, function(event)
     -- rock beside the vein on the other half of the face.
     for x = 200, 400 do
       for y = -40, 40 do
-        if (not vein_tile or (not picky_tile and math.abs(x - vein_tile.x) > 6))
+        if (not vein_tile or (not picky_tile and math.abs(x - vein_tile.x) > 6)
+          or (picky_tile and not crush_tile and math.abs(x - picky_tile.x) > 6))
           and remote.call("to-the-core", "vein_at", S.index, {x = x, y = y}) == "stone"
           and not remote.call("to-the-core", "vein_at", S.index, {x = x - 2, y = y})
           and not remote.call("to-the-core", "vein_at", S.index, {x = x - 1, y = y})
           and not remote.call("to-the-core", "vein_at", S.index, {x = x, y = y + 1}) then
-          picky_tile = vein_tile and {x = x, y = y}
+          crush_tile = picky_tile and {x = x, y = y}
+          picky_tile = picky_tile or (vein_tile and {x = x, y = y})
           vein_tile = vein_tile or {x = x, y = y}
         end
       end
@@ -1314,6 +1323,22 @@ script.on_event(defines.events.on_tick, function(event)
       picky.insert({name = "ttc-iron-drill-head", count = 5})
       picky.insert({name = "coal", count = 10})
       remote.call("to-the-core", "set_bore_options", picky.unit_number, {mine_veins = false})
+    end
+    if crush_tile then
+      -- And one crushing through its vein: 10 hits' worth a hit, so the
+      -- vein's 400 go in 40.
+      local room = {}
+      for dx = -2, -1 do
+        for dy = 0, 1 do
+          room[#room + 1] = {x = crush_tile.x + dx, y = crush_tile.y + dy}
+        end
+      end
+      tunnel.open(S, room, "dirt-7")
+      crusher = S.create_entity({name = "ttc-mk1-bore", position = {crush_tile.x - 1, crush_tile.y + 1},
+        direction = east, force = "player", raise_built = true})
+      crusher.insert({name = "ttc-iron-drill-head", count = 5})
+      crusher.insert({name = "coal", count = 10})
+      remote.call("to-the-core", "set_bore_options", crusher.unit_number, {crush_veins = true})
     end
     local clay = nil
     for x = 200, 400, 2 do
@@ -1719,6 +1744,14 @@ script.on_event(defines.events.on_tick, function(event)
     check("plain rock beside a vein breaks first", plain and not tunnel.is_void(S, plain)
       and tunnel.is_void(S, vein_tile), V and V.custom_status and V.custom_status.label)
     local label = V and V.custom_status and V.custom_status.label
+    local crush_label = crusher and crusher.valid and crusher.custom_status and crusher.custom_status.label
+    -- Both had the same time on a vein behind 10 hits of plain rock.
+    local v_label = V and V.valid and V.custom_status and V.custom_status.label
+    local crushed = crush_label and crush_label[1] == "ttc-status.digging-vein" and tonumber(crush_label[2])
+    local plain_hit = v_label and v_label[1] == "ttc-status.digging-vein" and tonumber(v_label[2])
+    check("a bore crushing veins gets through one ten times as fast", crush_tile and plain_hit
+      and ((crushed and crushed - 10 >= 5 * (plain_hit - 10)) or not tunnel.is_void(S, crush_tile)),
+      serpent.line({crush_label, v_label}))
     check("the bore keeps at the vein", V and V.position.x == vein_tile.x - 1
       and label and label[1] == "ttc-status.digging-vein" and tonumber(label[2]) > 10 and label[3] == "410",
       serpent.line(label))

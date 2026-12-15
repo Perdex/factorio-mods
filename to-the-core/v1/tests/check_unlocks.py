@@ -42,6 +42,9 @@ START = {"ttc-core-drill", "ttc-wooden-drill-head", "coal", "wood", "stone"}
 # Dig recipes only list their drops for the output slots; drops are modelled
 # from the floors instead.
 SKIPPED_CATEGORIES = {"ttc-dig", "ttc-shaft"}
+# Unlocked early on purpose: something to want before it can be made.
+# The splitter shows up on floor 2, its circuits wait for floor 3's copper.
+EARLY_ON_PURPOSE = {"splitter"}
 
 
 def names(entries):
@@ -201,7 +204,7 @@ for floor in range(0, len(layers) + 1):
             available_on[name] = floor
     # Check what this floor unlocked against everything it can provide.
     for recipe_name, (unlock_floor, technology) in unlocked_on.items():
-        if unlock_floor != floor or recipe_name not in recipes:
+        if unlock_floor != floor or recipe_name not in recipes or recipe_name in EARLY_ON_PURPOSE:
             continue
         missing = [n for n in names(recipes[recipe_name].get("ingredients")) if n not in have]
         if missing:

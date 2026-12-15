@@ -78,6 +78,10 @@ local bore = {
 
 bore.weak_factor = 0.25
 
+-- A bore set to crush veins (its wall panel) counts each hit on a vein as
+-- this many: through it ten times as fast, with a tenth of what it holds.
+bore.crush_damage = 10
+
 -- The share of a head's hits it deals on a floor (0 for the surface).
 function bore.head_factor(head, floor)
   if head.weak_from and floor and floor >= head.weak_from then

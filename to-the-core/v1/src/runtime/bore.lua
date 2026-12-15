@@ -429,6 +429,7 @@ local setting_keys = {
   blocked_signal = entity_settings.signal,
   mine_walls = entity_settings.boolean,
   mine_veins = entity_settings.boolean,
+  crush_veins = entity_settings.boolean,
   use_loaders = entity_settings.boolean,
   read_moved = entity_settings.boolean,
   stop_without_stock = entity_settings.boolean,
@@ -530,6 +531,9 @@ local function wall_panel(player)
       caption = {"ttc.bore-mine-walls"}, tags = {setting = "mine_walls"}})
     stops.add({type = "checkbox", name = "ttc-bore-mine-veins", state = true,
       caption = {"ttc.bore-mine-veins"}, tags = {setting = "mine_veins"}})
+    stops.add({type = "checkbox", name = "ttc-bore-crush-veins", state = false,
+      caption = {"ttc.bore-crush-veins"}, tooltip = {"ttc.bore-crush-veins-tooltip"},
+      tags = {setting = "crush_veins"}})
     stops.add({type = "checkbox", name = "ttc-bore-use-loaders", state = true,
       caption = {"ttc.bore-use-loaders"}, tags = {setting = "use_loaders"}})
     local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
@@ -568,6 +572,11 @@ local function show_wall(player, entity)
   if settings then
     frame.stops["ttc-bore-mine-walls"].state = settings.mine_walls ~= false
     frame.stops["ttc-bore-mine-veins"].state = settings.mine_veins ~= false
+    local crush = frame.stops["ttc-bore-crush-veins"]
+    if crush then
+      crush.state = settings.crush_veins or false
+      crush.enabled = settings.mine_veins ~= false
+    end
     local loaders = frame.stops["ttc-bore-use-loaders"]
     loaders.visible = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
     loaders.state = settings.use_loaders ~= false
@@ -625,6 +634,8 @@ function bore.on_gui_changed(event)
   end
   if setting then
     entity_settings.set(opened, {[setting] = element.state})
+    -- Crushing veins only means something while veins are mined.
+    show_wall(game.get_player(event.player_index), opened)
   elseif element.type == "checkbox" then
     entity_settings.set(opened, {["read_" .. option] = element.state})
   else
@@ -633,13 +644,13 @@ function bore.on_gui_changed(event)
   end
 end
 
--- What the wall panel sets: read_hits, read_blocked, mine_walls, mine_veins and
--- use_loaders; for a lane bore also read_moved and stop_without_stock, which
+-- What the wall panel sets: read_hits, read_blocked, mine_walls, mine_veins,
+-- crush_veins and use_loaders; for a lane bore also read_moved and stop_without_stock, which
 -- have no panel. Options left out keep their setting.
 function bore.set_options(unit_number, options)
   local state = bores()[unit_number]
   if state then
-    for _, key in ipairs({"read_hits", "read_blocked", "mine_walls", "mine_veins", "use_loaders",
+    for _, key in ipairs({"read_hits", "read_blocked", "mine_walls", "mine_veins", "crush_veins", "use_loaders",
       "read_moved", "stop_without_stock"}) do
       if options[key] ~= nil then
         state[key] = options[key]
@@ -848,7 +859,9 @@ end
 
 -- Deals `count` hits. Each lands on the next solid tile in front, in turn,
 -- skipping open ones, and brings out that tile's drops; a tile breaks once it
--- has taken its needed hits. Returns the status to stop with, if any: with
+-- has taken its needed hits. Crushing veins (off by default), a hit on a
+-- vein counts as bore_config.crush_damage hits but still brings out one
+-- hit's drops: the vein is gone that much sooner, and that much is lost. Returns the status to stop with, if any: with
 -- nothing left in front the bore waits for a pusher, while a lane bore steps
 -- forward, every hit on open ground. Checked even when no hit lands, so a
 -- stopped bore starts again.
@@ -884,9 +897,11 @@ local function dig(state, layer, count)
       end
       state.next_tile = target.index
       local dealt = tile_hits(entity.surface)
-      dealt[target.key] = target.hits + 1
+      local damage = (target.vein and state.crush_veins) and bore_config.crush_damage or 1
+      local total = math.min(target.hits + damage, whole_hits(target))
+      dealt[target.key] = total
       wear.roll(state, target.drops, 1)
-      if target.hits + 1 >= target.needed - 0.001 then
+      if total >= target.needed - 0.001 then
         local records, key = broken_hits(state)
         records[key] = (records[key] or 0) + whole_hits(target)
         break_rock(entity.surface, {target.position}, layer)

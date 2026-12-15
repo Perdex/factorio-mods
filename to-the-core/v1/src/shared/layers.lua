@@ -135,11 +135,13 @@ local layers = {
     },
     reached_unlocks = {"ttc-reach-floor-3"},
     hits_per_tile = 160,
-    -- Per step: ~32 iron-rich and ~32 copper-rich rock (~6.5 plates of each
-    -- when ground) and ~64 stone. Plain ore and coal only in the veins.
+    -- Per step: ~32 iron-rich and ~11 copper-rich rock (~6.5 iron and ~2
+    -- copper plates when ground) and ~64 stone. Copper is scarce in the
+    -- walls: enough to get going, the rest from the veins. Plain ore and coal
+    -- only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
-      {name = "ttc-copper-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
+      {name = "ttc-copper-rich-rock", chance = 0.0333, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.2, minimum = 1, maximum = 1}
     },
     veins = {

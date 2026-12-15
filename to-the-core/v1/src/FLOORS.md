@@ -99,7 +99,9 @@ Each floor hides veins in its rock (`veins` in `shared/layers.lua`): patches
 forty times harder to dig than the plain rock around them (clay twenty), which yield their resource
 instead of the floor's usual drops. They show as ore on the rock face once a
 tunnel exposes them, so they can be dug around — or into, when the resource
-is worth it. The walls themselves give no plain ore from floor 2 on, only
+is worth it. A bore can also be set to **crush veins** (its wall panel): each hit
+on a vein counts ten, still bringing out one hit's drops, so a wide platform
+that runs into one isn't held up for long, at the cost of most of the vein. The walls themselves give no plain ore from floor 2 on, only
 iron- and copper-rich rock, which is sorted by hand (20% ore) or ground
 (80% granules, 4 to a plate); plain ore is in the veins.
 
@@ -109,7 +111,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 |---|---|---|---|
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
 | 2 | 40 | 10 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
-| 3 | 160 | 16 iron-rich rock, 16 copper-rich rock, 32 stone | copper, iron and coal 6400, 3200 ore or coal |
+| 3 | 160 | 16 iron-rich rock, 5.3 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur, 31 stone | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
 
@@ -171,6 +173,11 @@ shaft to floor 3 with clay heads at full rate).
 | Burner tunnel bore (Mk1) | 1 | fuel, 150 kW | nothing | wood, clay bricks, glass | floor 1 |
 | Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | loaders (can be switched off) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
 | Large tunnel bore (Mk3) | 5 | electricity, 750 kW | loaders, coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
+
+Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
+more thing to want once copper turns up. Copper is scarce in floor 3's
+walls (a third of the iron), so the first copper has to be spent with care
+until a copper vein is found.
 
 Floors 1 and 2 have no electricity (no copper for poles), so they are dug
 with burner bores; the electric ones come with steam power on floor 3, and

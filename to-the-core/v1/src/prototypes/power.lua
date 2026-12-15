@@ -36,7 +36,8 @@ local function move_unlocks(from, to, recipes)
   data.raw.technology[from].effects = kept
 end
 
--- The long-handed inserter (made from an inserter) and the splitter take
--- circuits: they come with them, not with floor 2's automation and belts.
+-- The long-handed inserter (made from an inserter) takes circuits: it comes
+-- with them, not with floor 2's automation. The splitter takes them too, but
+-- unlocks on floor 2 (ttc-splitter), to be wanted before copper turns up.
 move_unlocks("automation", "electronics", {"long-handed-inserter"})
-move_unlocks("logistics", "electronics", {"splitter"})
+move_unlocks("logistics", "ttc-splitter", {"splitter"})

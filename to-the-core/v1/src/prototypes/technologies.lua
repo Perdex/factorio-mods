@@ -61,6 +61,16 @@ local technologies = {
     trigger = {type = "craft-item", item = "ttc-grinder", count = 2}
   },
   {
+    -- Some way into floor 2, with belts everywhere: splitters, though they
+    -- take circuits, so they wait for floor 3's copper
+    -- (prototypes/power.lua moves the unlock here from logistics).
+    name = "ttc-splitter",
+    prerequisites = {"logistics"},
+    icon = "__base__/graphics/icons/splitter.png",
+    recipes = {},
+    trigger = {type = "craft-item", item = "transport-belt", count = 200}
+  },
+  {
     -- For building out a platform that has got some size to it.
     name = "ttc-builder-inserter",
     prerequisites = {"automation"},
