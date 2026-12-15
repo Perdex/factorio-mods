@@ -25,6 +25,9 @@ SIDES = 40
 FIRED = (176, 96, 60)
 UNFIRED = (156, 146, 132)
 
+# Every height below is multiplied by this, for a squatter pot without
+# reshaping its profile.
+SQUAT = 0.75
 # The pot's body, from the foot up to the lip: (radius, height) in tiles,
 # smoothed into a curve so it shows no ridges.
 BODY = [(0.24, 0.0), (0.36, 0.07), (0.44, 0.24), (0.43, 0.42), (0.35, 0.58), (0.26, 0.68), (0.25, 0.73)]
@@ -32,6 +35,9 @@ BODY = [(0.24, 0.0), (0.36, 0.07), (0.44, 0.24), (0.43, 0.42), (0.35, 0.58), (0.
 TOP = [(0.3, 0.76), (0.3, 0.8), (0.27, 0.81), (0.2, 0.85), (0.08, 0.88), (0.065, 0.92), (0.085, 0.96), (0.0, 0.97)]
 # Incised bands round the belly, as height ranges.
 BANDS = [(0.33, 0.35), (0.45, 0.47)]
+BODY = [(r, z * SQUAT) for r, z in BODY]
+TOP = [(r, z * SQUAT) for r, z in TOP]
+BANDS = [(low * SQUAT, high * SQUAT) for low, high in BANDS]
 
 
 def smooth(points, steps=6):
