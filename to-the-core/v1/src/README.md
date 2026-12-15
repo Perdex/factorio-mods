@@ -33,7 +33,7 @@ and drill heads.
    from sand) and bricks (fired from clay). Crafting the first bore unlocks
    clay drill heads (shape clay, then fire it in a furnace), so don't spend
    the first shaft's clay on anything else. Firing the first clay head unlocks
-   large clay pots (8 clay, fired): chests with 24 slots, between a wooden
+   clay pots (8 clay, fired): chests with 24 slots, between a wooden
    chest and an iron one. The bore can be placed anywhere on open
    ground, facing the rock it will dig into.
 4. Open the bore. It works like a burner furnace: no recipe to choose, just

@@ -1,4 +1,4 @@
-"""Render the large clay pot: a round-bellied storage jar on a 1x1 footprint,
+"""Render the clay pot: a round-bellied storage jar on a 1x1 footprint,
 a lid with a knob on its mouth and two incised bands round its belly. Fired,
 it's terracotta; unfired (an item only), pale grey clay.
 
