@@ -542,12 +542,20 @@ end
 function shaft.tick()
   ensure_links()
   ensure_stair_blockers()
-  for unit_number, state in pairs(drills()) do
-    if state.entity.valid then
-      update(state)
-    else
-      destroy_loaders(state)
-      drills()[unit_number] = nil
+  local known = drills()
+  local pending = {}
+  for unit_number, state in pairs(known) do
+    pending[#pending + 1] = {unit_number = unit_number, state = state}
+  end
+  for _, entry in ipairs(pending) do
+    local unit_number, state = entry.unit_number, entry.state
+    if known[unit_number] == state then
+      if state.entity.valid then
+        update(state)
+      else
+        destroy_loaders(state)
+        known[unit_number] = nil
+      end
     end
   end
   refresh_depth_panels()
