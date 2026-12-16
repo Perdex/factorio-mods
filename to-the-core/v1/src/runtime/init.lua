@@ -133,7 +133,7 @@ local function on_removed(event)
   end
 
   if entity.name == shaft.drill_name then
-    shaft.unregister(entity)
+    shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
   elseif transfer.handles(entity) then

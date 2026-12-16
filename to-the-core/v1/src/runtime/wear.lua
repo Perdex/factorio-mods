@@ -42,16 +42,25 @@ function wear.update(state, entity, recipe_heads, floor)
   local head = recipe_heads[current]
   local finished = entity.products_finished
   local hits = head and head.durability * bore_config.head_factor(head, floor) or 0
-  -- Worn-out heads plus the wear on the one in use. A recipe change restarts
-  -- the craft, so any progress since then already belongs to the new head.
-  local dealt = (finished + entity.crafting_progress) * hits
+  local progress = entity.crafting_progress
+  -- Worn-out heads plus the wear on the one in use.
+  local dealt = (finished + progress) * hits
+  local carried = 0
   if state.recipe_name ~= current then
+    -- A new kind of head starts only once the last one is worn out: the
+    -- rest of that one's life, since the last call, still counts, at its
+    -- own rate. Progress since then belongs to the new head.
+    if state.head_hits and state.progress and finished > (state.products_finished or finished) then
+      carried = (1 - state.progress) * state.head_hits
+    end
     state.recipe_name = current
     state.dealt = finished * hits
   end
-  local delta = math.max(0, dealt - state.dealt)
+  local delta = math.max(0, dealt - state.dealt) + carried
   state.dealt = dealt
   state.products_finished = finished
+  state.progress = progress
+  state.head_hits = hits
 
   -- Whole hits, with a little slack: summed fractional progress drifts.
   state.total = state.total + delta

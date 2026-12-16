@@ -43,6 +43,9 @@ local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
+-- The surface core drill's head wear just before it broke through, when it
+-- arrived below, and the arrived drill's wear on its first update there.
+local departing_wear, arrival_tick, arrival_wear
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
@@ -123,12 +126,26 @@ script.on_event(defines.events.on_tick, function(event)
   if crusher and crusher.valid and tick % 10 == 0 then
     crusher.get_output_inventory().clear()
   end
+  if D and D.valid then
+    departing_wear = D.crafting_progress
+  end
   if S and not arrival_spare and tick % 10 == 0 then
     local arrived = S.find_entity("ttc-core-drill", drill_position)
     if arrived then
       arrival_spare = arrived.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-wooden-drill-head")
         + (arrived.is_crafting() and 1 or 0)
+      arrival_tick = tick
+      -- Held still for a while: a head started afresh would show little
+      -- wear by its first update, one that kept its wear would not.
+      arrived.disabled_by_script = true
     end
+  end
+  if arrival_tick and tick == arrival_tick + 20 then
+    S.find_entity("ttc-core-drill", drill_position).disabled_by_script = false
+  end
+  -- Shafts update every 30 ticks, after on_tick: look the tick after.
+  if arrival_tick and not arrival_wear and tick > arrival_tick and tick % 30 == 1 then
+    arrival_wear = S.find_entity("ttc-core-drill", drill_position).crafting_progress
   end
   -- Four belts for the lane bore's supply lane, one at a time.
   if lane_bore and lane_belts < 4 and tick % 20 == 0 then
@@ -486,6 +503,9 @@ script.on_event(defines.events.on_tick, function(event)
       -- Of 23: the shaft took 10, or a little into the 11th when it broke through.
       check("the first shaft takes 10 wooden heads, the spare ones come down", arrival_spare == 12 or arrival_spare == 13,
         arrival_spare)
+      -- One tick of a wooden head at the drill's speed is 1/90 of its life.
+      check("the head being worn keeps its wear on the floor below", departing_wear and arrival_wear
+        and math.abs(arrival_wear - departing_wear) < 0.03, {departing_wear, arrival_wear})
       check("fuel moved with the drill", M.get_fuel_inventory().get_item_count("wood") > 0 or M.burner.currently_burning ~= nil)
       M.get_output_inventory().clear()
     end

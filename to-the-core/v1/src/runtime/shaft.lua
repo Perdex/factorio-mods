@@ -186,10 +186,19 @@ function shaft.register(entity)
   return state
 end
 
-function shaft.unregister(entity)
+-- buffer: the mined-entity buffer, if any, which takes heads still waiting
+-- to go in (else they are spilled).
+function shaft.unregister(entity, buffer)
   local state = drills()[entity.unit_number]
   if state then
     destroy_loaders(state)
+    for _, item in ipairs(state.waiting_heads or {}) do
+      local moved = buffer and buffer.insert(item) or 0
+      if moved < item.count then
+        entity.surface.spill_item_stack({position = entity.position,
+          stack = {name = item.name, count = item.count - moved, quality = item.quality}, allow_belts = false})
+      end
+    end
   end
   drills()[entity.unit_number] = nil
 end
@@ -350,13 +359,18 @@ local function break_through(state, below, below_index)
     return false
   end
 
-  -- Everything moves down: the heads (the one being worn comes back whole),
+  -- Everything moves down: the heads (the one being worn keeps its wear),
   -- the shaft's drops and the fuel.
   local heads = drill.get_inventory(defines.inventory.crafter_input).get_contents()
   local current = drill.get_recipe()
+  local worn
   if current and drill.is_crafting() then
-    heads[#heads + 1] = {name = current.ingredients[1].name, count = 1}
+    worn = {name = current.ingredients[1].name, recipe = current.name, progress = drill.crafting_progress}
   end
+  for _, item in ipairs(state.waiting_heads or {}) do
+    heads[#heads + 1] = item
+  end
+  state.waiting_heads = nil
   local pending = state.pending
   for _, item in ipairs(drill.get_output_inventory().get_contents()) do
     pending[item.name] = (pending[item.name] or 0) + item.count
@@ -385,12 +399,24 @@ local function break_through(state, below, below_index)
     moved.burner.currently_burning = burning
     moved.burner.remaining_burning_fuel = remaining
   end
+  -- The worn head goes in first, to be dug with again; the others wait for
+  -- the slot if they are another kind.
+  local input = moved.get_inventory(defines.inventory.crafter_input)
+  if worn then
+    input.insert({name = worn.name, count = 1})
+  end
+  local waiting = {}
   for _, item in ipairs(heads) do
-    moved.get_inventory(defines.inventory.crafter_input).insert(item)
+    local inserted = input.insert(item)
+    if inserted < item.count then
+      waiting[#waiting + 1] = {name = item.name, count = item.count - inserted, quality = item.quality}
+    end
   end
   -- The output only takes drops once the drill digs again.
   local moved_state = shaft.register(moved)
   moved_state.pending = pending
+  moved_state.waiting_heads = waiting[1] and waiting or nil
+  moved_state.worn_head = worn
   -- It keeps its loader setting on the new floor.
   moved_state.use_loaders = state.use_loaders
   attach_loaders(moved_state)
@@ -416,6 +442,28 @@ local function update(state)
   end
 
   local _, floor = layers.of_surface(drill.surface)
+  -- Heads brought down from the floor above: the one that was being worn
+  -- gets its wear back as soon as it is dug with again (that wear was dealt
+  -- above, so it deals no hits here), and the rest go in as there's room.
+  if state.worn_head and drill.is_crafting() then
+    local recipe = drill.get_recipe()
+    if recipe and recipe.name == state.worn_head.recipe then
+      drill.crafting_progress = state.worn_head.progress
+      wear.update(state, drill, shaft_config.recipe_heads, floor or 0)
+    end
+    state.worn_head = nil
+  end
+  if state.waiting_heads then
+    local input = drill.get_inventory(defines.inventory.crafter_input)
+    for index = #state.waiting_heads, 1, -1 do
+      local item = state.waiting_heads[index]
+      item.count = item.count - input.insert(item)
+      if item.count <= 0 then
+        table.remove(state.waiting_heads, index)
+      end
+    end
+    state.waiting_heads = state.waiting_heads[1] and state.waiting_heads or nil
+  end
   local dealt, whole = wear.update(state, drill, shaft_config.recipe_heads, floor or 0)
   state.hits = state.hits + dealt
   if whole > 0 then
