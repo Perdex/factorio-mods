@@ -692,6 +692,15 @@ script.on_event(defines.events.on_tick, function(event)
     check("what still costs science waits for floors to come", needs("automation-3", "ttc-reach-floor-6")
       and needs("rocket-silo", "ttc-reach-floor-6"))
     check("10 belts unlock logistics", trigger("logistics").type == "craft-item" and trigger("logistics").count == 10)
+    check("500 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
+      and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 500,
+      trigger("logistics-2"))
+    local winnower_cost = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-winnower"].ingredients) do
+      winnower_cost[ingredient.name] = ingredient.amount
+    end
+    check("a winnower is bricks and iron, no wood", winnower_cost["stone-brick"] == 20 and winnower_cost["wood"] == nil,
+      winnower_cost)
     check("military waits for floor 4", trigger("military").type == "scripted" and trigger("gun-turret").type == "scripted"
       and not game.forces.player.technologies["military"].researched)
     check("landfill waits for floor 9", serpent.line(trigger("landfill").trigger_description):find('"9"') ~= nil,

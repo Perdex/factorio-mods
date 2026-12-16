@@ -43,8 +43,9 @@ START = {"ttc-core-drill", "ttc-wooden-drill-head", "coal", "wood", "stone"}
 # from the floors instead.
 SKIPPED_CATEGORIES = {"ttc-dig", "ttc-shaft"}
 # Unlocked early on purpose: something to want before it can be made.
-# The splitter shows up on floor 2, its circuits wait for floor 3's copper.
-EARLY_ON_PURPOSE = {"splitter"}
+# The splitter shows up on floor 2, its circuits wait for floor 3's copper;
+# so does the fast splitter, with red belts after 500 yellow ones.
+EARLY_ON_PURPOSE = {"splitter", "fast-splitter"}
 
 
 def names(entries):

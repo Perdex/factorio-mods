@@ -177,7 +177,8 @@ shaft to floor 3 with clay heads at full rate).
 | Large tunnel bore (Mk3) | 5 | electricity, 750 kW | loaders, coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
 
 Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
-more thing to want once copper turns up. Copper is scarce in floor 3's
+more thing to want once copper turns up; so do fast splitters, with red belts
+after 500 yellow belts. Copper is scarce in floor 3's
 walls (a third of the iron), so the first copper has to be spent with care
 until a copper vein is found.
 
@@ -405,12 +406,13 @@ made before then still count towards a technology's trigger. Examples:
 | Trigger | Unlocks |
 |---|---|
 | Craft the first grinder (floor 2) | automation (burner assembling machine), mobile floor |
-| Dig up copper-rich rock (floor 3) | steam power, pipes, pipe down, offshore pump |
+| Dig up copper-rich rock (floor 3) | steam power, pipes, floor pipe, offshore pump |
 | Craft 1 / 20 iron plates (floor 2) | belts and mechanical inserters / military 0: magazines, light armour, stone walls |
 | Craft 10 belts | logistics |
+| Craft 500 belts | logistics 2: red belts (the fast splitter waits for circuits) |
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
-| Reach floor 3 | radar, logistics 2, toolbelt, steel |
+| Reach floor 3 | radar, toolbelt, steel |
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
 | Craft steel / engines / plastic | engines, railways, advanced circuits |

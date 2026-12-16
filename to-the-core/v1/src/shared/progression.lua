@@ -89,8 +89,9 @@ return {
     -- keeps its base trigger, 10 copper plates.
     ["electronics"] = {after = {"ttc-reach-floor-3"}},
     ["radar"] = {floor = 3},
-    ["logistics-2"] = {floor = 3},
     ["toolbelt"] = {floor = 3},
+    -- Red belts once 500 yellow ones have been made.
+    ["logistics-2"] = {craft = "transport-belt", count = 500},
     -- No floor 9 yet: landfill stays out of reach for now.
     ["landfill"] = {floor = 9},
     ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
