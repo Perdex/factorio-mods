@@ -59,8 +59,9 @@ local bore = {
     -- Each kind hits three times as fast as the one before.
     wooden = {item = "ttc-wooden-drill-head", durability = 10, hit_time = 3, weak_from = 2},
     -- Unfired clay crumbles after a single hit; firing it is worth the wait.
+    -- `soft`: too soft for any rock, so a bore warns about it everywhere.
     unfired_clay = {item = "ttc-unfired-clay-drill-head", durability = 1, hit_time = 1, own_description = true,
-      weak_from = 3},
+      weak_from = 3, soft = true},
     clay = {item = "ttc-clay-drill-head", durability = 25, hit_time = 1, weak_from = 3},
     -- A clay head with iron teeth: an iron head's pace, a clay head's life;
     -- the iron does the cutting, so hard rock doesn't wear it down faster.
@@ -88,6 +89,12 @@ function bore.head_factor(head, floor)
     return bore.weak_factor
   end
   return 1
+end
+
+-- Whether a head is too soft for a floor's rock: weak there, or soft
+-- anywhere. Bores warn about it.
+function bore.too_soft(head, floor)
+  return head.soft == true or bore.head_factor(head, floor) < 1
 end
 
 -- The bore is a furnace: inserting a head picks its dig recipe, like ammo in a

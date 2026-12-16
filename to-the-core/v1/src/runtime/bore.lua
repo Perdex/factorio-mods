@@ -404,12 +404,17 @@ local function progress_label(state, layer)
   return {"ttc-status.digging", hits, needed}
 end
 
+-- While digging, a head too soft for the rock (shared/bore.lua) turns the
+-- status yellow and says so after the progress.
 local function show_progress(state, layer)
   local entity = state.entity
   if entity.status == defines.entity_status.working then
+    local head = bore_config.recipe_heads[wear.recipe_name(entity)]
+    local soft = head and bore_config.too_soft(head, floor_of[entity.surface.name])
+    local label = progress_label(state, layer)
     entity.custom_status = {
-      diode = defines.entity_status_diode.green,
-      label = progress_label(state, layer)
+      diode = soft and defines.entity_status_diode.yellow or defines.entity_status_diode.green,
+      label = soft and {"ttc-status.head-too-soft", label} or label
     }
   else
     entity.custom_status = nil

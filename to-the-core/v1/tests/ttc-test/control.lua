@@ -47,7 +47,7 @@ local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 -- arrived below, and the arrived drill's wear on its first update there.
 local departing_wear, arrival_tick, arrival_wear
 -- A bore with its output full, one fed only by belt, and one of another force.
-local blocked_bore, blocked_wear, fed_bore, rival_bore
+local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
@@ -186,6 +186,11 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     rival_bore.insert({name = "ttc-clay-drill-head", count = 2})
     rival_bore.insert({name = "wood", count = 20})
+    -- Unfired clay heads, too soft for any rock.
+    crumbly_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-48), direction = east, force = "player",
+      raise_built = true})
+    crumbly_bore.insert({name = "ttc-unfired-clay-drill-head", count = 20})
+    crumbly_bore.insert({name = "wood", count = 20})
   elseif tick == 13100 then
     local label = blocked_bore.custom_status and blocked_bore.custom_status.label
     check("a bore with its output full stops", label and label[1] == "ttc-status.output-full", label)
@@ -203,6 +208,9 @@ script.on_event(defines.events.on_tick, function(event)
       made)
     check("another force doesn't share the player's floors", game.forces.player.technologies["ttc-reach-floor-1"].researched
       and not rival.technologies["ttc-reach-floor-1"].researched)
+    local crumbly = crumbly_bore.custom_status
+    check("a bore warns that unfired clay is too soft even on floor 1", crumbly
+      and crumbly.label[1] == "ttc-status.head-too-soft" and crumbly.diode == defines.entity_status_diode.yellow, crumbly)
   elseif tick == 13160 then
     check("a bore with its output full wears no head", blocked_bore.crafting_progress == blocked_wear,
       {blocked_wear, blocked_bore.crafting_progress})
@@ -1720,10 +1728,14 @@ script.on_event(defines.events.on_tick, function(event)
     -- Started at 10101: an electric bore hits twice a second with clay heads,
     -- so ~10 hits in 5 s anywhere else; a quarter on floor 4, while the head
     -- wears at the usual pace (a head's life is 12.5 s).
-    local label = soft_bore and soft_bore.valid and soft_bore.custom_status and soft_bore.custom_status.label
+    local status = soft_bore and soft_bore.valid and soft_bore.custom_status
+    local warned = status and status.label[1] == "ttc-status.head-too-soft"
+    local label = warned and status.label[2]
     local soft_hits = label and tonumber(label[2])
     check("a clay head on floor 4 hits a quarter as fast, wearing as fast", soft_hits and soft_hits >= 1
-      and soft_hits <= 4 and soft_bore.crafting_progress > 0.25, {label, soft_bore and soft_bore.crafting_progress})
+      and soft_hits <= 4 and soft_bore.crafting_progress > 0.25, {status, soft_bore and soft_bore.crafting_progress})
+    check("a bore warns that clay is too soft for floor 4", warned
+      and status.diode == defines.entity_status_diode.yellow, status)
   elseif tick == 10441 or tick == 10481 then
     local blinking
     for _, object in pairs(rendering.get_all_objects("to-the-core")) do
