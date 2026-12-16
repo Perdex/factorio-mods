@@ -5,8 +5,8 @@ sprite and shadow() it to its shadow layer. x runs east, y south and z up, in
 tiles, with (0, 0, 0) on the ground at the middle of the footprint.
 
 The camera is the game's: a tile on the ground is a square on the screen, and
-height slides things up it. The sun stands to the north-west, so shadows fall
-to the south-east. Change those here and everything follows.
+height slides things up it. The sun stands to the west, as the game's does, so
+shadows fall straight east. Change those here and everything follows.
 """
 import math
 
@@ -17,7 +17,7 @@ TILE = 64
 SS = 4
 # Tiles up the screen per tile of height.
 RISE = 0.7
-SUN = np.array((-0.5, -0.4, 0.77))
+SUN = np.array((-0.5, 0.0, 0.77))
 SUN = SUN / np.linalg.norm(SUN)
 AMBIENT, DIRECT = 0.55, 0.6
 # Along this, points land on the same pixel; further along is nearer the camera.

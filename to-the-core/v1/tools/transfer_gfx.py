@@ -124,8 +124,8 @@ save_pipe("downpipe-bottom", downpipe_bottom())
 
 # A tall mast: its insulators are where the wires attach. Kept in step with
 # POWER_WIRES in prototypes/transfer.lua (screen offsets from the pole's tile
-# centre, in tiles: (u, v - z * RISE), and the shadow's (u + 0.649 z,
-# v + 0.519 z)).
+# centre, in tiles: (u, v - z * RISE), and the shadow's, where the sun casts
+# it (printed below)).
 POLE_W, POLE_H, POLE_GROUND = 2, 6, 5.5       # sprite frame, footprint centre
 SHADOW_W, SHADOW_H, SHADOW_GROUND = 8, 4, 1   # shadow frame
 INSULATORS = {"copper": (0.2, 0, 4.55), "red": (0.55, 0, 4.0), "green": (-0.35, 0, 4.0)}
@@ -164,6 +164,7 @@ render3d.render(pole, POLE_W, POLE_H, POLE_GROUND).save(f"{out}/power-connector.
 render3d.shadow(pole, SHADOW_W, SHADOW_H, SHADOW_GROUND).save(f"{out}/power-connector-shadow.png", optimize=True)
 render3d.icon(render3d.render(pole, POLE_W, POLE_H, POLE_GROUND)).save(f"{out}/power-connector-icon.png",
                                                                        optimize=True)
+east, south = -render3d.SUN[0] / render3d.SUN[2], -render3d.SUN[1] / render3d.SUN[2]
 for colour, (u, v, z) in INSULATORS.items():
     print(f"{colour}: wire {{{u:.3f}, {v - z * render3d.RISE:.3f}}}, shadow "
-          f"{{{u + 0.649 * z:.3f}, {v + 0.519 * z:.3f}}}")
+          f"{{{u + east * z:.3f}, {v + south * z:.3f}}}")

@@ -203,7 +203,7 @@ local function power_pole(name)
   pole.connection_points = {
     {
       wire = {copper = {0.2, -3.185}, red = {0.55, -2.8}, green = {-0.35, -2.8}},
-      shadow = {copper = {3.153, 2.361}, red = {3.146, 2.076}, green = {2.246, 2.076}}
+      shadow = {copper = {3.155, 0}, red = {3.147, 0}, green = {2.247, 0}}
     }
   }
   return pole
