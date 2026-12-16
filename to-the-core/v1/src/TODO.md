@@ -23,12 +23,16 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## Known quirks
 
-- [ ] Dig recipes list every possible drop as an amount-0 product (so the
-  furnace output slots accept them); the recipe tooltips show those.
+- [~] Dig recipes list every possible drop as an amount-0 product (so the
+  furnace output slots accept them); the recipe tooltips show those. No way
+  to hide a product; a bore's own tooltip now shows what it actually digs up
+  a minute.
 - [ ] Furnace input is one slot: a bore or core drill only takes another kind
-  of head once the current kind is used up (shift-click does nothing).
-- [ ] The head being worn when a core drill moves down comes back whole.
-- [ ] Switching head type mid-dig loses up to 10 ticks of wear.
+  of head once the current kind is used up (shift-click does nothing). The
+  base game's furnaces do the same; left as is.
+- [x] The head being worn when a core drill moves down keeps its wear; heads
+  of another kind wait for the slot.
+- [x] Switching head type mid-dig no longer loses the old head's last wear.
 
 ## 1. Tunnel bore
 
@@ -206,7 +210,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   step in to land on the floor below; chains through holes below it.
 - [ ] Test the manhole fall and the halfway unlock (the headless test has
   no player and doesn't reach floor 3).
-- [ ] Belt and pipe end art: the bottom ends reuse the top ends' sprites.
+- [ ] Belt end art: the belt ends use the base game's underground belt sprites (the floor pipe has its own).
 - [ ] Power connector graphics (reuses the medium electric pole).
 - [x] Depth bar panel beside the core drill's window.
 - [x] The bores and core drill use the mod's own hidden loader (base 1x1
@@ -284,7 +288,7 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 7. Tooling and testing
 
-- [x] Headless engine test (`v1/tests/run.sh`, 163 checks): tunnels and walls,
+- [x] Headless engine test (`v1/tests/run.sh`, 256 checks): tunnels and walls,
   bore placement, digging, belts, wires, core drill shafts to floor 2, stairs,
   transfers, crash site, technologies.
 - [x] `deploy_local.sh` links `src` into the mods folder; `package.sh`
@@ -294,5 +298,5 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   game's fallbacks (keys the base game alone misses are ignored); and no
   recipe unlocks on a floor before its ingredients can be had there
   (`check_unlocks.py`, simulating progression floor by floor).
-- [ ] Tests still missing: blocked bore, belt-fed supply, multiplayer forces.
+- [x] Tests for a bore with its output full, a bore fed by belt, and a second force digging.
 - [ ] Lua language server annotations (`.luarc.json`).

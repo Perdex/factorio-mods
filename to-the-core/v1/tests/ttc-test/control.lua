@@ -46,6 +46,8 @@ local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 -- The surface core drill's head wear just before it broke through, when it
 -- arrived below, and the arrived drill's wear on its first update there.
 local departing_wear, arrival_tick, arrival_wear
+-- A bore with its output full, one fed only by belt, and one of another force.
+local blocked_bore, blocked_wear, fed_bore, rival_bore
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
@@ -146,6 +148,69 @@ script.on_event(defines.events.on_tick, function(event)
   -- Shafts update every 30 ticks, after on_tick: look the tick after.
   if arrival_tick and not arrival_wear and tick > arrival_tick and tick % 30 == 1 then
     arrival_wear = S.find_entity("ttc-core-drill", drill_position).crafting_progress
+  end
+  if tick == 12500 then
+    -- A spot facing plain wall east, in a row of its own: the bore's middle.
+    local function spot(y)
+      S.request_to_generate_chunks({60, y}, 2)
+      S.force_generate_chunk_requests()
+      local x = 60
+      while remote.call("to-the-core", "vein_at", S.index, {x = x + 2.5, y = y - 0.5})
+        or remote.call("to-the-core", "vein_at", S.index, {x = x + 2.5, y = y + 0.5}) do
+        x = x + 3
+      end
+      tunnel.open_area(S, {x = x - 2, y = y - 1}, {x = x + 1, y = y}, "stone-path")
+      return {x + 1, y}
+    end
+    -- Its output already full of stone: whatever it digs up has to wait.
+    blocked_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-30), direction = east, force = "player",
+      raise_built = true})
+    blocked_bore.insert({name = "ttc-clay-drill-head", count = 2})
+    blocked_bore.insert({name = "wood", count = 20})
+    blocked_bore.get_output_inventory().insert({name = "stone", count = 100000})
+    -- No heads of its own: they come down a belt into its input loader.
+    fed_bore = S.create_entity({name = "ttc-mk2-bore", position = spot(-36), direction = east, force = "player",
+      raise_built = true})
+    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = fed_bore.position, radius = 3})) do
+      if loader.loader_type == "input" then
+        local belt = S.create_entity({name = "transport-belt", position = {loader.position.x - 1, loader.position.y},
+          direction = east, force = "player"})
+        for lane = 1, 2 do
+          belt.get_transport_line(lane).insert_at_back({name = "ttc-clay-drill-head", count = 1})
+        end
+      end
+    end
+    -- Another force, digging on the same floor.
+    local rival = game.forces["ttc-rival"] or game.create_force("ttc-rival")
+    rival_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-42), direction = east, force = rival,
+      raise_built = true})
+    rival_bore.insert({name = "ttc-clay-drill-head", count = 2})
+    rival_bore.insert({name = "wood", count = 20})
+  elseif tick == 13100 then
+    local label = blocked_bore.custom_status and blocked_bore.custom_status.label
+    check("a bore with its output full stops", label and label[1] == "ttc-status.output-full", label)
+    blocked_wear = blocked_bore.crafting_progress
+    local fed_label = fed_bore.custom_status and fed_bore.custom_status.label
+    check("a bore fed by belt takes its drill heads in and digs", fed_bore.is_crafting()
+      and fed_label and fed_label[1] == "ttc-status.digging", {fed_bore.is_crafting(), fed_label})
+    local rival = game.forces["ttc-rival"]
+    local statistics = rival.get_item_production_statistics(S)
+    local made = 0
+    for _, drop in ipairs(layer_configs[1].drops) do
+      made = made + statistics.get_input_count(drop.name)
+    end
+    check("another force's bore digs for that force", made > 0 and rival_bore.get_output_inventory().get_item_count() > 0,
+      made)
+    check("another force doesn't share the player's floors", game.forces.player.technologies["ttc-reach-floor-1"].researched
+      and not rival.technologies["ttc-reach-floor-1"].researched)
+  elseif tick == 13160 then
+    check("a bore with its output full wears no head", blocked_bore.crafting_progress == blocked_wear,
+      {blocked_wear, blocked_bore.crafting_progress})
+    blocked_bore.get_output_inventory().clear()
+  elseif tick == 13220 then
+    local label = blocked_bore.custom_status and blocked_bore.custom_status.label
+    check("an emptied bore digs again and hands over what it held back", not (label and label[1] == "ttc-status.output-full")
+      and blocked_bore.get_output_inventory().get_item_count() > 0, {label, blocked_bore.get_output_inventory().get_contents()})
   end
   -- Four belts for the lane bore's supply lane, one at a time.
   if lane_bore and lane_belts < 4 and tick % 20 == 0 then
