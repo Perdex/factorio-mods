@@ -40,7 +40,8 @@ The loop on every floor:
   replaced by one *floor pipe* (half the old pair's ingredients, with the
   pipe in steam power), whose lower end opens directly below; fluid flows
   either way through it, evening out its two ends, up to 1200/s. Both ends
-  are placed on the upper floor. To cross something, route the belt or pipe
+  are placed from the upper floor, or with *Build from below* (Alt+K or its
+  shortcut) from the lower one, the top end going directly above. To cross something, route the belt or pipe
   through the floor below and bring it back up.
   Belt ends are linked belts: items keep their lane, at the tier's speed.
   On the deepest floor there is nothing to go under.

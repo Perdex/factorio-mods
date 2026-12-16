@@ -193,6 +193,11 @@ remote.add_interface("to-the-core", {
   set_veins = function(enabled)
     settings.global["ttc-veins"] = {value = enabled}
   end,
+  -- A placed through-floor piece (or its ghost) as a player building from
+  -- below would have it: its top end, returned, goes on the floor above.
+  build_up = function(entity)
+    return transfer.build_up(entity)
+  end,
   vein_at = function(surface_index, position)
     local vein = veins.at(game.surfaces[surface_index], position)
     return vein and vein.name
@@ -289,6 +294,16 @@ script.on_event(defines.events.on_gui_opened, function(event)
 end)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
+-- Building through-floor pieces from below: the hotkey and the shortcut.
+local build_from_below = require("shared.transfer").build_from_below
+script.on_event(build_from_below, function(event)
+  transfer.toggle_build_from_below(game.get_player(event.player_index))
+end)
+script.on_event(defines.events.on_lua_shortcut, function(event)
+  if event.prototype_name == build_from_below then
+    transfer.toggle_build_from_below(game.get_player(event.player_index))
+  end
+end)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed

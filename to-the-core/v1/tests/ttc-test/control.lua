@@ -47,7 +47,7 @@ local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 -- arrived below, and the arrived drill's wear on its first update there.
 local departing_wear, arrival_tick, arrival_wear
 -- A bore with its output full, one fed only by belt, and one of another force.
-local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore
+local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore, from_below_pipe
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
@@ -186,6 +186,40 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     rival_bore.insert({name = "ttc-clay-drill-head", count = 2})
     rival_bore.insert({name = "wood", count = 20})
+    -- Through-floor pieces built from below: placed on floor 1, their top end
+    -- goes up to the surface. Clear ground on both, a chest above the last.
+    local nauvis = game.surfaces.nauvis
+    nauvis.request_to_generate_chunks({62, -60}, 1)
+    nauvis.force_generate_chunk_requests()
+    tunnel.open_area(S, {x = 60, y = -61}, {x = 64, y = -60}, "stone-path")
+    for x = 60, 64 do
+      for y = -61, -60 do
+        nauvis.set_tiles({{name = "grass-1", position = {x, y}}})
+        for _, found in pairs(nauvis.find_entities_filtered({area = {{x, y}, {x + 1, y + 1}}})) do
+          if found.type ~= "character" then
+            found.destroy()
+          end
+        end
+      end
+    end
+    nauvis.create_entity({name = "wooden-chest", position = {64.5, -60.5}, force = "player"})
+    local placed_pipe = S.create_entity({name = "ttc-pipe-down", position = {60.5, -60.5}, force = "player"})
+    local raised_pipe = remote.call("to-the-core", "build_up", placed_pipe)
+    local lower_pipe = S.find_entity("ttc-pipe-down-outlet", {60.5, -60.5})
+    check("a floor pipe built from below has its top end above", raised_pipe and raised_pipe.valid
+      and raised_pipe.surface == nauvis and lower_pipe ~= nil and not placed_pipe.valid)
+    raised_pipe.set_fluid(1, {name = "water", amount = 200})
+    from_below_pipe = lower_pipe
+    local placed_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-underground-belt-down",
+      position = {62.5, -60.5}, direction = east, force = "player"})
+    local raised_ghost = remote.call("to-the-core", "build_up", placed_ghost)
+    check("a belt end's ghost built from below goes above, its other end planned where it was placed",
+      raised_ghost and raised_ghost.valid and raised_ghost.surface == nauvis and raised_ghost.direction == east
+      and S.count_entities_filtered({ghost_name = "ttc-underground-belt-down-outlet-plan", position = {62.5, -60.5}}) == 1)
+    local blocked = S.create_entity({name = "ttc-power-connector", position = {64.5, -60.5}, force = "player"})
+    local refused = remote.call("to-the-core", "build_up", blocked)
+    check("a piece built from below where the spot above is taken is refused", refused == nil and not blocked.valid
+      and S.count_entities_filtered({type = "item-entity", position = {64.5, -60.5}, radius = 1}) == 1)
     -- Unfired clay heads, too soft for any rock.
     crumbly_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-48), direction = east, force = "player",
       raise_built = true})
@@ -208,6 +242,8 @@ script.on_event(defines.events.on_tick, function(event)
       made)
     check("another force doesn't share the player's floors", game.forces.player.technologies["ttc-reach-floor-1"].researched
       and not rival.technologies["ttc-reach-floor-1"].researched)
+    local below_water = from_below_pipe.valid and from_below_pipe.get_fluid(1)
+    check("a floor pipe built from below carries fluid", below_water and below_water.amount > 50, below_water)
     local crumbly = crumbly_bore.custom_status
     check("a bore warns that unfired clay is too soft even on floor 1", crumbly
       and crumbly.label[1] == "ttc-status.head-too-soft" and crumbly.diode == defines.entity_status_diode.yellow, crumbly)

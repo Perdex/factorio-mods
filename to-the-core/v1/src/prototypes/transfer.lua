@@ -296,3 +296,27 @@ for _, kind in pairs(transfer.kinds) do
   end
 end
 data:extend(plans)
+
+-- Building from below (runtime/transfer.lua): a hotkey and a shortcut, each
+-- switching it on and off for the player.
+local up_arrow = "__base__/graphics/icons/arrows/up-arrow.png"
+data:extend({
+  {
+    type = "custom-input",
+    name = transfer.build_from_below,
+    key_sequence = "ALT + K",
+    action = "lua",
+    consuming = "none"
+  },
+  {
+    type = "shortcut",
+    name = transfer.build_from_below,
+    action = "lua",
+    toggleable = true,
+    associated_control_input = transfer.build_from_below,
+    icon = up_arrow,
+    icon_size = 64,
+    small_icon = up_arrow,
+    small_icon_size = 64
+  }
+})

@@ -64,4 +64,8 @@ function transfer.plan_name(bottom)
   return bottom .. "-plan"
 end
 
+-- The hotkey and shortcut that switch a player to building these from below:
+-- what they place becomes the bottom end, the top end going on the floor above.
+transfer.build_from_below = "ttc-build-from-below"
+
 return transfer

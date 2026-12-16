@@ -141,6 +141,86 @@ local function plan_below(ghost, kind, target)
     position = ghost.position, direction = ghost.direction, force = ghost.force})
 end
 
+-- Building from below ---------------------------------------------------------
+-- A player can switch to building these from below (a hotkey and a shortcut,
+-- per player): what they place then becomes the bottom end, and its top end
+-- goes directly above, on the floor above (or the surface).
+
+local function builds_from_below(player)
+  return player ~= nil and storage.ttc.build_from_below ~= nil
+    and storage.ttc.build_from_below[player.index] == true
+end
+
+function transfer.toggle_build_from_below(player)
+  storage.ttc.build_from_below = storage.ttc.build_from_below or {}
+  local on = not builds_from_below(player)
+  storage.ttc.build_from_below[player.index] = on or nil
+  player.set_shortcut_toggled(transfer_config.build_from_below, on)
+  player.create_local_flying_text({text = {on and "ttc.build-from-below-on" or "ttc.build-from-below-off"},
+    create_at_cursor = true})
+end
+
+-- Where a bottom end at position needs its top end: the floor above (or the
+-- surface), if the spot there is free, and dug out on a floor. Else nil and
+-- why not.
+local function spot_above(surface, position, kind, direction, force)
+  local target = layers.above(surface)
+  if not target then
+    return nil, "transfer-no-floor-above"
+  end
+  if (layers.of_surface(target) and not tunnel.is_open(target, position))
+    or not target.can_place_entity({name = kind.top, position = position, direction = direction, force = force}) then
+    return nil, "transfer-blocked-above"
+  end
+  return target
+end
+
+-- Moves a placed top end (or its ghost) up a floor, where it makes its
+-- bottom end here as usual; refused (the item back to the player, or on the
+-- ground) where the floor above has no room for it.
+local function move_up(entity, kind, player, ghost)
+  local surface, position, direction, force = entity.surface, entity.position, entity.direction, entity.force
+  local quality = entity.quality and entity.quality.name
+  local target, reason = spot_above(surface, position, kind, direction, force)
+  if not target then
+    local stack = not ghost and {name = kind.item, count = 1, quality = quality}
+    entity.destroy()
+    if stack then
+      transfer.give_back(player, stack, surface, position)
+    end
+    if player then
+      player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
+    end
+    return
+  end
+  entity.destroy()
+  -- Raised, so this mod (and others) build it up as if placed up there.
+  if ghost then
+    return target.create_entity({name = "entity-ghost", inner_name = kind.top, position = position,
+      direction = direction, force = force, quality = quality, raise_built = true})
+  end
+  return target.create_entity({name = kind.top, position = position, direction = direction, force = force,
+    quality = quality, raise_built = true})
+end
+
+-- For a player building from below: moves what they placed up. Returns
+-- whether it did.
+local function build_from_below(entity, kind, player, ghost)
+  if not builds_from_below(player) then
+    return false
+  end
+  move_up(entity, kind, player, ghost)
+  return true
+end
+
+-- As if placed by a player building from below (the engine test has no
+-- players): the top end now above, or nil if it was refused.
+function transfer.build_up(entity)
+  local ghost = entity.type == "entity-ghost"
+  local kind = top_kinds[ghost and entity.ghost_name or entity.name]
+  return kind and move_up(entity, kind, nil, ghost)
+end
+
 -- A top end's ghost: refused where its bottom end couldn't go, as the top
 -- end itself would be; else its bottom end shows as a ghost below.
 function transfer.on_ghost_built(ghost, player)
@@ -151,7 +231,7 @@ function transfer.on_ghost_built(ghost, player)
     return
   end
   local kind = top_kinds[ghost.ghost_name]
-  if not kind then
+  if not kind or build_from_below(ghost, kind, player, true) then
     return
   end
   local target, reason = spot_below(ghost.surface, ghost.position, kind, ghost.direction, ghost.force)
@@ -199,6 +279,9 @@ function transfer.on_built(entity, player)
     if not bottoms()[entity.unit_number] then
       refund(entity, bottom_kinds[entity.name], player, "transfer-bottom-alone")
     end
+    return
+  end
+  if build_from_below(entity, kind, player, false) then
     return
   end
 
