@@ -21,6 +21,7 @@ local function recipe_name(entity)
   end
   return name
 end
+wear.recipe_name = recipe_name
 
 function wear.new_state(entity)
   return {

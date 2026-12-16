@@ -336,6 +336,22 @@ script.on_event(defines.events.on_tick, function(event)
       local label = B.custom_status and B.custom_status.label
       check("hits accrue while the head wears", label and tonumber(label[2]) >= 8 and tonumber(label[2]) <= 11 and label[3] == "20",
         serpent.line(label))
+      -- Its tooltip: floor 1's wall drops at 120 hits a minute.
+      local shown, title = {}, false
+      for _, field in ipairs(B.get_tooltip_fields()) do
+        if field.name[1] == "ttc.bore-rate-name" then
+          shown[field.name[2]] = tonumber(field.value[2])
+        elseif field.name[1] == "ttc.bore-rates-title" then
+          title = true
+        end
+      end
+      local rates_right = title
+      for _, drop in ipairs(layer_configs[1].drops) do
+        local expected = 120 * drop.chance * (drop.minimum + drop.maximum) / 2
+        rates_right = rates_right and shown[drop.name] ~= nil and math.abs(shown[drop.name] - expected) <= expected * 0.06
+      end
+      check("a bore's tooltip shows its drops a minute", rates_right and table_size(shown) == #layer_configs[1].drops,
+        serpent.line(shown))
     end
     if tick == 9300 then
       -- The shaft has broken through: a belt and water down to floor 1.
@@ -1645,6 +1661,8 @@ script.on_event(defines.events.on_tick, function(event)
     if tick == 10441 then
       check("a bore out of drill heads blinks a drill head, like the out-of-fuel icon",
         blinking and blinking.blink_interval > 0)
+      check("a bore with no head shows no drop rates", #headless_bore.get_tooltip_fields() == 0,
+        headless_bore.get_tooltip_fields())
       headless_bore.insert({name = "ttc-clay-drill-head", count = 1})
     else
       check("the blinking stops once it has a head", blinking == nil)

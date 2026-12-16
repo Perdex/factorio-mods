@@ -916,6 +916,83 @@ local function dig(state, layer, count)
   end
 end
 
+-- The drops a bore brings out of what it faces, as rough rates while it digs,
+-- in its tooltip. Its hits land on the solid tiles it may dig in turn, so each
+-- tile's drops count for its share of the hits. No head, nothing to dig: no
+-- rates.
+local head_of_item = {}
+for _, head in pairs(bore_config.heads) do
+  head_of_item[head.item] = head
+end
+
+-- The head digging, else the one waiting in the slot.
+local function digging_head(entity)
+  local head = bore_config.recipe_heads[wear.recipe_name(entity)]
+  if head then
+    return head
+  end
+  local input = entity.get_inventory(defines.inventory.crafter_input)
+  return not input.is_empty() and head_of_item[input[1].name] or nil
+end
+
+local function format_rate(per_minute)
+  if per_minute >= 10 then
+    return string.format("%d", math.floor(per_minute + 0.5))
+  elseif per_minute >= 1 then
+    return string.format("%.1f", per_minute)
+  end
+  return string.format("%.2f", per_minute)
+end
+
+-- Item name -> drops a minute, and the names in the order they first come.
+function bore.drop_rates(entity, state, rock)
+  local tiles = minable(state, rock)
+  local head = digging_head(entity)
+  local rates, order = {}, {}
+  if not head or #tiles == 0 then
+    return rates, order
+  end
+  local hits_per_minute = 60 * bore_config.tiers[entity.name].speed
+    * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
+  for _, tile in ipairs(tiles) do
+    for _, drop in ipairs(tile.drops) do
+      if not rates[drop.name] then
+        order[#order + 1] = drop.name
+      end
+      rates[drop.name] = (rates[drop.name] or 0)
+        + hits_per_minute / #tiles * drop.chance * (drop.minimum + drop.maximum) / 2
+    end
+  end
+  return rates, order
+end
+
+local function show_rates(state, layer)
+  local entity = state.entity
+  local rates, order = bore.drop_rates(entity, state, face(entity, layer))
+  local shown = {}
+  for index, name in ipairs(order) do
+    shown[index] = name .. "=" .. format_rate(rates[name])
+  end
+  local key = table.concat(shown, ",")
+  if key == state.rates_key then
+    return
+  end
+  state.rates_key = key
+  entity.clear_tooltip_fields()
+  if #order == 0 then
+    return
+  end
+  entity.set_tooltip_field({name = {"ttc.bore-rates-title"}, value = {"ttc.bore-rates-unit"}, order = 0})
+  for index, name in ipairs(order) do
+    local item = prototypes.item[name]
+    entity.set_tooltip_field({
+      name = {"ttc.bore-rate-name", name, item and item.localised_name or name},
+      value = {"ttc.bore-rate", format_rate(rates[name])},
+      order = math.min(index, 255)
+    })
+  end
+end
+
 -- Like the out-of-fuel icon: a blinking drill head over a bore that has
 -- none left, neither in its slot nor wearing down. It follows the bore.
 local function show_no_head(state)
@@ -975,6 +1052,7 @@ local function update(state)
   collect_belts(state)
   local stop = dig(state, layer, whole)
   attach_loaders(state)
+  show_rates(state, layer)
   local hits, needed = face_progress(state, layer)
   output_signals(state, needed - hits, stop ~= "waiting-push")
   if state.moved then
