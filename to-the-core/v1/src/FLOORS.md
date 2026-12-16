@@ -33,13 +33,15 @@ The loop on every floor:
 ## Going under something means going down a floor
 
 - **Underground belts and pipes-to-ground** really go underground: the base
-  game's are replaced by a *down* and an *up* end, each its own recipe from
-  half the old pair's ingredients. Down ends unlock as usual, and belts'
-  up ends with them; the pipe up only on floor 3, until then fluids only
-  flow down. A belt or pipe going down drops to an outlet directly
-  below on the next floor, facing the same way; one coming up rises from an
-  inlet directly below. Both ends are placed on the upper floor. To cross
-  something, route the belt through the floor below and bring it back up.
+  game's belts are replaced by a *down* and an *up* end, each its own recipe
+  from half the old pair's ingredients, unlocking together. A belt going
+  down drops to an outlet directly below on the next floor, facing the same
+  way; one coming up rises from an inlet directly below. Pipes-to-ground are
+  replaced by one *floor pipe* (half the old pair's ingredients, with the
+  pipe in steam power), whose lower end opens directly below; fluid flows
+  either way through it, evening out its two ends, up to 1200/s. Both ends
+  are placed on the upper floor. To cross something, route the belt or pipe
+  through the floor below and bring it back up.
   Belt ends are linked belts: items keep their lane, at the tier's speed.
   On the deepest floor there is nothing to go under.
 - Water is piped down from the surface's lakes; there is no water

@@ -1,25 +1,21 @@
 -- Links between a floor and the one below it, shared by the data and control
 -- stages. Placing a link's top end creates its bottom end directly below on
--- the next floor; things only move one way: down, or for the `up` kinds from
--- the bottom end up to the top one.
+-- the next floor. Belts and power only go one way: down, or for the `up`
+-- kinds from the bottom end up to the top one. The pipe evens out both ways.
 local transfer = {
-  -- The base game's underground belts and pipes-to-ground are replaced by a
-  -- down and an up end each, so going under something means routing it
-  -- through the floor below. Tiers missing from the game are skipped.
+  -- The base game's underground belts are replaced by a down and an up end
+  -- each, and pipes-to-ground by one pipe between floors, so going under
+  -- something means routing it through the floor below. Tiers missing from
+  -- the game are skipped.
   undergrounds = {"underground-belt", "fast-underground-belt", "express-underground-belt", "turbo-underground-belt"},
   kinds = {
-    pipe_down = {
+    -- Fluid goes whichever way evens the two ends out, as in a pipe. Named
+    -- after the pipe down it grew out of, so old saves' pipes stay as built.
+    pipe = {
       item = "ttc-pipe-down",
       top = "ttc-pipe-down",
       bottom = "ttc-pipe-down-outlet",
-      -- Fluid moved per transfer tick (every 10 ticks): 1200/s.
-      flow = 200
-    },
-    pipe_up = {
-      item = "ttc-pipe-up",
-      top = "ttc-pipe-up",
-      bottom = "ttc-pipe-up-inlet",
-      up = true,
+      -- Most fluid moved per transfer tick (every 10 ticks): 1200/s.
       flow = 200
     },
     -- Electric poles; hidden energy interfaces under them draw power from the
@@ -52,8 +48,9 @@ for _, underground in ipairs(transfer.undergrounds) do
   end
 end
 
--- The two items that replace each base game item.
-transfer.replaced = {["pipe-to-ground"] = {"ttc-pipe-down", "ttc-pipe-up"}}
+-- The items that replace each base game item: a down and an up end, or the
+-- one pipe.
+transfer.replaced = {["pipe-to-ground"] = {"ttc-pipe-down"}}
 for _, underground in ipairs(transfer.undergrounds) do
   transfer.replaced[underground] = {"ttc-" .. underground .. "-down", "ttc-" .. underground .. "-up"}
 end

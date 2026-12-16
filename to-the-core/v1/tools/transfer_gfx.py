@@ -1,8 +1,8 @@
-"""Render the one-way transfer entities between floors (1x1 tile each).
+"""Render the transfer entities between floors (1x1 tile each).
 
 Outputs into <out>:
   downpipe-top.png / downpipe-bottom.png            128x128, and -shadow.png
-  lift-pump-top.png / lift-pump-bottom.png          128x128, and -shadow.png
+                                                    (the floor pipe's ends)
   power-connector.png                               128x384 (2x6 tiles; tile
                                                     centre 2.5 tiles below
                                                     the frame's), and
@@ -58,14 +58,14 @@ COOLANT_GLOW = (110, 200, 235)
 PIPE_FRAME = 2  # tiles: the tile and half a tile round it, room to rise
 
 
-def arrow(scene, z, up, v=0.0, size=1.0):
-    """A brass arrow plate, lying flat at height z, centred `v` south of the
-    middle: pointing north for a pipe up, south for one down."""
-    sign = -1 if up else 1
-    tip, base, shaft = v + 0.2 * sign * size, v + 0.02 * sign * size, v - 0.14 * sign * size
-    half, stem = 0.12 * size, 0.045 * size
-    scene.quad((-half, base, z), (half, base, z), (0, tip, z), (0, tip, z), BRASS)
-    scene.quad((-stem, shaft, z), (stem, shaft, z), (stem, base, z), (-stem, base, z), BRASS)
+def arrow(scene, z, size=1.0):
+    """A brass plate lying flat at height z: a double-headed arrow, north and
+    south, as fluid goes both ways through the floor pipe."""
+    half, stem = 0.11 * size, 0.04 * size
+    for sign in (-1, 1):
+        tip, base = 0.22 * sign * size, 0.07 * sign * size
+        scene.quad((-half, base, z), (half, base, z), (0, tip, z), (0, tip, z), BRASS)
+    scene.quad((-stem, -0.07 * size, z), (stem, -0.07 * size, z), (stem, 0.07 * size, z), (-stem, 0.07 * size, z), BRASS)
 
 
 # The junction block every pipe end is built on: as high as the base game's
@@ -84,28 +84,20 @@ def block(scene):
             scene.cylinder(u, v, 0.035, BLOCK_TOP, BLOCK_TOP + 0.03, BRASS, sides=8)
 
 
-def downpipe_top(up=False):
-    """The top end, on the upper floor: the pipes' fluid goes down through it
-    (or, for the pipe up, comes out of a pump dome on it)."""
+def downpipe_top():
+    """The top end, on the upper floor: a copper collar round a sight glass,
+    the fluid glowing in it, and an arrow plate."""
     scene = render3d.Scene()
     block(scene)
-    if up:
-        scene.cylinder(0, 0, 0.2, BLOCK_TOP, 0.62, COPPER, sides=20, top=COPPER_DARK)
-        scene.ring(0, 0, 0.215, 0.2, 0.48, 0.52, BRASS, sides=20)
-        arrow(scene, 0.625, True)
-    else:
-        # A copper collar round a sight glass, the fluid glowing in it on its
-        # way down, and an arrow plate.
-        scene.ring(0, 0, 0.22, 0.15, BLOCK_TOP, 0.5, COPPER, sides=20)
-        scene.cylinder(0, 0, 0.15, BLOCK_TOP, 0.46, COOLANT_GLOW, sides=20, glow=True)
-        arrow(scene, 0.465, False, size=0.6)
+    scene.ring(0, 0, 0.22, 0.15, BLOCK_TOP, 0.5, COPPER, sides=20)
+    scene.cylinder(0, 0, 0.15, BLOCK_TOP, 0.46, COOLANT_GLOW, sides=20, glow=True)
+    arrow(scene, 0.465, size=0.6)
     return scene
 
 
-def downpipe_bottom(up=False):
+def downpipe_bottom():
     """The bottom end, on the floor below: a copper pipe out of the ceiling
-    (above the frame) into a valve body on the block, with a sight tube; for
-    the pipe up, a pump with a brass flywheel."""
+    (above the frame) into a valve body on the block, with a sight tube."""
     scene = render3d.Scene()
     block(scene)
     top = BLOCK_TOP + 0.2
@@ -115,12 +107,7 @@ def downpipe_bottom(up=False):
     scene.cylinder(0, 0, 0.09, top, 1.8, COPPER, sides=14)
     scene.ring(0, 0, 0.12, 0.09, top + 0.13, top + 0.18, BRASS, sides=14)
     scene.box(-0.03, 0.03, 0.08, 0.1, top + 0.23, top + 0.53, COOLANT_GLOW, glow=True)
-    if up:
-        scene.lying_cylinder("v", (0.2, 0.2, top - 0.02), 0.11, 0.03, BRASS, sides=14,
-                             cap=lambda i: BRASS_DARK if i % 3 == 0 else BRASS)
-        arrow(scene, top + 0.005, True, size=0.8)
-    else:
-        arrow(scene, top + 0.005, False, size=0.8)
+    arrow(scene, top + 0.005, size=0.8)
     return scene
 
 
@@ -131,8 +118,6 @@ def save_pipe(name, scene):
 
 save_pipe("downpipe-top", downpipe_top())
 save_pipe("downpipe-bottom", downpipe_bottom())
-save_pipe("lift-pump-top", downpipe_top(up=True))
-save_pipe("lift-pump-bottom", downpipe_bottom(up=True))
 
 
 # --- power connector, modelled with render3d.py ----------------------------

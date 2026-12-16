@@ -349,8 +349,10 @@ script.on_event(defines.events.on_tick, function(event)
       chute.rotate()
       local pipe_outlet = S.find_entity("ttc-pipe-down-outlet", {102.5, 96.5})
       local fluid = pipe_outlet and pipe_outlet.get_fluid(1)
-      check("a pipe going down drains water", fluid and fluid.name == "water" and fluid.amount == 300 and pipe.get_fluid(1) == nil,
-        serpent.line(fluid))
+      local above = pipe.get_fluid(1)
+      check("a floor pipe evens water out down to the floor below", fluid and fluid.name == "water"
+        and math.abs(fluid.amount - 150) < 1 and above and math.abs(above.amount - 150) < 1,
+        serpent.line({fluid, above}))
       check("a belt end over solid rock is refunded", not (stray and stray.valid)
         and game.surfaces.nauvis.count_entities_filtered({type = "item-entity", position = {150.5, 150.5}, radius = 2}) == 1)
       game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = {150.5, 150.5}, radius = 2})[1].destroy()
@@ -907,9 +909,13 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.recipe["underground-belt"].hidden and unlocks("logistics", "ttc-underground-belt-down")
       and down["ttc-underground-belt-down"] == 1 and table_size(down) == 1
       and up["ttc-underground-belt-up"] == 1 and table_size(up) == 1, serpent.line({down, up}))
-    check("belt up ends come with their down ends, the pipe up on floor 3", unlocks("logistics", "ttc-underground-belt-up")
-      and unlocks("ttc-reach-floor-3", "ttc-pipe-up") and not unlocks("ttc-reach-floor-3", "ttc-underground-belt-up")
+    check("belt up ends come with their down ends", unlocks("logistics", "ttc-underground-belt-up")
+      and not unlocks("ttc-reach-floor-3", "ttc-underground-belt-up")
       and unlocks("logistics-2", "ttc-fast-underground-belt-up"))
+    local floor_pipe = amounts(prototypes.recipe["ttc-pipe-down"].products)
+    check("pipes-to-ground become one floor pipe", prototypes.item["ttc-pipe-up"] == nil
+      and prototypes.recipe["ttc-pipe-up"] == nil and prototypes.recipe["pipe-to-ground"].hidden
+      and floor_pipe["ttc-pipe-down"] == 1 and table_size(floor_pipe) == 1, serpent.line(floor_pipe))
     local fast_down = amounts(prototypes.recipe["ttc-fast-underground-belt-down"].ingredients)
     local fast_up = amounts(prototypes.recipe["ttc-fast-underground-belt-up"].ingredients)
     check("faster ends are made from the ends below them", fast_down["ttc-underground-belt-down"] == 1
@@ -1399,8 +1405,8 @@ script.on_event(defines.events.on_tick, function(event)
     if inlet then
       inlet.get_transport_line(2).insert_at_back({name = "stone", count = 1})
     end
-    lift_pump = nauvis.create_entity({name = "ttc-pipe-up", position = {100.5, 104.5}, force = "player", raise_built = true})
-    local pump_inlet = S.find_entity("ttc-pipe-up-inlet", {100.5, 104.5})
+    lift_pump = nauvis.create_entity({name = "ttc-pipe-down", position = {100.5, 104.5}, force = "player", raise_built = true})
+    local pump_inlet = S.find_entity("ttc-pipe-down-outlet", {100.5, 104.5})
     if pump_inlet then
       pump_inlet.set_fluid(1, {name = "water", amount = 100})
     end
@@ -1769,7 +1775,8 @@ script.on_event(defines.events.on_tick, function(event)
       and lift.get_transport_line(2).get_item_count("stone") == 1 and lift.get_transport_line(1).get_item_count() == 0,
       lift and lift.valid and lift.get_transport_line(2).get_contents())
     local water = lift_pump and lift_pump.valid and lift_pump.get_fluid(1)
-    check("a pipe from below brings fluid up", water and water.name == "water" and water.amount == 100, water)
+    check("a floor pipe brings fluid up from below too", water and water.name == "water"
+      and math.abs(water.amount - 50) < 1, water)
     check("bores without coolant are too hot on floor 5", hot_mk2.custom_status
       and hot_mk2.custom_status.label[1] == "ttc-status.too-hot")
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)

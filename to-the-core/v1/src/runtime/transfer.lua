@@ -1,11 +1,11 @@
--- Links to the floor below (shared/transfer.lua): underground belts and
--- pipes-to-ground going down or coming up, and power connectors. Placing a
--- top end creates its bottom end directly below, which needs open ground
+-- Links to the floor below (shared/transfer.lua): underground belts going
+-- down or coming up, the pipe between floors, and power connectors. Placing
+-- a top end creates its bottom end directly below, which needs open ground
 -- there; if it can't, the top end goes back into the player's hand. A top
 -- end's ghost is refused there too, else its bottom end shows planned below. Removing
 -- either end removes both. Belt ends are linked belts, so items cross at belt
--- speed on their own lane; every transfer tick fluid or energy moves along
--- the link, never back.
+-- speed on their own lane; every transfer tick energy moves down the link,
+-- and fluid whichever way evens out the pipe's two ends.
 local transfer_config = require("shared.transfer")
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
@@ -40,6 +40,36 @@ end
 local function bottoms()
   storage.ttc.transfer_bottoms = storage.ttc.transfer_bottoms or {}
   return storage.ttc.transfer_bottoms
+end
+
+-- Saves from when there was a pipe down and a pipe up: their links become
+-- the pipe's, and pipes whose link the prototype migration lost (pipes up
+-- became pipes down) are linked again to the end below them.
+function transfer.migrate()
+  for _, link in pairs(links()) do
+    if link.kind == "pipe_down" or link.kind == "pipe_up" then
+      link.kind = "pipe"
+    end
+  end
+  local kind = transfer_config.kinds.pipe
+  if not top_kinds[kind.top] then
+    return
+  end
+  for _, surface in pairs(game.surfaces) do
+    local below = layers.below(surface)
+    local target = below and game.surfaces[below.surface_name]
+    if target then
+      for _, top in pairs(surface.find_entities_filtered({name = kind.top})) do
+        if not links()[top.unit_number] then
+          local bottom = target.find_entity(kind.bottom, top.position)
+          if bottom then
+            links()[top.unit_number] = {kind = "pipe", top = top, bottom = bottom}
+            bottoms()[bottom.unit_number] = top.unit_number
+          end
+        end
+      end
+    end
+  end
 end
 
 function transfer.handles(entity)
@@ -273,19 +303,22 @@ function transfer.on_removed(entity, buffer)
   other.destroy()
 end
 
-local function move_fluid(from, to, kind)
-  local fluid = from.get_fluid(1)
-  if not fluid then
+-- Moves fluid from the fuller pipe end to the emptier one, until both are as
+-- full as each other, at most kind.flow at a time. Different fluids don't mix.
+local function even_fluid(link, kind)
+  local top, bottom = link.top, link.bottom
+  local above, below = top.get_fluid(1), bottom.get_fluid(1)
+  if above and below and above.name ~= below.name then
     return
   end
-  local target = to.get_fluid(1)
-  if target and target.name ~= fluid.name then
-    return
-  end
-  local space = to.get_fluid_capacity(1) - (target and target.amount or 0)
-  local amount = math.min(fluid.amount, space, kind.flow)
-  if amount > 0 then
-    to.add_fluid(1, from.remove_fluid(1, amount))
+  local top_capacity, bottom_capacity = top.get_fluid_capacity(1), bottom.get_fluid_capacity(1)
+  local top_amount, bottom_amount = above and above.amount or 0, below and below.amount or 0
+  -- What the top end has over its share.
+  local excess = (top_amount * bottom_capacity - bottom_amount * top_capacity) / (top_capacity + bottom_capacity)
+  if excess > 0.01 then
+    bottom.add_fluid(1, top.remove_fluid(1, math.min(excess, kind.flow)))
+  elseif excess < -0.01 then
+    top.add_fluid(1, bottom.remove_fluid(1, math.min(-excess, kind.flow)))
   end
 end
 
@@ -310,11 +343,7 @@ function transfer.tick()
     elseif kind.sink then
       move_energy(link)
     elseif kind.flow then
-      if kind.up then
-        move_fluid(link.bottom, link.top, kind)
-      else
-        move_fluid(link.top, link.bottom, kind)
-      end
+      even_fluid(link, kind)
     end
   end
 end

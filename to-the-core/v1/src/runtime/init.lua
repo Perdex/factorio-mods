@@ -169,6 +169,7 @@ local function initialize()
   hand_over_platforms()
   bore.rescan()
   shaft.rescan()
+  transfer.migrate()
   if storage.ttc.wall_style ~= wall_style then
     for _, layer in ipairs(layer_configs) do
       local surface = game.surfaces[layer.surface_name]

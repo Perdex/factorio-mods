@@ -1,14 +1,12 @@
 -- Swaps the base game's underground belts and pipes-to-ground out of every
--- recipe for their down and up ends (shared/transfer.lua). A recipe that made
--- a pair is hidden, and two new recipes, named like the ends they make so
--- Factoriopedia shows each end once, make one down or one up end from half
--- the ingredients (the same ends of the tier below among them). Technologies
--- that unlocked the old recipe unlock the down end's.
+-- recipe for their down and up ends, or the one pipe between floors
+-- (shared/transfer.lua). A recipe that made a pair is hidden, and new
+-- recipes, named like the ends they make so Factoriopedia shows each end
+-- once, make one down or one up end (or one pipe) from half the ingredients
+-- (the same ends of the tier below among them). Technologies that unlocked
+-- the old recipe unlock the new ones.
 -- Runs in data-final-fixes so every recipe and technology is known.
 local transfer = require("shared.transfer")
-
--- The pipe up waits for floor 3; belts' up ends come with their down ends.
-local up_unlock = {["pipe-to-ground"] = "ttc-reach-floor-3"}
 
 local function half(amount)
   return math.max(1, math.ceil(amount / 2))
@@ -24,7 +22,7 @@ local function halved(list, end_index)
     end
     local ends = transfer.replaced[copy.name]
     if ends and data.raw.item[ends[1]] then
-      copy.name = ends[end_index]
+      copy.name = ends[end_index] or ends[1]
     end
     result[#result + 1] = copy
   end
@@ -41,14 +39,16 @@ local function made(recipe)
   end
 end
 
--- Ingredients elsewhere: a pair becomes one down and one up end.
+-- Ingredients elsewhere: a pair becomes one down and one up end, or two
+-- pipes.
 local function swap_ingredients(recipe)
   local swapped, changed = {}, false
   for _, entry in ipairs(recipe.ingredients or {}) do
     local ends = transfer.replaced[entry.name]
     if ends and data.raw.item[ends[1]] and entry.amount then
       for _, name in ipairs(ends) do
-        swapped[#swapped + 1] = {type = "item", name = name, amount = half(entry.amount)}
+        local amount = #ends == 1 and entry.amount or half(entry.amount)
+        swapped[#swapped + 1] = {type = "item", name = name, amount = amount}
       end
       changed = true
     else
@@ -60,43 +60,38 @@ local function swap_ingredients(recipe)
   end
 end
 
--- base recipe name -> {down = recipe, up = recipe, up_unlock = technology}
+-- base recipe name -> the new recipes, down end first
 local split = {}
 for name, recipe in pairs(data.raw.recipe) do
   local base_name = made(recipe)
   if base_name then
-    local ends = transfer.replaced[base_name]
-    local pair = {up_unlock = up_unlock[base_name]}
-    for index, way in ipairs({"down", "up"}) do
+    local recipes = {}
+    for index, end_name in ipairs(transfer.replaced[base_name]) do
       local copy = table.deepcopy(recipe)
-      copy.name = ends[index]
+      copy.name = end_name
       copy.ingredients = halved(recipe.ingredients, index)
       copy.results = halved(recipe.results, index)
       copy.main_product = nil
       copy.localised_name = nil
-      pair[way] = copy
+      recipes[index] = copy
     end
-    split[name] = pair
+    split[name] = recipes
   else
     swap_ingredients(recipe)
   end
 end
 
-for name, pair in pairs(split) do
+for name, recipes in pairs(split) do
   local old = data.raw.recipe[name]
   old.hidden = true
   old.enabled = false
-  data:extend({pair.down, pair.up})
-  if pair.up_unlock then
-    pair.up.enabled = false
-    table.insert(data.raw.technology[pair.up_unlock].effects, {type = "unlock-recipe", recipe = pair.up.name})
-  end
+  data:extend(recipes)
   for _, technology in pairs(data.raw.technology) do
     for index, effect in ipairs(technology.effects or {}) do
       if effect.type == "unlock-recipe" and effect.recipe == name then
-        effect.recipe = pair.down.name
-        if not pair.up_unlock then
-          table.insert(technology.effects, index + 1, {type = "unlock-recipe", recipe = pair.up.name})
+        effect.recipe = recipes[1].name
+        for later = 2, #recipes do
+          table.insert(technology.effects, index + later - 1, {type = "unlock-recipe", recipe = recipes[later].name})
         end
         break
       end

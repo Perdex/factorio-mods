@@ -60,12 +60,11 @@ and drill heads.
    stone, an obstacle to dig around, and softer clay).
 7. If anything stands in the way of a push, the pusher waits without consuming
    anything and shows "Tunnel ahead is blocked".
-8. Underground belts and pipes-to-ground really go underground: each comes
-   as a down end and an up end, and its other end opens directly below on
-   the next floor, which must already be dug out. To cross something, route
-   the belt through the floor below and bring it back up. Belt up ends come
-   with the down ends; the pipe up only on floor 3, so until then fluids
-   only go down. Halfway down the shaft to
+8. Underground belts and pipes-to-ground really go underground: a belt comes
+   as a down end and an up end, a pipe as one floor pipe that carries fluid
+   either way, and the other end opens directly below on the next floor,
+   which must already be dug out. To cross something, route the belt or
+   pipe through the floor below and bring it back up. Halfway down the shaft to
    floor 4 comes the manhole, a hole to jump into that lands you on the
    floor below. Once steel is made (floor 3), power connectors carry electricity down. Water comes down from the
    surface's lakes; pipes need glass.

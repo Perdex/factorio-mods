@@ -1,0 +1,13 @@
+{
+  "entity": [
+    ["ttc-pipe-up", "ttc-pipe-down"],
+    ["ttc-pipe-up-inlet", "ttc-pipe-down-outlet"],
+    ["ttc-pipe-up-inlet-plan", "ttc-pipe-down-outlet-plan"]
+  ],
+  "item": [
+    ["ttc-pipe-up", "ttc-pipe-down"]
+  ],
+  "recipe": [
+    ["ttc-pipe-up", "ttc-pipe-down"]
+  ]
+}

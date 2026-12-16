@@ -1,5 +1,5 @@
--- Links to the floor below (shared/transfer.lua): underground belts and
--- pipes-to-ground that go down or come up, and power connectors. Pipe sprites
+-- Links to the floor below (shared/transfer.lua): underground belts that go
+-- down or come up, the pipe between floors, and power connectors. Pipe sprites
 -- are rendered by v1/tools/transfer_gfx.py; belts use the base game's.
 local transfer = require("shared.transfer")
 
@@ -20,17 +20,20 @@ local function sprite(name)
   return {layers = {layer("", nil), layer("-shadow", true)}}
 end
 
--- A base game icon with an arrow in its corner: down, or up for `up` kinds.
-local function arrow_icons(icon, up)
-  return {
-    {icon = icon, icon_size = 64},
-    {icon = "__base__/graphics/icons/arrows/" .. (up and "up" or "down") .. "-arrow.png", icon_size = 64,
-      scale = 0.25, shift = {-8, -8}}
-  }
+-- A base game icon with an arrow in its corner: down, or up for `up` kinds;
+-- the pipe, which goes both ways, gets both.
+local function arrow_icons(icon, kind)
+  local function arrow(way, shift)
+    return {icon = "__base__/graphics/icons/arrows/" .. way .. "-arrow.png", icon_size = 64, scale = 0.25, shift = shift}
+  end
+  if kind.flow then
+    return {{icon = icon, icon_size = 64}, arrow("up", {-11, -8}), arrow("down", {-4, -8})}
+  end
+  return {{icon = icon, icon_size = 64}, arrow(kind.up and "up" or "down", {-8, -8})}
 end
 
--- Storage tanks only take two-way connections; the script alone moves fluid
--- from inlet to outlet, so nothing goes the other way.
+-- Storage tanks only take two-way connections; the script moves fluid
+-- between the two ends.
 local function pipe_connections()
   local connections = {}
   for _, direction in ipairs({defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west}) do
@@ -134,7 +137,7 @@ for key, kind in pairs(transfer.kinds) do
   local base_name = kind.belt or (kind.flow and "pipe-to-ground")
   local base_item = base_name and data.raw.item[base_name]
   if base_item then
-    local icons = arrow_icons(base_item.icon, kind.up)
+    local icons = arrow_icons(base_item.icon, kind)
     local order = base_item.order .. (kind.up and "-b" or "-a")
     add(link_item(kind, icons, base_item.subgroup, order))
     if kind.belt then
@@ -142,9 +145,8 @@ for key, kind in pairs(transfer.kinds) do
       add(linked_belt(underground, kind.top, kind.item, icons))
       add(linked_belt(underground, kind.bottom, kind.item, icons))
     else
-      local art = kind.up and "lift-pump" or "downpipe"
-      add(storage_tank(kind.top, kind.item, art .. "-top", icons))
-      add(storage_tank(kind.bottom, kind.item, art .. "-bottom", icons))
+      add(storage_tank(kind.top, kind.item, "downpipe-top", icons))
+      add(storage_tank(kind.bottom, kind.item, "downpipe-bottom", icons))
     end
   end
 end

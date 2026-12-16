@@ -197,9 +197,9 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
   longer at each end so they join the ground around them.
 - [x] Shaft links per direction (`storage.ttc.shafts`), rebuilt from the
   pits for older saves. Stair travel covered by the engine test.
-- [x] Underground belts and pipes-to-ground replaced by down and up ends
-  (linked belts keep lanes; pipes move 1200/s), with the other end created
-  directly below; belt up ends with the down ends, the pipe up from floor 3.
+- [x] Underground belts replaced by down and up ends (linked belts keep
+  lanes), pipes-to-ground by one floor pipe that evens fluid out both ways
+  (1200/s), with the other end created directly below.
   Power connector (electric energy distribution 1, 10 steel plates: hidden
   energy interfaces under twin poles).
 - [x] Manhole (2x2, halfway down the shaft to floor 4, with a chat line):
