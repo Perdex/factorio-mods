@@ -165,7 +165,7 @@ data:extend({
     energy_source = {type = "void"},
     graphics_set = {animation = shaded_animation("winnower", 384, 320, {0, -1})},
     drawing_box_vertical_extension = 1,
-    impact_category = "wood"
+    impact_category = "stone"
   }),
   item("ttc-grinder", "f[grinding]-a[grinder]"),
   item("ttc-winnower", "f[grinding]-c[winnower]"),
@@ -173,7 +173,7 @@ data:extend({
   building_recipe("ttc-grinder", {{"iron-plate", 10}, {"iron-gear-wheel", 10}, {"stone", 20}, {"stone-brick", 5}}),
   building_recipe("ttc-electric-grinder",
     {{"ttc-grinder", 1}, {"electronic-circuit", 5}, {"iron-gear-wheel", 10}, {"steel-plate", 5}}),
-  building_recipe("ttc-winnower", {{"wood", 30}, {"stone-brick", 10}, {"iron-gear-wheel", 10}, {"iron-plate", 5}})
+  building_recipe("ttc-winnower", {{"stone-brick", 20}, {"iron-gear-wheel", 10}, {"iron-plate", 5}})
 })
 
 -- Metal-rich rock grinds to gravel, shaking out granules of its metal.
