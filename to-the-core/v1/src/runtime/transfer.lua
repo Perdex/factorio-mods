@@ -44,11 +44,16 @@ end
 
 -- Saves from when there was a pipe down and a pipe up: their links become
 -- the pipe's, and pipes whose link the prototype migration lost (pipes up
--- became pipes down) are linked again to the end below them.
+-- became pipes down) are linked again to the end below them. Power
+-- connectors from when power only went down had a sink and a source: now
+-- the top and bottom buffers.
 function transfer.migrate()
   for _, link in pairs(links()) do
     if link.kind == "pipe_down" or link.kind == "pipe_up" then
       link.kind = "pipe"
+    end
+    if link.sink or link.source then
+      link.top_buffer, link.bottom_buffer, link.sink, link.source = link.sink, link.source, nil, nil
     end
   end
   local kind = transfer_config.kinds.pipe
@@ -303,9 +308,9 @@ function transfer.on_built(entity, player)
     link_belts(kind, entity, bottom)
     link.direction = entity.direction
   end
-  if kind.sink then
-    link.sink = entity.surface.create_entity({name = kind.sink, position = position, force = entity.force})
-    link.source = target.create_entity({name = kind.source, position = position, force = entity.force})
+  if kind.top_buffer then
+    link.top_buffer = entity.surface.create_entity({name = kind.top_buffer, position = position, force = entity.force})
+    link.bottom_buffer = target.create_entity({name = kind.bottom_buffer, position = position, force = entity.force})
   end
   links()[entity.unit_number] = link
   bottoms()[bottom.unit_number] = entity.unit_number
@@ -363,7 +368,7 @@ function transfer.on_removed(entity, buffer)
   if link.bottom.valid then
     bottoms()[link.bottom.unit_number] = nil
   end
-  for _, hidden in ipairs({link.sink, link.source}) do
+  for _, hidden in pairs({link.top_buffer, link.bottom_buffer}) do
     if hidden.valid then
       hidden.destroy()
     end
@@ -405,11 +410,21 @@ local function even_fluid(link, kind)
   end
 end
 
+-- The fuller buffer tops up the emptier one, as far as it can: each charges
+-- from what its network can spare and gives what it runs short of, so power
+-- goes from the floor with some to spare to the one running short, either way.
 local function move_energy(link)
-  local moved = math.min(link.sink.energy, link.source.electric_buffer_size - link.source.energy)
+  local from, to = link.top_buffer, link.bottom_buffer
+  if not (from and from.valid and to and to.valid) then
+    return
+  end
+  if to.energy > from.energy then
+    from, to = to, from
+  end
+  local moved = math.min(from.energy, to.electric_buffer_size - to.energy)
   if moved > 0 then
-    link.sink.energy = link.sink.energy - moved
-    link.source.energy = link.source.energy + moved
+    from.energy = from.energy - moved
+    to.energy = to.energy + moved
   end
 end
 
@@ -423,7 +438,7 @@ function transfer.tick()
     elseif kind.belt then
       -- Script turns raise no event.
       sync_direction(link, kind)
-    elseif kind.sink then
+    elseif kind.top_buffer then
       move_energy(link)
     elseif kind.flow then
       even_fluid(link, kind)

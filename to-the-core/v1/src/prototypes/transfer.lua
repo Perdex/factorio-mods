@@ -165,7 +165,9 @@ end
 
 local power = transfer.kinds.power
 
-local function power_pole(name)
+-- `picture`: the top or bottom pole's sprite, its indicator's arrow pointing
+-- to the other floor.
+local function power_pole(name, picture)
   local pole = table.deepcopy(data.raw["electric-pole"]["medium-electric-pole"])
   pole.name = name
   pole.icon = graphics .. "icons/power-connector.png"
@@ -182,7 +184,7 @@ local function power_pole(name)
   pole.pictures = {
     layers = {
       {
-        filename = graphics .. "entities/power-connector.png",
+        filename = graphics .. "entities/" .. picture .. ".png",
         width = 128,
         height = 384,
         direction_count = 1,
@@ -209,7 +211,9 @@ local function power_pole(name)
   return pole
 end
 
-local function energy_interface(name, priority)
+-- A buffer under a pole: tertiary, like an accumulator, so it charges from
+-- what the network can spare and gives what it runs short of.
+local function energy_interface(name)
   return {
     type = "electric-energy-interface",
     name = name,
@@ -222,20 +226,20 @@ local function energy_interface(name, priority)
     collision_mask = {layers = {}},
     energy_source = {
       type = "electric",
-      usage_priority = priority,
+      usage_priority = "tertiary",
       buffer_capacity = power.buffer,
-      input_flow_limit = priority == "secondary-input" and power.power or "0W",
-      output_flow_limit = priority == "secondary-output" and power.power or "0W"
+      input_flow_limit = power.power,
+      output_flow_limit = power.power
     },
     energy_production = "0W",
     energy_usage = "0W"
   }
 end
 
-add(power_pole(power.top))
-add(power_pole(power.bottom))
-add(energy_interface(power.sink, "secondary-input"))
-add(energy_interface(power.source, "secondary-output"))
+add(power_pole(power.top, "power-connector-top"))
+add(power_pole(power.bottom, "power-connector-bottom"))
+add(energy_interface(power.top_buffer))
+add(energy_interface(power.bottom_buffer))
 add({
   type = "item",
   name = power.item,

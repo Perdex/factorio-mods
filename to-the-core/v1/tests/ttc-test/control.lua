@@ -151,6 +151,21 @@ script.on_event(defines.events.on_tick, function(event)
   if arrival_tick and not arrival_wear and tick > arrival_tick and tick % 30 == 1 then
     arrival_wear = S.find_entity("ttc-core-drill", drill_position).crafting_progress
   end
+  -- The power connector at 98.5, 96.5: its top buffer on the surface, where
+  -- nothing generates; its bottom one on floor 1's test grid, which has power
+  -- to spare. Transfers happen every 10 ticks, after this handler.
+  if tick == 9800 or tick == 9801 or tick == 9811 then
+    local top = game.surfaces.nauvis.find_entity("ttc-power-connector-sink", {98.5, 96.5})
+    local bottom = S.find_entity("ttc-power-connector-source", {98.5, 96.5})
+    if tick == 9800 then
+      top.energy, bottom.energy = 2000000, 0
+    elseif tick == 9801 then
+      check("a power connector carries energy down", bottom.energy > 1900000 and top.energy < 1,
+        {top.energy, bottom.energy})
+    else
+      check("and up, from the floor with power to spare", top.energy > 0, {top.energy, bottom.energy})
+    end
+  end
   if tick == 12500 then
     -- A spot facing plain wall east, in a row of its own: the bore's middle.
     local function spot(y)
@@ -539,10 +554,8 @@ script.on_event(defines.events.on_tick, function(event)
       game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = {150.5, 150.5}, radius = 2})[1].destroy()
       pipe.destroy({raise_destroy = true})
       check("removing an inlet removes its outlet", not (pipe_outlet and pipe_outlet.valid))
-      local sink = game.surfaces.nauvis.find_entity("ttc-power-connector-sink", {98.5, 96.5})
-      local source = S.find_entity("ttc-power-connector-source", {98.5, 96.5})
-      check("power connector carries energy down", S.find_entity("ttc-power-connector-outlet", {98.5, 96.5}) ~= nil
-        and source and source.energy > 0 and sink.energy < 1000000, source and source.energy)
+      check("a power connector's bottom pole appears below",
+        S.find_entity("ttc-power-connector-outlet", {98.5, 96.5}) ~= nil)
     end
     if tick % 900 == 0 then
       snap("run")

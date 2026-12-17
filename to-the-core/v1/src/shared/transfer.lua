@@ -18,15 +18,17 @@ local transfer = {
       -- Most fluid moved per transfer tick (every 10 ticks): 1200/s.
       flow = 200
     },
-    -- Electric poles; hidden energy interfaces under them draw power from the
-    -- network above and supply it below.
+    -- Electric poles, a top and a bottom one. A hidden buffer under each, like
+    -- an accumulator, charges from what its network can spare and gives what
+    -- it runs short of; the fuller buffer tops up the emptier, so power goes
+    -- either way. (Named from when it only went down, so old saves keep them.)
     power = {
       item = "ttc-power-connector",
       top = "ttc-power-connector",
       bottom = "ttc-power-connector-outlet",
-      sink = "ttc-power-connector-sink",
-      source = "ttc-power-connector-source",
-      -- Most power carried down: each interface buffers 10 ticks' worth.
+      top_buffer = "ttc-power-connector-sink",
+      bottom_buffer = "ttc-power-connector-source",
+      -- Most power carried: each buffer holds 10 ticks' worth.
       power = "10MW",
       buffer = "2MJ"
     }

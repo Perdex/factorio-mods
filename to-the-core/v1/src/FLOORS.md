@@ -48,8 +48,8 @@ The loop on every floor:
 - Water is piped down from the surface's lakes; there is no water
   underground.
 - **Power connector** (with electric energy distribution 1, 10 steel
-  plates crafted): an electric pole whose twin below supplies
-  the power drawn above, up to 10 MW.
+  plates crafted): a top and a bottom pole, directly above each other; each
+  side feeds the other with what it can spare, up to 10 MW, either way.
 - All need the spot below to be dug out and free: otherwise the piece goes
   back into your hand. Removing either end removes both. Their ghosts (from
   blueprints, or placed by hand) obey the same rule, and show their other
