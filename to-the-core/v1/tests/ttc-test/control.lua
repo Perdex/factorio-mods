@@ -151,20 +151,14 @@ script.on_event(defines.events.on_tick, function(event)
   if arrival_tick and not arrival_wear and tick > arrival_tick and tick % 30 == 1 then
     arrival_wear = S.find_entity("ttc-core-drill", drill_position).crafting_progress
   end
-  -- The power connector at 98.5, 96.5: its top buffer on the surface, where
-  -- nothing generates; its bottom one on floor 1's test grid, which has power
-  -- to spare. Transfers happen every 10 ticks, after this handler.
-  if tick == 9800 or tick == 9801 or tick == 9811 then
-    local top = game.surfaces.nauvis.find_entity("ttc-power-connector-sink", {98.5, 96.5})
-    local bottom = S.find_entity("ttc-power-connector-source", {98.5, 96.5})
-    if tick == 9800 then
-      top.energy, bottom.energy = 2000000, 0
-    elseif tick == 9801 then
-      check("a power connector carries energy down", bottom.energy > 1900000 and top.energy < 1,
-        {top.energy, bottom.energy})
-    else
-      check("and up, from the floor with power to spare", top.energy > 0, {top.energy, bottom.energy})
-    end
+  -- The power connector at 98.5, 96.5: its top pole on the surface, its
+  -- bottom one on floor 1, in the test grid there.
+  if tick == 9800 then
+    local top = game.surfaces.nauvis.find_entity("ttc-power-connector", {98.5, 96.5})
+    local bottom = S.find_entity("ttc-power-connector-outlet", {98.5, 96.5})
+    check("a power connector makes both floors one power network", top and bottom
+      and top.electric_network_id ~= nil and top.electric_network_id == bottom.electric_network_id,
+      {top and top.electric_network_id, bottom and bottom.electric_network_id})
   end
   if tick == 12500 then
     -- A spot facing plain wall east, in a row of its own: the bore's middle.
@@ -528,7 +522,6 @@ script.on_event(defines.events.on_tick, function(event)
       stray = nauvis.create_entity({name = "ttc-underground-belt-down", position = {150.5, 150.5}, force = "player",
         raise_built = true})
       nauvis.create_entity({name = "ttc-power-connector", position = {98.5, 96.5}, force = "player", raise_built = true})
-      nauvis.find_entity("ttc-power-connector-sink", {98.5, 96.5}).energy = 1000000
     elseif tick == 9900 then
       local outlet = S.find_entity("ttc-underground-belt-down-outlet", {100.5, 96.5})
       check("turning one belt end turns both", outlet and outlet.direction == chute.direction

@@ -204,8 +204,8 @@ Legend: `[x]` done, `[ ]` open, `[~]` partly done / needs revisiting.
 - [x] Underground belts replaced by down and up ends (linked belts keep
   lanes), pipes-to-ground by one floor pipe that evens fluid out both ways
   (1200/s), with the other end created directly below.
-  Power connector (electric energy distribution 1, 10 steel plates: hidden
-  energy interfaces under twin poles).
+  Power connector (electric energy distribution 1, 10 steel plates: a hidden
+  copper wire across the floors joins twin poles into one network).
 - [x] Manhole (2x2, halfway down the shaft to floor 4, with a chat line):
   step in to land on the floor below; chains through holes below it.
 - [ ] Test the manhole fall and the halfway unlock (the headless test has

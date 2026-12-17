@@ -4,8 +4,8 @@
 -- there; if it can't, the top end goes back into the player's hand. A top
 -- end's ghost is refused there too, else its bottom end shows planned below. Removing
 -- either end removes both. Belt ends are linked belts, so items cross at belt
--- speed on their own lane; every transfer tick energy moves down the link,
--- and fluid whichever way evens out the pipe's two ends.
+-- speed on their own lane; every transfer tick fluid moves whichever way
+-- evens out the pipe's two ends; power connectors' poles share a hidden wire.
 local transfer_config = require("shared.transfer")
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
@@ -42,18 +42,27 @@ local function bottoms()
   return storage.ttc.transfer_bottoms
 end
 
+-- Joins a power connector's two poles with a copper wire across the floors,
+-- one only scripts can see or change: their networks become one.
+local function wire_poles(top, bottom)
+  local id = defines.wire_connector_id.pole_copper
+  top.get_wire_connector(id, true).connect_to(bottom.get_wire_connector(id, true), false, defines.wire_origin.script)
+end
+
 -- Saves from when there was a pipe down and a pipe up: their links become
 -- the pipe's, and pipes whose link the prototype migration lost (pipes up
 -- became pipes down) are linked again to the end below them. Power
--- connectors from when power only went down had a sink and a source: now
--- the top and bottom buffers.
+-- connectors from before their wire moved power through hidden buffers
+-- (gone with their prototypes): their poles are wired instead.
 function transfer.migrate()
   for _, link in pairs(links()) do
     if link.kind == "pipe_down" or link.kind == "pipe_up" then
       link.kind = "pipe"
     end
-    if link.sink or link.source then
-      link.top_buffer, link.bottom_buffer, link.sink, link.source = link.sink, link.source, nil, nil
+    link.sink, link.source, link.top_buffer, link.bottom_buffer = nil, nil, nil, nil
+    local kind = transfer_config.kinds[link.kind]
+    if kind and kind.wired and link.top and link.top.valid and link.bottom and link.bottom.valid then
+      wire_poles(link.top, link.bottom)
     end
   end
   local kind = transfer_config.kinds.pipe
@@ -308,9 +317,8 @@ function transfer.on_built(entity, player)
     link_belts(kind, entity, bottom)
     link.direction = entity.direction
   end
-  if kind.top_buffer then
-    link.top_buffer = entity.surface.create_entity({name = kind.top_buffer, position = position, force = entity.force})
-    link.bottom_buffer = target.create_entity({name = kind.bottom_buffer, position = position, force = entity.force})
+  if kind.wired then
+    wire_poles(entity, bottom)
   end
   links()[entity.unit_number] = link
   bottoms()[bottom.unit_number] = entity.unit_number
@@ -368,11 +376,6 @@ function transfer.on_removed(entity, buffer)
   if link.bottom.valid then
     bottoms()[link.bottom.unit_number] = nil
   end
-  for _, hidden in pairs({link.top_buffer, link.bottom_buffer}) do
-    if hidden.valid then
-      hidden.destroy()
-    end
-  end
 
   local other = entity == link.top and link.bottom or link.top
   if not other.valid then
@@ -410,24 +413,6 @@ local function even_fluid(link, kind)
   end
 end
 
--- The fuller buffer tops up the emptier one, as far as it can: each charges
--- from what its network can spare and gives what it runs short of, so power
--- goes from the floor with some to spare to the one running short, either way.
-local function move_energy(link)
-  local from, to = link.top_buffer, link.bottom_buffer
-  if not (from and from.valid and to and to.valid) then
-    return
-  end
-  if to.energy > from.energy then
-    from, to = to, from
-  end
-  local moved = math.min(from.energy, to.electric_buffer_size - to.energy)
-  if moved > 0 then
-    from.energy = from.energy - moved
-    to.energy = to.energy + moved
-  end
-end
-
 function transfer.tick()
   tend_plans()
   for top_number, link in pairs(links()) do
@@ -438,8 +423,6 @@ function transfer.tick()
     elseif kind.belt then
       -- Script turns raise no event.
       sync_direction(link, kind)
-    elseif kind.top_buffer then
-      move_energy(link)
     elseif kind.flow then
       even_fluid(link, kind)
     end

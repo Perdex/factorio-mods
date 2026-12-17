@@ -177,7 +177,7 @@ local function power_pole(name, picture)
   pole.placeable_by = {item = power.item, count = 1}
   pole.next_upgrade = nil
   pole.fast_replaceable_group = nil
-  -- Covers its own tile, where the hidden energy interface sits.
+  -- Covers only its own tile: it links floors, it isn't for powering things.
   pole.supply_area_distance = 0.5
   -- A mast of its own (v1/tools/transfer_gfx.py), the wires on its
   -- insulators: the tool prints these points.
@@ -211,35 +211,8 @@ local function power_pole(name, picture)
   return pole
 end
 
--- A buffer under a pole: tertiary, like an accumulator, so it charges from
--- what the network can spare and gives what it runs short of.
-local function energy_interface(name)
-  return {
-    type = "electric-energy-interface",
-    name = name,
-    icon = graphics .. "icons/power-connector.png",
-    icon_size = 64,
-    hidden = true,
-    flags = {"not-on-map", "not-blueprintable", "not-deconstructable", "placeable-off-grid"},
-    selectable_in_game = false,
-    collision_box = {{-0.3, -0.3}, {0.3, 0.3}},
-    collision_mask = {layers = {}},
-    energy_source = {
-      type = "electric",
-      usage_priority = "tertiary",
-      buffer_capacity = power.buffer,
-      input_flow_limit = power.power,
-      output_flow_limit = power.power
-    },
-    energy_production = "0W",
-    energy_usage = "0W"
-  }
-end
-
 add(power_pole(power.top, "power-connector-top"))
 add(power_pole(power.bottom, "power-connector-bottom"))
-add(energy_interface(power.top_buffer))
-add(energy_interface(power.bottom_buffer))
 add({
   type = "item",
   name = power.item,

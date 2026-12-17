@@ -66,7 +66,7 @@ and drill heads.
    which must already be dug out. To cross something, route the belt or
    pipe through the floor below and bring it back up. Halfway down the shaft to
    floor 4 comes the manhole, a hole to jump into that lands you on the
-   floor below. Once steel is made (floor 3), power connectors carry electricity between floors, either way. Water comes down from the
+   floor below. Once steel is made (floor 3), power connectors join the floors' power networks into one. Water comes down from the
    surface's lakes; pipes need glass.
    See `FLOORS.md` for the plan of floors 1-5.
 
