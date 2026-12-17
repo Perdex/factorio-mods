@@ -12,6 +12,7 @@ local transfer = require("runtime.transfer")
 local tunnel = require("runtime.tunnel")
 local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
+local winnower = require("runtime.winnower")
 
 -- A normal start has nothing but what survived the crash: the player's pistol
 -- and a magazine's worth of ammunition, the core drill, a few wooden drill
@@ -120,6 +121,9 @@ local function on_built(event)
   elseif entity.name == "ttc-winnower" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
+  if entity.valid then
+    winnower.on_changed(entity)
+  end
   -- Built from a ghost or blueprint: its settings come with it.
   if entity.valid then
     entity_settings.on_built(entity, event.tags)
@@ -139,10 +143,14 @@ local function on_removed(event)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
   end
+  winnower.on_changed(entity)
 end
 
 local function on_rotated(event)
   local entity = event.entity
+  if entity and entity.valid then
+    winnower.on_changed(entity)
+  end
   if entity and entity.valid and bore.handles(entity) then
     bore.on_rotated(entity)
   elseif entity and entity.valid and transfer.handles(entity) then
@@ -325,6 +333,7 @@ end)
 script.on_nth_tick(10, function()
   bore.tick()
   transfer.tick()
+  winnower.tick()
 end)
 script.on_nth_tick(30, shaft.tick)
 script.on_nth_tick(6, function()

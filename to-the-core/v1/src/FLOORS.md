@@ -70,7 +70,8 @@ machinery: the first steam engine crafted).
 Stone only stacks to 20 (gravel 40, sand and dust 50), so it can't simply be stockpiled. The deep shafts
 bring up **hardened stone**, which doesn't stack at all and can't be sorted
 by hand; for now a grinder takes 5 s to turn one into gravel. The **winnower**
-(3x3, wind-driven, no fuel) lets the dust blow away — but only under open
+(3x3, wind-driven, no fuel; like labs, inserters can hand its dust on to the
+next winnower) lets the dust blow away — but only under open
 sky, so the dust has to get back to the surface: carried up the stairs at
 first, then on belts coming up from below. On floor 1 the stone simply has to be
 stored. The sand on the way is welcome: it makes glass.
