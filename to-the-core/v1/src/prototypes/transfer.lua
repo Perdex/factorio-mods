@@ -298,7 +298,13 @@ end
 data:extend(plans)
 
 -- Building from below (runtime/transfer.lua): a hotkey and a shortcut, each
--- switching it on and off for the player.
+-- switching it on and off for the player. Every piece it works for says so.
+for _, kind in pairs(transfer.kinds) do
+  local item = data.raw.item[kind.item]
+  if item then
+    item.localised_description = {"", {"item-description." .. kind.item}, "\n", {"ttc.build-from-below-hint"}}
+  end
+end
 local up_arrow = "__base__/graphics/icons/arrows/up-arrow.png"
 data:extend({
   {

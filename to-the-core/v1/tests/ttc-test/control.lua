@@ -48,6 +48,8 @@ local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local departing_wear, arrival_tick, arrival_wear
 -- A bore with its output full, one fed only by belt, and one of another force.
 local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore, from_below_pipe
+-- Two winnowers handing dust on, and a chest beside them.
+local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
@@ -220,6 +222,35 @@ script.on_event(defines.events.on_tick, function(event)
     local refused = remote.call("to-the-core", "build_up", blocked)
     check("a piece built from below where the spot above is taken is refused", refused == nil and not blocked.valid
       and S.count_entities_filtered({type = "item-entity", position = {64.5, -60.5}, radius = 1}) == 1)
+    -- Two winnowers in a row with a burner inserter between, as with labs, and
+    -- a chest the first one's dust must not go to.
+    for x = 37, 49 do
+      for y = -83, -79 do
+        nauvis.set_tiles({{name = "grass-1", position = {x, y}}})
+        for _, found in pairs(nauvis.find_entities_filtered({area = {{x, y}, {x + 1, y + 1}}})) do
+          if found.type ~= "character" then
+            found.destroy()
+          end
+        end
+      end
+    end
+    pass_source = nauvis.create_entity({name = "ttc-winnower", position = {40.5, -80.5}, force = "player",
+      raise_built = true})
+    pass_target = nauvis.create_entity({name = "ttc-winnower", position = {44.5, -80.5}, force = "player",
+      raise_built = true})
+    pass_chest = nauvis.create_entity({name = "wooden-chest", position = {37.5, -80.5}, force = "player"})
+    local function inserter_between(position, from, direction, flipped)
+      local inserter = nauvis.create_entity({name = "burner-inserter", position = position, direction = direction,
+        force = "player", raise_built = true})
+      if inserter.pickup_target ~= from then
+        inserter.direction = flipped
+      end
+      inserter.insert({name = "coal", count = 5})
+      return inserter
+    end
+    pass_inserter = inserter_between({42.5, -80.5}, pass_source, east, defines.direction.west)
+    inserter_between({38.5, -80.5}, pass_source, defines.direction.west, east)
+    pass_source.insert({name = "ttc-dust", count = 30})
     -- Unfired clay heads, too soft for any rock.
     crumbly_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-48), direction = east, force = "player",
       raise_built = true})
@@ -242,6 +273,14 @@ script.on_event(defines.events.on_tick, function(event)
       made)
     check("another force doesn't share the player's floors", game.forces.player.technologies["ttc-reach-floor-1"].researched
       and not rival.technologies["ttc-reach-floor-1"].researched)
+    local target_dust = pass_target.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-dust")
+    check("an inserter hands dust on from one winnower to the next, like labs",
+      target_dust > 0 or pass_target.is_crafting(), {target_dust, pass_target.is_crafting(),
+        pass_source.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-dust"), pass_source.is_crafting(),
+        pass_inserter.pickup_target and pass_inserter.pickup_target.name, pass_inserter.drop_target and pass_inserter.drop_target.name,
+        pass_inserter.held_stack.valid_for_read and pass_inserter.held_stack.count, pass_inserter.status, pass_source.status})
+    check("but takes none out of a winnower for anything else", pass_chest.get_item_count() == 0,
+      pass_chest.get_item_count())
     local below_water = from_below_pipe.valid and from_below_pipe.get_fluid(1)
     check("a floor pipe built from below carries fluid", below_water and below_water.amount > 50, below_water)
     local crumbly = crumbly_bore.custom_status
@@ -1070,6 +1109,12 @@ script.on_event(defines.events.on_tick, function(event)
     check("pipes-to-ground become one floor pipe", prototypes.item["ttc-pipe-up"] == nil
       and prototypes.recipe["ttc-pipe-up"] == nil and prototypes.recipe["pipe-to-ground"].hidden
       and floor_pipe["ttc-pipe-down"] == 1 and table_size(floor_pipe) == 1, serpent.line(floor_pipe))
+    local hinted = true
+    for _, name in ipairs({"ttc-pipe-down", "ttc-power-connector", "ttc-underground-belt-down", "ttc-fast-underground-belt-up"}) do
+      local description = prototypes.item[name] and prototypes.item[name].localised_description
+      hinted = hinted and type(description) == "table" and description[4] and description[4][1] == "ttc.build-from-below-hint"
+    end
+    check("through-floor pieces say they can be built from below", hinted, {prototypes.item["ttc-pipe-down"].localised_description, prototypes.item["ttc-power-connector"].localised_description})
     local fast_down = amounts(prototypes.recipe["ttc-fast-underground-belt-down"].ingredients)
     local fast_up = amounts(prototypes.recipe["ttc-fast-underground-belt-up"].ingredients)
     check("faster ends are made from the ends below them", fast_down["ttc-underground-belt-down"] == 1
