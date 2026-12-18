@@ -24,6 +24,8 @@ Date: 2026-12-18
     - Iron-tipped clay drill heads take 4 gears; steel drill heads last 120 hits, so they get more hits out
       of their iron.
   Bugfixes:
+    - Q over the planned bottom end of a belt end's (or floor pipe's) ghost picks up that belt end, not
+      an electric pole.
     - A core drill loader turned to input feeds what it carries back into the drill's output, to go out
       of the other loader; before, it just sat on the belt. Drill heads still go into its head slot.
     - Belt ends built from below (Alt+K) no longer turn round when placed; the planned bottom end under a

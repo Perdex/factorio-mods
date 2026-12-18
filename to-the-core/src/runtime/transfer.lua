@@ -16,7 +16,7 @@ for key, kind in pairs(transfer_config.kinds) do
     kind.key = key
     top_kinds[kind.top] = kind
     bottom_kinds[kind.bottom] = kind
-    plan_names[transfer_config.plan_name(kind.bottom)] = true
+    plan_names[transfer_config.plan_name(kind.bottom)] = kind
   end
 end
 
@@ -304,6 +304,21 @@ local function tend_plans()
         entry.plan.direction = look
       end
     end
+  end
+end
+
+-- Q over a planned bottom end would put the hidden plan item in the cursor:
+-- the link's own item instead, as over a built bottom end.
+function transfer.on_player_pipette(event)
+  if event.item.name ~= transfer_config.plan_item then
+    return
+  end
+  local player = game.get_player(event.player_index)
+  local selected = player and player.selected
+  local kind = selected and selected.valid and selected.type == "entity-ghost" and plan_names[selected.ghost_name]
+  player.clear_cursor()
+  if kind then
+    player.pipette(kind.item, event.quality, true)
   end
 end
 
