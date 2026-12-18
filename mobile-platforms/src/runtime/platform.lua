@@ -211,6 +211,50 @@ function platform.can_move(surface, squares, entities, vector, carried, force)
   return true
 end
 
+-- Whether a character overlaps anything it can't walk through: a building
+-- moved onto it, or it carried into one.
+local function stuck(character)
+  local layers = {}
+  for layer in pairs(character.prototype.collision_mask.layers) do
+    layers[#layers + 1] = layer
+  end
+  local box = character.bounding_box
+  local area = {{box.left_top.x + 0.01, box.left_top.y + 0.01}, {box.right_bottom.x - 0.01, box.right_bottom.y - 0.01}}
+  local surface = character.surface
+  for _, entity in pairs(surface.find_entities_filtered({area = area, collision_mask = layers})) do
+    if entity ~= character and entity.type ~= "character" then
+      return true
+    end
+  end
+  return surface.count_tiles_filtered({area = area, collision_mask = layers, limit = 1}) > 0
+end
+
+-- Nudges every character in `area` that is stuck to the nearest spot it can
+-- stand on.
+function platform.unstick(surface, area)
+  for _, character in pairs(surface.find_entities_filtered({type = "character", area = area})) do
+    if character.valid and not character.vehicle and stuck(character) then
+      local free = surface.find_non_colliding_position(character.name, character.position, 10, 0.1)
+      if free then
+        character.teleport(free)
+      end
+    end
+  end
+end
+
+-- The squares and where `to` puts each, as an area with a tile to spare
+-- around it.
+local function around(squares, to)
+  local left, top, right, bottom = math.huge, math.huge, -math.huge, -math.huge
+  for _, square in pairs(squares) do
+    for _, at in ipairs({square, to(square)}) do
+      left, top = math.min(left, at[1]), math.min(top, at[2])
+      right, bottom = math.max(right, at[1] + 1), math.max(bottom, at[2] + 1)
+    end
+  end
+  return {{left - 1, top - 1}, {right + 1, bottom + 1}}
+end
+
 -- Clones an entity by `vector` in place of moving it. A clone only keeps wires
 -- to what is cloned with it, so it gets the rest back by hand.
 local function clone(surface, entity, vector)
@@ -281,6 +325,10 @@ function platform.move(surface, squares, entities, vector, move_floor, hooks)
   for _, entity in ipairs(moved) do
     hooks.after(entity)
   end
+  -- Players carried into something, or something pushed onto them.
+  platform.unstick(surface, around(squares, function(square)
+    return {square[1] + vector.x, square[2] + vector.y}
+  end))
 end
 
 -- Turning ---------------------------------------------------------------------
@@ -484,6 +532,9 @@ function platform.turn(surface, centre, clockwise, hooks, force)
       hooks.turned(entity, clockwise)
     end
   end
+  platform.unstick(surface, around(squares, function(square)
+    return turn_square(square, centre, clockwise)
+  end))
   return true
 end
 

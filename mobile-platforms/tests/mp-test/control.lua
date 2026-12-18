@@ -8,6 +8,24 @@ local east = defines.direction.east
 local unpushables, rival_pusher, rival_chest, rival_floor_pusher, rival_floor_chest
 local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest, tree_pusher, tree,
   wooded_pusher, wooded_tree
+local bystander, bystander_chest, rider, rider_pusher
+
+-- What a character stands inside of, apart from itself and other characters.
+local function overlapping(character)
+  local box = character.bounding_box
+  local layers = {}
+  for layer in pairs(character.prototype.collision_mask.layers) do
+    layers[#layers + 1] = layer
+  end
+  local found = {}
+  for _, entity in pairs(character.surface.find_entities_filtered({collision_mask = layers,
+    area = {{box.left_top.x + 0.01, box.left_top.y + 0.01}, {box.right_bottom.x - 0.01, box.right_bottom.y - 0.01}}})) do
+    if entity.type ~= "character" then
+      found[#found + 1] = entity.name
+    end
+  end
+  return found
+end
 
 local function floor(x0, y0, x1, y1)
   local tiles = {}
@@ -115,6 +133,18 @@ script.on_event(defines.events.on_tick, function(event)
     check("a builder's settings go through a blueprint", settings and settings.rotation == 3
       and settings.side == "right", settings)
     inventory.destroy()
+    -- A player standing where a pusher pushes a chest, and one riding a
+    -- platform.
+    local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
+      force = "player", raise_built = true})
+    pushing.insert({name = "coal", count = 5})
+    bystander_chest = s.create_entity({name = "iron-chest", position = {31.5, 8.5}, force = "player"})
+    bystander = s.create_entity({name = "character", position = {32.5, 8.5}, force = "player"})
+    floor(30, 12, 31, 12)
+    rider_pusher = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 12.5}, direction = east,
+      force = "player", raise_built = true})
+    rider_pusher.insert({name = "coal", count = 5})
+    rider = s.create_entity({name = "character", position = {31.5, 12.5}, force = "player"})
   elseif tick == 400 then
     check("a pusher moves its platform", floor_pusher.position.x > 0.5 and floor_chest.position.x > 1.5,
       {floor_pusher.position, floor_chest.position, floor_pusher.custom_status})
@@ -140,6 +170,12 @@ script.on_event(defines.events.on_tick, function(event)
     remote.call("mobile-platforms", "set_push_foreign", true)
     check("a rotator turns its platform", turned_chest.position.x == 20.5 and turned_chest.position.y == 11.5,
       {turned_chest.position, turner.custom_status})
+    check("a player a chest is pushed onto is nudged free", bystander_chest.position.x > 31.5
+      and #overlapping(bystander) == 0, {bystander.position, bystander_chest.position, overlapping(bystander)})
+    local ridden = rider.position.x - 31.5
+    check("a player riding a platform goes along, not nudged", rider_pusher.position.x > 30.5
+      and ridden == rider_pusher.position.x - 30.5 and rider.position.y == 12.5,
+      {rider.position, rider_pusher.position})
   elseif tick == 460 then
     check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
       {rival_chest.position, rival_floor_chest.position})
