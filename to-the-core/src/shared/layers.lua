@@ -107,7 +107,7 @@ local layers = {
       {name = "stone", chance = 0.125, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "stone", cell = 24, chance = 0.3, radius = {3, 6}, hardness = 40,
+      {name = "stone", cell = 24, chance = 0.3, radius = {2.12, 4.24}, hardness = 40,
         drops = {{name = "stone", chance = 1, minimum = 1, maximum = 2}}},
       -- Fuel for the bores, little needed until power grows: small but
       -- common, found within ~63 tiles of tunnel, ~37 000 coal a vein.
@@ -149,11 +149,11 @@ local layers = {
       {name = "ttc-biter-egg", chance = 0.0006, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "copper-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
+      {name = "copper-ore", cell = 30, chance = 0.6, radius = {1.98, 3.54}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "coal", cell = 30, chance = 0.6, radius = {2, 5}, hardness = 40,
+      {name = "coal", cell = 30, chance = 0.6, radius = {1.41, 3.54}, hardness = 40,
         drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "iron-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
+      {name = "iron-ore", cell = 30, chance = 0.6, radius = {1.98, 3.54}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   },
@@ -215,11 +215,11 @@ local layers = {
       {name = "stone", chance = 0.032, minimum = 1, maximum = 1}
     },
     veins = {
-      {name = "uranium-ore", cell = 29, chance = 0.6, radius = {2, 5}, hardness = 40,
+      {name = "uranium-ore", cell = 29, chance = 0.6, radius = {0.89, 2.24}, hardness = 40,
         drops = {{name = "uranium-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "iron-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 40,
+      {name = "iron-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "copper-ore", cell = 31, chance = 0.6, radius = {3, 6}, hardness = 40,
+      {name = "copper-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   }

@@ -21,6 +21,7 @@ Date: 2026-12-18
     - Crushing veins in a tunnel bore's panel comes with a technology, unlocked by 100 copper plates crafted.
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
+    - Floor 3's veins and floor 2's stone veins are half the size; floor 5's veins a fifth.
     - Iron-tipped clay drill heads take 2 gears; steel drill heads take 2 steel and last 120 hits, so they
       get more hits out of their iron.
   Bugfixes:
