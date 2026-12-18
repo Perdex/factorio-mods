@@ -1,60 +1,120 @@
--- Researches base technologies tied to floor arrivals (shared/progression.lua):
--- once a force's shaft has reached the floor and the technology's
--- prerequisites are done. Crafting and building triggers are the game's own.
-local progression_config = require("shared.progression")
-
-local floor_technologies = {}
-for name, trigger in pairs(progression_config.triggers) do
-  if trigger.floor then
-    floor_technologies[#floor_technologies + 1] = {name = name, floor = trigger.floor}
-  end
-end
-table.sort(floor_technologies, function(a, b) return a.name < b.name end)
-
+-- Milestone technologies (prototypes/milestones.lua): no lab researches
+-- them; the script moves the current research's bar towards its goal and
+-- finishes it once the goal is met.
+--   - Counted goals count only what's produced (or built) while the
+--     technology is the current research; switching away keeps what it has.
+--   - Steering goals (first of a kind, floors reached, discoveries) count
+--     everything so far.
+-- Production is read from the force's statistics, summed over its
+-- surfaces, so it counts machines as well as hand crafting, and what bores
+-- dig (runtime/wear.lua records it).
 local progression = {}
 
-local function floors_reached(force)
-  storage.ttc.floors_reached = storage.ttc.floors_reached or {}
-  storage.ttc.floors_reached[force.index] = storage.ttc.floors_reached[force.index] or {}
-  return storage.ttc.floors_reached[force.index]
+local goals = prototypes.mod_data["ttc-milestones"].data.goals
+
+-- How often the bars move, in ticks.
+progression.interval = 60
+
+local function milestones(force)
+  storage.ttc.milestones = storage.ttc.milestones or {}
+  local all = storage.ttc.milestones
+  all[force.index] = all[force.index] or {progress = {}}
+  return all[force.index]
 end
 
-local function prerequisites_done(technology)
-  for _, prerequisite in pairs(technology.prerequisites) do
-    if not prerequisite.researched then
-      return false
+-- All of something the force has produced (or built), on every surface.
+local function total(force, goal)
+  local sum = 0
+  for _, surface in pairs(game.surfaces) do
+    local statistics
+    if goal.kind == "fluid" then
+      statistics = force.get_fluid_production_statistics(surface)
+    elseif goal.kind == "build" then
+      statistics = force.get_entity_build_count_statistics(surface)
+    else
+      statistics = force.get_item_production_statistics(surface)
+    end
+    sum = sum + statistics.get_input_count(goal.name)
+  end
+  return sum
+end
+
+-- Credits what the force made since last time to the research it was on.
+local function credit(force, state)
+  local goal = state.current and goals[state.current]
+  if goal and not goal.steer then
+    local now = total(force, goal)
+    state.progress[state.current] = (state.progress[state.current] or 0) + math.max(0, now - (state.seen or now))
+    state.seen = now
+  end
+end
+
+-- How far the technology is towards its goal, as an amount of the goal's
+-- count.
+local function reached(force, state, name, goal)
+  if goal.kind == "floor" then
+    local floor = force.technologies[goal.technology]
+    return floor and floor.researched and 1 or 0
+  elseif goal.steer then
+    return total(force, goal)
+  end
+  return state.progress[name] or 0
+end
+
+-- Moves the force's current research on: credits the one it was on, starts
+-- counting for a new one, and finishes it once its goal is met.
+function progression.update(force)
+  local state = milestones(force)
+  local research = force.current_research
+  local name = research and research.name
+  credit(force, state)
+  if state.current ~= name then
+    state.current = name
+    local goal = name and goals[name]
+    state.seen = goal and not goal.steer and total(force, goal) or nil
+  end
+  local goal = name and goals[name]
+  if not goal then
+    return
+  end
+  local amount = reached(force, state, name, goal)
+  if amount >= goal.count then
+    state.progress[name] = nil
+    state.current = nil
+    research.researched = true
+  else
+    force.research_progress = math.min(0.999, amount / goal.count)
+  end
+end
+
+function progression.tick()
+  for _, force in pairs(game.forces) do
+    if force.current_research then
+      progression.update(force)
     end
   end
-  return true
 end
 
--- Researches every reachable floor technology, repeating while one unlocks
--- another.
-function progression.refresh(force)
-  local reached = floors_reached(force)
-  local changed = true
-  while changed do
-    changed = false
-    for _, entry in ipairs(floor_technologies) do
-      local technology = force.technologies[entry.name]
-      if technology and not technology.researched and reached[entry.floor]
-        and prerequisites_done(technology) then
-        technology.researched = true
-        changed = true
-      end
-    end
+-- Choosing, cancelling or finishing a research: the one it was on keeps
+-- what it made up to now, and a steering goal already met finishes at once.
+function progression.on_research_changed(event)
+  local force = event.force or (event.research and event.research.object_name == "LuaTechnology"
+    and event.research.force)
+  if force and force.valid then
+    progression.update(force)
   end
 end
 
-function progression.reach_floor(force, floor)
-  floors_reached(force)[floor] = true
-  progression.refresh(force)
+-- What a technology's goal is (for the tests): {kind, name, count, steer,
+-- floor}.
+function progression.goal(name)
+  return goals[name]
 end
 
--- A finished research (a crafting trigger, a discovery) may complete the
--- prerequisites of a floor technology.
-function progression.on_research_finished(event)
-  progression.refresh(event.research.force)
+-- How far a force is towards a technology's goal, in the goal's count.
+function progression.progress(force, name)
+  local goal = goals[name]
+  return goal and reached(force, milestones(force), name, goal) or nil
 end
 
 return progression

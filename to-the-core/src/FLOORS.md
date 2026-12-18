@@ -406,13 +406,30 @@ What that means upstream and downstream:
 ## Tech tree
 
 There is no science and no lab. Red, green, military and blue technologies
-unlock by progression instead (`shared/progression.lua`): either on reaching
-a floor (once their prerequisites are done) or with the game's own crafting,
-fluid and building triggers. Science pack technologies are removed, and what
-needed the military, blue or later packs needs what those packs needed. The
-tree's trunk is reaching each floor, so only reaching floor 1 shows at the
-start, and a technology only shows once it can actually be worked on. Crafts
-made before then still count towards a technology's trigger. Examples:
+unlock by progression instead (`shared/progression.lua`): each has a goal,
+such as reaching a floor, a discovery, or producing or building so many of
+something. Science pack technologies are removed, and what needed the
+military, blue or later packs needs what those packs needed. The tree's
+trunk is reaching each floor, so only reaching floor 1 shows at the start,
+and a technology only shows once it can actually be worked on.
+
+**Technologies are chosen** (`prototypes/milestones.lua`,
+`runtime/progression.lua`), so the player always knows what's being
+unlocked. Each costs one "milestone", which no lab makes: the player selects
+it in the research screen (or queues it), its description states the goal,
+and the script moves its bar as the goal is reached:
+
+- **Counted goals** (produce or build so many) count only what's made while
+  the technology is the current research; switching away keeps what it had.
+- **First of a kind** (a count of 1: the first bore, grinder, iron plate,
+  steam engine) counts everything made so far, as do **conditions** (a floor
+  reached, something dug up): choosing them late loses nothing. They only
+  steer the player towards what to do next.
+- **Floor arrivals** and the manhole halfway down to floor 4 stay
+  automatic: they come with an event of their own.
+
+Production is read from the force's statistics on every surface, so
+machines, hand crafting and what bores dig all count. Examples:
 
 | Trigger | Unlocks |
 |---|---|

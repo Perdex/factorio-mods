@@ -8,6 +8,10 @@ Date: 2026-12-18
     - Floor 4 has no veins: its walls give a little sulfur and oily rock. Oily rock grinds to gravel and oil
       sand; the new oil separator (oil gathering) splits oil sand into sand and crude oil.
   Changes:
+    - Technologies are chosen: select one in the research screen and reach the goal in its description.
+      Counted goals (produce or build so many) only count while that technology is being researched;
+      first-of-a-kind goals (the first bore, grinder, iron plate...) and conditions (a floor reached,
+      something dug up) count everything so far. Reaching a floor still unlocks its technology by itself.
     - Gun turrets unlock with the first 20 copper plates, their damage and shooting speed 1 with 5 turrets
       crafted.
     - Oil processing unlocks with the first 100 crude oil separated. No pumpjacks: there are no oil wells.

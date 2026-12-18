@@ -77,6 +77,21 @@ for type_name, prototypes in raw.items():
             item_places.setdefault(prototype["place_result"], set()).add(name)
 hand_categories = set(raw["character"]["character"].get("crafting_categories", ["crafting"]))
 
+# Milestone technologies (prototypes/milestones.lua) cost a "milestone" no lab
+# makes; the script researches them once their goal is met (and they're
+# chosen). Read back as the triggers they stand for.
+GOAL_TRIGGERS = {
+    "craft": lambda goal: {"type": "craft-item", "item": goal["name"]},
+    "fluid": lambda goal: {"type": "craft-fluid", "fluid": goal["name"]},
+    "build": lambda goal: {"type": "build-entity", "entity": goal["name"]},
+}
+milestone_goals = raw.get("mod-data", {}).get("ttc-milestones", {}).get("data", {}).get("goals", {})
+for name, goal in milestone_goals.items():
+    technology = raw["technology"].get(name)
+    if technology and goal["kind"] in GOAL_TRIGGERS:
+        technology.pop("unit", None)
+        technology["research_trigger"] = GOAL_TRIGGERS[goal["kind"]](goal)
+
 # Scripted technologies: what fires them.
 scripted = {}
 for index, layer in enumerate(layers, 1):

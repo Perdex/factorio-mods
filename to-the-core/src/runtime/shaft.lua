@@ -10,7 +10,6 @@
 -- top to descend, up to their high end on a shaft bottom to ascend.
 local shaft_config = require("shared.shaft")
 local layers = require("runtime.layers")
-local progression = require("runtime.progression")
 local research = require("runtime.research")
 local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
@@ -445,7 +444,6 @@ local function break_through(state, below, below_index)
   for _, technology in ipairs(below.reached_unlocks or {}) do
     research.unlock(force, technology)
   end
-  progression.reach_floor(force, below_index)
   force.print({"ttc.shaft-reached", {"ttc-layer-name." .. below.name}})
   -- A hint at the ground the next shaft has to go through.
   force.print({"ttc-ground-below." .. below.name})

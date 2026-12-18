@@ -37,6 +37,25 @@ local function check(name, ok, detail)
   L(ok and "PASS" or "FAIL", name, detail or "")
 end
 
+-- A technology's unlock, as the research trigger it would be: milestone
+-- technologies (prototypes/milestones.lua) keep theirs as a goal instead.
+local function research_trigger(name)
+  local goal = prototypes.mod_data["ttc-milestones"].data.goals[name]
+  if not goal then
+    return prototypes.technology[name].research_trigger
+  end
+  if goal.kind == "craft" then
+    return {type = "craft-item", item = {name = goal.name}, count = goal.count}
+  elseif goal.kind == "fluid" then
+    return {type = "craft-fluid", fluid = {name = goal.name}, amount = goal.count}
+  elseif goal.kind == "build" then
+    return {type = "build-entity", entity = {name = goal.name}}
+  elseif goal.kind == "floor" then
+    return {type = "scripted", trigger_description = {"ttc-trigger.reach-floor", tostring(goal.floor)}}
+  end
+  return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
+end
+
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
 local vein_drops = {}
@@ -472,7 +491,7 @@ script.on_event(defines.events.on_tick, function(event)
           head_floors[recipe] = floor
         end
       end
-      local clay_trigger = prototypes.technology["ttc-clay-drill-head"].research_trigger
+      local clay_trigger = research_trigger("ttc-clay-drill-head")
       check("clay heads come with the first bore", clay_trigger.type == "craft-item"
         and clay_trigger.item.name == "ttc-mk1-bore" and clay_trigger.count == 1
         and unlocked_by("ttc-clay-drill-head")["ttc-clay-drill-head"]
@@ -754,7 +773,7 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.technology["automation-science-pack"].hidden)
     check("lab removed", prototypes.item["lab"].hidden and not game.forces.player.recipes["lab"].enabled)
     local function trigger(name)
-      return prototypes.technology[name].research_trigger
+      return research_trigger(name)
     end
     local function needs(name, prerequisite)
       return prototypes.technology[name].prerequisites[prerequisite] ~= nil
@@ -906,7 +925,7 @@ script.on_event(defines.events.on_tick, function(event)
       steam[effect.recipe or ""] = true
     end
     check("power waits for the first copper-rich rock, and pipes with it",
-      prototypes.technology["steam-power"].research_trigger.type == "scripted"
+      research_trigger("steam-power").type == "scripted"
       and steam["pipe"] and steam["offshore-pump"] and steam["ttc-pipe-down"] and not unlocked_on_floor("pipe"))
     local smelt = prototypes.recipe["ttc-copper-plate-from-granules"]
     check("granules smelt 4:1 into plates", smelt.categories[1] == "smelting" and smelt.ingredients[1].amount == 4
@@ -959,9 +978,9 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.recipe["ttc-burner-pusher-push"].products[1].amount == 0 and prototypes.item["ttc-push"].hidden)
     check("pushers: burner once per 5 s, electric once per second, burner with the first bore",
       prototypes.recipe["ttc-burner-pusher-push"].energy == 5 and prototypes.recipe["ttc-electric-pusher-push"].energy == 1
-      and prototypes.technology["ttc-burner-pusher"].research_trigger.item.name == "ttc-mk1-bore")
+      and research_trigger("ttc-burner-pusher").item.name == "ttc-mk1-bore")
     local function craft_trigger(technology)
-      local trigger = prototypes.technology[technology].research_trigger
+      local trigger = research_trigger(technology)
       return trigger.type == "craft-item" and trigger.item.name, trigger.count
     end
     local winnower_item, winnower_count = craft_trigger("ttc-winnower")
@@ -1150,7 +1169,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("faster ends are made from the ends below them", fast_down["ttc-underground-belt-down"] == 1
       and fast_up["ttc-underground-belt-up"] == 1 and not fast_down["ttc-underground-belt-up"],
       serpent.line({fast_down, fast_up}))
-    check("the manhole comes halfway down to floor 4", prototypes.technology["ttc-manhole"].research_trigger.type == "scripted"
+    check("the manhole comes halfway down to floor 4", research_trigger("ttc-manhole").type == "scripted"
       and not game.forces.player.recipes["ttc-manhole"].enabled)
     check("bore Mk1 has no loaders", #S.find_entities_filtered({name = "ttc-loader", area = {{0, -3}, {12, 3}}}) == 0)
     check("buildings in the pit's way are dropped on the ground", not obstacle.valid
@@ -1175,7 +1194,7 @@ script.on_event(defines.events.on_tick, function(event)
       and radar_unlocks("ttc-reach-floor-2", "ttc-resource-radar-2")
       and radar_unlocks("ttc-reach-floor-3", "ttc-resource-radar-3")
       and prototypes.technology["ttc-resource-radar-4"] == nil
-      and prototypes.technology["ttc-resource-radar-5"].research_trigger.item.name == "processing-unit"
+      and research_trigger("ttc-resource-radar-5").item.name == "processing-unit"
       and prototypes.technology["ttc-resource-radar"] == nil)
     local wrong = remote.call("to-the-core", "locate_vein", S.index, {x = 3000.5, y = -3000.5}, 2).reason
     check("a radar works only on its own floor", wrong == "radar-wrong-floor", wrong)
@@ -1586,9 +1605,9 @@ script.on_event(defines.events.on_tick, function(event)
       remote.call("to-the-core", "set_bore_options", crusher.unit_number, {crush_veins = true})
       local crushing = game.forces.player.technologies["ttc-vein-crushing"]
       check("vein crushing comes with 100 copper plates crafted",
-        crushing.prototype.research_trigger.type == "craft-item"
-        and crushing.prototype.research_trigger.item.name == "copper-plate"
-        and crushing.prototype.research_trigger.count == 100, crushing.prototype.research_trigger)
+        research_trigger("ttc-vein-crushing").type == "craft-item"
+        and research_trigger("ttc-vein-crushing").item.name == "copper-plate"
+        and research_trigger("ttc-vein-crushing").count == 100, research_trigger("ttc-vein-crushing"))
       crushing.researched = true
     end
     local clay = nil
@@ -2144,12 +2163,14 @@ script.on_event(defines.events.on_tick, function(event)
       and not game.forces.player.technologies["military"].researched)
     local hot = game.surfaces["ttc-floor-5"]
     local uranium = hot and game.forces.player.get_item_production_statistics(hot).get_input_count("uranium-ore") or 0
-    check("digging up uranium researches uranium processing", uranium > 0
-      and game.forces.player.technologies["uranium-processing"].researched, uranium)
-    check("iron plates unlock belts and inserters, then arms", game.forces.player.technologies["ttc-first-iron"].researched
-      and game.forces.player.recipes["transport-belt"].enabled and game.forces.player.recipes["burner-inserter"].enabled
-      and game.forces.player.technologies["ttc-firearms"].researched and game.forces.player.recipes["light-armor"].enabled
-      and not game.forces.player.recipes["burner-mining-drill"].enabled)
+    local player_force = game.forces.player
+    check("technologies wait to be chosen, whatever's been made", uranium > 0
+      and not player_force.technologies["uranium-processing"].researched
+      and not player_force.technologies["ttc-first-iron"].researched
+      and not player_force.technologies["ttc-firearms"].researched
+      and not player_force.technologies["ttc-iron-discovery"].researched, uranium)
+    -- A first-of-a-kind goal, already met: done as soon as it's chosen.
+    player_force.research_queue = {"ttc-first-iron"}
     check("floor 3 technologies still wait", not game.forces.player.technologies["radar"].researched)
 
     -- Floor 1 now has shaft 1's landing (stairs north/south, up to the
@@ -2163,5 +2184,44 @@ script.on_event(defines.events.on_tick, function(event)
     local down = travel(3, 2, defines.direction.south)
     check("floor 1 stairs still lead up to the surface", up and up.surface_index == game.surfaces.nauvis.index, serpent.line(up))
     check("floor 1 pit stairs lead down to floor 2", down and floor_2 and down.surface_index == floor_2.index, serpent.line(down))
+  elseif tick == 21002 then
+    -- Milestone research (runtime/progression.lua).
+    local force = game.forces.player
+    check("a first-of-a-kind goal already met finishes once chosen", force.technologies["ttc-first-iron"].researched
+      and force.recipes["transport-belt"].enabled and force.recipes["burner-inserter"].enabled
+      and not force.recipes["burner-mining-drill"].enabled)
+    -- A counted goal (20 iron plates): what was made before doesn't count.
+    force.research_queue = {"ttc-firearms"}
+  elseif tick == 21004 then
+    local force = game.forces.player
+    check("a counted goal starts from nothing", not force.technologies["ttc-firearms"].researched
+      and remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 0,
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
+    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+  elseif tick == 21070 then
+    local force = game.forces.player
+    check("it counts what's made while it's chosen, and its bar shows it",
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 10
+      and math.abs(force.research_progress - 0.5) < 0.01, {force.research_progress})
+    -- Over to a discovery already made (iron-rich rock dug up on floor 2),
+    -- while more iron is made.
+    force.research_queue = {"ttc-iron-discovery"}
+    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 30)
+  elseif tick == 21140 then
+    local force = game.forces.player
+    check("a discovery already made finishes once chosen", force.technologies["ttc-iron-discovery"].researched
+      and force.recipes["ttc-sort-iron-rich-rock"].enabled)
+    force.research_queue = {"ttc-firearms"}
+  elseif tick == 21142 then
+    local force = game.forces.player
+    check("switching away keeps what a counted goal had, and what's made meanwhile doesn't count",
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 10
+      and not force.technologies["ttc-firearms"].researched,
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
+    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+  elseif tick == 21210 then
+    local force = game.forces.player
+    check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
+      and force.recipes["light-armor"].enabled and force.current_research == nil)
   end
 end)

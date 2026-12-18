@@ -30,8 +30,10 @@ and drill heads.
    dig out the rest. Walking past the middle of a stairway takes you to the
    middle of the same stairs on the other floor. Floor 1 reveals
    the burner tunnel bore (2x2, wood, clay bricks and glass), glass (smelted
-   from sand) and bricks (fired from clay). Crafting the first bore unlocks
-   clay drill heads (shape clay, then fire it in a furnace), so don't spend
+   from sand) and bricks (fired from clay). From here on, choose what to
+   research in the research screen: each technology's description says its
+   goal (craft the first bore, produce 20 iron plates...), and its bar fills
+   as you reach it. Crafting the first bore unlocks clay drill heads (shape clay, then fire it in a furnace), so don't spend
    the first shaft's clay on anything else. Firing the first clay head unlocks
    clay pots (8 clay, fired): chests with 24 slots, between a wooden
    chest and an iron one. The bore can be placed anywhere on open
@@ -85,8 +87,9 @@ headless engine test.
 Five floors: clay; stone with iron; copper and coal, and biter eggs; no veins, but sulfur, oily rock and more eggs in the walls; and hot
 rock that only the coolant-cooled large tunnel bore can dig. Three bores (burner,
 electric and large) and six
-kinds of drill head. Red, green, military and blue technologies unlock by
-reaching floors and by crafting milestones; there is no science and no lab.
+kinds of drill head. Red, green, military and blue technologies are chosen
+in the research screen and unlock by reaching floors, discoveries and
+crafting milestones; there is no science and no lab.
 Underground belts and pipes go through the floor below. A game
 starts with nothing in your pockets but a pistol and 10 rounds.
 

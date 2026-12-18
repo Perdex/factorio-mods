@@ -8,8 +8,6 @@
 local layers = require("shared.layers")
 local bore_config = require("shared.bore")
 local entity_settings = require("runtime.entity_settings")
-local progression_config = require("shared.progression")
-local research = require("runtime.research")
 local signals = require("runtime.signals")
 local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
@@ -272,25 +270,6 @@ local function hit_effect(entity)
         vertical_speed = 0.05 + math.random() * 0.05,
         frame_speed = 1
       })
-    end
-  end
-end
-
--- Base technologies researched on the first find of an item, on any floor.
-local discoveries = {}
-for technology, trigger in pairs(progression_config.triggers) do
-  if trigger.discover then
-    discoveries[#discoveries + 1] = {item = trigger.discover, technology = technology}
-  end
-end
-
-local function unlock_discoveries(entity, layer)
-  local statistics = entity.force.get_item_production_statistics(entity.surface)
-  for _, list in ipairs({layer.unlocks or {}, discoveries}) do
-    for _, unlock in ipairs(list) do
-      if statistics.get_input_count(unlock.item) > 0 then
-        research.unlock(entity.force, unlock.technology)
-      end
     end
   end
 end
@@ -1071,10 +1050,7 @@ local function update(state)
       signals.pulse(state, state.moved_signal, 3)
     end
   end
-  local delivered_all, delivered = wear.deliver(state, entity)
-  if delivered then
-    unlock_discoveries(entity, layer)
-  end
+  local delivered_all = wear.deliver(state, entity)
   if not delivered_all and entity.get_recipe() then
     set_status(state, "output-full")
     return

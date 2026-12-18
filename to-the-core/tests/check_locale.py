@@ -83,9 +83,33 @@ def find_missing(raw, keys):
     def report(key, where):
         missing.setdefault(key, set()).add(where)
 
+    def resolves_all(value):
+        """Whether a localised string has no missing keys."""
+        found = {}
+        check_into = report_into(found)
+        check_into(value)
+        return not found
+
+    def report_into(found):
+        def check(value):
+            if isinstance(value, list) and value:
+                head = value[0]
+                if head == "?":
+                    return
+                if isinstance(head, str) and head and "." in head and head not in keys:
+                    found[head] = True
+                for part in value[1:]:
+                    check(part)
+        return check
+
     def check_localised(value, where):
         if isinstance(value, list) and value:
             head = value[0]
+            # The game's fallback: the first alternative with nothing missing.
+            if head == "?":
+                if not any(resolves_all(alternative) for alternative in value[1:]):
+                    check_localised(value[1], where)
+                return
             if isinstance(head, str) and head and "." in head and head not in keys:
                 report(head, where)
             for part in value[1:]:

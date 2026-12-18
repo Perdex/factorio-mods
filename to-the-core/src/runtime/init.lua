@@ -221,6 +221,11 @@ remote.add_interface("to-the-core", {
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,
+  -- How far a force is towards a milestone technology's goal, in the
+  -- goal's count (runtime/progression.lua).
+  milestone_progress = function(force_index, technology)
+    return progression.progress(game.forces[force_index], technology)
+  end,
   -- What the core drill's depth panel sets: options = {use_loaders}.
   set_core_drill_options = function(unit_number, options)
     shaft.set_options(unit_number, options)
@@ -296,7 +301,13 @@ script.on_event({
   defines.events.script_raised_destroy
 }, on_removed)
 script.on_event(defines.events.on_player_rotated_entity, on_rotated)
-script.on_event(defines.events.on_research_finished, progression.on_research_finished)
+-- Milestone research: the script moves the bars (runtime/progression.lua).
+script.on_event({
+  defines.events.on_research_started,
+  defines.events.on_research_cancelled,
+  defines.events.on_research_finished
+}, progression.on_research_changed)
+script.on_nth_tick(progression.interval, progression.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
