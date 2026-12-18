@@ -171,7 +171,7 @@ make_recipe("ttc-glass", false, 3.2,
 -- Iron teeth on a clay head: floor 2's iron, before there are circuits for
 -- iron heads.
 make_recipe("ttc-iron-tipped-clay-drill-head", false, 1,
-  {{"ttc-clay-drill-head", 1}, {"iron-gear-wheel", 1}}, {{"ttc-iron-tipped-clay-drill-head", 1}})
+  {{"ttc-clay-drill-head", 1}, {"iron-gear-wheel", 4}}, {{"ttc-iron-tipped-clay-drill-head", 1}})
 make_recipe("ttc-iron-drill-head", false, 2,
   {{"steel-plate", 4}, {"iron-stick", 4}, {"electronic-circuit", 2}}, {{"ttc-iron-drill-head", 1}})
 -- Reinforced heads take floor 4's plastic and sulfur on top of steel.

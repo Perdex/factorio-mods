@@ -97,8 +97,9 @@ local layers = {
     -- Per step: 20 iron-rich rock and 10 stone, nothing to burn. No
     -- copper. Sorted by hand, the rock gives ~4 iron ore; ground,
     -- ~16 iron granules (4 make a plate):
-    -- 4 iron plates, just what the 1 iron head a step would take, so iron
-    -- digging doesn't pay for itself. Clay heads from floor 1 dig here.
+    -- 4 iron plates, a sixth of what iron-tipped heads take (25.6 a step),
+    -- so iron digging doesn't pay for itself. Clay heads from floor 1 dig
+    -- here.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
       -- A third of what floor 2's walls give is plain stone; from floor 3
@@ -163,7 +164,7 @@ local layers = {
     name = "floor_4",
     surface_name = "ttc-floor-4",
     tunnel_tile = "dry-dirt",
-    -- 1250 steel heads; hardened stone that doesn't stack and can't be sorted
+    -- 834 steel heads; hardened stone that doesn't stack and can't be sorted
     -- by hand, 5 a second (~8 300 in all).
     shaft = {
       hits = 100000,

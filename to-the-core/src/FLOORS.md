@@ -147,8 +147,8 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Wooden | 10 hits | 0.33 | 2 wood, 1 stone | start |
 | Unfired clay | 1 | 1 | 5 clay, shaped | first burner bore crafted (floor 1) |
 | Clay | 25 | 1 | 5 clay, shaped, then fired | first burner bore crafted (floor 1) |
-| Iron-tipped clay | 25 | 3 | 1 clay head, 1 gear | first iron plate (floor 2) |
-| Steel | 80 | 3 | 4 steel, 4 iron sticks, 2 electronic circuits (24 iron plates, 3 copper) | electronics (floor 3) |
+| Iron-tipped clay | 25 | 3 | 1 clay head, 4 gears (8 iron plates, 0.32 a hit) | first iron plate (floor 2) |
+| Steel | 120 | 3 | 4 steel, 4 iron sticks, 2 electronic circuits (24 iron plates, 3 copper: 0.2 and 0.025 a hit) | electronics (floor 3) |
 | Reinforced | 300 | 9 | 6 steel, 4 plastic, 4 sulfur, 2 electronic circuits | floor 4 |
 | Hardened | 3000 | 27 | 5 steel, 2 plastic | not for now |
 | Carbide | 15 000 | 81 | 5 steel, 5 sulfur, 1 advanced circuit | floor 6 (not yet) |
@@ -156,11 +156,14 @@ one before and lasts longer, so better heads keep up with harder rock.
 Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
 from floor 1. With floor 2's iron they can get iron teeth: three times the
-pace (and a third of the fuel a hit), for a gear a head, more iron than
-floor 2's walls give (6.4 plates a step against 4). Steel heads take
-steel and circuits, so they come with electronics on floor 3. They are dear
-(24 iron plates a head, 0.3 a hit), so plain rock doesn't pay for them:
-iron veins do, at 0.5 iron ore a hit, 1.7 times what the heads cost.
+pace (and a third of the fuel a hit), for 4 gears a head (0.32 plates a
+hit), six times what floor 2's walls give (0.05 a hit: 25.6 plates a step
+against 4). Steel heads take steel and circuits, so they come with
+electronics on floor 3: dearer still (24 iron plates and 3 copper a head),
+but they last 120 hits, so 0.2 plates a hit, the better use of iron. Plain
+rock doesn't pay for them (floor 3's walls give 0.02 plates a hit): iron
+veins do, at 0.5 iron ore a hit, 2.5 times what steel heads cost (iron teeth
+1.6 times).
 
 Soft heads wear out on harder rock: wooden heads from floor 2 down, clay
 (and unfired clay) heads from floor 3 down, hit 75% slower and last 75%
@@ -238,7 +241,7 @@ coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 | Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~75 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
-| 3 → 4 | 100 000 | 1 250 steel | 5 000 steel, 5 000 iron sticks, 2 500 electronic circuits (30 000 iron plates, 3 750 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
+| 3 → 4 | 100 000 | 834 steel | 3 336 steel, 3 336 iron sticks, 1 668 electronic circuits (20 000 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
 | 4 → 5 | 500 000 | 1 667 reinforced | 10 000 steel, 6 667 plastic, 6 667 sulfur, 3 333 electronic circuits (53 300 iron plates, 5 000 copper) | ~210 coal | 46 min | ~41 700 hardened stone |
 
 What that means upstream and downstream:
@@ -326,7 +329,7 @@ What that means upstream and downstream:
     it needs no machines.
   - **Ground** in a grinder (1 s each): one gravel, plus iron granules 80% of
     the time: ~16 granules a step. Four smelt into a plate, so ~4 iron
-    plates a step, but iron-tipped heads (6.4 plates a step) would eat more,
+    plates a step, but iron-tipped heads (25.6 plates a step) would eat far more,
     belts and all. So floor 2 is dug with clay heads sent down from floor 1,
     which forces floor 2's automation. Steel heads only come with floor 3's
     steel and electronics.
@@ -347,10 +350,11 @@ What that means upstream and downstream:
 
 ## Floor 3 — copper and coal (hardness 160)
 
-- **Walls give per step:** ~32 iron-rich and ~32 copper-rich rock (~6.5
-  plates of each, ground), ~64 stone, no coal; copper, iron and coal veins. A step
-  takes 4 steel heads (96 iron plates' worth, ~15 times what its walls
-  give: plain rock is dug for room, iron veins pay for the heads); clay heads only hit a quarter
+- **Walls give per step:** ~32 iron-rich and ~5 copper-rich rock (~6.5 and
+  ~1 plates, ground), ~64 stone, no coal; copper, iron and coal veins. A step
+  takes 2.7 steel heads (64 iron and 8 copper plates' worth, ~10 times the
+  iron its walls give: plain rock is dug for room, iron veins pay for the
+  heads); clay heads only hit a quarter
   as fast and last a quarter of the hits here.
 - **Biter eggs:** one in the walls every ~10 tiles. An egg hatches after 3
   minutes wherever it is (a bore's output, a belt, a chest, a pocket) into a
@@ -365,7 +369,7 @@ What that means upstream and downstream:
 - **Arrival unlocks:** sorting copper-rich rock and smelting its granules;
   the pipe up, so fluids can come back up; steel. 10 steel plates crafted
   unlock electric energy distribution 1 with the power connector.
-- **Shaft to floor 4:** 100 000 hits — 1 250 steel heads (30 000 iron plates' and 3 750 copper plates' worth, about a fifth of an iron vein), about 28 minutes of
+- **Shaft to floor 4:** 100 000 hits — 834 steel heads (20 000 iron plates' and 2 500 copper plates' worth, about an eighth of an iron vein), about 28 minutes of
   digging: hardened stone, 5 a second (~8 300). Halfway down: the
   manhole.
 

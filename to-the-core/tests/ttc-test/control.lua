@@ -1112,7 +1112,7 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("an iron-tipped clay head: a clay head's life at an iron head's pace on any floor, with the first iron",
       math.abs(tipped_dig.energy - 25 / 3) < 0.001 and tipped_parts["ttc-clay-drill-head"] == 1
-      and tipped_parts["iron-gear-wheel"] == 1 and unlocks_recipe("ttc-first-iron", "ttc-iron-tipped-clay-drill-head")
+      and tipped_parts["iron-gear-wheel"] == 4 and unlocks_recipe("ttc-first-iron", "ttc-iron-tipped-clay-drill-head")
       and prototypes.item["ttc-iron-tipped-clay-drill-head"].localised_description[1] == "ttc.drill-head-description",
       {tipped_dig.energy, tipped_parts})
     local steel_tech = prototypes.technology["steel-processing"]
