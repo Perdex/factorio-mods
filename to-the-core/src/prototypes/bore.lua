@@ -4,7 +4,7 @@ local graphics = "__to-the-core__/graphics/"
 
 -- Frames are one tile bigger than the body on every side, so the cutter head
 -- overlaps the wall the bore is digging into. Rendered by
--- v1/tools/bore_gfx.py.
+-- tools/bore_gfx.py.
 local function direction_animation(sprite, direction, width, length)
   local sheet = graphics .. "entities/" .. sprite .. "-bore-" .. direction
   -- Frames are (width + 2) tiles across the bore and (length + 2) along it.
@@ -44,7 +44,7 @@ data:extend({
     name = bore.recipe_category
   },
   {
-    -- From v1/tools/item_gfx.py.
+    -- From tools/item_gfx.py.
     type = "sprite",
     name = bore.no_head_sprite,
     filename = graphics .. "icons/no-drill-head.png",

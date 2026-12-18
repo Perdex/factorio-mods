@@ -22,7 +22,7 @@ trap 'rm -rf "$work"' EXIT
 dump() {
   mkdir -p "$1/mods" "$1/write"
   ln -s "$v1/src" "$1/mods/to-the-core"
-  ln -s "$v1/../../mobile-platforms/src" "$1/mods/mobile-platforms"
+  ln -s "$v1/../mobile-platforms/src" "$1/mods/mobile-platforms"
   cat > "$1/mods/mod-list.json" <<JSON
 {"mods":[{"name":"base","enabled":true},{"name":"mobile-platforms","enabled":$2},{"name":"to-the-core","enabled":$2},
 {"name":"space-age","enabled":false},{"name":"quality","enabled":false},{"name":"elevated-rails","enabled":false},{"name":"recycler","enabled":false}]}
@@ -47,10 +47,10 @@ python3 -I "$v1/tests/check_locale.py" \
 # Sprites and sounds aren't loaded headless: every path must name an enabled
 # mod, and the files of these two must be there (not, say, an icon that moved
 # from here to mobile-platforms).
-python3 -I "$v1/../../mobile-platforms/tests/check_files.py" \
+python3 -I "$v1/../mobile-platforms/tests/check_files.py" \
   --dump "$work/mod/write/script-output/data-raw-dump.json" \
   --mod core --mod base --mod to-the-core="$v1/src" \
-  --mod mobile-platforms="$v1/../../mobile-platforms/src" || status=1
+  --mod mobile-platforms="$v1/../mobile-platforms/src" || status=1
 
 lua "$v1/tests/progression_export.lua" "$v1/src" > "$work/config.json"
 python3 -I "$v1/tests/check_unlocks.py" \

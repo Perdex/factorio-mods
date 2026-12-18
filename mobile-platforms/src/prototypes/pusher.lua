@@ -1,7 +1,7 @@
 -- Pushers (shared/pusher.lua): 1x1 assembling machines whose fixed recipe is
 -- one push, which gives them their pace, fuel use and circuit condition. A
 -- finished craft makes the script push (runtime/pusher.lua). Art from
--- to-the-core/v1/tools/pusher_gfx.py.
+-- to-the-core/tools/pusher_gfx.py.
 local pusher = require("shared.pusher")
 
 local graphics = "__mobile-platforms__/graphics/"

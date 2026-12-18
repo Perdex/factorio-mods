@@ -1,6 +1,6 @@
 -- Rock walls that edge the tunnels on underground floors: one picture per
 -- rock tile that touches open ground, picked by which neighbours are open
--- (shared/tunnel.lua). Rendered by v1/tools/wall_gfx.py; the void itself
+-- (shared/tunnel.lua). Rendered by tools/wall_gfx.py; the void itself
 -- blocks movement.
 local tunnel = require("shared.tunnel")
 

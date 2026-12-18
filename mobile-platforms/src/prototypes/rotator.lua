@@ -2,7 +2,7 @@
 -- fixed recipe is one quarter turn, which gives it its pace (at most a turn a
 -- second) and power use. The script lets it craft only while a turn is
 -- wanted, and turns the platform under it when a craft finishes
--- (runtime/rotator.lua). Art from to-the-core/v1/tools/rotator_gfx.py.
+-- (runtime/rotator.lua). Art from to-the-core/tools/rotator_gfx.py.
 local pusher = require("shared.pusher")
 local rotator = pusher.rotator
 

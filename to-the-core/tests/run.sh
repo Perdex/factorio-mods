@@ -14,7 +14,7 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/mods" "$work/write"
 ln -s "$v1/src" "$work/mods/to-the-core"
-ln -s "$v1/../../mobile-platforms/src" "$work/mods/mobile-platforms"
+ln -s "$v1/../mobile-platforms/src" "$work/mods/mobile-platforms"
 ln -s "$v1/tests/ttc-test" "$work/mods/ttc-test"
 cat > "$work/mods/mod-list.json" <<JSON
 {"mods":[{"name":"base","enabled":true},{"name":"mobile-platforms","enabled":true},{"name":"to-the-core","enabled":true},{"name":"ttc-test","enabled":true},

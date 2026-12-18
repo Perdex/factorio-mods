@@ -1,6 +1,6 @@
 -- Links to the floor below (shared/transfer.lua): underground belts that go
 -- down or come up, the pipe between floors, and power connectors. Pipe sprites
--- are rendered by v1/tools/transfer_gfx.py; belts use the base game's.
+-- are rendered by tools/transfer_gfx.py; belts use the base game's.
 local transfer = require("shared.transfer")
 
 local graphics = "__to-the-core__/graphics/"
@@ -179,7 +179,7 @@ local function power_pole(name, picture)
   pole.fast_replaceable_group = nil
   -- Covers only its own tile: it links floors, it isn't for powering things.
   pole.supply_area_distance = 0.5
-  -- A mast of its own (v1/tools/transfer_gfx.py), the wires on its
+  -- A mast of its own (tools/transfer_gfx.py), the wires on its
   -- insulators: the tool prints these points.
   pole.pictures = {
     layers = {

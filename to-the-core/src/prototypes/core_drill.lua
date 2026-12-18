@@ -5,7 +5,7 @@ local graphics = "__to-the-core__/graphics/"
 local icon = graphics .. "icons/core-drill.png"
 
 -- Shaft pictures are 7x7.
--- Both are rendered by v1/tools/core_drill_gfx.py.
+-- Both are rendered by tools/core_drill_gfx.py.
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
 
 -- Frames are 6x8 tiles with the 5x5 footprint low in them, so the rig and

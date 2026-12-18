@@ -50,4 +50,4 @@ names so saves and blueprints carry over.
 `tests/run.sh` loads the mod with only the base game, checks its locale and
 runs a short map with the `mp-test` mod. `package.sh` builds
 `dist/mobile-platforms_<version>.zip`. The sprites are rendered by
-`to-the-core/v1/tools/pusher_gfx.py` and `rotator_gfx.py`.
+`to-the-core/tools/pusher_gfx.py` and `rotator_gfx.py`.

@@ -1,7 +1,7 @@
 -- Clay pots: chests of fired clay, shaped by hand from 8 clay and fired
 -- in a furnace. They hold more than a wooden chest and less than an iron one,
 -- so floor 1's clay can store floor 1's spoils before there is iron.
--- Sprites from v1/tools/clay_pot_gfx.py.
+-- Sprites from tools/clay_pot_gfx.py.
 local graphics = "__to-the-core__/graphics/"
 local pot = table.deepcopy(data.raw["container"]["wooden-chest"])
 pot.name = "ttc-clay-pot"

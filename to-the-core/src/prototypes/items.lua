@@ -92,7 +92,7 @@ data:extend({
 })
 -- Metal-rich rock from the walls (iron from floor 2, copper from floor 3),
 -- sorted by hand or ground (prototypes/grinding.lua); the granules smelt 4:1
--- to plates. Icons from v1/tools/ore_gfx.py.
+-- to plates. Icons from tools/ore_gfx.py.
 for index, metal in ipairs({"iron", "copper"}) do
   local rock = "ttc-" .. metal .. "-rich-rock"
   make_item(rock, metal .. "-rich-rock", "z[ttc]-rich-rock-" .. index, 50, "raw-resource")

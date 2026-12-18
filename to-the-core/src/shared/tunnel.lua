@@ -4,7 +4,7 @@ local tunnel = {
   -- only at a corner. Its picture is picked by which of the 8 neighbours are
   -- open: bit 0 north, then clockwise (1 north-east, 2 east ... 7 north-west).
   wall_name = "ttc-tunnel-wall",
-  -- The sheet rendered by v1/tools/wall_gfx.py; these must match it. Frames
+  -- The sheet rendered by tools/wall_gfx.py; these must match it. Frames
   -- are `width` x `height` px: the tile (`tile` px, scale 0.25), `top` px of
   -- rock rising above it, and `margin` px on the sides and below where the
   -- rock's foot and rubble reach onto open ground; `variants` of each shape

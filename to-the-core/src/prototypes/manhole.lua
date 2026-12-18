@@ -1,7 +1,7 @@
 -- The manhole: a 2x2 hole to jump into, landing on the floor below
 -- (runtime/manhole.lua). Buildings can't go on it, but characters walk onto
 -- it: its collision mask leaves out the layers characters collide with. Art
--- from v1/tools/manhole_gfx.py.
+-- from tools/manhole_gfx.py.
 local graphics = "__to-the-core__/graphics/"
 local name = "ttc-manhole"
 

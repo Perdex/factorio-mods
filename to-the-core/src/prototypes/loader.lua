@@ -1,7 +1,7 @@
 -- The hidden yellow 1x1 loader the belt-laying bores and the core drill use:
 -- the base game's, with a plate over just the half of the tile against the
 -- machine, so the belt end shows in the other half. Art from
--- v1/tools/loader_gfx.py.
+-- tools/loader_gfx.py.
 local bore = require("shared.bore")
 
 local loader = table.deepcopy(data.raw["loader-1x1"]["loader-1x1"])

@@ -1,7 +1,7 @@
 -- Getting rid of rock: grinders crush stone to gravel, gravel to sand and sand
 -- to dust, each step turning 3 items into 2 and taking three times as long,
 -- so the later steps need many more grinders. Winnowers, which only work under open sky,
--- let the wind carry the dust away. Sprites from v1/tools/grinding_gfx.py.
+-- let the wind carry the dust away. Sprites from tools/grinding_gfx.py.
 local graphics = "__to-the-core__/graphics/"
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
 
@@ -18,7 +18,7 @@ local function animation(name, width, height, shift)
   }
 end
 
--- With a shadow layer, drawn by v1/tools/render3d.py.
+-- With a shadow layer, drawn by tools/render3d.py.
 local function shaded_animation(name, width, height, shift)
   return {
     layers = {

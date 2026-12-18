@@ -10,7 +10,7 @@ set -euo pipefail
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 game_data="$(cd "$(dirname "$factorio")/../../data" && pwd)"
 here="$(cd "$(dirname "$0")/.." && pwd)"
-ttc_tests="$here/../to-the-core/v1/tests"
+ttc_tests="$here/../to-the-core/tests"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
