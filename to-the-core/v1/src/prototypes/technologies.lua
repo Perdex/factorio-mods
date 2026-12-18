@@ -77,7 +77,7 @@ local technologies = {
     prerequisites = {"logistics"},
     icon = "__base__/graphics/icons/splitter.png",
     recipes = {},
-    trigger = {type = "craft-item", item = "transport-belt", count = 200}
+    trigger = {type = "craft-item", item = "transport-belt", count = 50}
   },
   {
     -- For building out a platform that has got some size to it.
