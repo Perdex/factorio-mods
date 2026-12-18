@@ -590,8 +590,16 @@ end
 function shaft.tick()
   ensure_links()
   ensure_stair_blockers()
+  -- Over a copy: a drill breaking through registers itself again on the floor
+  -- below, and a table can't gain keys while pairs() walks it.
+  local states = {}
   for unit_number, state in pairs(drills()) do
-    if state.entity.valid then
+    states[unit_number] = state
+  end
+  for unit_number, state in pairs(states) do
+    if drills()[unit_number] ~= state then
+      -- Gone since the copy was taken.
+    elseif state.entity.valid then
       update(state)
     else
       destroy_loaders(state)

@@ -1083,8 +1083,17 @@ local function update(state)
 end
 
 function bore.tick()
+  -- Over a copy: what a bore builds raises events, and a handler (this mod's
+  -- or another's) may register a bore, while a table can't gain keys as
+  -- pairs() walks it.
+  local states = {}
   for unit_number, state in pairs(bores()) do
-    if state.entity.valid then
+    states[unit_number] = state
+  end
+  for unit_number, state in pairs(states) do
+    if bores()[unit_number] ~= state then
+      -- Gone since the copy was taken.
+    elseif state.entity.valid then
       update(state)
     else
       destroy_loaders(state)
