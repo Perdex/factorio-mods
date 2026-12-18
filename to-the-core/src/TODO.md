@@ -13,12 +13,8 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## Next up
 
-1. **Playtest from an empty start** against the pacing target (20–40 h in
-   total, 5–10 h to floor 5, 1–2 h for speedrunners; see `FLOORS.md`):
-   soft-locks, pacing of floors 1–5, stair feel, vein visibility. In
-   particular the floor 2 → 3 step: does the first copper feel like a big
-   deal now that floor 3's walls give a third of it, and do splitters
-   (200 belts crafted) unlock mid-floor-2 as intended?
+1. **The first copper should feel like an achievement.** Playtested: it
+   still doesn't, even with floor 3's walls giving a third of the copper.
 2. **Wall mining as the core loop**: big self-sustaining drilling platforms
    should be central. Idea: veins supply the equipment (iron, copper for
    bores, heads, belts), walls supply the descent: a wall-only material
