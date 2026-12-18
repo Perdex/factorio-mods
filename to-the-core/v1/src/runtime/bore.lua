@@ -509,11 +509,13 @@ local wall_anchor = {
   ghost_mode = "both"
 }
 
+-- The panel stays in the player's GUI between saves: bump this whenever what
+-- it holds changes, so panels built by an older version are built anew.
+local wall_panel_version = 2
+
 local function wall_panel(player)
   local frame = player.gui.relative[wall_frame]
-  if frame and not (frame.circuit and frame.stops and frame.circuit.blocked and frame.stops["ttc-bore-mine-walls"])
-    or frame and frame.stock then
-    -- Built by an older version.
+  if frame and frame.tags.version ~= wall_panel_version then
     frame.destroy()
     frame = nil
   end
@@ -523,7 +525,8 @@ local function wall_panel(player)
       name = wall_frame,
       caption = {"ttc.bore-wall-title"},
       direction = "vertical",
-      anchor = wall_anchor
+      anchor = wall_anchor,
+      tags = {version = wall_panel_version}
     })
     local row = frame.add({type = "flow", name = "row", direction = "horizontal"})
     row.style.vertical_align = "center"
@@ -556,9 +559,6 @@ local function wall_panel(player)
     local hint = circuit.add({type = "label", caption = {"ttc.bore-circuit-hint"}})
     hint.style.single_line = false
     hint.style.maximal_width = 220
-  else
-    -- Panels from before ghosts had settings.
-    frame.anchor = wall_anchor
   end
   return frame
 end
@@ -578,10 +578,8 @@ local function show_wall(player, entity)
     frame.stops["ttc-bore-mine-walls"].state = settings.mine_walls ~= false
     frame.stops["ttc-bore-mine-veins"].state = settings.mine_veins ~= false
     local crush = frame.stops["ttc-bore-crush-veins"]
-    if crush then
-      crush.state = settings.crush_veins or false
-      crush.enabled = settings.mine_veins ~= false
-    end
+    crush.state = settings.crush_veins or false
+    crush.enabled = settings.mine_veins ~= false
     local loaders = frame.stops["ttc-bore-use-loaders"]
     loaders.visible = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
     loaders.state = settings.use_loaders ~= false

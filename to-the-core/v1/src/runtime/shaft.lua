@@ -501,10 +501,13 @@ end
 -- head's wear, so the shaft's depth gets its own bar.
 local depth_frame = "ttc-core-drill-depth"
 
+-- The panel stays in the player's GUI between saves: bump this whenever what
+-- it holds changes, so panels built by an older version are built anew.
+local depth_panel_version = 2
+
 local function depth_panel(player)
   local frame = player.gui.relative[depth_frame]
-  if frame and not frame["ttc-core-drill-use-loaders"] then
-    -- Built by an older version.
+  if frame and frame.tags.version ~= depth_panel_version then
     frame.destroy()
     frame = nil
   end
@@ -518,7 +521,8 @@ local function depth_panel(player)
         gui = defines.relative_gui_type.furnace_gui,
         position = defines.relative_gui_position.right,
         name = drill_name
-      }
+      },
+      tags = {version = depth_panel_version}
     })
     frame.add({type = "label", name = "depth"})
     frame.add({type = "progressbar", name = "bar"}).style.width = 220
