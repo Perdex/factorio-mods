@@ -21,8 +21,8 @@ Date: 2026-12-18
     - Crushing veins in a tunnel bore's panel comes with a technology, unlocked by 100 copper plates crafted.
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
-    - Iron-tipped clay drill heads take 4 gears; steel drill heads last 120 hits, so they get more hits out
-      of their iron.
+    - Iron-tipped clay drill heads take 2 gears; steel drill heads take 2 steel and last 120 hits, so they
+      get more hits out of their iron.
   Bugfixes:
     - Q over the planned bottom end of a belt end's (or floor pipe's) ghost picks up that belt end, not
       an electric pole.

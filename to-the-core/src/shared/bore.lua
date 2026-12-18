@@ -67,8 +67,8 @@ local bore = {
     -- the iron does the cutting, so hard rock doesn't wear it down faster.
     iron_tipped_clay = {item = "ttc-iron-tipped-clay-drill-head", durability = 25, hit_time = 1 / 3},
     -- The steel drill head, named iron inside, as it was.
-    -- Dearer to make than iron teeth, but more hits for the iron: 0.2 plates
-    -- a hit against 0.32.
+    -- Dearer to make than iron teeth, but more hits for the iron: 0.12 plates
+    -- a hit against 0.16.
     iron = {item = "ttc-iron-drill-head", durability = 120, hit_time = 1 / 3},
     -- Short-lived for their pace: deep digging needs head factories running
     -- in parallel.

@@ -97,7 +97,7 @@ local layers = {
     -- Per step: 20 iron-rich rock and 10 stone, nothing to burn. No
     -- copper. Sorted by hand, the rock gives ~4 iron ore; ground,
     -- ~16 iron granules (4 make a plate):
-    -- 4 iron plates, a sixth of what iron-tipped heads take (25.6 a step),
+    -- 4 iron plates, a third of what iron-tipped heads take (12.8 a step),
     -- so iron digging doesn't pay for itself. Clay heads from floor 1 dig
     -- here.
     drops = {
