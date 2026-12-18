@@ -116,7 +116,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
 | 2 | 40 | 10 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 16 iron-rich rock, 2.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
-| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 5 sulfur, 31 stone | sulfur and coal 25 600, 12 800 each; oil pockets 1280 (soft; the first tile dug leaves a crude oil well) |
+| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 biter eggs | none: everything is in the walls |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
 
 How often veins turn up and how much they hold. "Found within" is the
@@ -133,8 +133,6 @@ leans on:
 | 2 | stone | ~150 tiles (~1.7 h) | ~67 tiles | ~160 000 stone |
 | 3 | iron, copper | ~127 tiles (~1.9 h) | ~49 tiles | ~157 000 ore each (14.5 h) |
 | 3 | coal | ~136 tiles (~2 h) | ~41 tiles | ~132 000 coal |
-| 4 | oil pocket | ~90 tiles (~1 h) | ~20 tiles | a crude oil well |
-| 4 | sulfur, coal | ~165 tiles (~2 h) | ~41–67 tiles | ~530 000–855 000 |
 | 5 | uranium | ~127 tiles (~2 h) | ~41 tiles | ~2.1 M ore |
 | 5 | iron, copper | ~123 tiles (~2 h) | ~67 tiles | ~3.4 M ore each |
 
@@ -272,9 +270,9 @@ What that means upstream and downstream:
   made, dearly, of what that floor brings: floor 1's of 50 bricks, 25 glass
   and 10 wood; floor 2's of 80 iron plates, 20 gears and 20 glass; floor 3's
   of 25 electronic circuits, 50 copper cable and 20 steel (each with
-  reaching its floor); floor 4's of 10 advanced circuits, 20 plastic, 30
-  sulfur and 20 steel, and floor 5's of 10 processing units, 20 advanced
-  circuits and 50 steel (once 10 of their circuits are crafted there).
+  reaching its floor); floor 4 has no veins and no radar; floor 5's is 10
+  processing units, 20 advanced circuits and 50 steel (once 10 of them are
+  crafted there).
   Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
 - **Shaft to floor 1:** 100 hits (10 wooden heads), one hit in 5 bringing up
@@ -353,6 +351,12 @@ What that means upstream and downstream:
   takes 4 steel heads (96 iron plates' worth, ~15 times what its walls
   give: plain rock is dug for room, iron veins pay for the heads); clay heads only hit a quarter
   as fast and last a quarter of the hits here.
+- **Biter eggs:** one in the walls every ~10 tiles. An egg hatches after 3
+  minutes wherever it is (a bore's output, a belt, a chest, a pocket) into a
+  small biter that attacks whatever is near; burnt as fuel, it's gone. Send
+  them off to a kill zone, burn them, or guard the bores. Gun turrets come
+  with the first 20 copper plates, their damage and shooting speed 1 with 5
+  turrets crafted: one more reason to want copper.
 - **Discovery — copper-rich rock:** steam power (boilers, steam engines);
   crafting copper plates brings electronics, power poles and the green
   tier. The first steam engine crafted brings electric machinery: the
@@ -364,15 +368,19 @@ What that means upstream and downstream:
   digging: hardened stone, 5 a second (~8 300). Halfway down: the
   manhole.
 
-## Floor 4 — sulfur and oil (hardness 640)
+## Floor 4 — sulfur and oil in the walls (hardness 640)
 
-- **Walls give per step:** ~26 iron-rich and ~26 copper-rich rock (~5
-  plates of each), ~10 sulfur, ~61 stone, no coal. Veins of sulfur and coal; **oil
-  pockets** leave a crude oil well for a pumpjack when a tunnel breaks into
-  them.
-- **Arrival unlocks:** reinforced drill heads, oil gathering,
-  plastics, sulfur processing; the military tier, from the first turrets
-  on (enemies are meant to start here).
+- **No veins:** everything is in the walls, so this is the floor for
+  digging out on a large scale. Coal comes down from floor 3.
+- **Walls give per step:** ~26 iron-rich, ~26 copper-rich and ~26 oily rock
+  (~5 plates of each), ~10 sulfur, ~87 stone and about one biter egg, five
+  times as often as on floor 3.
+- **Oil:** oily rock grinds to gravel and oil sand (80%); the **oil
+  separator** (electric, 3x3, oil gathering) splits each oil sand into a sand
+  and 25 crude oil in 2 s, ~500 crude oil a step. No wells and no pumpjacks;
+  the first 100 crude oil separated brings oil processing.
+- **Arrival unlocks:** reinforced drill heads, oil gathering (the oil
+  separator), plastics, sulfur processing, and the rest of the military tier.
 - **Large bore:** oil processing brings the large tunnel bore and
   its coolant: 100 water, 20 petroleum gas and 2 dust make 100 bore coolant
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
@@ -418,8 +426,11 @@ made before then still count towards a technology's trigger. Examples:
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
 | Craft steel / engines / plastic | engines, railways, advanced circuits |
-| Reach floor 4 | oil gathering, plastics, sulfur, fluid handling (once 10 engines are crafted) |
-| Reach floor 4 | military, gun turrets, damage and shooting speed 1, flamethrower, energy shields |
+| Reach floor 4 | oil gathering (oil separator), plastics, sulfur, fluid handling (once 10 engines are crafted) |
+| Craft 20 copper plates (floor 3) | gun turrets |
+| Craft 5 gun turrets | damage and shooting speed 1 |
+| Reach floor 4 | military, flamethrower, energy shields |
+| Separate 100 crude oil (floor 4) | oil processing |
 | Craft 200 magazines (floor 4) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |
 | Craft plastic, heavy oil, lubricant, robot frames | advanced oil, lubricant, electric engines, robotics |
@@ -433,5 +444,6 @@ behind reaching floor 6, until deeper floors exist.
 
 ## Open questions
 
-- **Enemies:** from floor 4 on (the military tier unlocks there); surface
-  too, or only underground?
+- **Enemies:** biter eggs in the walls from floor 3 (more on floor 4) are
+  the only enemies so far. Bigger eggs deeper down? Anything on the
+  surface?

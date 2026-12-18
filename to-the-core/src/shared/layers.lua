@@ -142,7 +142,10 @@ local layers = {
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.0167, minimum = 1, maximum = 1},
-      {name = "stone", chance = 0.2, minimum = 1, maximum = 1}
+      {name = "stone", chance = 0.2, minimum = 1, maximum = 1},
+      -- Now and then a biter egg (one every ~10 tiles), which hatches if
+      -- it isn't dealt with in time.
+      {name = "ttc-biter-egg", chance = 0.0006, minimum = 1, maximum = 1}
     },
     veins = {
       {name = "copper-ore", cell = 30, chance = 0.6, radius = {2.8, 5}, hardness = 40,
@@ -153,8 +156,9 @@ local layers = {
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   },
-  -- Sulfur and oil. Oil veins are soft pockets that leave a
-  -- crude oil well for a pumpjack once a tunnel breaks into them.
+  -- No veins: everything is in the walls, so this is the floor for digging
+  -- out on a large scale. A little sulfur, oily rock (ground and separated
+  -- for crude oil) and biter eggs. Coal comes down from floor 3.
   {
     name = "floor_4",
     surface_name = "ttc-floor-4",
@@ -172,23 +176,18 @@ local layers = {
     },
     reached_unlocks = {"ttc-reach-floor-4"},
     hits_per_tile = 640,
-    -- Per step: ~26 iron-rich and ~26 copper-rich rock (~5 plates of each),
-    -- ~10 sulfur, ~61 stone. Coal only in the veins.
+    -- Per step: ~26 iron-rich, ~26 copper-rich and ~26 oily rock, ~10
+    -- sulfur, ~100 stone and ~1 biter egg.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
+      {name = "ttc-oily-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1},
-      {name = "stone", chance = 0.048, minimum = 1, maximum = 1}
+      {name = "stone", chance = 0.068, minimum = 1, maximum = 1},
+      -- About one every other tile.
+      {name = "ttc-biter-egg", chance = 0.0008, minimum = 1, maximum = 1}
     },
-    veins = {
-      {name = "sulfur", sprite = "stone", tint = {r = 1, g = 0.95, b = 0.35}, cell = 36, chance = 0.6,
-        radius = {3, 6}, hardness = 40, drops = {{name = "sulfur", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "coal", cell = 33, chance = 0.6, radius = {2, 5}, hardness = 40,
-        drops = {{name = "coal", chance = 0.5, minimum = 1, maximum = 1}}},
-      {name = "crude-oil", sprite = "coal", tint = {r = 0.45, g = 0.4, b = 0.55}, cell = 22, chance = 0.6,
-        radius = {2, 3}, hardness = 2, resource = {name = "crude-oil", amount = 600000},
-        drops = {{name = "stone", chance = 0.02, minimum = 1, maximum = 1}}}
-    }
+    veins = {}
   },
   -- Hot rock: only coolant-cooled bores can work here. Uranium.
   {

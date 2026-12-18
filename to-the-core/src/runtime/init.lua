@@ -1,5 +1,6 @@
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
+local eggs = require("runtime.eggs")
 local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
@@ -302,6 +303,7 @@ script.on_event(defines.events.on_gui_opened, function(event)
 end)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
+script.on_event(defines.events.on_trigger_created_entity, eggs.on_trigger_created_entity)
 -- Building through-floor pieces from below: the hotkey and the shortcut.
 local build_from_below = require("shared.transfer").build_from_below
 script.on_event(build_from_below, function(event)

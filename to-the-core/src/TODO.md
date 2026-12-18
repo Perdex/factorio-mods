@@ -20,11 +20,13 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
    bores, heads, belts), walls supply the descent: a wall-only material
    (e.g. limestone made into shaft lining) that the core drill consumes as
    it digs the next shaft, so going down takes thousands of tiles dug.
-   Possibly floor 4 as the excavation floor: no hard veins (sulfur from the
-   walls only, oil pockets kept), living on floor 3's iron, copper and coal
-   sent down. Needs balance numbers first.
-3. **Enemies from floor 4**, to go with the military tier: underground
-   creatures, and whether the surface gets any.
+   Floor 4 is now the excavation floor (no veins at all); the shaft
+   material is still an idea. Needs balance numbers first.
+3. **Biter eggs**: in floor 3's walls, five times as many in floor 4's;
+   they hatch after 3 minutes into small biters. Playtest how they feel and
+   how many; bigger eggs deeper down; anything on the surface?
+   Floor 4's oil (oily rock, oil separator) and sulfur from the walls only
+   need balancing against plastic, sulfur and the reinforced heads.
 4. **Floors 6+** for production, utility and space science, and a win
    condition.
 
@@ -56,6 +58,8 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 - [ ] Floors 6+ for the second half of the game.
 - [ ] Rare finds (geodes, artifacts).
+- [ ] Veins can still leave a resource (`resource` in shared/layers.lua, as
+  floor 4's oil pockets did), but no floor uses it now: keep or remove.
 - [ ] More hazards: gas, flooding, collapses.
 - [ ] Pollution underground: where does it go, does it matter?
 - [ ] Wall polish: shadows on the floor, a tint per floor.

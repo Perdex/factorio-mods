@@ -40,7 +40,7 @@ python3 -I "$v1/tests/check_locale.py" \
   --dump "$work/mod/write/script-output/data-raw-dump.json" \
   --baseline "$work/base/write/script-output/data-raw-dump.json" \
   --base-locale "$game_data/core/locale/en/core.cfg" "$game_data/base/locale/en/base.cfg" \
-  --mod-locale "$v1"/src/locale/en/*.cfg "$v1"/../../mobile-platforms/src/locale/en/*.cfg \
+  --mod-locale "$v1"/src/locale/en/*.cfg "$v1"/../mobile-platforms/src/locale/en/*.cfg \
   --sources "$v1/src" \
   --runtime-keys "$work/runtime-keys.txt" || status=1
 

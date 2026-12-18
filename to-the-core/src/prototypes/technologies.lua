@@ -100,14 +100,8 @@ local technologies = {
   -- reinforced from floor 4; hardened ones (floor 5) and carbide ones
   -- (floor 6) don't unlock for now.
   {
-    -- The deeper floors' radars wait for their circuits too.
-    name = "ttc-resource-radar-4",
-    icons = require("prototypes.radar").icons(4),
-    prerequisites = {"ttc-reach-floor-4", "advanced-circuit"},
-    recipes = {"ttc-resource-radar-4"},
-    trigger = {type = "craft-item", item = "advanced-circuit", count = 10}
-  },
-  {
+    -- Floor 5's radar waits for its circuits too. Floor 4 has no veins to
+    -- find.
     name = "ttc-resource-radar-5",
     icons = require("prototypes.radar").icons(5),
     prerequisites = {"ttc-reach-floor-5", "processing-unit"},
@@ -190,6 +184,17 @@ for index, technology in ipairs(technologies) do
   })
 end
 
+-- There are no oil wells: no pumpjacks.
+do
+  local kept = {}
+  for _, effect in ipairs(data.raw.technology["oil-gathering"].effects) do
+    if not (effect.type == "unlock-recipe" and effect.recipe == "pumpjack") then
+      kept[#kept + 1] = effect
+    end
+  end
+  data.raw.technology["oil-gathering"].effects = kept
+end
+
 -- Automation 2 is out of the tree; its assembling machine 2 comes with
 -- electric machinery, so a save that had it researched doesn't keep it.
 data.raw.technology["automation-2"].effects = {}
@@ -208,6 +213,8 @@ end
 -- it cheaper later.
 for technology, recipes in pairs({
   ["oil-processing"] = {"ttc-mk3-bore", "ttc-coolant-from-petroleum"},
+  -- Oil comes from floor 4's oily rock, not from wells.
+  ["oil-gathering"] = {"ttc-oil-separator", "ttc-separate-oil-sand"},
   ["lubricant"] = {"ttc-coolant-from-lubricant"},
   -- Steel heads (ttc-iron-drill-head) take circuits and sticks: they come
   -- with electronics, on floor 3, sticks and all.

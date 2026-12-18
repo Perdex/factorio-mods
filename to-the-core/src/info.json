@@ -9,5 +9,6 @@
   "dependencies": [
     "base >= 2.1.23",
     "mobile-platforms >= 0.1.2"
-  ]
+  ],
+  "spoiling_required": true
 }

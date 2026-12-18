@@ -1,11 +1,11 @@
 -- Resource radar constants shared by the data and control stages
 -- (runtime/radar.lua). One radar for each floor, working only there; the
 -- floor 1 one keeps the original name, as the crashed ship carries one.
+-- Floor 4 has no veins, so no radar.
 local radars = {
   {floor = 1, item = "ttc-resource-radar"},
   {floor = 2, item = "ttc-resource-radar-2"},
   {floor = 3, item = "ttc-resource-radar-3"},
-  {floor = 4, item = "ttc-resource-radar-4"},
   {floor = 5, item = "ttc-resource-radar-5"}
 }
 

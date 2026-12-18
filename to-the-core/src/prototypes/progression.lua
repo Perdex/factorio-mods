@@ -71,6 +71,10 @@ local function floor_technology(floor)
 end
 
 local function tree_prerequisites(name, technology, trigger)
+  -- Set outright, the base game's left out.
+  if trigger.prerequisites then
+    return trigger.prerequisites
+  end
   local kept = {}
   keep_prerequisites(name, kept)
   if trigger.discover then

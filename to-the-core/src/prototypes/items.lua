@@ -123,6 +123,42 @@ for index, metal in ipairs({"iron", "copper"}) do
     {{"ttc-" .. metal .. "-granules", 4}}, {{metal .. "-plate", 1}}, "smelting")
 end
 
+-- Floor 4's oily rock: ground (prototypes/grinding.lua) it gives gravel and
+-- oil sand, which the oil separator splits into sand and crude oil.
+make_item("ttc-oily-rock", "oily-rock", "z[ttc]-rich-rock-3", 50, "raw-resource")
+make_item("ttc-oil-sand", "oil-sand", "z[ttc]-granules-3", 100, "raw-resource")
+
+-- Biter eggs, now and then in the walls from floor 3 on. They hatch after a
+-- while wherever they are (a bore's output, a belt, a chest, a pocket): a
+-- small biter, hostile. Burnt, they're gone. Hatchlings get to work on
+-- what's around them (runtime/eggs.lua).
+make_item("ttc-biter-egg", "biter-egg", "z[ttc]-biter-egg", 10, "raw-resource")
+local egg = data.raw.item["ttc-biter-egg"]
+egg.fuel_categories = {"chemical"}
+egg.fuel_value = "2MJ"
+egg.spoil_ticks = 3 * 60 * 60
+egg.spoil_to_trigger_result = {
+  items_per_trigger = 1,
+  trigger = {
+    type = "direct",
+    action_delivery = {
+      type = "instant",
+      source_effects = {
+        {
+          type = "create-entity",
+          entity_name = "small-biter",
+          affects_target = true,
+          show_in_tooltip = true,
+          as_enemy = true,
+          find_non_colliding_position = true,
+          offset_deviation = {{-1, -1}, {1, 1}},
+          trigger_created_entity = true
+        }
+      }
+    }
+  }
+}
+
 make_recipe("ttc-wooden-drill-head", true, 1,
   {{"wood", 2}, {"stone", 1}}, {{"ttc-wooden-drill-head", 1}})
 -- Clay heads are shaped by hand, then fired in a furnace.

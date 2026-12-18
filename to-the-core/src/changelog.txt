@@ -1,8 +1,21 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.18
 Date: 2026-12-18
+  Features:
+    - Biter eggs: now and then in floor 3's walls, five times as often in floor 4's. An egg hatches after 3
+      minutes wherever it is (a bore, a belt, a chest, your pocket) into a small biter that attacks what's
+      nearby. Burn them, or send them somewhere they can be dealt with.
+    - Floor 4 has no veins: its walls give a little sulfur and oily rock. Oily rock grinds to gravel and oil
+      sand; the new oil separator (oil gathering) splits oil sand into sand and crude oil.
+  Changes:
+    - Gun turrets unlock with the first 20 copper plates, their damage and shooting speed 1 with 5 turrets
+      crafted.
+    - Oil processing unlocks with the first 100 crude oil separated. No pumpjacks: there are no oil wells.
+    - No floor 4 resource radar, as there are no veins to find.
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
+  Info:
+    - Needs Space Age to be owned (not enabled), for the eggs' hatching.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.17
 Date: 2026-12-18

@@ -82,7 +82,7 @@ headless engine test.
 
 ## Current scope
 
-Five floors: clay; stone with iron; copper and coal; sulfur and oil; and hot
+Five floors: clay; stone with iron; copper and coal, and biter eggs; no veins, but sulfur, oily rock and more eggs in the walls; and hot
 rock that only the coolant-cooled large tunnel bore can dig. Three bores (burner,
 electric and large) and six
 kinds of drill head. Red, green, military and blue technologies unlock by

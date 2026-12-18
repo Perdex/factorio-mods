@@ -12,6 +12,9 @@ the shared 3D renderer (render3d.py). 64 px per tile
                        tile below the frame centre)
   winnower-shadow.png  1 frame of 384x320, same layout
   winnower-icon.png    64x64
+  oil-separator.png, oil-separator-shadow.png, oil-separator-icon.png
+                       the same layout as the winnower's: a settling tank
+                       with a stirrer, its oil pipe to the north
 
 Usage: python3 grinding_gfx.py <output-dir>
 """
@@ -212,6 +215,50 @@ def winnower_frame(frame):
     return image
 
 
+def separator_scene(frame):
+    """The oil separator: a riveted iron base with a hopper for oil sand at
+    the back, a tall settling tank with a stirrer turning on top, a sight
+    glass showing the crude oil, and the oil pipe going out to the north
+    (where the fluid connection is)."""
+    scene = render3d.Scene()
+    iron, iron_dark, plate = (98, 96, 94), (58, 56, 54), (124, 122, 118)
+    brass, brass_dark = (206, 166, 72), (150, 116, 46)
+    steel = (178, 184, 192)
+    # Base, with a brass rim and rivets.
+    scene.box(-1.42, 1.42, -1.42, 1.42, 0, 0.22, plate)
+    for u0, u1, v0, v1 in ((-1.42, 1.42, -1.42, -1.34), (-1.42, 1.42, 1.34, 1.42),
+                           (-1.42, -1.34, -1.34, 1.34), (1.34, 1.42, -1.34, 1.34)):
+        scene.box(u0, u1, v0, v1, 0.22, 0.26, brass_dark)
+    for u in (-1.3, 1.3):
+        for v in (-1.3, 1.3):
+            scene.cylinder(u, v, 0.04, 0.22, 0.29, brass, sides=8)
+    # The hopper: a funnel of iron on legs, oil sand in it.
+    for u in (-1.2, -0.45):
+        for v in (0.35, 1.1):
+            scene.box(u - 0.05, u + 0.05, v - 0.05, v + 0.05, 0.22, 0.9, iron_dark)
+    scene.block(-1.25, -0.4, 0.3, 1.15, 0.85, 1.35, 1.35, iron)
+    scene.box(-1.15, -0.5, 0.4, 1.05, 1.35, 1.38, (52, 40, 30))
+    # A chute from the hopper into the tank.
+    scene.strut((-0.6, 0.6, 1.0), (0.0, 0.2, 1.5), 0.08, iron_dark)
+    # The settling tank: steel, banded in brass.
+    tank_u, tank_v = 0.45, -0.2
+    scene.cylinder(tank_u, tank_v, 0.78, 0.22, 2.0, steel, sides=28)
+    for z in (0.6, 1.2, 1.8):
+        scene.cylinder(tank_u, tank_v, 0.8, z, z + 0.06, brass, sides=28)
+    scene.cylinder(tank_u, tank_v, 0.7, 2.0, 2.18, iron, sides=28, top=iron_dark)
+    # The sight glass on its front, dark with oil, a faint amber glow.
+    scene.box(tank_u - 0.12, tank_u + 0.12, tank_v + 0.74, tank_v + 0.8, 0.45, 1.55, (70, 46, 20), glow=True)
+    # The stirrer: a motor on the lid and its arms turning.
+    scene.cylinder(tank_u, tank_v, 0.18, 2.18, 2.5, iron_dark, sides=14, top=brass_dark)
+    turn = 2 * math.pi * frame / FRAMES
+    for k in range(3):
+        scene.beam(tank_u, tank_v, turn + k * 2 * math.pi / 3, 0.1, 0.55, 0.05, 2.5, 2.56, brass)
+    # The oil pipe out to the north edge.
+    scene.strut((tank_u, tank_v - 0.6, 0.6), (0, -1.5, 0.6), 0.13, (40, 36, 34))
+    scene.box(-0.2, 0.2, -1.48, -1.36, 0.4, 0.8, brass_dark)
+    return scene
+
+
 def sheet_of(frames):
     w, h = frames[0].size
     sheet = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
@@ -236,3 +283,10 @@ render3d.shadow(winnower_scene(0), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND).save
                                                                                optimize=True)
 render3d.icon(winnower_frames[0]).save(
     f"{out}/winnower-icon.png", optimize=True)
+
+separator_frames = [render3d.render(separator_scene(f), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND)
+                    for f in range(FRAMES)]
+sheet_of(separator_frames).save(f"{out}/oil-separator.png", optimize=True)
+render3d.shadow(separator_scene(0), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND).save(
+    f"{out}/oil-separator-shadow.png", optimize=True)
+render3d.icon(separator_frames[0]).save(f"{out}/oil-separator-icon.png", optimize=True)

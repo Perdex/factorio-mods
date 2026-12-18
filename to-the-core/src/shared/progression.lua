@@ -12,6 +12,7 @@
 -- A trigger's `after` lists technologies that have to come first, when nothing
 -- else in the tree says so. A floor or discover trigger already waits for its
 -- floor (prototypes/progression.lua).
+-- `prerequisites` replaces the base game's prerequisites outright.
 -- removed: technologies taken out of the tree (science packs, research speed).
 -- first_packs: the removed packs that stand for nothing: their technologies
 --   come from the floors instead. What needed any other removed technology
@@ -103,12 +104,15 @@ return {
     -- With the power connector (prototypes/technologies.lua).
     ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10},
 
-    -- Floor 4: sulfur and oil; the green tier completes.
-    -- The first military technologies: enemies are to come from floor 4.
+    -- Biter eggs turn up in floor 3's walls (and more in floor 4's): gun
+    -- turrets come with the first copper, turret upgrades once there are a
+    -- few turrets about (not after military, which waits for floor 4).
+    ["gun-turret"] = {craft = "copper-plate", count = 20, after = {"ttc-reach-floor-3"}},
+    ["physical-projectile-damage-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
+    ["weapon-shooting-speed-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
+
+    -- Floor 4: sulfur and oil in the walls; the green tier completes.
     ["military"] = {floor = 4},
-    ["gun-turret"] = {floor = 4},
-    ["physical-projectile-damage-1"] = {floor = 4},
-    ["weapon-shooting-speed-1"] = {floor = 4},
     ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 200},
     ["weapon-shooting-speed-2"] = {craft = "firearm-magazine", count = 200},
     ["heavy-armor"] = {craft = "steel-plate", count = 20},
@@ -125,6 +129,8 @@ return {
     ["automated-rail-transportation"] = {build = "locomotive"},
     ["fluid-wagon"] = {build = "cargo-wagon"},
     ["oil-gathering"] = {floor = 4},
+    -- No wells to mine crude oil from: the separator's first oil.
+    ["oil-processing"] = {craft_fluid = "crude-oil", amount = 100},
     ["flammables"] = {floor = 4},
     ["plastics"] = {floor = 4},
     ["sulfur-processing"] = {floor = 4},

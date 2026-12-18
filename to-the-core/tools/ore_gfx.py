@@ -6,6 +6,9 @@ Outputs into <out>:
   copper-rich-rock.png  the same, the two small ones copper
   iron-granules.png     a heap of small iron pellets
   copper-granules.png   the same in copper
+  oily-rock.png         the stones, the two small ones black with oil
+  oil-sand.png          a heap of dark, oily grains
+  biter-egg.png         a pale, veined egg
 
 Usage: python3 ore_gfx.py <output-dir> [base stone icon]
 """
@@ -94,3 +97,43 @@ save(rich_rock(stone_icon, (112, 124, 142)), "iron-rich-rock")
 save(rich_rock(stone_icon, (206, 112, 52)), "copper-rich-rock")
 save(granules((150, 160, 172), (64, 70, 80), 1), "iron-granules")
 save(granules((226, 140, 82), (120, 62, 30), 2), "copper-granules")
+save(rich_rock(stone_icon, (44, 38, 34)), "oily-rock")
+save(granules((92, 72, 46), (22, 17, 12), 3), "oil-sand")
+
+
+def biter_egg():
+    """A leathery egg, pale and veined, a dark shape showing through."""
+    img = Image.new("RGBA", (C, C), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy, rx, ry = C / 2, C * 0.54, C * 0.3, C * 0.4
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(196, 184, 150, 255), outline=(70, 60, 44, 255),
+              width=3 * SS)
+    # The shading: darker to the lower right, a highlight to the upper left.
+    shade = Image.new("L", (C, C), 0)
+    ImageDraw.Draw(shade).ellipse([cx - rx * 0.6, cy - ry * 0.2, cx + rx * 1.3, cy + ry * 1.2], fill=110)
+    shade = shade.filter(ImageFilter.GaussianBlur(10 * SS))
+    img = Image.composite(Image.new("RGBA", (C, C), (120, 100, 70, 255)), img,
+                          Image.composite(shade, Image.new("L", (C, C), 0), img.split()[3]))
+    d = ImageDraw.Draw(img)
+    # The hatchling's shadow inside, faint.
+    inner = Image.new("RGBA", (C, C), (0, 0, 0, 0))
+    ImageDraw.Draw(inner).ellipse([cx - rx * 0.35, cy - ry * 0.1, cx + rx * 0.5, cy + ry * 0.55],
+                                  fill=(90, 70, 56, 90))
+    img.alpha_composite(inner.filter(ImageFilter.GaussianBlur(6 * SS)))
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - rx * 0.6, cy - ry * 0.75, cx - rx * 0.15, cy - ry * 0.35], fill=(240, 232, 208, 200))
+    rng = random.Random(7)
+    for _ in range(7):
+        a = rng.uniform(0, 2 * math.pi)
+        x, y = cx + math.cos(a) * rx * 0.9, cy + math.sin(a) * ry * 0.9
+        points = [(x, y)]
+        for _ in range(4):
+            x += (cx - x) * 0.18 + rng.uniform(-3, 3) * SS
+            y += (cy - y) * 0.18 + rng.uniform(-3, 3) * SS
+            points.append((x, y))
+        d.line(points, fill=(150, 62, 70, 200), width=int(1.5 * SS))
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(70, 60, 44, 255), width=3 * SS)
+    return img
+
+
+save(biter_egg(), "biter-egg")

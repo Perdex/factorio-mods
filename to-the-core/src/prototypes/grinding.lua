@@ -199,6 +199,92 @@ for _, metal in ipairs({"iron", "copper"}) do
   })
 end
 
+-- Floor 4's oily rock grinds to gravel and oil sand; the oil separator, an
+-- electric 3x3 machine with a pipe out to the north, splits the sand from
+-- its crude oil.
+local base_assembler = data.raw["assembling-machine"]["assembling-machine-2"]
+local separator_animation = shaded_animation("oil-separator", 384, 320, {0, -1})
+data:extend({
+  {
+    type = "recipe",
+    name = "ttc-grind-oily-rock",
+    categories = {"ttc-grinding"},
+    enabled = true,
+    hide_from_player_crafting = true,
+    allow_decomposition = false,
+    energy_required = 1,
+    ingredients = {{type = "item", name = "ttc-oily-rock", amount = 1}},
+    results = {
+      {type = "item", name = "ttc-gravel", amount = 1},
+      {type = "item", name = "ttc-oil-sand", amount = 1, independent_probability = 0.8}
+    },
+    main_product = "ttc-gravel",
+    icon = graphics .. "icons/oily-rock.png",
+    icon_size = 64
+  },
+  {type = "recipe-category", name = "ttc-oil-separation"},
+  {
+    type = "recipe",
+    name = "ttc-separate-oil-sand",
+    categories = {"ttc-oil-separation"},
+    enabled = false,
+    allow_decomposition = false,
+    energy_required = 2,
+    ingredients = {{type = "item", name = "ttc-oil-sand", amount = 1}},
+    results = {
+      {type = "fluid", name = "crude-oil", amount = 25},
+      {type = "item", name = "ttc-sand", amount = 1}
+    },
+    main_product = "crude-oil",
+    icon = graphics .. "icons/oil-sand.png",
+    icon_size = 64,
+    subgroup = "fluid-recipes",
+    order = "a[oil-processing]-0[separate-oil-sand]"
+  },
+  {
+    type = "assembling-machine",
+    name = "ttc-oil-separator",
+    icon = graphics .. "icons/oil-separator.png",
+    icon_size = 64,
+    flags = {"placeable-neutral", "placeable-player", "player-creation"},
+    minable = {mining_time = 0.5, result = "ttc-oil-separator"},
+    max_health = 300,
+    corpse = "medium-remnants",
+    collision_box = {{-1.4, -1.4}, {1.4, 1.4}},
+    selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
+    crafting_categories = {"ttc-oil-separation"},
+    fixed_recipe = "ttc-separate-oil-sand",
+    crafting_speed = 1,
+    energy_usage = "200kW",
+    energy_source = {
+      type = "electric",
+      usage_priority = "secondary-input",
+      emissions_per_minute = {pollution = 3}
+    },
+    result_inventory_size = 1,
+    source_inventory_size = 1,
+    module_slots = 0,
+    allowed_effects = {},
+    fluid_boxes = {
+      {
+        production_type = "output",
+        pipe_picture = base_assembler.fluid_boxes[2].pipe_picture,
+        pipe_covers = base_assembler.fluid_boxes[2].pipe_covers,
+        volume = 1000,
+        pipe_connections = {{flow_direction = "output", direction = defines.direction.north, position = {0, -1}}},
+        secondary_draw_orders = {north = -1}
+      }
+    },
+    graphics_set = {animation = separator_animation},
+    drawing_box_vertical_extension = 1,
+    impact_category = "metal",
+    working_sound = base_assembler.working_sound
+  },
+  item("ttc-oil-separator", "f[grinding]-d[oil-separator]"),
+  building_recipe("ttc-oil-separator",
+    {{"steel-plate", 10}, {"pipe", 10}, {"electronic-circuit", 5}, {"stone-brick", 10}})
+})
+
 -- Hardened stone from the deep shafts, slowly. For now: it is meant to need
 -- more than time later on.
 data:extend({

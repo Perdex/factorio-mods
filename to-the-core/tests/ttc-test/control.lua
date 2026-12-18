@@ -52,7 +52,7 @@ local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore, from_below
 local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
-local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, oil_tile, oil_bore, beside, grinder, winnower, T, pulses
+local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 
@@ -790,8 +790,32 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("a winnower is bricks and iron, no wood", winnower_cost["stone-brick"] == 20 and winnower_cost["wood"] == nil,
       winnower_cost)
-    check("military waits for floor 4", trigger("military").type == "scripted" and trigger("gun-turret").type == "scripted"
+    check("military waits for floor 4", trigger("military").type == "scripted"
       and not game.forces.player.technologies["military"].researched)
+    local turret_prerequisites = game.forces.player.technologies["physical-projectile-damage-1"].prerequisites
+    check("gun turrets come with 20 copper plates, their upgrades with 5 turrets",
+      trigger("gun-turret").type == "craft-item" and trigger("gun-turret").item.name == "copper-plate"
+      and trigger("gun-turret").count == 20
+      and trigger("physical-projectile-damage-1").item.name == "gun-turret"
+      and trigger("physical-projectile-damage-1").count == 5
+      and trigger("weapon-shooting-speed-1").item.name == "gun-turret"
+      and turret_prerequisites["gun-turret"] ~= nil and turret_prerequisites["military"] == nil,
+      serpent.line({trigger("gun-turret"), trigger("physical-projectile-damage-1")}))
+    local separate = prototypes.recipe["ttc-separate-oil-sand"]
+    local separated = {}
+    for _, product in ipairs(separate.products) do
+      separated[product.name] = product.amount
+    end
+    local oil_effects = {}
+    for _, effect in ipairs(game.forces.player.technologies["oil-gathering"].prototype.effects) do
+      oil_effects[effect.recipe or ""] = true
+    end
+    check("oily rock grinds to oil sand, which separates into sand and crude oil, no pumpjacks",
+      prototypes.recipe["ttc-grind-oily-rock"].products[2].name == "ttc-oil-sand"
+      and separated["crude-oil"] == 25 and separated["ttc-sand"] == 1
+      and oil_effects["ttc-oil-separator"] and not oil_effects["pumpjack"]
+      and trigger("oil-processing").type == "craft-fluid", serpent.line({separated, oil_effects}))
+    check("biter eggs hatch", prototypes.item["ttc-biter-egg"].get_spoil_ticks() > 0)
     check("landfill waits for floor 9", serpent.line(trigger("landfill").trigger_description):find('"9"') ~= nil,
       serpent.line(trigger("landfill").trigger_description))
     check("uranium processing waits for the first uranium dug up", trigger("uranium-processing").type == "scripted"
@@ -900,7 +924,7 @@ script.on_event(defines.events.on_tick, function(event)
       for _, drop in ipairs(layer_configs[index].drops) do
         if drop.name == "stone" then
           stone = stone + drop.chance
-        else
+        elseif drop.name ~= "ttc-biter-egg" then
           useful = useful + drop.chance
         end
       end
@@ -1150,7 +1174,7 @@ script.on_event(defines.events.on_tick, function(event)
       and radar_unlocks("ttc-reach-floor-1", "ttc-resource-radar")
       and radar_unlocks("ttc-reach-floor-2", "ttc-resource-radar-2")
       and radar_unlocks("ttc-reach-floor-3", "ttc-resource-radar-3")
-      and prototypes.technology["ttc-resource-radar-4"].research_trigger.item.name == "advanced-circuit"
+      and prototypes.technology["ttc-resource-radar-4"] == nil
       and prototypes.technology["ttc-resource-radar-5"].research_trigger.item.name == "processing-unit"
       and prototypes.technology["ttc-resource-radar"] == nil)
     local wrong = remote.call("to-the-core", "locate_vein", S.index, {x = 3000.5, y = -3000.5}, 2).reason
@@ -1642,20 +1666,22 @@ script.on_event(defines.events.on_tick, function(event)
       uranium_bore.insert({name = "ttc-carbide-drill-head", count = 1})
       uranium_bore.insert({name = "coal", count = 10})
     end
-    -- Floor 4: break into an oil pocket.
+    -- Floor 4: all in the walls, no veins.
     local deep = game.create_surface("ttc-floor-4", {width = 1, height = 1})
-    for x = -200, 200 do
-      for y = -60, 60 do
-        if not oil_tile and remote.call("to-the-core", "vein_at", deep.index, {x = x, y = y}) == "crude-oil"
-          and not remote.call("to-the-core", "vein_at", deep.index, {x = x - 2, y = y})
-          and not remote.call("to-the-core", "vein_at", deep.index, {x = x - 1, y = y})
-          and not remote.call("to-the-core", "vein_at", deep.index, {x = x - 2, y = y + 1})
-          and not remote.call("to-the-core", "vein_at", deep.index, {x = x - 1, y = y + 1}) then
-          oil_tile = {x = x, y = y}
+    local deep_veins = 0
+    for x = -200, 200, 2 do
+      for y = -60, 60, 2 do
+        if remote.call("to-the-core", "vein_at", deep.index, {x = x, y = y}) then
+          deep_veins = deep_veins + 1
         end
       end
     end
-    check("floor 4 has oil pockets", oil_tile ~= nil)
+    check("floor 4 has no veins", deep_veins == 0, deep_veins)
+    -- An egg about to hatch in a chest, out in a room on floor 4.
+    tunnel.open_area(deep, {x = 0, y = -50}, {x = 8, y = -42}, "dry-dirt")
+    egg_chest = deep.create_entity({name = "wooden-chest", position = {4.5, -45.5}, force = "player"})
+    egg_chest.insert({name = "ttc-biter-egg", count = 1})
+    egg_chest.get_inventory(defines.inventory.chest)[1].spoil_percent = 0.99
     -- A clay head on floor 4: too soft, a quarter of the hits.
     local soft_x = 0
     while remote.call("to-the-core", "vein_at", deep.index, {x = soft_x + 3.5, y = 80.5})
@@ -1666,23 +1692,9 @@ script.on_event(defines.events.on_tick, function(event)
     soft_bore = deep.create_entity({name = "ttc-mk2-bore", position = {soft_x + 2, 81}, direction = east,
       force = "player", raise_built = true})
     soft_bore.insert({name = "ttc-clay-drill-head", count = 2})
-    if oil_tile then
-      local body = {}
-      for dx = -3, -1 do
-        for dy = -1, 1 do
-          body[#body + 1] = {x = oil_tile.x + dx, y = oil_tile.y + dy}
-        end
-      end
-      tunnel.open(deep, body, "dry-dirt")
-      oil_bore = deep.create_entity({name = "ttc-mk3-bore", position = {oil_tile.x - 1.5, oil_tile.y + 0.5}, direction = east,
-        force = "player", raise_built = true})
-      oil_bore.insert({name = "ttc-carbide-drill-head", count = 2})
-      oil_bore.insert({name = "coal", count = 50})
-      oil_bore.set_fluid(1, {name = "ttc-coolant", amount = 200})
-    end
   elseif tick > 10101 and tick < 11000 and tick % 10 == 0 then
-    -- Keep the Mk3s cooled: with carbide heads they use ~400 coolant a second.
-    for _, cooled in ipairs({oil_bore, hot_mk3}) do
+    -- Keep the Mk3 cooled: with carbide heads it uses ~400 coolant a second.
+    for _, cooled in ipairs({hot_mk3}) do
       if cooled and cooled.valid then
         cooled.set_fluid(1, {name = "ttc-coolant", amount = 200})
         cooled.get_output_inventory().clear()
@@ -1991,9 +2003,13 @@ script.on_event(defines.events.on_tick, function(event)
     check("bores without coolant are too hot on floor 5", hot_mk2.custom_status
       and hot_mk2.custom_status.label[1] == "ttc-status.too-hot")
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)
-    local oil = oil_tile and game.surfaces["ttc-floor-4"].find_entities_filtered({name = "crude-oil",
-      area = {{oil_tile.x - 1, oil_tile.y - 1}, {oil_tile.x + 3, oil_tile.y + 3}}})
-    check("breaking into an oil pocket leaves crude oil", oil and #oil == 1, oil and #oil)
+    local hatchlings = game.surfaces["ttc-floor-4"].find_entities_filtered({name = "small-biter", force = "enemy",
+      position = {4.5, -45.5}, radius = 30})
+    -- It goes for the chest it hatched in.
+    check("a biter egg hatches into a hostile biter that goes on the attack", #hatchlings == 1
+      and (not egg_chest.valid or (egg_chest.get_item_count("ttc-biter-egg") == 0
+        and egg_chest.health < egg_chest.max_health)),
+      {#hatchlings, egg_chest.valid and egg_chest.health})
   elseif tick == 10421 then
     check("a removed ghost's plan goes too",
       S.count_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = dropped_plan_spot}) == 0)
