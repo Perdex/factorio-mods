@@ -22,6 +22,8 @@ Date: 2026-12-18
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
   Bugfixes:
+    - A core drill loader turned to input feeds what it carries back into the drill's output, to go out
+      of the other loader; before, it just sat on the belt. Drill heads still go into its head slot.
     - Belt ends built from below (Alt+K) no longer turn round when placed; the planned bottom end under a
       top end's ghost shows the way it will really face.
   Info:

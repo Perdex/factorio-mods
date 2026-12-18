@@ -58,6 +58,7 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
+local fed_loader, fed_plates
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -1698,6 +1699,32 @@ script.on_event(defines.events.on_tick, function(event)
       V.insert({name = "coal", count = 10})
       check("exposed vein rock shows its ore", S.find_entity("ttc-vein-stone", {vein_tile.x + 0.5, vein_tile.y + 0.5}) ~= nil)
     end
+  elseif tick == 10021 then
+    -- Turned to take items in, a loader feeds the drill: what isn't a drill
+    -- head goes into its output, and so out of the other side.
+    local loader = S.find_entities_filtered({name = "ttc-loader", position = M.position, radius = 4})[1]
+    fed_loader = loader
+    if loader then
+      loader.loader_type = "input"
+      -- What it held as an output loader is cleared first, to make room.
+      -- (The test empties the drill's output every 60 ticks: checked before
+      -- the next.)
+      for line = 1, 2 do
+        loader.get_transport_line(line).clear()
+      end
+      fed_plates = loader.get_transport_line(1).insert_at_back({name = "ttc-hardened-stone", count = 1}) and 1 or 0
+    end
+  elseif tick == 10039 then
+    local on_belt = fed_loader and fed_loader.valid and (fed_loader.get_transport_line(1).get_item_count("ttc-hardened-stone")
+      + fed_loader.get_transport_line(2).get_item_count("ttc-hardened-stone"))
+    -- Something the drill digs (on deeper shafts), so its output takes it.
+    check("a core drill loader turned to input feeds the drill's output", fed_plates == 1 and on_belt == 0
+      and M.get_output_inventory().get_item_count("ttc-hardened-stone") == 1,
+      {fed_plates, on_belt, M.get_output_inventory().get_item_count("ttc-hardened-stone")})
+    if fed_loader and fed_loader.valid then
+      fed_loader.loader_type = "output"
+    end
+    M.get_output_inventory().remove({name = "ttc-hardened-stone", count = 1})
   elseif tick == 9701 then
     -- A bore on the landing past the stairs, facing the short wall: the rock
     -- ahead is still under the landing's 7x7 art, which mustn't block.

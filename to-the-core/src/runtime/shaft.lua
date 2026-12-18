@@ -609,6 +609,39 @@ local function ensure_links()
   end
 end
 
+-- A loader turned to take items in feeds the drill: drill heads into its
+-- input as usual (the game does that), anything else into its output, so
+-- what comes in on one side goes out on the other.
+local head_items = {}
+for _, head in pairs(require("shared.bore").heads) do
+  head_items[head.item] = true
+end
+
+function shaft.feed_back()
+  for _, state in pairs(drills()) do
+    local drill = state.entity
+    if drill.valid and state.loaders then
+      local output
+      for _, loader in pairs(state.loaders) do
+        if loader.valid and loader.loader_type == "input" then
+          output = output or drill.get_output_inventory()
+          for line = 1, loader.get_max_transport_line_index() do
+            local transport_line = loader.get_transport_line(line)
+            for _, item in pairs(transport_line.get_contents()) do
+              if not head_items[item.name] then
+                local moved = output.insert(item)
+                if moved > 0 then
+                  transport_line.remove_item({name = item.name, count = moved, quality = item.quality})
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
 function shaft.tick()
   ensure_links()
   ensure_stair_blockers()
