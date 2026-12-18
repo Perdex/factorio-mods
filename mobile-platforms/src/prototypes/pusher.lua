@@ -122,7 +122,8 @@ local function recipe(name, ingredients)
 end
 
 prototypes[#prototypes + 1] = recipe("ttc-burner-pusher", {{"wood", 5}, {"stone-brick", 5}})
+-- No burner pusher (wood) inside: bricks for its frame.
 prototypes[#prototypes + 1] = recipe("ttc-electric-pusher",
-  {{"ttc-burner-pusher", 1}, {"electronic-circuit", 3}, {"iron-gear-wheel", 5}})
+  {{"stone-brick", 5}, {"electronic-circuit", 3}, {"iron-gear-wheel", 5}})
 
 data:extend(prototypes)

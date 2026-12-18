@@ -809,6 +809,49 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("a winnower is bricks and iron, no wood", winnower_cost["stone-brick"] == 20 and winnower_cost["wood"] == nil,
       winnower_cost)
+    -- Wood belongs to the burner stage: no electric building takes any, at
+    -- any depth of its recipe (the electric grinder's grinder has none).
+    local makers = {}
+    for name, recipe in pairs(prototypes.recipe) do
+      if not recipe.hidden then
+        for _, product in ipairs(recipe.products) do
+          if product.name == name then
+            makers[name] = recipe
+          end
+        end
+      end
+    end
+    local function wood_in(item, seen)
+      if item == "wood" then
+        return {"wood"}
+      end
+      local recipe = makers[item]
+      if not recipe or seen[item] then
+        return nil
+      end
+      seen[item] = true
+      for _, ingredient in ipairs(recipe.ingredients) do
+        local path = wood_in(ingredient.name, seen)
+        if path then
+          table.insert(path, 1, item)
+          return path
+        end
+      end
+    end
+    local wooden, electric = {}, 0
+    for _, entity in pairs(prototypes.entity) do
+      local item = entity.items_to_place_this and entity.items_to_place_this[1]
+      if entity.electric_energy_source_prototype and item and not entity.hidden then
+        electric = electric + 1
+        local path = wood_in(item.name, {})
+        if path then
+          wooden[#wooden + 1] = table.concat(path, " <- ")
+        end
+      end
+    end
+    table.sort(wooden)
+    check("no electric building takes wood", electric > 10 and #wooden == 0,
+      electric .. " electric buildings; " .. table.concat(wooden, "; "))
     check("military waits for floor 4", trigger("military").type == "scripted"
       and not game.forces.player.technologies["military"].researched)
     local turret_prerequisites = game.forces.player.technologies["physical-projectile-damage-1"].prerequisites

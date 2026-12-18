@@ -202,3 +202,10 @@ data.raw.recipe["stone-brick"].ingredients = {{type = "item", name = "ttc-clay",
 for _, name in ipairs({"boiler", "steam-engine"}) do
   table.insert(data.raw.recipe[name].ingredients, {type = "item", name = "stone-brick", amount = 5})
 end
+
+-- Nothing electric takes wood: the small pole is an iron stick (both come
+-- with electronics) and copper cable.
+data.raw.recipe["small-electric-pole"].ingredients = {
+  {type = "item", name = "iron-stick", amount = 1},
+  {type = "item", name = "copper-cable", amount = 2}
+}
