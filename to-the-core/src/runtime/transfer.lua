@@ -118,6 +118,19 @@ local function refund(entity, kind, player, reason)
   end
 end
 
+-- A belt end keeps its look when its type changes, reversing its direction:
+-- an output facing east looks like an input facing west. A belt end placed
+-- (or its ghost) is an input, so its bottom end, linked below, looks like
+-- the same end turned round. These give the direction that makes one end
+-- look like the other.
+local function opposite(direction)
+  return (direction + 8) % 16
+end
+
+local function turned_round(kind, direction)
+  return kind.belt and opposite(direction) or direction
+end
+
 -- Belt ends: the down kinds take items in at the top, the up kinds at the
 -- bottom; both ends face the same way.
 local function link_belts(kind, top, bottom)
@@ -150,9 +163,10 @@ local function spot_below(surface, position, kind, direction, force)
   return target
 end
 
+-- Shown as the bottom end will look.
 local function plan_below(ghost, kind, target)
   return target.create_entity({name = "entity-ghost", inner_name = transfer_config.plan_name(kind.bottom),
-    position = ghost.position, direction = ghost.direction, force = ghost.force})
+    position = ghost.position, direction = turned_round(kind, ghost.direction), force = ghost.force})
 end
 
 -- Building from below ---------------------------------------------------------
@@ -191,9 +205,12 @@ end
 
 -- Moves a placed top end (or its ghost) up a floor, where it makes its
 -- bottom end here as usual; refused (the item back to the player, or on the
--- ground) where the floor above has no room for it.
+-- ground) where the floor above has no room for it. What was placed is the
+-- bottom end, so it keeps the look it was placed with: a belt's top end goes
+-- up turned round.
 local function move_up(entity, kind, player, ghost)
-  local surface, position, direction, force = entity.surface, entity.position, entity.direction, entity.force
+  local surface, position, force = entity.surface, entity.position, entity.force
+  local direction = turned_round(kind, entity.direction)
   local quality = entity.quality and entity.quality.name
   local target, reason = spot_above(surface, position, kind, direction, force)
   if not target then
@@ -280,8 +297,12 @@ local function tend_plans()
       if not entry.plan.valid then
         plans()[number] = nil
       end
-    elseif entry.plan.direction ~= entry.top.direction then
-      entry.plan.direction = entry.top.direction
+    else
+      local kind = top_kinds[entry.top.ghost_name]
+      local look = kind and turned_round(kind, entry.top.direction) or entry.top.direction
+      if entry.plan.direction ~= look then
+        entry.plan.direction = look
+      end
     end
   end
 end

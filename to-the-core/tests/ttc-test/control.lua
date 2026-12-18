@@ -74,6 +74,7 @@ local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
+local west = defines.direction.west
 
 local function snap(tag)
   L(tag, "tick", game.tick, "pos", B.position, "status", B.status,
@@ -243,9 +244,30 @@ script.on_event(defines.events.on_tick, function(event)
     local placed_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-underground-belt-down",
       position = {62.5, -60.5}, direction = east, force = "player"})
     local raised_ghost = remote.call("to-the-core", "build_up", placed_ghost)
+    -- The planned bottom end looks as placed: an input facing east looks
+    -- like an output facing west, so the top end above goes in turned round.
+    local plan_seen = S.find_entities_filtered({ghost_name = "ttc-underground-belt-down-outlet-plan",
+      position = {62.5, -60.5}})[1]
     check("a belt end's ghost built from below goes above, its other end planned where it was placed",
-      raised_ghost and raised_ghost.valid and raised_ghost.surface == nauvis and raised_ghost.direction == east
-      and S.count_entities_filtered({ghost_name = "ttc-underground-belt-down-outlet-plan", position = {62.5, -60.5}}) == 1)
+      raised_ghost and raised_ghost.valid and raised_ghost.surface == nauvis and raised_ghost.direction == west
+      and plan_seen ~= nil and plan_seen.direction == east, {raised_ghost and raised_ghost.direction,
+        plan_seen and plan_seen.direction})
+    -- Real belt ends from below keep the look they were placed with: an
+    -- input facing east, so a down end's outlet (an output) faces west and an
+    -- up end's inlet (an input) east.
+    local placed_down = S.create_entity({name = "ttc-underground-belt-down", position = {61.5, -59.5},
+      direction = east, force = "player"})
+    local placed_up = S.create_entity({name = "ttc-underground-belt-up", position = {63.5, -59.5},
+      direction = east, force = "player"})
+    local down_top = remote.call("to-the-core", "build_up", placed_down)
+    local up_top = remote.call("to-the-core", "build_up", placed_up)
+    local outlet = S.find_entity("ttc-underground-belt-down-outlet", {61.5, -59.5})
+    local inlet = S.find_entity("ttc-underground-belt-up-inlet", {63.5, -59.5})
+    check("belt ends built from below don't turn round", down_top and up_top and outlet and inlet
+      and outlet.linked_belt_type == "output" and outlet.direction == west
+      and inlet.linked_belt_type == "input" and inlet.direction == east
+      and outlet.linked_belt_neighbour == down_top and inlet.linked_belt_neighbour == up_top,
+      {outlet and outlet.direction, inlet and inlet.direction})
     local blocked = S.create_entity({name = "ttc-power-connector", position = {64.5, -60.5}, force = "player"})
     local refused = remote.call("to-the-core", "build_up", blocked)
     check("a piece built from below where the spot above is taken is refused", refused == nil and not blocked.valid

@@ -17,10 +17,13 @@ Date: 2026-12-18
     - Oil processing unlocks with the first 100 crude oil separated. No pumpjacks: there are no oil wells.
     - No floor 4 resource radar, as there are no veins to find.
     - Nothing electric takes wood: the electric pusher (Mobile Platforms 0.1.3) takes 5 bricks instead of a
-      burner pusher, and the small electric pole an iron stick instead of wood.
+      burner pusher. (The small electric pole keeps its wood: medium poles need none.)
     - Crushing veins in a tunnel bore's panel comes with a technology, unlocked by 100 copper plates crafted.
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
+  Bugfixes:
+    - Belt ends built from below (Alt+K) no longer turn round when placed; the planned bottom end under a
+      top end's ghost shows the way it will really face.
   Info:
     - Needs Space Age to be owned (not enabled), for the eggs' hatching.
 ---------------------------------------------------------------------------------------------------
