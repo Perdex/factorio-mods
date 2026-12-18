@@ -1,0 +1,126 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.0.17
+Date: 2026-12-18
+  Features:
+    - One floor pipe replaces the pipe down and the pipe up: fluid flows either way, evening out its two
+      ends, up to 1200/s. It unlocks with steam power.
+    - Power connectors join the power networks of the two floors into one: power goes either way, and the
+      power statistics show both floors. Its poles are now the top and the bottom one.
+    - Build from below (Alt+K, or the shortcut): belt ends, floor pipes and power connectors placed then
+      become their lower end, their other end going on the floor above. Ghosts too.
+    - A tunnel bore's tooltip shows roughly what it digs up a minute, for the wall or vein it faces.
+    - Tunnel bores warn when their drill head is too soft for the rock (unfired clay anywhere, wood from
+      floor 2, clay from floor 3).
+    - Like labs, inserters hand dust on from one winnower to the next.
+  Changes:
+    - The winnower is a brick platform with a two-bladed sweeper: 20 bricks, gears and plates, no wood.
+    - Red belts unlock once 500 yellow belts have been crafted, not on floor 3.
+    - The large clay pot is just the clay pot.
+    - A core drill moving down keeps the wear of the head it was digging with; a new kind of head no
+      longer loses the last bit of the old one's wear.
+  Graphics:
+    - Biomass, gravel, sand and dust have icons of their own shapes.
+    - Shadows fall straight east, as the game's do.
+    - The power connector's indicator shows an arrow to the other floor.
+  Bugfixes:
+    - Fixed a crash ("invalid key to 'next'") when a core drill breaks through, seen on reaching floor 3.
+    - A tunnel bore mined and brought back with undo keeps its panel settings, such as reading the hits
+      remaining.
+  Info:
+    - Needs Mobile Platforms 0.1.2.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.16
+Date: 2026-12-16
+  Features:
+    - Mobile floor, pushers, the rotator and builder inserters are now their own mod, Mobile Platforms,
+      which To the Core needs.
+    - Clay pots: chests shaped from 8 clay and fired, between a wooden and an iron chest.
+    - Tunnel bores can be set to crush veins: through them ten times as fast, with a tenth of what they
+      hold.
+  Changes:
+    - Copper is scarce in floor 3's walls; splitters unlock on floor 2, after 200 belts.
+    - The circuit network unlocks with 20 electronic circuits.
+    - Pipes down and up connect to the base game's pipes.
+    - The rotator charges all the time, answers single-tick signals, and waits while someone stands in
+      the way.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.15
+Date: 2026-12-14
+  Features:
+    - The rotator turns a platform and everything on it; builder settings turn with blueprints.
+    - An underground's ghost checks the floor below, and shows its other end planned there.
+    - Platforms can cross a core drill landing's edge; a stopped pusher says why.
+  Balancing:
+    - Floor 2 coal veins are three times rarer; a floor 2 radar waits in the crashed ship.
+    - Grinder recipes take half the time.
+    - Iron-tipped clay heads aren't weak on hard rock.
+    - Floor 2's walls give half the stone.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.14
+Date: 2026-12-14
+  Features:
+    - Iron-tipped clay drill heads.
+    - Tunnel bores blink a drill head when they run out.
+    - The core drill has a "Use loaders" option, off by default.
+    - Walls come with military 0, and a game starts with a pistol.
+  Balancing:
+    - The shaft to floor 2 brings up about 75 iron-rich rock.
+    - Floors 2-5: half of what walls give is stone. No coal in plain rock; floor 1 gives biomass.
+    - The iron drill head becomes the steel drill head; reinforced heads are made from floor 4's
+      materials and last 300 hits; no hardened heads for now.
+    - Floor 3's iron and copper veins are half as large; the shaft to floor 4 takes 100 000 hits.
+    - Furnaces stack to 5.
+  Graphics:
+    - Tunnel bores in 3D, steampunk; their chips fly half as far.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.13
+Date: 2026-12-14
+  Features:
+    - A resource radar for each floor, made of that floor's materials.
+  Balancing:
+    - Floor 1's plain rock gives a little coal, enough for its own digging.
+  Graphics:
+    - Rock walls redrawn at their real size, in the base cliffs' style: faceted, crumbling, with rounded
+      corners.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.12
+Date: 2026-12-13
+  Features:
+    - Resource radar: points to the nearest unfound vein.
+    - Electric machinery with the first steam engine: electric grinder, electric tunnel bore, assembling
+      machine 2.
+    - Settings of builders, pushers and bores carry over to ghosts, blueprints and copy-paste.
+  Changes:
+    - Technologies wait for what they need; unlocks come with the first iron, grinder and iron-rich rock.
+    - Steel on floor 3; the power connector with power distribution.
+    - Bores are the burner, electric and large tunnel bore.
+  Balancing:
+    - Plain rock half as hard; floor 1 clay veins larger and rarer; shaft to floor 3 30 000 hits; wooden
+      and clay heads weak on deeper floors.
+  Graphics:
+    - Rock walls have a tileset of their own.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.11
+Date: 2026-11-01
+  Features:
+    - Pushers, mobile floor, builder inserters; the tech tree.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.10
+Date: 2026-11-01
+  Changes:
+    - The core drill as the main sink, bore stops, richer veins.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.9
+Date: 2026-10-31
+  Changes:
+    - Rich rock, a copper-free floor 2, per-tile digging, a 3x3 Mk3 bore.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.8
+Date: 2026-10-30
+  Changes:
+    - Bore coolant, progression tuning, clay veins.
+---------------------------------------------------------------------------------------------------
+Version: 0.0.7
+Date: 2026-10-29
+  Features:
+    - Underground belts and pipes go through the floor below; the manhole.

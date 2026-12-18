@@ -1,0 +1,21 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.2
+Date: 2026-12-18
+  Bugfixes:
+    - Settings of builders and pushers come back when their removal is undone.
+    - Panels To the Core made in older saves are rebuilt.
+  Graphics:
+    - Shadows fall straight east, as the game's do.
+---------------------------------------------------------------------------------------------------
+Version: 0.1.1
+Date: 2026-12-16
+  Changes:
+    - The pusher and rotator art comes from this mod itself.
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-15
+  Features:
+    - Split out of To the Core: mobile floor, pushers, the rotator and builder inserters.
+    - A setting to stop pushers pushing other forces' buildings.
+  Changes:
+    - Trees, rocks, wreckage and cliffs can't be pushed.
