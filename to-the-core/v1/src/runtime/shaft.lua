@@ -13,6 +13,7 @@ local layers = require("runtime.layers")
 local progression = require("runtime.progression")
 local research = require("runtime.research")
 local tunnel = require("runtime.tunnel")
+local veins = require("runtime.veins")
 local wear = require("runtime.wear")
 
 local drill_name = shaft_config.drill_name
@@ -317,8 +318,27 @@ local function ensure_stair_blockers()
   end
 end
 
+-- The landing opens with plain wall all round: the first ring of rock is
+-- never a vein, so the new floor's veins aren't on show from the start.
 local function open_landing(surface, position, layer, axis)
-  open_tiles(surface, position, landing_tiles(axis), layer.tunnel_tile)
+  local offsets = landing_tiles(axis)
+  local open, ring = {}, {}
+  for _, offset in ipairs(offsets) do
+    open[offset.x .. "," .. offset.y] = true
+  end
+  for _, offset in ipairs(offsets) do
+    for dx = -1, 1 do
+      for dy = -1, 1 do
+        local key = (offset.x + dx) .. "," .. (offset.y + dy)
+        if not open[key] then
+          open[key] = true
+          ring[#ring + 1] = {x = position.x + offset.x + dx, y = position.y + offset.y + dy}
+        end
+      end
+    end
+  end
+  veins.make_plain(surface, ring)
+  open_tiles(surface, position, offsets, layer.tunnel_tile)
   local name = shaft_config.bottom_name(axis)
   if not surface.find_entity(name, position) then
     surface.create_entity({name = name, position = position})

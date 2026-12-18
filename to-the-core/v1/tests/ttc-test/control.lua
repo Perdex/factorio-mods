@@ -2089,6 +2089,35 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 21000 then
     local floor_2 = game.surfaces["ttc-floor-2"]
     check("core drill reaches floor 2", floor_2 ~= nil and floor_2.find_entity("ttc-core-drill", drill_position) ~= nil)
+    -- The landing (5 across, up to 5 out along its stairs) opens with plain
+    -- wall all round; veins may start a tile further out.
+    local shown, ring_veins, beyond = 0, 0, 0
+    for _, found in pairs(floor_2.find_entities_filtered({area = {{drill_position.x - 7, drill_position.y - 7},
+      {drill_position.x + 7, drill_position.y + 7}}})) do
+      if found.name:find("^ttc%-vein%-") then
+        shown = shown + 1
+      end
+    end
+    for dx = -7, 7 do
+      for dy = -7, 7 do
+        local position = {x = drill_position.x + dx, y = drill_position.y + dy}
+        local far = math.max(math.abs(dx), math.abs(dy))
+        local vein = remote.call("to-the-core", "vein_at", floor_2.index, position)
+        if vein and far <= 6 and not tunnel.is_open(floor_2, position) then
+          local touches = false
+          for ox = -1, 1 do
+            for oy = -1, 1 do
+              touches = touches or tunnel.is_open(floor_2, {x = position.x + ox, y = position.y + oy})
+            end
+          end
+          ring_veins = ring_veins + (touches and 1 or 0)
+        elseif vein then
+          beyond = beyond + 1
+        end
+      end
+    end
+    check("a new floor's landing opens with no vein showing", shown == 0 and ring_veins == 0,
+      {shown = shown, ring_veins = ring_veins, veins_further_out = beyond})
     check("reaching floor 2 researches its technologies", game.forces.player.technologies["ttc-reach-floor-2"].researched
       and not game.forces.player.technologies["military"].researched)
     local hot = game.surfaces["ttc-floor-5"]

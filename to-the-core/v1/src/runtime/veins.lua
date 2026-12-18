@@ -55,6 +55,22 @@ local function vein_key(index, vein_index, cx, cy)
   return index .. ":" .. vein_index .. ":" .. cx .. ":" .. cy
 end
 
+-- Tiles kept plain rock whatever the seed says, by surface index and "x,y":
+-- the first ring of wall round a core drill's landing, so a new floor doesn't
+-- show its veins the moment the drill breaks in (those behind still can).
+local function plain_tiles(surface_index)
+  storage.ttc.plain_rock = storage.ttc.plain_rock or {}
+  storage.ttc.plain_rock[surface_index] = storage.ttc.plain_rock[surface_index] or {}
+  return storage.ttc.plain_rock[surface_index]
+end
+
+function veins.make_plain(surface, positions)
+  local plain = plain_tiles(surface.index)
+  for _, position in ipairs(positions) do
+    plain[math.floor(position.x) .. "," .. math.floor(position.y)] = true
+  end
+end
+
 -- The vein (its config) the rock at `position` belongs to, if any, and a key
 -- naming that one vein.
 function veins.at(surface, position)
@@ -64,6 +80,10 @@ function veins.at(surface, position)
     return nil
   end
   local x, y = math.floor(position.x), math.floor(position.y)
+  local plain = storage.ttc and storage.ttc.plain_rock and storage.ttc.plain_rock[surface.index]
+  if plain and plain[x .. "," .. y] then
+    return nil
+  end
   for vein_index, vein in ipairs(list) do
     local salt = salt_of(index, vein_index)
     local home_x, home_y = math.floor(x / vein.cell), math.floor(y / vein.cell)
