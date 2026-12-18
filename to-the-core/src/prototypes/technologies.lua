@@ -80,6 +80,17 @@ local technologies = {
     trigger = {type = "craft-item", item = "transport-belt", count = 50}
   },
   {
+    -- Crushing veins (a tunnel bore's wall panel), once there's copper to
+    -- spare (runtime/bore.lua checks it).
+    name = "ttc-vein-crushing",
+    prerequisites = {"ttc-reach-floor-3"},
+    icon = icons .. "steel-drill-head.png",
+    recipes = {},
+    effects = {{type = "nothing", effect_description = {"technology-effect.ttc-vein-crushing"},
+      icon = icons .. "steel-drill-head.png", icon_size = 64}},
+    trigger = {type = "craft-item", item = "copper-plate", count = 100}
+  },
+  {
     -- For building out a platform that has got some size to it.
     name = "ttc-builder-inserter",
     prerequisites = {"automation"},
@@ -155,7 +166,7 @@ local technologies = {
 }
 
 for index, technology in ipairs(technologies) do
-  local effects = {}
+  local effects = technology.effects or {}
   for _, recipe in ipairs(technology.recipes) do
     effects[#effects + 1] = {type = "unlock-recipe", recipe = recipe}
   end

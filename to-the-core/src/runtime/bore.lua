@@ -423,6 +423,12 @@ end
 
 -- Settings ---------------------------------------------------------------------
 
+-- Crushing veins (the wall panel) waits for its technology.
+local function can_crush(force)
+  local technology = force.technologies[bore_config.crush_technology]
+  return technology ~= nil and technology.researched
+end
+
 -- The wall panel's settings, and which way the loaders are turned; also on
 -- ghosts and in blueprints (runtime/entity_settings.lua).
 local tag_key = "ttc_bore"
@@ -580,6 +586,7 @@ local function show_wall(player, entity)
     local crush = frame.stops["ttc-bore-crush-veins"]
     crush.state = settings.crush_veins or false
     crush.enabled = settings.mine_veins ~= false
+    crush.visible = can_crush(entity.force)
     local loaders = frame.stops["ttc-bore-use-loaders"]
     loaders.visible = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
     loaders.state = settings.use_loaders ~= false
@@ -900,7 +907,7 @@ local function dig(state, layer, count)
       end
       state.next_tile = target.index
       local dealt = tile_hits(entity.surface)
-      local damage = (target.vein and state.crush_veins) and bore_config.crush_damage or 1
+      local damage = (target.vein and state.crush_veins and can_crush(entity.force)) and bore_config.crush_damage or 1
       local total = math.min(target.hits + damage, whole_hits(target))
       dealt[target.key] = total
       wear.roll(state, target.drops, 1)

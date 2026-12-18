@@ -103,7 +103,8 @@ Each floor hides veins in its rock (`veins` in `shared/layers.lua`): patches
 forty times harder to dig than the plain rock around them (clay twenty), which yield their resource
 instead of the floor's usual drops. They show as ore on the rock face once a
 tunnel exposes them, so they can be dug around — or into, when the resource
-is worth it. A bore can also be set to **crush veins** (its wall panel): each hit
+is worth it. Once 100 copper plates have been crafted (vein crushing), a bore can also
+be set to **crush veins** (its wall panel): each hit
 on a vein counts ten, still bringing out one hit's drops, so a wide platform
 that runs into one isn't held up for long, at the cost of most of the vein. The walls themselves give no plain ore from floor 2 on, only
 iron- and copper-rich rock, which is sorted by hand (20% ore) or ground

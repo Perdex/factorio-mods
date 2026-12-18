@@ -1584,6 +1584,12 @@ script.on_event(defines.events.on_tick, function(event)
       crusher.insert({name = "ttc-iron-drill-head", count = 5})
       crusher.insert({name = "coal", count = 10})
       remote.call("to-the-core", "set_bore_options", crusher.unit_number, {crush_veins = true})
+      local crushing = game.forces.player.technologies["ttc-vein-crushing"]
+      check("vein crushing comes with 100 copper plates crafted",
+        crushing.prototype.research_trigger.type == "craft-item"
+        and crushing.prototype.research_trigger.item.name == "copper-plate"
+        and crushing.prototype.research_trigger.count == 100, crushing.prototype.research_trigger)
+      crushing.researched = true
     end
     local clay = nil
     for x = 200, 400, 2 do

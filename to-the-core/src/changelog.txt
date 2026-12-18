@@ -12,6 +12,7 @@ Date: 2026-12-18
       crafted.
     - Oil processing unlocks with the first 100 crude oil separated. No pumpjacks: there are no oil wells.
     - No floor 4 resource radar, as there are no veins to find.
+    - Crushing veins in a tunnel bore's panel comes with a technology, unlocked by 100 copper plates crafted.
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
   Info:
