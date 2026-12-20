@@ -91,6 +91,25 @@ data:extend({
       animation = drill_animation
     },
     return_ingredients_on_change = true,
+    -- The fluid a shaft needs (`fluid` in shared/layers.lua), drawn by the
+    -- script per hit. A
+    -- pipe connection near one corner of each side: two of them always face
+    -- the stairs, so two can be reached.
+    fluid_boxes = {
+      {
+        production_type = "input",
+        volume = 1000,
+        pipe_picture = data.raw["assembling-machine"]["assembling-machine-2"].fluid_boxes[1].pipe_picture,
+        pipe_covers = data.raw["assembling-machine"]["assembling-machine-2"].fluid_boxes[1].pipe_covers,
+        pipe_connections = {
+          {flow_direction = "input", direction = defines.direction.north, position = {-2, -2}},
+          {flow_direction = "input", direction = defines.direction.east, position = {2, -2}},
+          {flow_direction = "input", direction = defines.direction.south, position = {2, 2}},
+          {flow_direction = "input", direction = defines.direction.west, position = {-2, 2}}
+        },
+        secondary_draw_orders = {north = -1}
+      }
+    },
     module_slots = 0,
     allowed_effects = {},
     working_sound = burner_drill and burner_drill.working_sound,
@@ -219,3 +238,38 @@ for head_name in pairs(require("shared.bore").heads) do
     }
   })
 end
+
+-- Drilling mud for the shaft to floor 4: water thickened with floor 1's clay,
+-- mixed in an assembling machine 2 (electric machinery).
+local water = data.raw.fluid["water"]
+local clay = data.raw.item["ttc-clay"]
+data:extend({
+  {
+    type = "fluid",
+    name = "ttc-drilling-mud",
+    icons = {{icon = water.icon, icon_size = water.icon_size or 64, tint = {r = 0.55, g = 0.4, b = 0.28}}},
+    base_color = {r = 0.42, g = 0.3, b = 0.2},
+    flow_color = {r = 0.65, g = 0.5, b = 0.35},
+    default_temperature = 15,
+    subgroup = "fluid",
+    order = "z[ttc-drilling-mud]"
+  },
+  {
+    type = "recipe",
+    name = "ttc-drilling-mud",
+    categories = {"crafting-with-fluid"},
+    enabled = false,
+    energy_required = 1,
+    ingredients = {
+      {type = "fluid", name = "water", amount = 100},
+      {type = "item", name = "ttc-clay", amount = 5}
+    },
+    results = {{type = "fluid", name = "ttc-drilling-mud", amount = 100}},
+    icons = {
+      {icon = water.icon, icon_size = water.icon_size or 64, tint = {r = 0.55, g = 0.4, b = 0.28}},
+      {icon = clay.icon, icon_size = clay.icon_size or 64, scale = 0.25, shift = {-8, -8}}
+    },
+    subgroup = "fluid-recipes",
+    order = "z[ttc-drilling-mud]"
+  }
+})

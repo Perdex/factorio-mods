@@ -451,6 +451,24 @@ local function break_through(state, below, below_index)
   return true
 end
 
+-- Draws the fluid for the hits just dealt, and any still owed. Returns
+-- whether it has all it needs; else the drill stops until more comes in.
+-- (A crafting machine's fluid input can't be given a filter: piped the wrong
+-- fluid, it just goes on needing the right one.)
+local function draw_fluid(state, drill, fluid, dealt)
+  local need = dealt * fluid.per_hit + (state.fluid_owed or 0)
+  local held = drill.fluids_count > 0 and drill.get_fluid(1)
+  local have = held and held.name == fluid.name and held.amount or 0
+  local used = math.min(need, have)
+  if used > 0 then
+    drill.set_fluid(1, have - used > 0.0001
+      and {name = fluid.name, amount = have - used, temperature = held.temperature} or nil)
+    drill.force.get_fluid_production_statistics(drill.surface).on_flow(fluid.name, -used)
+  end
+  state.fluid_owed = need - used > 0.0001 and need - used or nil
+  return state.fluid_owed == nil
+end
+
 local function update(state)
   local drill = state.entity
   attach_loaders(state)
@@ -483,6 +501,7 @@ local function update(state)
     end
     state.waiting_heads = state.waiting_heads[1] and state.waiting_heads or nil
   end
+  local fluid = below.shaft.fluid
   local dealt, whole = wear.update(state, drill, shaft_config.recipe_heads, floor or 0)
   state.hits = state.hits + dealt
   if whole > 0 then
@@ -490,6 +509,13 @@ local function update(state)
   end
   if not wear.deliver(state, drill) and drill.get_recipe() then
     set_status(drill, "output-full", defines.entity_status_diode.red)
+    return
+  end
+  -- Out of the shaft's fluid: stops (a moment's worth may be owed) until
+  -- more is piped in.
+  if fluid and not draw_fluid(state, drill, fluid, dealt) then
+    set_status(drill, "needs-fluid", defines.entity_status_diode.red, "[fluid=" .. fluid.name .. "]",
+      {"fluid-name." .. fluid.name})
     return
   end
 

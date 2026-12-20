@@ -8,6 +8,9 @@
 --   hits 20 times a second with clay heads, 60 with iron, 180 with reinforced).
 --   `unlocks`: technologies researched once a shaft is `progress` (0..1) of the
 --   way down, with a `message` to the force.
+--   `fluid`: what the core drill needs piped in to dig it, `per_hit` a hit
+--   (runtime/shaft.lua); without it the drill stops. None for the first
+--   shafts: nothing can be piped underground before floor 3's floor pipe.
 -- reached_unlocks: technologies researched when a shaft first reaches the layer.
 -- hits_per_tile: wall hardness, the hits it takes to break one tile, whatever
 --   the bore (a vein's tile takes `hardness` times as many). Meant to grow
@@ -171,6 +174,8 @@ local layers = {
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       },
+      -- Drilling mud (water and floor 1's clay): 50 000 in all, 2 500 clay.
+      fluid = {name = "ttc-drilling-mud", per_hit = 0.5},
       unlocks = {
         {progress = 0.5, technology = "ttc-manhole", message = "ttc.manhole-realized"}
       }
@@ -202,7 +207,9 @@ local layers = {
       hits = 500000,
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
-      }
+      },
+      -- Into hot rock: bore coolant, 100 000 in all (20 000 petroleum gas).
+      fluid = {name = "ttc-coolant", per_hit = 0.2}
     },
     reached_unlocks = {"ttc-reach-floor-5"},
     hits_per_tile = 2560,

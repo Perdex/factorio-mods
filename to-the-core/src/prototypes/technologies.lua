@@ -131,7 +131,7 @@ local technologies = {
     name = "ttc-electric-machinery",
     prerequisites = {"steam-power", "electronics", "steel-processing"},
     icons = {{icon = icons .. "grinder.png", icon_size = 64, tint = {r = 0.7, g = 0.85, b = 1}}},
-    recipes = {"ttc-electric-grinder", "ttc-mk2-bore", "assembling-machine-2", "ttc-rotator"},
+    recipes = {"ttc-electric-grinder", "ttc-mk2-bore", "assembling-machine-2", "ttc-rotator", "ttc-drilling-mud"},
     trigger = {type = "craft-item", item = "steam-engine", count = 1}
   },
   {

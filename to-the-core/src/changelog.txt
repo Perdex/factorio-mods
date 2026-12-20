@@ -12,6 +12,9 @@ Date: 2026-12-18
       apart after 5 minutes worn on the surface.
     - Only belts, inserters, chests, pipes and pumps, power poles, lamps, winnowers, rocket silos and the
       core drill can be built on the surface. Rocket silos, like winnowers, can't be built underground.
+    - The core drill needs a fluid piped in for the deeper shafts: drilling mud (water and clay, mixed in
+      an assembling machine 2) for the shaft to floor 4, bore coolant for the shaft to floor 5. It has a pipe
+      connection near a corner of each side.
   Changes:
     - Technologies are chosen: select one in the research screen and reach the goal in its description.
       Counted goals (produce or build so many) only count while that technology is being researched;

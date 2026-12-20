@@ -58,7 +58,7 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
-local fed_loader, fed_plates
+local fed_loader, fed_plates, fluid_drill
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -1810,6 +1810,13 @@ script.on_event(defines.events.on_tick, function(event)
     egg_chest = deep.create_entity({name = "wooden-chest", position = {4.5, -45.5}, force = "player"})
     egg_chest.insert({name = "ttc-biter-egg", count = 1})
     egg_chest.get_inventory(defines.inventory.chest)[1].spoil_percent = 0.99
+    -- A core drill on floor 4, digging towards hot floor 5: it needs bore
+    -- coolant piped in.
+    tunnel.open_area(deep, {x = 20, y = -50}, {x = 28, y = -42}, "dry-dirt")
+    fluid_drill = deep.create_entity({name = "ttc-core-drill", position = {24.5, -45.5}, force = "player",
+      raise_built = true})
+    fluid_drill.insert({name = "ttc-reinforced-drill-head", count = 3})
+    fluid_drill.insert({name = "coal", count = 50})
     -- A clay head on floor 4: too soft, a quarter of the hits.
     local soft_x = 0
     while remote.call("to-the-core", "vein_at", deep.index, {x = soft_x + 3.5, y = 80.5})
@@ -1980,6 +1987,21 @@ script.on_event(defines.events.on_tick, function(event)
     else
       check("the blinking stops once it has a head", blinking == nil)
     end
+  elseif tick == 10161 then
+    local label = fluid_drill and fluid_drill.valid and fluid_drill.custom_status and fluid_drill.custom_status.label
+    check("a core drill without its shaft's fluid stops and says what it needs", label
+      and label[1] == "ttc-status.needs-fluid" and label[2] == "[fluid=ttc-coolant]", serpent.line(label))
+    if fluid_drill and fluid_drill.valid then
+      fluid_drill.set_fluid(1, {name = "ttc-coolant", amount = 1000})
+    end
+  elseif tick == 10251 then
+    local label = fluid_drill and fluid_drill.valid and fluid_drill.custom_status and fluid_drill.custom_status.label
+    local left = fluid_drill and fluid_drill.valid and fluid_drill.get_fluid(1)
+    -- 0.2 a hit, 180 hits a second with reinforced heads: ~36 a second.
+    -- (Nothing empties its output here, so it soon fills.)
+    check("with coolant piped in, it digs and draws 0.2 a hit", label and label[1] ~= "ttc-status.needs-fluid"
+      and left and left.amount <= 1000 - 0.2 * 100,
+      {serpent.line(label), left and left.amount})
   elseif tick == 10341 then
     -- The Mk3's face, while it's still digging (3 tiles at 5 hits a second).
     wide_label = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label

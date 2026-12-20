@@ -236,6 +236,16 @@ lasts its stated hits, so heads are hits over those, and the core drill hits
 coal at 4 MJ). Worked out from `shared/layers.lua`, `shared/bore.lua` and
 `shared/shaft.lua`; rerun the numbers when those change.
 
+From floor 3 on (once the floor pipe can bring fluids underground) the core
+drill also needs a fluid piped in, different for each shaft, drawn per hit:
+it stops without it ("Needs …"). It has a pipe connection near a corner of
+each side; two always face the stairs, two can be reached.
+
+| Shaft | Fluid | A hit | In all |
+|---|---|---|---|
+| 3 → 4 | drilling mud (100 water + 5 clay → 100, assembling machine 2, electric machinery) | 0.5 | 50 000 (2 500 clay) |
+| 4 → 5 | bore coolant (the large bore's) | 0.2 | 100 000 (20 000 petroleum gas) |
+
 | Shaft | Hits | Heads | Head materials | Fuel | Time | Brings up |
 |---|---|---|---|---|---|---|
 | Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
