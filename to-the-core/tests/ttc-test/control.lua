@@ -2311,6 +2311,43 @@ script.on_event(defines.events.on_tick, function(event)
       and not force.technologies["ttc-firearms"].researched,
       remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+  elseif tick == 21250 then
+    -- The surface is radioactive (runtime/radiation.lua).
+    local nauvis = game.surfaces.nauvis
+    check("the surface is radioactive, the floors not", nauvis.get_property("ttc-radiation") == 1
+      and game.surfaces["ttc-floor-1"].get_property("ttc-radiation") == 0)
+    local spot = nauvis.find_non_colliding_position("character", {0, -150}, 50, 1)
+    local body = nauvis.create_entity({name = "character", position = spot, force = "player"})
+    local armor = body.get_inventory(defines.inventory.character_armor)
+    local bare = remote.call("to-the-core", "expose_to_radiation", body)
+    armor.insert({name = "ttc-radiation-shielding", count = 1})
+    local shielded = remote.call("to-the-core", "expose_to_radiation", body)
+    local worn = armor[1].valid_for_read and armor[1].health
+    armor[1].health = 0.001
+    remote.call("to-the-core", "expose_to_radiation", body)
+    local gone = armor.is_empty()
+    armor.insert({name = "light-armor", count = 1})
+    local light = remote.call("to-the-core", "expose_to_radiation", body)
+    check("radiation: 1 health every 2 s, 80% less in the shielding, 40% in light armor",
+      math.abs(bare - 1) < 1e-6 and math.abs(shielded - 0.2) < 1e-6 and math.abs(light - 0.6) < 1e-6,
+      {bare, shielded, light})
+    check("shielding wears out in 300 s on the surface, then falls apart",
+      worn and math.abs(worn - (1 - 2 / 300)) < 1e-4 and gone, {worn, gone})
+    body.destroy()
+    -- What a player builds there: only what the surface needs stays.
+    local furnace_spot = nauvis.find_non_colliding_position("stone-furnace", {10, -150}, 50, 1)
+    local furnace = nauvis.create_entity({name = "stone-furnace", position = furnace_spot, force = "player"})
+    local refused = remote.call("to-the-core", "refuse_on_surface", furnace)
+    local belt_spot = nauvis.find_non_colliding_position("transport-belt", {20, -150}, 50, 1)
+    local belt = nauvis.create_entity({name = "transport-belt", position = belt_spot, force = "player"})
+    local kept = not remote.call("to-the-core", "refuse_on_surface", belt) and belt.valid
+    tunnel.open_area(S, {x = 300, y = 300}, {x = 302, y = 302}, "dirt-7")
+    local below = S.create_entity({name = "stone-furnace", position = {301, 301}, force = "player"})
+    local fine_below = not remote.call("to-the-core", "refuse_on_surface", below) and below.valid
+    check("on the surface a furnace is refused (and given back), a belt is kept; below, anything goes",
+      refused and not furnace.valid and kept and fine_below
+      and nauvis.count_entities_filtered({type = "item-entity", position = furnace_spot, radius = 2}) == 1,
+      {refused, kept, fine_below})
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched

@@ -6,6 +6,7 @@ local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
+local radiation = require("runtime.radiation")
 local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
@@ -80,6 +81,7 @@ local function on_player_created(event)
     end
   end
   enable_starter_recipes(player.force)
+  radiation.equip(player)
   player.print({"ttc.starter-instructions"})
 end
 
@@ -103,6 +105,13 @@ end
 local function on_built(event)
   local entity = event.entity
   if not (entity and entity.valid) then
+    return
+  end
+
+  -- Built by a player or robot on the radioactive surface: only what it
+  -- needs stays.
+  if (event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity)
+    and radiation.refuse(entity, event.player_index and game.get_player(event.player_index)) then
     return
   end
 
@@ -179,6 +188,7 @@ local function initialize()
   bore.rescan()
   shaft.rescan()
   transfer.migrate()
+  radiation.initialize()
   if storage.ttc.wall_style ~= wall_style then
     for _, layer in ipairs(layer_configs) do
       local surface = game.surfaces[layer.surface_name]
@@ -220,6 +230,15 @@ remote.add_interface("to-the-core", {
   -- mine_walls, mine_veins, crush_veins, use_loaders}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
+  end,
+  -- One interval of the surface's radiation for a character (the engine
+  -- test has no players): the damage it took.
+  expose_to_radiation = function(character)
+    return radiation.expose(character)
+  end,
+  -- As if a player had just built the entity: whether the surface refused it.
+  refuse_on_surface = function(entity)
+    return radiation.refuse(entity, nil)
   end,
   -- How far a force is towards a milestone technology's goal, in the
   -- goal's count (runtime/progression.lua).
@@ -308,6 +327,7 @@ script.on_event({
   defines.events.on_research_finished
 }, progression.on_research_changed)
 script.on_nth_tick(progression.interval, progression.tick)
+script.on_nth_tick(require("shared.radiation").interval, radiation.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)

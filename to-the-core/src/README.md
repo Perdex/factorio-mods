@@ -11,7 +11,11 @@ and drill heads.
 
 1. The starting surface has no ore. Salvage the core drill, five wooden
    drill heads and resource radars for floors 1 and 2 from the crashed ship and 2 coal from the
-   wreckage (you carry only a pistol and 10 rounds), and gather wood and stone. Used on its floor, a radar shows the
+   wreckage (you carry only a pistol and 10 rounds), and gather wood and
+   stone. Be quick: the surface is radioactive. Your radiation shielding
+   keeps most of it off but falls apart after 5 minutes up there, armor
+   helps less, and only belts, inserters, chests, pipes, power poles, lamps
+   and winnowers can be built on the surface. Used on its floor, a radar shows the
    nearest vein no tunnel has found yet (not stone) and says which way it is.
    Each floor has a radar of its own, dearly made of what that floor brings. Wooden drill
    heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
@@ -91,7 +95,8 @@ kinds of drill head. Red, green, military and blue technologies are chosen
 in the research screen and unlock by reaching floors, discoveries and
 crafting milestones; there is no science and no lab.
 Underground belts and pipes go through the floor below. A game
-starts with nothing in your pockets but a pistol and 10 rounds.
+starts with nothing in your pockets but a pistol and 10 rounds, in radiation
+shielding: the surface is radioactive, and little can be built there.
 
 Floors, shafts, drops, veins and unlocks are configured in
 `shared/layers.lua`, drill heads and bore tiers in `shared/bore.lua`, the

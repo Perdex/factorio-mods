@@ -262,8 +262,19 @@ What that means upstream and downstream:
 - **The drill's fuel:** no shaft brings up anything to burn; the drill's
   fuel comes from the floor it stands on.
 
-## Surface (no ore)
+## Surface (no ore, radioactive)
 
+- **Radiation:** a character on the surface loses 1 health every 2 s. Armor
+  keeps some of it off: the radiation shielding every player starts in 80%,
+  light armor 40%, heavy and modular armor 60%, power armor 80%, Mk2 90%;
+  each falls apart after 300 s worn on the surface (its health bar shows
+  the wear). Nothing on respawn: fish from the lake heal, and the stairs are
+  near. Below ground there is none.
+- **Building:** only what the surface is needed for: belts (and belt ends),
+  inserters, chests, pipes, pumps and offshore pumps, power poles (and power
+  connectors), lamps, winnowers, floor pipes and the core drill. Anything
+  else a player or robot builds there (or plans) is refused, the item
+  given back (`runtime/radiation.lua`).
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and resource radars for floors 1
   and 2, and 2 coal

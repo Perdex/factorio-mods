@@ -1,0 +1,49 @@
+-- The surface is radioactive, shared by the data and control stages
+-- (prototypes/surface.lua, runtime/radiation.lua).
+return {
+  -- A surface property: how radioactive a surface is. The surface (nauvis)
+  -- has 1, the floors 0. Most buildings can only go where it's 0 (checked
+  -- as they're built, runtime/radiation.lua).
+  property = "ttc-radiation",
+  damage_type = "ttc-radiation",
+  -- Health lost every `interval` ticks per unit of radiation.
+  damage = 1,
+  interval = 120,
+  -- Seconds an armor's shielding lasts while worn on a radioactive surface;
+  -- then it falls apart.
+  lasts = 300,
+  -- The share of the radiation each armor keeps off.
+  shielding = {
+    ["ttc-radiation-shielding"] = 0.8,
+    ["light-armor"] = 0.4,
+    ["heavy-armor"] = 0.6,
+    ["modular-armor"] = 0.6,
+    ["power-armor"] = 0.8,
+    ["power-armor-mk2"] = 0.9
+  },
+  -- Every player starts in this (nothing on respawn: fish from the lake
+  -- heal, and the stairs are near).
+  starting_armor = "ttc-radiation-shielding",
+  -- What can still be built on the surface: by type, and by name.
+  surface_types = {
+    ["transport-belt"] = true,
+    ["splitter"] = true,
+    ["underground-belt"] = true,
+    ["linked-belt"] = true,
+    ["electric-pole"] = true,
+    ["pipe"] = true,
+    ["pipe-to-ground"] = true,
+    ["pump"] = true,
+    ["offshore-pump"] = true,
+    ["inserter"] = true,
+    ["container"] = true,
+    ["logistic-container"] = true,
+    ["lamp"] = true
+  },
+  surface_names = {
+    ["ttc-core-drill"] = true,
+    ["ttc-winnower"] = true,
+    -- The floor pipe's top end (a storage tank).
+    ["ttc-pipe-down"] = true
+  }
+}

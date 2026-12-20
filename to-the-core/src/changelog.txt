@@ -7,6 +7,12 @@ Date: 2026-12-18
       nearby. Burn them, or send them somewhere they can be dealt with.
     - Floor 4 has no veins: its walls give a little sulfur and oily rock. Oily rock grinds to gravel and oil
       sand; the new oil separator (oil gathering) splits oil sand into sand and crude oil.
+  Features:
+    - The surface is radioactive: 1 health lost every 2 seconds. You start in radiation shielding that keeps
+      80% of it off; light armor keeps off 40%, heavy and modular 60%, power armor 80%, Mk2 90%. Each falls
+      apart after 5 minutes worn on the surface.
+    - Only belts, inserters, chests, pipes and pumps, power poles, lamps, winnowers and the core drill can
+      be built on the surface.
   Changes:
     - Technologies are chosen: select one in the research screen and reach the goal in its description.
       Counted goals (produce or build so many) only count while that technology is being researched;
