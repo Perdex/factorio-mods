@@ -2344,6 +2344,18 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(S, {x = 300, y = 300}, {x = 302, y = 302}, "dirt-7")
     local below = S.create_entity({name = "stone-furnace", position = {301, 301}, force = "player"})
     local fine_below = not remote.call("to-the-core", "refuse_on_surface", below) and below.valid
+    -- A rocket silo: on the surface yes, below no (it needs open sky).
+    local silo_spot = nauvis.find_non_colliding_position("rocket-silo", {0, -200}, 80, 1)
+    local silo = nauvis.create_entity({name = "rocket-silo", position = silo_spot, force = "player"})
+    local silo_kept = silo and not remote.call("to-the-core", "refuse_on_surface", silo) and silo.valid
+    tunnel.open_area(S, {x = 310, y = 300}, {x = 320, y = 310}, "dirt-7")
+    -- Taken down as it's built: create_entity gives nil.
+    local could = S.can_place_entity({name = "rocket-silo", position = {315.5, 305.5}, force = "player"})
+    S.create_entity({name = "rocket-silo", position = {315.5, 305.5}, force = "player", raise_built = true})
+    local deep_silos = S.count_entities_filtered({name = "rocket-silo"})
+    local given_back = S.count_entities_filtered({type = "item-entity", position = {315.5, 305.5}, radius = 6})
+    check("a rocket silo can be built on the surface, not below", silo_kept and could and deep_silos == 0
+      and given_back == 1, {silo_kept, could, deep_silos, given_back})
     check("on the surface a furnace is refused (and given back), a belt is kept; below, anything goes",
       refused and not furnace.valid and kept and fine_below
       and nauvis.count_entities_filtered({type = "item-entity", position = furnace_spot, radius = 2}) == 1,

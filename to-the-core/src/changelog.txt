@@ -10,8 +10,8 @@ Date: 2026-12-18
     - The surface is radioactive: 1 health lost every 2 seconds. You start in radiation shielding that keeps
       80% of it off; light armor keeps off 40%, heavy and modular 60%, power armor 80%, Mk2 90%. Each falls
       apart after 5 minutes worn on the surface.
-    - Only belts, inserters, chests, pipes and pumps, power poles, lamps, winnowers and the core drill can
-      be built on the surface.
+    - Only belts, inserters, chests, pipes and pumps, power poles, lamps, winnowers, rocket silos and the
+      core drill can be built on the surface. Rocket silos, like winnowers, can't be built underground.
   Changes:
     - Technologies are chosen: select one in the research screen and reach the goal in its description.
       Counted goals (produce or build so many) only count while that technology is being researched;

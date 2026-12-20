@@ -85,20 +85,22 @@ local function on_player_created(event)
   player.print({"ttc.starter-instructions"})
 end
 
--- Winnowers let the wind carry dust away, so they need open sky: on a floor
--- they are taken back down.
+-- Winnowers let the wind carry dust away, and rockets need somewhere to fly:
+-- both need open sky, so on a floor they are taken back down.
 local function needs_open_sky(entity, player)
   if not layers.of_surface(entity.surface) then
     return
   end
   local surface, position, name = entity.surface, entity.position, entity.name
+  local localised_name = entity.prototype.localised_name
+  local items = entity.prototype.items_to_place_this
+  local stack = {name = items and items[1] and items[1].name or name, count = 1}
   entity.destroy()
-  local stack = {name = name, count = 1}
   if not (player and player.insert(stack) > 0) then
     surface.spill_item_stack({position = position, stack = stack, allow_belts = false})
   end
   if player then
-    player.create_local_flying_text({text = {"ttc.needs-open-sky"}, position = position})
+    player.create_local_flying_text({text = {"ttc.needs-open-sky", localised_name}, position = position})
   end
 end
 
@@ -128,7 +130,7 @@ local function on_built(event)
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif manhole.handles(entity) then
     manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
-  elseif entity.name == "ttc-winnower" then
+  elseif entity.name == "ttc-winnower" or entity.type == "rocket-silo" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
   if entity.valid then

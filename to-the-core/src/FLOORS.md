@@ -272,7 +272,9 @@ What that means upstream and downstream:
   near. Below ground there is none.
 - **Building:** only what the surface is needed for: belts (and belt ends),
   inserters, chests, pipes, pumps and offshore pumps, power poles (and power
-  connectors), lamps, winnowers, floor pipes and the core drill. Anything
+  connectors), lamps, winnowers, floor pipes, the core drill, and the
+  rocket silo (only up here: it needs open sky, as winnowers do; space may
+  yet be a way out). Anything
   else a player or robot builds there (or plans) is refused, the item
   given back (`runtime/radiation.lua`).
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in

@@ -38,7 +38,10 @@ return {
     ["inserter"] = true,
     ["container"] = true,
     ["logistic-container"] = true,
-    ["lamp"] = true
+    ["lamp"] = true,
+    -- Space is still a way out: the silo needs open sky, so only up here
+    -- (runtime/init.lua keeps it off the floors).
+    ["rocket-silo"] = true
   },
   surface_names = {
     ["ttc-core-drill"] = true,
