@@ -1,5 +1,5 @@
--- Inserter speeds. Loaded last, so the builder inserter (prototypes/builder.lua,
--- a copy of the mechanical one) keeps its speed.
+-- Inserter speeds. Loaded last, once the builder inserter (Mobile
+-- Platforms' copy of the burner inserter) is there.
 local function speed_up(name, factor)
   local inserter = data.raw.inserter[name]
   inserter.rotation_speed = inserter.rotation_speed * factor
@@ -10,3 +10,11 @@ end
 -- is slower, so electricity is worth it; the electric one quicker.
 speed_up("burner-inserter", 0.85)
 speed_up("inserter", 1.2)
+
+-- Builder inserters work as fast as electric ones (though they need no
+-- power, prototypes/platforms.lua).
+local builder = data.raw.inserter["ttc-builder-inserter"]
+if builder then
+  builder.rotation_speed = data.raw.inserter["inserter"].rotation_speed
+  builder.extension_speed = data.raw.inserter["inserter"].extension_speed
+end

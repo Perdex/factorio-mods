@@ -27,6 +27,8 @@ Date: 2026-12-18
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
     - Floor 3's veins and floor 2's stone veins are half the size; floor 5's veins a fifth.
+    - Floors 2 and 3's walls give half as much iron-rich rock again.
+    - Builder inserters work as fast as electric inserters.
     - Iron-tipped clay drill heads take 2 gears; steel drill heads take 2 steel and last 120 hits, so they
       get more hits out of their iron.
   Bugfixes:

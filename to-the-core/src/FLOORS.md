@@ -115,8 +115,8 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | Floor | Hits a tile | Wall drops a tile | Veins: hits a tile, drops a tile |
 |---|---|---|---|
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
-| 2 | 40 | 10 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
-| 3 | 160 | 16 iron-rich rock, 2.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
+| 2 | 40 | 15 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
+| 3 | 160 | 24 iron-rich rock, 2.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 biter eggs | none: everything is in the walls |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
 
@@ -157,11 +157,11 @@ Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
 from floor 1. With floor 2's iron they can get iron teeth: three times the
 pace (and a third of the fuel a hit), for 2 gears a head (0.16 plates a
-hit), three times what floor 2's walls give (0.05 a hit: 12.8 plates a step
-against 4). Steel heads take steel and circuits, so they come with
+hit), twice what floor 2's walls give (0.075 a hit: 12.8 plates a step
+against 6). Steel heads take steel and circuits, so they come with
 electronics on floor 3: dearer still (14 iron plates and 3 copper a head),
 but they last 120 hits, so 0.12 plates a hit, the better use of iron. Plain
-rock doesn't pay for them (floor 3's walls give 0.02 plates a hit): iron
+rock doesn't pay for them (floor 3's walls give 0.03 plates a hit): iron
 veins do, at 0.5 iron ore a hit, 4.3 times what steel heads cost (iron teeth
 3.1 times).
 
@@ -334,15 +334,15 @@ What that means upstream and downstream:
   a bore digs up the first. The first iron plate unlocks
   belts and mechanical inserters, 20 plates military 0: firearm magazines,
   light armour and stone walls. The burner mining drill never unlocks: there's no ore to mine.
-- **Walls give per step:** 20 iron-rich rock and 10 stone (a third of what
-  walls give; from floor 3 down, half), nothing to burn; no iron veins and
+- **Walls give per step:** 30 iron-rich rock and 10 stone (a quarter of what
+  walls give; from floor 4 down, half), nothing to burn; no iron veins and
   **no copper at all**:
   - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
-    as much iron as grinding gets out (~4 iron ore a step), but slow, and
+    as much iron as grinding gets out (~6 iron ore a step), but slow, and
     it needs no machines.
   - **Ground** in a grinder (1 s each): one gravel, plus iron granules 80% of
-    the time: ~16 granules a step. Four smelt into a plate, so ~4 iron
-    plates a step, but iron-tipped heads (12.8 plates a step) would eat far more,
+    the time: ~24 granules a step. Four smelt into a plate, so ~6 iron
+    plates a step, but iron-tipped heads (12.8 plates a step) would eat twice that,
     belts and all. So floor 2 is dug with clay heads sent down from floor 1,
     which forces floor 2's automation. Steel heads only come with floor 3's
     steel and electronics.
@@ -363,9 +363,9 @@ What that means upstream and downstream:
 
 ## Floor 3 — copper and coal (hardness 160)
 
-- **Walls give per step:** ~32 iron-rich and ~5 copper-rich rock (~6.5 and
+- **Walls give per step:** ~48 iron-rich and ~5 copper-rich rock (~9.6 and
   ~1 plates, ground), ~64 stone, no coal; copper, iron and coal veins. A step
-  takes 2.7 steel heads (37 iron and 8 copper plates' worth, ~6 times the
+  takes 2.7 steel heads (37 iron and 8 copper plates' worth, ~4 times the
   iron its walls give: plain rock is dug for room, iron veins pay for the
   heads); clay heads only hit a quarter
   as fast and last a quarter of the hits here.

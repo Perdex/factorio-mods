@@ -974,10 +974,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    -- Copper is scarce in floor 3's walls: a sixth of the iron.
-    check("floor 3's walls give iron-rich rock, a sixth as much copper-rich, no plain ore",
+    -- Copper is scarce in floor 3's walls: a ninth of the iron.
+    check("floor 3's walls give iron-rich rock, a ninth as much copper-rich, no plain ore",
       floor_3["ttc-iron-rich-rock"] and floor_3["ttc-copper-rich-rock"]
-      and math.abs(floor_3["ttc-copper-rich-rock"] * 6 - floor_3["ttc-iron-rich-rock"]) < 0.001
+      and math.abs(floor_3["ttc-copper-rich-rock"] * 9 - floor_3["ttc-iron-rich-rock"]) < 0.001
       and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}
@@ -1000,8 +1000,8 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[2].drops) do
       floor_2[drop.name] = drop.chance
     end
-    check("floor 2's walls give iron-rich rock and half as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
-      and floor_2.stone * 2 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
+    check("floor 2's walls give iron-rich rock and a third as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
+      and floor_2.stone * 3 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
     local half_stone = true
     -- Floor 3's copper was cut afterwards, leaving it a little stonier.
     for index = 4, 5 do
@@ -1128,9 +1128,11 @@ script.on_event(defines.events.on_tick, function(event)
       {distribution_item, distribution_count})
     local mechanical, electric = prototypes.entity["burner-inserter"], prototypes.entity["inserter"]
     local builder_proto = prototypes.entity["ttc-builder-inserter"]
-    check("mechanical inserters are slower, electric ones faster, builders as they were",
-      math.abs(mechanical.get_inserter_rotation_speed() / builder_proto.get_inserter_rotation_speed() - 0.85) < 0.001
-      and math.abs(electric.get_inserter_rotation_speed() - 0.014 * 1.2) < 0.0005,
+    check("mechanical inserters are slower, electric ones faster, builders as fast as electric ones",
+      math.abs(mechanical.get_inserter_rotation_speed() - 0.013 * 0.85) < 0.0005
+      and math.abs(electric.get_inserter_rotation_speed() - 0.014 * 1.2) < 0.0005
+      and builder_proto.get_inserter_rotation_speed() == electric.get_inserter_rotation_speed()
+      and builder_proto.get_inserter_extension_speed() == electric.get_inserter_extension_speed(),
       {mechanical.get_inserter_rotation_speed(), electric.get_inserter_rotation_speed(),
         builder_proto.get_inserter_rotation_speed()})
     check("10 mobile floor unlock the builder inserter", builder_item == "ttc-mobile-floor" and builder_count == 10,
@@ -1165,8 +1167,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("uranium only in veins", not wall_uranium)
     check("floor 2 has stone and coal veins, no iron", floor_2_veins.stone and floor_2_veins.coal
       and not floor_2_veins["iron-ore"])
-    check("floor 2's walls take 40 hits a tile, 20 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 40
-      and layer_configs[2].drops[1].chance * 40 * 2 == 20)
+    check("floor 2's walls take 40 hits a tile, 30 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 40
+      and layer_configs[2].drops[1].chance * 40 * 2 == 30)
     check("a grinder grinds stone to gravel", grinder.get_output_inventory().get_item_count("ttc-gravel") > 0,
       serpent.line(grinder.get_output_inventory().get_contents()))
     check("a winnower lets dust blow away on the surface",

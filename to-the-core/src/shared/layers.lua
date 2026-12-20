@@ -94,15 +94,15 @@ local layers = {
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 40,
-    -- Per step: 20 iron-rich rock and 10 stone, nothing to burn. No
-    -- copper. Sorted by hand, the rock gives ~4 iron ore; ground,
-    -- ~16 iron granules (4 make a plate):
-    -- 4 iron plates, a third of what iron-tipped heads take (12.8 a step),
-    -- so iron digging doesn't pay for itself. Clay heads from floor 1 dig
-    -- here.
+    -- Per step: 30 iron-rich rock and 10 stone, nothing to burn. No
+    -- copper. Sorted by hand, the rock gives ~6 iron ore; ground,
+    -- ~24 iron granules (4 make a plate):
+    -- 6 iron plates, under half of what iron-tipped heads take (12.8 a
+    -- step), so iron digging doesn't pay for itself. Clay heads from floor 1
+    -- dig here.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.25, minimum = 1, maximum = 1},
-      -- A third of what floor 2's walls give is plain stone; from floor 3
+      {name = "ttc-iron-rich-rock", chance = 0.375, minimum = 1, maximum = 1},
+      -- A quarter of what floor 2's walls give is plain stone; from floor 4
       -- down, half.
       {name = "stone", chance = 0.125, minimum = 1, maximum = 1}
     },
@@ -136,12 +136,12 @@ local layers = {
     },
     reached_unlocks = {"ttc-reach-floor-3"},
     hits_per_tile = 160,
-    -- Per step: ~32 iron-rich and ~5 copper-rich rock (~6.5 iron and ~1
+    -- Per step: ~48 iron-rich and ~5 copper-rich rock (~9.6 iron and ~1
     -- copper plate when ground) and ~64 stone. Copper is scarce in the
     -- walls: enough to get going, the rest from the veins. Plain ore and coal
     -- only in the veins.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.1, minimum = 1, maximum = 1},
+      {name = "ttc-iron-rich-rock", chance = 0.15, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.0167, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.2, minimum = 1, maximum = 1},
       -- Now and then a biter egg (one every ~10 tiles), which hatches if
