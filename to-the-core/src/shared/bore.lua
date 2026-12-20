@@ -12,7 +12,7 @@ local bore = {
     ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, electric = true},
     -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
     -- its back, between the loaders.
-    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", has_loaders = true, coolant = 100,
+    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", has_loaders = true, loader = "ttc-fast-loader", coolant = 100,
       width = 3, length = 3, electric = true},
     -- The Mk2 as it was before pushers, kept for possible reuse: it moves
     -- itself and lays its own supply and output belt lanes.
@@ -22,9 +22,10 @@ local bore = {
   recipe_category = "ttc-dig",
   -- Blinks over a bore with no drill head left (runtime/bore.lua).
   no_head_sprite = "ttc-no-drill-head",
-  -- The hidden 1x1 loader the Mk2, Mk3 and core drill use
-  -- (prototypes/loader.lua).
+  -- The hidden 1x1 loaders (prototypes/loader.lua): yellow for the Mk2, red
+  -- for the Mk3 and the core drill, so they keep up.
   loader_entity = "ttc-loader",
+  fast_loader_entity = "ttc-fast-loader",
   -- Mostly water, with a little petroleum gas or lubricant and dust
   -- (prototypes/bore.lua).
   coolant_fluid = "ttc-coolant",

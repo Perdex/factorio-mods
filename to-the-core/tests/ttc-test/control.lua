@@ -704,7 +704,7 @@ script.on_event(defines.events.on_tick, function(event)
       -- Floor 1's stairs run north and south: the loaders go east and west,
       -- once their spots are dug out (the east one is, at tick 9930).
       check("the core drill's loaders wait for their spots to be dug",
-        S.count_entities_filtered({name = "ttc-loader", position = M.position, radius = 4}) == 0)
+        S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
       local output = M.get_output_inventory()
       -- Sand only comes on 3 hits in 4, and the test clears the output now
       -- and then: clay is the sure sign.
@@ -769,7 +769,7 @@ script.on_event(defines.events.on_tick, function(event)
     -- loaders are off until ticked.
     tunnel.open(S, {{x = M.position.x + 3, y = M.position.y}}, "dirt-7")
     check("a core drill uses no loaders until told to",
-      S.count_entities_filtered({name = "ttc-loader", position = M.position, radius = 4}) == 0)
+      S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = true})
     -- Science is gone: red, green, military and blue technologies unlock by
     -- progression.
@@ -1320,13 +1320,13 @@ script.on_event(defines.events.on_tick, function(event)
       check("a revealed tile's ore stays when the rock around it changes", shows_ore(first))
     end
   elseif tick == 10001 then
-    local loaders = S.find_entities_filtered({name = "ttc-loader", position = M.position, radius = 4})
+    local loaders = S.find_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4})
     check("a core drill loader appears once its spot is dug", #loaders == 1 and loaders[1].loader_type == "output"
       and loaders[1].position.x == M.position.x + 3 and loaders[1].position.y == M.position.y,
       loaders[1] and loaders[1].position)
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = false})
     check("unticked, the core drill's loaders go",
-      S.count_entities_filtered({name = "ttc-loader", position = M.position, radius = 4}) == 0)
+      S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = true})
     -- Veins from here on: everything set up below sees them.
     remote.call("to-the-core", "set_veins", true)
@@ -1704,7 +1704,7 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 10021 then
     -- Turned to take items in, a loader feeds the drill: what isn't a drill
     -- head goes into its output, and so out of the other side.
-    local loader = S.find_entities_filtered({name = "ttc-loader", position = M.position, radius = 4})[1]
+    local loader = S.find_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4})[1]
     fed_loader = loader
     if loader then
       loader.loader_type = "input"
@@ -1727,6 +1727,15 @@ script.on_event(defines.events.on_tick, function(event)
       fed_loader.loader_type = "output"
     end
     M.get_output_inventory().remove({name = "ttc-hardened-stone", count = 1})
+    -- A deep shaft brings up 15 hardened stone a second, which doesn't
+    -- stack: the output has room for a second's worth.
+    local held = M.get_output_inventory().insert({name = "ttc-hardened-stone", count = 15})
+    M.get_output_inventory().remove({name = "ttc-hardened-stone", count = held})
+    check("the core drill's output holds a second of the deepest shaft's hardened stone", held == 15, held)
+    check("the core drill's and the large bore's loaders are red: a fast belt's speed",
+      prototypes.entity["ttc-fast-loader"].belt_speed == prototypes.entity["fast-transport-belt"].belt_speed
+      and prototypes.entity["ttc-loader"].belt_speed == prototypes.entity["transport-belt"].belt_speed
+      and fed_loader and fed_loader.valid and fed_loader.name == "ttc-fast-loader")
   elseif tick == 9701 then
     -- A bore on the landing past the stairs, facing the short wall: the rock
     -- ahead is still under the landing's 7x7 art, which mustn't block.

@@ -97,7 +97,8 @@ end
 -- starting surface, across the "we" axis), facing away. They empty the drill
 -- far faster than inserters could. Off unless "Use loaders" is ticked in the
 -- depth panel.
-local loader_name = require("shared.bore").loader_entity
+-- Red, so the drill's output isn't held up.
+local loader_name = require("shared.bore").fast_loader_entity
 
 local function loader_spots(drill)
   local _, index = layers.of_surface(drill.surface)

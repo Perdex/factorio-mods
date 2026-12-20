@@ -181,13 +181,20 @@ for _, layer in ipairs(layers) do
     end
   end
 end
+-- A furnace keeps one output slot per product (and the script can't put more
+-- than a stack in one), so each drop is listed as many times as it needs
+-- slots: a second's worth at the deepest shaft's pace for hardened stone,
+-- which doesn't stack and comes 15 a second; a few for the rest.
+local function slots_for(name)
+  return name == "ttc-hardened-stone" and 16 or 4
+end
 local output_slots = {}
 for _, name in ipairs(drop_names) do
-  output_slots[#output_slots + 1] = {type = "item", name = name, amount = 0}
+  for _ = 1, slots_for(name) do
+    output_slots[#output_slots + 1] = {type = "item", name = name, amount = 0}
+  end
 end
--- A slot per drop, and room to spare for hardened stone, which doesn't stack:
--- the drill delivers twice a second, up to ~8 pieces at a time.
-data.raw.furnace[shaft.drill_name].result_inventory_size = #drop_names + 10
+data.raw.furnace[shaft.drill_name].result_inventory_size = #output_slots
 
 for head_name in pairs(require("shared.bore").heads) do
   local head = shaft.recipe_heads[shaft.recipe_name(head_name)]

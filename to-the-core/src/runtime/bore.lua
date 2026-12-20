@@ -13,7 +13,11 @@ local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
 local wear = require("runtime.wear")
 
-local loader_name = bore_config.loader_entity
+-- The loader a bore uses: yellow, or red for the large bore.
+local function loader_name_of(entity)
+  local tier = bore_config.tiers[entity.name]
+  return tier and tier.loader or bore_config.loader_entity
+end
 local wire_ids = {defines.wire_connector_id.circuit_red, defines.wire_connector_id.circuit_green}
 -- bore.tick runs every this many ticks (runtime/init.lua).
 local update_ticks = 10
@@ -115,6 +119,7 @@ end
 local function create_loader(entity, position, loader_type)
   local surface = entity.surface
   local direction = loader_type == "input" and entity.direction or opposite(entity.direction)
+  local loader_name = loader_name_of(entity)
   if not surface.can_place_entity({
     name = loader_name,
     position = position,
@@ -145,7 +150,9 @@ local function attach_loaders(state)
   end
   local entity = state.entity
   local input_position, output_position, pipe_position = rear_tiles(entity)
-  -- Saves from when bores used the base game's loader get the mod's.
+  -- Saves from when bores used another loader (the base game's, or yellow
+  -- on a large bore) get the right one.
+  local loader_name = loader_name_of(entity)
   for _, key in ipairs({"input_loader", "output_loader"}) do
     local loader = state[key]
     if loader and loader.valid and loader.name ~= loader_name then
