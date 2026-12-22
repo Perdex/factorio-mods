@@ -348,8 +348,8 @@ What that means upstream and downstream:
   crafted there).
   Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
-- **Shaft to floor 1:** 100 hits (10 wooden heads), two hits in 5 bringing up
-  5–7 clay and 3 hits in 10 bringing up 3 sand (~240 clay, ~90 sand to start with). The core drill takes any
+- **Shaft to floor 1:** 100 hits (10 wooden heads), 4 hits in 5 bringing up
+  3 clay and 9 in 10 a sand (~240 clay, ~90 sand to start with, small drops so it doesn't hang on luck). The core drill takes any
   drill head and hits 20 times as fast as a burner bore with it. The
   core drill is the factory's main sink for drill heads. With "Use
   loaders" ticked in its panel (off by default), a yellow loader on each

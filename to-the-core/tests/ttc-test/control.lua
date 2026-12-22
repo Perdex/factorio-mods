@@ -704,6 +704,12 @@ script.on_event(defines.events.on_tick, function(event)
     else
       L("no freeplay interface in the test map")
     end
+    -- The first shaft's drops come small and often: ~90 sand and ~240 clay
+    -- (glass and bricks for two bores), not left to luck.
+    local surface_made = game.forces.player.get_item_production_statistics("nauvis")
+    local first_sand, first_clay = surface_made.get_input_count("ttc-sand"), surface_made.get_input_count("ttc-clay")
+    check("the first shaft brings up ~90 sand and ~240 clay", first_sand >= 75 and first_sand <= 105
+      and first_clay >= 200 and first_clay <= 280, {first_sand, first_clay})
     if M then
       -- Floor 1's stairs run north and south: the loaders go east and west,
       -- once their spots are dug out (the east one is, at tick 9930).
