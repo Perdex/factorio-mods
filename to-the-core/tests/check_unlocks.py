@@ -10,7 +10,7 @@ Simulates progression floor by floor (the starting surface is floor 0) from a
   as crude oil once something can mine them, and the products of every
   enabled recipe whose ingredients can be had and that something can craft.
 - When technologies unlock: on reaching a floor, a discovery (the item dug
-  up on its floor), halfway down a shaft, or the game's own craft, build and
+  up, from its floor's walls or the shaft dug into it), halfway down a shaft, or the game's own craft, build and
   mine triggers. Technologies that still cost science never unlock.
 
 A recipe unlocked on a floor where its ingredients can't all be had yet is
@@ -150,7 +150,9 @@ def trigger_fires(name, technology, floor, dug):
         if kind[0] == "tree-floor":
             return floor >= kind[1] and all(p in researched for p in technology.get("prerequisites", []))
         if kind[0] == "dug":
-            return floor >= kind[1] and kind[2] in dug
+            # Found wherever it's dug up first: a floor's walls, or the shaft
+            # dug into it from the floor above (the game counts both).
+            return kind[2] in dug
         return kind[1] in dug
     trigger = technology.get("research_trigger")
     if not trigger or technology.get("unit"):

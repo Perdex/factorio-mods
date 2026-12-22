@@ -109,10 +109,10 @@ local technologies = {
     trigger = {type = "craft-item", item = "ttc-mobile-floor", count = 10}
   },
   {
-    -- The first iron-rich rock a bore digs up (`unlocks` in shared/layers.lua);
-    -- what the shaft brought up waits for it.
+    -- The first iron-rich rock dug up (`unlocks` in shared/layers.lua): the
+    -- core drill brings some up on floor 1, digging the shaft to floor 2.
     name = "ttc-iron-discovery",
-    prerequisites = {"ttc-reach-floor-2"},
+    prerequisites = {"ttc-reach-floor-1"},
     icon = "__base__/graphics/icons/iron-ore.png",
     recipes = {"ttc-sort-iron-rich-rock"}
   },

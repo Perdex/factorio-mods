@@ -1047,10 +1047,13 @@ script.on_event(defines.events.on_tick, function(event)
       end
       return false
     end
-    check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable once a bore digs some up",
+    check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable once iron is discovered",
       shaft_drops.stone == 0.1 and shaft_drops["ttc-iron-rich-rock"] * 2000 == 75
       and not game.forces.player.recipes["ttc-sort-iron-rich-rock"].enabled
       and unlocks_recipe("ttc-iron-discovery", "ttc-sort-iron-rich-rock"), serpent.line(shaft_drops))
+    local discovery = prototypes.technology["ttc-iron-discovery"].prerequisites
+    check("iron is discovered on floor 1, from what the shaft to floor 2 brings up",
+      discovery["ttc-reach-floor-1"] ~= nil and discovery["ttc-reach-floor-2"] == nil, discovery)
     local deep = {}
     for _, drop in ipairs(layer_configs[4].shaft.drops) do
       deep[drop.name] = true

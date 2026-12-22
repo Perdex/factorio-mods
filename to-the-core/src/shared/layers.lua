@@ -91,8 +91,8 @@ local layers = {
     tunnel_tile = "ttc-floor-2-ground",
     tunnel_look = "dirt-4",
     -- 80 clay heads. 2 stone and 0.75 of floor 2's iron-rich rock a second
-    -- (~200 and ~75 in all, a head start on the first grinder's iron); the
-    -- rock can only be sorted once a bore digs it up on floor 2.
+    -- (~200 and ~75 in all, a head start on the first grinder's iron). The
+    -- first of that rock is the iron discovery, still on floor 1.
     shaft = {
       hits = 2000,
       drops = {

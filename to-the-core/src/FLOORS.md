@@ -376,7 +376,7 @@ What that means upstream and downstream:
 - **No iron here:** supplies are carried down the stairs.
 - **Shaft to floor 2:** 2 000 hits (80 clay heads, 400 clay): 2 stone and
   0.75 of floor 2's iron-rich rock a second (~200 and ~75; the rock is
-  sortable once a bore digs some up on floor 2, and sorted gives ~15 iron, a
+  sortable from the first that comes up, and sorted gives ~15 iron, a
   head start on the first grinder), so floor 1 has no iron of its own.
 - **Base tech tier:** none yet (stone furnaces, hand crafting).
 
@@ -386,8 +386,8 @@ What that means upstream and downstream:
   granules. The first grinder crafted unlocks automation (the burner
   assembling machine) and mobile floor (10 crafted unlock builder
   inserters).
-  Sorting iron-rich rock by hand (including what the shaft brought up) once
-  a bore digs up the first. The first iron plate unlocks
+  Sorting iron-rich rock by hand comes earlier, on floor 1, with the first
+  the shaft to floor 2 brings up (iron discovery). The first iron plate unlocks
   belts and mechanical inserters, 20 plates military 0: firearm magazines,
   light armour and stone walls. The burner mining drill never unlocks: there's no ore to mine.
 - **Walls give per step:** 45 iron-rich rock and 10 stone (under a fifth of what
