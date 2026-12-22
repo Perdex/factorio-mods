@@ -991,10 +991,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    -- Copper is scarce in floor 3's walls: under a tenth of the iron.
-    check("floor 3's walls give iron-rich rock, ~1/13.5 as much copper-rich, no plain ore",
+    -- Copper is scarce in floor 3's walls: under a sixth of the iron.
+    check("floor 3's walls give iron-rich rock, ~1/6.75 as much copper-rich, no plain ore",
       floor_3["ttc-iron-rich-rock"] and floor_3["ttc-copper-rich-rock"]
-      and math.abs(floor_3["ttc-copper-rich-rock"] * 13.5 - floor_3["ttc-iron-rich-rock"]) < 0.001
+      and math.abs(floor_3["ttc-copper-rich-rock"] * 6.75 - floor_3["ttc-iron-rich-rock"]) < 0.001
       and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}
