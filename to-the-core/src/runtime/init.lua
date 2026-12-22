@@ -64,6 +64,9 @@ local function set_up_crash_site()
   remote.call("freeplay", "set_created_items", items.player)
   remote.call("freeplay", "set_ship_items", items.ship)
   remote.call("freeplay", "set_debris_items", items.debris)
+  -- Freeplay's intro (after the crash cutscene) tells this world's story,
+  -- not "this is Factorio freeplay".
+  remote.call("freeplay", "set_custom_intro_message", {"ttc.starter-instructions"})
   storage.ttc.crash_site_kit = true
 end
 
@@ -83,7 +86,11 @@ local function on_player_created(event)
   end
   enable_starter_recipes(player.force)
   radiation.equip(player)
-  player.print({"ttc.starter-instructions"})
+  -- Also in the chat log, unless freeplay's intro already put it there
+  -- (in multiplayer it prints instead of showing a dialog).
+  if not (storage.ttc.crash_site_kit and game.is_multiplayer()) then
+    player.print({"ttc.starter-instructions"})
+  end
 end
 
 -- Winnowers let the wind carry dust away, and rockets need somewhere to fly:

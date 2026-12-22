@@ -30,6 +30,8 @@ Date: 2026-12-18
       that high. Over 75 a faint brown haze hangs over the ground; from 100 it's thick, and thicker the
       more pollution there is.
   Changes:
+    - Freeplay's intro tells this world's story (as in the chat) instead of "This is Factorio freeplay".
+      Building something the surface doesn't allow just says "Too radioactive up here".
     - Technologies are chosen: select one in the research screen and reach the goal in its description.
       Counted goals (produce or build so many) only count while that technology is being researched;
       first-of-a-kind goals (the first bore, grinder, iron plate...) and conditions (a floor reached,

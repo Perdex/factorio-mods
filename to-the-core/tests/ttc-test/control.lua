@@ -698,6 +698,9 @@ script.on_event(defines.events.on_tick, function(event)
       local debris = remote.call("freeplay", "get_debris_items")
       check("only coal (no iron) in the wreckage", debris.coal == 2 and table_size(debris) == 1, serpent.line(debris))
       check("blades are gone", prototypes.item["ttc-blade"] == nil)
+      local intro = remote.call("freeplay", "get_custom_intro_message")
+      check("freeplay's intro is the mod's own story, as in the chat", intro
+        and intro[1] == "ttc.starter-instructions", intro)
     else
       L("no freeplay interface in the test map")
     end
