@@ -461,8 +461,7 @@ local function draw_fluid(state, drill, fluid, dealt)
   local have = held and held.name == fluid.name and held.amount or 0
   local used = math.min(need, have)
   if used > 0 then
-    drill.set_fluid(1, have - used > 0.0001
-      and {name = fluid.name, amount = have - used, temperature = held.temperature} or nil)
+    drill.extract_fluid({name = fluid.name, amount = used})
     drill.force.get_fluid_production_statistics(drill.surface).on_flow(fluid.name, -used)
   end
   state.fluid_owed = need - used > 0.0001 and need - used or nil

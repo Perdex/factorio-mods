@@ -49,6 +49,8 @@ return {
     ["ttc-winnower"] = true,
     -- Lets the floors' pollution out.
     ["ttc-air-vent"] = true,
+    ["ttc-air-pump"] = true,
+    ["ttc-air-discharge"] = true,
     -- The floor pipe's top end (a storage tank).
     ["ttc-pipe-down"] = true
   }

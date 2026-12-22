@@ -73,7 +73,15 @@ digging is, and only leaves through air vents.
   keep radiation out. Every second each side passes 2% of its chunk's
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
-  under it; it can be built on the surface.
+  under it; it can be built on the surface. Every shaft's stairs work the
+  same way, between the pit and the landing below.
+- **Air handling** (electric machinery), for floors too deep for vents to
+  keep up: an **electric air pump** (2x2, surface only: it needs open sky)
+  makes 50 surface air a second; piped down, an **air exchanger** (2x2,
+  electric) swaps it for its chunk's pollution, a tenth of it a second, one
+  unit of polluted air for each pollution; an **air discharge point** (1x1)
+  lets polluted air out as pollution where it stands, best on the surface.
+  Neither air goes in barrels.
 - **Danger:** over 200 pollution hurts, from nothing at 200 to 2 health a
   second at 300 (and on, linearly); any underground chunk over 200 raises a
   "Pollution levels dangerous" alert. Over 100, a brownish haze drifts over

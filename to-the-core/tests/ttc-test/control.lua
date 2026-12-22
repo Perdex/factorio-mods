@@ -58,7 +58,7 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
-local fed_loader, fed_plates, fluid_drill, vent, vent_spot
+local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -2345,8 +2345,9 @@ script.on_event(defines.events.on_tick, function(event)
       remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
   elseif tick == 20500 then
-    -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua).
-    game.surfaces["ttc-floor-1"].pollute({100, 100}, 100000)
+    -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua):
+    -- in the tunnel the first bore dug, away from the shaft's stairs.
+    game.surfaces["ttc-floor-1"].pollute({30.5, -0.5}, 100000)
   elseif tick == 21100 then
     -- An air vent on the surface over dug-out ground on floor 1, and one
     -- over rock, which is refused.
@@ -2359,6 +2360,23 @@ script.on_event(defines.events.on_tick, function(event)
     floor_1.set_pollution(spot, 1000)
     local rock_spot = nauvis.find_non_colliding_position("ttc-air-vent", {spot.x + 20, spot.y}, 30, 1)
     nauvis.create_entity({name = "ttc-air-vent", position = rock_spot, force = "player", raise_built = true})
+    -- On floor 1, an air exchanger with surface air in a polluted chunk,
+    -- powered, and a discharge point full of polluted air.
+    tunnel.open_area(floor_1, {x = 336, y = 296}, {x = 346, y = 306}, "ttc-floor-1-ground")
+    air_exchanger = floor_1.create_entity({name = "ttc-air-exchanger", position = {340, 300}, force = "player",
+      raise_built = true})
+    local power = floor_1.create_entity({name = "electric-energy-interface", position = {343, 300}, force = "player"})
+    power.electric_buffer_size = 1e9
+    power.power_production = 1e7
+    floor_1.create_entity({name = "medium-electric-pole", position = {341.5, 302.5}, force = "player"})
+    air_exchanger.set_fluid(1, {name = "ttc-surface-air", amount = 1000})
+    floor_1.set_pollution({340, 300}, 400)
+    air_discharge = floor_1.create_entity({name = "ttc-air-discharge", position = {337.5, 304.5}, force = "player",
+      raise_built = true})
+    air_discharge.set_fluid(1, {name = "ttc-polluted-air", amount = 100})
+    -- The stairs of the shaft to floor 2 let air down.
+    floor_1.set_pollution(drill_position, 1000)
+    game.surfaces["ttc-floor-2"].set_pollution(drill_position, 0)
     check("an air vent over rock is refused", nauvis.count_entities_filtered({name = "ttc-air-vent",
       position = rock_spot, radius = 1}) == 0 and nauvis.count_entities_filtered({type = "item-entity",
       position = rock_spot, radius = 2}) == 1)
@@ -2369,6 +2387,15 @@ script.on_event(defines.events.on_tick, function(event)
     local up, down = nauvis.get_pollution(vent_spot), floor_1.get_pollution(vent_spot)
     check("an air vent lets the floor's pollution up through the ceiling", vent and vent.valid
       and up > 10 and down < 1000 and down > 900, {up = up, down = down})
+    local taken = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(2)
+    local left = floor_1.get_pollution({340, 300})
+    check("an air exchanger swaps surface air for its chunk's pollution, a tenth a second",
+      taken and taken.name == "ttc-polluted-air" and taken.amount > 50 and left < 360,
+      {taken and taken.amount, left})
+    check("an air discharge point lets polluted air out", air_discharge and air_discharge.valid
+      and air_discharge.get_fluid(1) == nil)
+    local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
+    check("shaft stairs let air through like a vent", stairs_down >= 20, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
     local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
       force = "player"})
@@ -2382,7 +2409,7 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]
     local in_rock, total = 0, floor_1.get_total_pollution()
-    local cx, cy = math.floor(100 / 32), math.floor(100 / 32)
+    local cx, cy = math.floor(30.5 / 32), math.floor(-0.5 / 32)
     for dx = -8, 8 do
       for dy = -8, 8 do
         local chunk = {x = cx + dx, y = cy + dy}

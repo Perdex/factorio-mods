@@ -18,6 +18,10 @@ Date: 2026-12-18
     - Underground absorbs no pollution, and it stays in the dug-out chunks instead of spreading into the
       rock. The new air vent (automation) lets it up a floor: each second each side passes 2% of its chunk's
       pollution to the other.
+    - Shaft stairs let air through like an air vent.
+    - Air handling (electric machinery): an electric air pump on the surface makes surface air; piped down,
+      an air exchanger swaps it for its chunk's pollution (a tenth a second) as polluted air, which an air
+      discharge point lets out wherever it stands.
     - Pollution over 200 hurts, up to 2 health a second at 300; an alert warns of any underground chunk
       that high. Over 100, a haze hangs over the ground.
   Changes:

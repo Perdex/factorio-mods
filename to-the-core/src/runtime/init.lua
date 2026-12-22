@@ -133,7 +133,9 @@ local function on_built(event)
     manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == pollution.vent_name then
     pollution.on_vent_built(entity, event.player_index and game.get_player(event.player_index))
-  elseif entity.name == "ttc-winnower" or entity.type == "rocket-silo" then
+  elseif pollution.handles(entity) then
+    pollution.register(entity)
+  elseif entity.name == "ttc-winnower" or entity.name == "ttc-air-pump" or entity.type == "rocket-silo" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
   if entity.valid then
@@ -245,6 +247,10 @@ remote.add_interface("to-the-core", {
   -- One second of the air where a character stands: the damage it took.
   breathe = function(character)
     return pollution.hurt_character(character)
+  end,
+  -- One second of an air exchanger or discharge point: the pollution moved.
+  run_air_machine = function(entity)
+    return pollution.run(entity)
   end,
   -- As if a player had just built the entity: whether the surface refused it.
   refuse_on_surface = function(entity)

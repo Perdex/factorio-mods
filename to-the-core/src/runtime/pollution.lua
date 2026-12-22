@@ -119,6 +119,99 @@ function pollution.on_vent_built(entity, player)
   dug[x .. "," .. y] = dug[x .. "," .. y] or {x = x, y = y}
 end
 
+-- The stairs of every shaft let air through too, like a vent: between the
+-- pit's chunk and the landing's below.
+local function stairs(share)
+  for key, link in pairs(storage.ttc.shafts or {}) do
+    if link.down then
+      local surface_index, x, y = key:match("^(%d+):([%-%d.]+):([%-%d.]+)$")
+      local upper, lower = game.surfaces[tonumber(surface_index)], game.surfaces[link.down]
+      if upper and lower then
+        local position = {x = tonumber(x), y = tonumber(y)}
+        local up, down = upper.get_pollution(position), lower.get_pollution(position)
+        local moved = share * (up - down)
+        upper.set_pollution(position, up - moved)
+        lower.set_pollution(position, down + moved)
+      end
+    end
+  end
+end
+
+-- Air exchangers and discharge points ------------------------------------------
+-- An exchanger, while it runs (power, and surface air in), swaps surface air
+-- for its chunk's pollution: a tenth of it a second, one polluted air for
+-- each pollution. A discharge point lets its polluted air out as pollution.
+
+pollution.exchanger_name = "ttc-air-exchanger"
+pollution.discharge_name = "ttc-air-discharge"
+pollution.exchange_rate = 0.1
+local surface_air, polluted_air = "ttc-surface-air", "ttc-polluted-air"
+
+local function air_machines()
+  storage.ttc.air_machines = storage.ttc.air_machines or {}
+  return storage.ttc.air_machines
+end
+
+function pollution.handles(entity)
+  return entity.name == pollution.exchanger_name or entity.name == pollution.discharge_name
+end
+
+function pollution.register(entity)
+  air_machines()[entity.unit_number] = entity
+end
+
+-- One interval of an exchanger: the pollution it took in.
+local function run_exchanger(exchanger, seconds)
+  if exchanger.status ~= defines.entity_status.working then
+    return 0
+  end
+  local position = exchanger.position
+  local level = exchanger.surface.get_pollution(position)
+  local air = exchanger.get_fluid(1)
+  local held = exchanger.get_fluid(2)
+  local have = air and air.name == surface_air and air.amount or 0
+  local room = exchanger.get_fluid_capacity(2) - (held and held.amount or 0)
+  local amount = math.min(level * pollution.exchange_rate * seconds, have, room)
+  if amount <= 0 then
+    return 0
+  end
+  exchanger.surface.set_pollution(position, level - amount)
+  exchanger.extract_fluid({name = surface_air, amount = amount})
+  exchanger.add_fluid(2, {name = polluted_air, amount = amount})
+  return amount
+end
+
+-- One interval of a discharge point: the pollution it let out.
+local function run_discharge(point)
+  local air = point.get_fluid(1)
+  if not (air and air.name == polluted_air and air.amount > 0) then
+    return 0
+  end
+  local amount = point.extract_fluid({name = polluted_air, amount = air.amount})
+  point.surface.pollute(point.position, amount)
+  return amount
+end
+
+local function run_air_machines(seconds)
+  for number, entity in pairs(air_machines()) do
+    if not entity.valid then
+      air_machines()[number] = nil
+    elseif entity.name == pollution.exchanger_name then
+      run_exchanger(entity, seconds)
+    else
+      run_discharge(entity)
+    end
+  end
+end
+
+-- For the engine test: one interval of an air exchanger or discharge point.
+function pollution.run(entity)
+  if entity.name == pollution.exchanger_name then
+    return run_exchanger(entity, pollution.interval / 60)
+  end
+  return run_discharge(entity)
+end
+
 local function exchange(share)
   for number, vent in pairs(vents()) do
     if not vent.valid then
@@ -221,6 +314,8 @@ local rescan_every = 30
 function pollution.tick()
   local seconds = pollution.interval / 60
   exchange(pollution.vent_share * seconds)
+  stairs(pollution.vent_share * seconds)
+  run_air_machines(seconds)
   hurt()
   alert()
   haze()
@@ -273,6 +368,10 @@ function pollution.initialize()
     replace_ground(surface)
     for _, vent in pairs(surface.find_entities_filtered({name = pollution.vent_name})) do
       vents()[vent.unit_number] = vent
+    end
+    for _, machine in pairs(surface.find_entities_filtered({name = {pollution.exchanger_name,
+      pollution.discharge_name}})) do
+      air_machines()[machine.unit_number] = machine
     end
   end
   storage.ttc.pollution_contained = storage.ttc.pollution_contained or {}
