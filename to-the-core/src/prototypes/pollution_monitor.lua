@@ -1,6 +1,6 @@
 -- The pollution monitor (runtime/pollution.lua): a constant combinator the
 -- script keeps set to its chunk's pollution, as the "Pollution" signal, and
--- whose value it shows above it. Its own on/off switch turns the output off.
+-- whose value it shows above it. Nothing else: no window, no switch.
 -- Comes on floor 2, before copper: no circuits in it, and it shows its value
 -- even before there are wires to read it with.
 local graphics = "__to-the-core__/graphics/"

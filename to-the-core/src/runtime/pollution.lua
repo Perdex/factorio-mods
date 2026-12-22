@@ -172,8 +172,9 @@ end
 
 -- Pollution monitors ------------------------------------------------------------
 -- A constant combinator kept set to its chunk's pollution (rounded down), as
--- the "Pollution" signal, with the value shown above it. Its own switch turns
--- the output off; the value still shows.
+-- the "Pollution" signal, with the value shown above it. Only that: it has no
+-- window, and anything else put on it (a pasted combinator's signals, its
+-- switch turned off) is undone.
 
 pollution.monitor_name = "ttc-pollution-monitor"
 pollution.monitor_signal = {type = "virtual", name = "ttc-pollution", quality = "normal"}
@@ -189,8 +190,16 @@ function pollution.read_monitor(entity)
   local value = math.floor(entity.surface.get_pollution(entity.position))
   local behavior = entity.get_control_behavior()
   if behavior then
+    behavior.enabled = true
+    for index = behavior.sections_count, 2, -1 do
+      behavior.remove_section(index)
+    end
     local section = behavior.sections_count > 0 and behavior.get_section(1) or behavior.add_section()
-    section.set_slot(1, {value = pollution.monitor_signal, min = value})
+    if section.group ~= "" then
+      section.group = ""
+    end
+    section.active = true
+    section.filters = {{value = pollution.monitor_signal, min = value}}
   end
   if record then
     local label = record.label
@@ -210,6 +219,25 @@ function pollution.read_monitor(entity)
     label.text = "[virtual-signal=ttc-pollution] " .. value
   end
   return value
+end
+
+-- No window: it isn't a combinator to set.
+function pollution.on_gui_opened(event)
+  local entity = event.entity
+  if entity and entity.valid and entity.name == pollution.monitor_name then
+    local player = game.get_player(event.player_index)
+    if player and player.opened == entity then
+      player.opened = nil
+    end
+  end
+end
+
+-- A combinator's settings pasted onto it: undone at once.
+function pollution.on_settings_pasted(event)
+  local destination = event.destination
+  if destination and destination.valid and destination.name == pollution.monitor_name then
+    pollution.read_monitor(destination)
+  end
 end
 
 local function read_monitors()

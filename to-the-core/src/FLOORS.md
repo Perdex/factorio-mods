@@ -94,7 +94,7 @@ digging is, and only leaves through air vents.
 - **Pollution monitor** (floor 2: 5 iron plates, 2 glass, 2 bricks; no circuits,
   so it comes before copper): a tinted constant combinator that shows its
   chunk's pollution above it and outputs it as the Pollution signal, every
-  second. Wires come with the circuit network on floor 3. It can stand on the
+  second, and nothing else (no window, no signals of its own to set). Wires come with the circuit network on floor 3. It can stand on the
   surface.
 - **Uses:** poison capsules take 2 000 polluted air (100 pollution's worth)
   and slowdown capsules 1 000 (military 3, floor 4).

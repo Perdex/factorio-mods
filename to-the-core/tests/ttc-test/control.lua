@@ -2465,6 +2465,21 @@ script.on_event(defines.events.on_tick, function(event)
       and label and label:find("250", 1, true) and unlocks_monitor
       and not prototypes.recipe["ttc-pollution-monitor"].ingredients[3].name:find("circuit"),
       {shown, slot and slot.min, label})
+    -- Set like a combinator (another signal, another section, switched off):
+    -- undone on its next reading.
+    local monitor_behavior = monitor and monitor.get_control_behavior()
+    if monitor_behavior then
+      monitor_behavior.get_section(1).set_slot(2, {value = {type = "virtual", name = "signal-A", quality = "normal"}, min = 7})
+      monitor_behavior.add_section().set_slot(1, {value = {type = "virtual", name = "signal-B", quality = "normal"}, min = 9})
+      monitor_behavior.enabled = false
+      remote.call("to-the-core", "read_pollution_monitor", monitor)
+    end
+    local only = monitor_behavior and monitor_behavior.sections_count == 1
+      and #monitor_behavior.get_section(1).filters == 1
+      and monitor_behavior.get_section(1).filters[1].value.name == "ttc-pollution" and monitor_behavior.enabled
+    check("a pollution monitor outputs only its pollution: nothing set on it like a combinator stays", only,
+      monitor_behavior and {monitor_behavior.sections_count, monitor_behavior.get_section(1).filters,
+        monitor_behavior.enabled})
     local up_top = game.surfaces.nauvis.create_entity({name = "ttc-pollution-monitor", position = {40.5, -260.5},
       force = "player"})
     check("a pollution monitor can stand on the surface",
