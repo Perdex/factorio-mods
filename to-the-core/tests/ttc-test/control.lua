@@ -2493,6 +2493,22 @@ script.on_event(defines.events.on_tick, function(event)
     check("an air vent over rock is refused", nauvis.count_entities_filtered({name = "ttc-air-vent",
       position = rock_spot, radius = 1}) == 0 and nauvis.count_entities_filtered({type = "item-entity",
       position = rock_spot, radius = 2}) == 1)
+    -- The build preview shades red where the floor below would refuse it:
+    -- over rock, not over dug-out ground; nothing for a one-floor building.
+    local function refused(item, position)
+      return remote.call("to-the-core", "build_preview_refused", item, nauvis.index, position)
+    end
+    local open_tile = {x = spot.x - 1.5, y = spot.y - 1.5}
+    local rock_tile = {x = rock_spot.x + 0.5, y = rock_spot.y + 0.5}
+    local shading = {
+      vent_open = refused("ttc-air-vent", open_tile), vent_rock = refused("ttc-air-vent", rock_tile),
+      manhole_rock = refused("ttc-manhole", rock_tile),
+      pipe_open = refused("ttc-pipe-down", open_tile), pipe_rock = refused("ttc-pipe-down", rock_tile),
+      chest = refused("wooden-chest", rock_tile)
+    }
+    check("the build preview shades red where the other floor refuses a building", shading.vent_open == false
+      and shading.vent_rock == true and shading.manhole_rock == true and shading.pipe_open == false
+      and shading.pipe_rock == true and shading.chest == nil, shading)
   elseif tick == 21230 then
     -- Two passes: floor 1 gave ~0.8% a second up, the surface (soaking
     -- some up) next to nothing back.

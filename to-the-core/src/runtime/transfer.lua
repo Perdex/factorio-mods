@@ -203,6 +203,22 @@ local function spot_above(surface, position, kind, direction, force)
   return target
 end
 
+-- For the build preview (runtime/build_preview.lua): the kind an item places,
+-- and whether one placed at position would find room on the other floor
+-- (below, or above for a player building from below), without building.
+function transfer.kind_of_item(item)
+  return top_kinds[item]
+end
+
+function transfer.fits_other_floor(player, kind, surface, position, force)
+  local spot = builds_from_below(player) and spot_above or spot_below
+  return spot(surface, position, kind, defines.direction.north, force) ~= nil
+end
+
+function transfer.builds_from_below(player)
+  return builds_from_below(player)
+end
+
 -- Moves a placed top end (or its ghost) up a floor, where it makes its
 -- bottom end here as usual; refused (the item back to the player, or on the
 -- ground) where the floor above has no room for it. What was placed is the

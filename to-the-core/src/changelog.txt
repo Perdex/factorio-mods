@@ -1,6 +1,10 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-22
+  Features:
+    - Holding a building that reaches another floor (underground belt ends, the floor pipe, the power
+      connector, a manhole, an air vent) shades red the tiles around you where the other floor won't
+      allow it, as the game shades this floor's.
   Changes:
     - The pollution monitor has no window and nothing to set: it only outputs its pollution.
 ---------------------------------------------------------------------------------------------------

@@ -12,6 +12,7 @@ local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
 local transfer = require("runtime.transfer")
+local build_preview = require("runtime.build_preview")
 local tunnel = require("runtime.tunnel")
 local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
@@ -260,6 +261,11 @@ remote.add_interface("to-the-core", {
   haze_puffs = function(level)
     return {pollution.haze_puffs(level)}
   end,
+  -- Whether the other floor refuses an item at a position (the build
+  -- preview's red), as for a player not building from below.
+  build_preview_refused = function(item, surface_index, position)
+    return build_preview.refused(nil, item, game.surfaces[surface_index], position)
+  end,
   -- A pollution monitor read now: the value it shows and outputs.
   read_pollution_monitor = function(entity)
     return pollution.read_monitor(entity)
@@ -374,12 +380,20 @@ script.on_event(defines.events.on_player_pipette, transfer.on_player_pipette)
 local build_from_below = require("shared.transfer").build_from_below
 script.on_event(build_from_below, function(event)
   transfer.toggle_build_from_below(game.get_player(event.player_index))
+  build_preview.on_player_event(event)
 end)
 script.on_event(defines.events.on_lua_shortcut, function(event)
   if event.prototype_name == build_from_below then
     transfer.toggle_build_from_below(game.get_player(event.player_index))
+    build_preview.on_player_event(event)
   end
 end)
+-- The red "can't build here" for buildings that reach another floor.
+script.on_nth_tick(build_preview.interval, build_preview.tick)
+script.on_event({
+  defines.events.on_player_cursor_stack_changed,
+  defines.events.on_player_changed_surface
+}, build_preview.on_player_event)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed
