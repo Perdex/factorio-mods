@@ -1,10 +1,12 @@
 -- Prints the mod's floor and progression config as JSON for
 -- tests/check_unlocks.py: the layers (drops, veins, shafts and what they
--- unlock) and the base technology triggers.
+-- unlock) and the base technology triggers; and the bores and drill heads
+-- for tests/pollution_estimate.py.
 -- Usage: lua tests/progression_export.lua <mod src dir>
 package.path = arg[1] .. "/?.lua;" .. package.path
 local layers = require("shared.layers")
 local progression = require("shared.progression")
+local bore = require("shared.bore")
 
 local function encode(value)
   local kind = type(value)
@@ -34,4 +36,5 @@ local function encode(value)
   return "null"
 end
 
-print(encode({layers = layers, triggers = progression.triggers}))
+print(encode({layers = layers, triggers = progression.triggers,
+  bore = {tiers = bore.tiers, heads = bore.heads, weak_factor = bore.weak_factor}}))
