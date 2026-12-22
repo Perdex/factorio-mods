@@ -391,6 +391,10 @@ script.on_event(defines.events.on_tick, function(event)
     -- down with it.
     D = game.surfaces.nauvis.create_entity({name = "ttc-core-drill", position = drill_position, force = "player", raise_built = true})
     D.insert({name = "ttc-wooden-drill-head", count = 23})
+    -- Output slots: 16 for hardened stone (no stacking), 4 for stone (20 a
+    -- stack), one each for sand, clay and iron-rich rock.
+    check("the core drill's output has 16 slots for hardened stone, 4 for stone, 1 for each other drop",
+      #D.get_output_inventory() == 16 + 4 + 3, #D.get_output_inventory())
     D.insert({name = "coal", count = 20})
     -- Whatever is built where the pit and its stairs open up gets destroyed.
     obstacle = game.surfaces.nauvis.create_entity({name = "wooden-chest", position = {drill_position.x - 3, drill_position.y}, force = "player"})

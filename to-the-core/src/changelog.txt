@@ -53,6 +53,8 @@ Date: 2026-12-18
       by luck: glass and bricks for a second burner bore.
     - The burner tunnel bore takes 10 wood (was 20).
     - The burner tunnel bore pollutes 4 a minute (was 6). The air vent takes 10 iron plates (was 20).
+    - The core drill's output has a slot each for sand, clay and iron-rich rock (was 4); stone keeps 4,
+      hardened stone 16.
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
     - Floor 3's veins and floor 2's stone veins are half the size; floor 5's veins a fifth.
     - Floors 2 and 3's walls give 2.25 times the iron-rich rock they did.

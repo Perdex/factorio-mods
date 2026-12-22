@@ -203,9 +203,15 @@ end
 -- A furnace keeps one output slot per product (and the script can't put more
 -- than a stack in one), so each drop is listed as many times as it needs
 -- slots: a second's worth at the deepest shaft's pace for hardened stone,
--- which doesn't stack and comes 15 a second; a few for the rest.
+-- which doesn't stack and comes 15 a second; a few for stone, which stacks
+-- only to 20; a stack each for the rest.
 local function slots_for(name)
-  return name == "ttc-hardened-stone" and 16 or 4
+  if name == "ttc-hardened-stone" then
+    return 16
+  elseif name == "stone" then
+    return 4
+  end
+  return 1
 end
 local output_slots = {}
 for _, name in ipairs(drop_names) do
