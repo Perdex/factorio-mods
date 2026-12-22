@@ -87,7 +87,7 @@ digging is, and only leaves through air vents.
 - **Danger:** over 100 pollution hurts, from nothing at 100 rising by 2
   health a second for every 100 more (4 at 300), dealt every ~9 s in one hit
   (often enough that health never regenerates); any underground chunk over 100 raises a
-  "Pollution levels dangerous" alert. Over 75, a faint brownish haze drifts
+  "Pollution levels dangerous, build more vents or air exchangers!" alert. Over 75, a faint brownish haze drifts
   over the ground near players; from 100 it's thick, thicker the more
   pollution.
 - **Uses:** poison capsules take 2 000 polluted air (100 pollution's worth)
