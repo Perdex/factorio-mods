@@ -668,7 +668,7 @@ script.on_event(defines.events.on_tick, function(event)
       not recipes["transport-belt"].enabled and not recipes["burner-inserter"].enabled
       and not recipes["firearm-magazine"].enabled and not recipes["light-armor"].enabled
       and not recipes["stone-wall"].enabled
-      and not recipes["burner-mining-drill"].enabled and not recipes["ttc-sort-iron-rich-rock"].enabled)
+      and not recipes["burner-mining-drill"].enabled)
     local military_0 = prototypes.technology["ttc-firearms"]
     local walls_there = false
     for _, effect in ipairs(military_0.effects) do
@@ -1053,7 +1053,6 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("the shaft to floor 2 brings up stone and some iron-rich rock, sortable once iron is discovered",
       shaft_drops.stone == 0.1 and shaft_drops["ttc-iron-rich-rock"] * 2000 == 75
-      and not game.forces.player.recipes["ttc-sort-iron-rich-rock"].enabled
       and unlocks_recipe("ttc-iron-discovery", "ttc-sort-iron-rich-rock"), serpent.line(shaft_drops))
     local discovery = prototypes.technology["ttc-iron-discovery"].prerequisites
     check("iron is discovered on floor 1, from what the shaft to floor 2 brings up",
@@ -2325,18 +2324,22 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("a new floor's landing opens with no vein showing", shown == 0 and ring_veins == 0,
       {shown = shown, ring_veins = ring_veins, veins_further_out = beyond})
-    check("reaching floor 2 researches its technologies", game.forces.player.technologies["ttc-reach-floor-2"].researched
-      and not game.forces.player.technologies["military"].researched)
+    check("reaching floor 2 researches its technologies, and what waited only for it",
+      game.forces.player.technologies["ttc-reach-floor-2"].researched
+      and game.forces.player.technologies["military"].researched)
     local hot = game.surfaces["ttc-floor-5"]
     local uranium = hot and game.forces.player.get_item_production_statistics(hot).get_input_count("uranium-ore") or 0
     local player_force = game.forces.player
-    check("technologies wait to be chosen, whatever's been made", uranium > 0
-      and not player_force.technologies["uranium-processing"].researched
-      and not player_force.technologies["ttc-first-iron"].researched
+    check("counted goals wait to be chosen, whatever's been made", uranium > 0
       and not player_force.technologies["ttc-firearms"].researched
-      and not player_force.technologies["ttc-iron-discovery"].researched, uranium)
-    -- A first-of-a-kind goal, already met: done as soon as it's chosen.
-    player_force.research_queue = {"ttc-first-iron"}
+      and not player_force.technologies["ttc-water-pipes"].researched, uranium)
+    -- First of a kind and discoveries, met: done without being chosen.
+    check("first-of-a-kind goals and discoveries finish by themselves once met",
+      player_force.technologies["ttc-first-iron"].researched
+      and player_force.technologies["ttc-iron-discovery"].researched
+      and player_force.recipes["transport-belt"].enabled and player_force.recipes["burner-inserter"].enabled
+      and player_force.recipes["ttc-sort-iron-rich-rock"].enabled
+      and not player_force.recipes["burner-mining-drill"].enabled)
     check("floor 3 technologies still wait", not game.forces.player.technologies["radar"].researched)
 
     -- Floor 1 now has shaft 1's landing (stairs north/south, up to the
@@ -2353,9 +2356,6 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 21002 then
     -- Milestone research (runtime/progression.lua).
     local force = game.forces.player
-    check("a first-of-a-kind goal already met finishes once chosen", force.technologies["ttc-first-iron"].researched
-      and force.recipes["transport-belt"].enabled and force.recipes["burner-inserter"].enabled
-      and not force.recipes["burner-mining-drill"].enabled)
     -- A counted goal (20 iron plates): what was made before doesn't count.
     force.research_queue = {"ttc-firearms"}
   elseif tick == 21004 then
@@ -2369,14 +2369,16 @@ script.on_event(defines.events.on_tick, function(event)
     check("it counts what's made while it's chosen, and its bar shows it",
       remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 10
       and math.abs(force.research_progress - 0.5) < 0.01, {force.research_progress})
-    -- Over to a discovery already made (iron-rich rock dug up on floor 2),
-    -- while more iron is made.
-    force.research_queue = {"ttc-iron-discovery"}
+    -- Over to another counted goal (50 iron plates), while more iron is
+    -- made.
+    force.research_queue = {"ttc-water-pipes"}
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 30)
   elseif tick == 21140 then
     local force = game.forces.player
-    check("a discovery already made finishes once chosen", force.technologies["ttc-iron-discovery"].researched
-      and force.recipes["ttc-sort-iron-rich-rock"].enabled)
+    check("the other counted goal counts what's made while it's chosen",
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-water-pipes") == 30
+      and not force.technologies["ttc-water-pipes"].researched,
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-water-pipes"))
     force.research_queue = {"ttc-firearms"}
   elseif tick == 21142 then
     local force = game.forces.player

@@ -498,8 +498,11 @@ and the script moves its bar as the goal is reached:
   the technology is the current research; switching away keeps what it had.
 - **First of a kind** (a count of 1: the first bore, grinder, iron plate,
   steam engine) counts everything made so far, as do **conditions** (a floor
-  reached, something dug up): choosing them late loses nothing. They only
-  steer the player towards what to do next.
+  reached, something dug up), and they are researched by themselves once met
+  and their prerequisites are done, chosen or not. Choosing one only shows
+  the way. (Otherwise the moment can pass: the iron-rich rock the shaft to
+  floor 2 brings up stops once the core drill moves on, and everything after
+  iron would stay locked.)
 - **Floor arrivals** and the manhole halfway down to floor 4 stay
   automatic: they come with an event of their own.
 

@@ -34,10 +34,10 @@ Date: 2026-12-18
       shaft to floor 2 brings up, not once a bore digs some up on floor 2.
     - Freeplay's intro tells this world's story (as in the chat) instead of "This is Factorio freeplay".
       Building something the surface doesn't allow just says "Too radioactive up here".
-    - Technologies are chosen: select one in the research screen and reach the goal in its description.
-      Counted goals (produce or build so many) only count while that technology is being researched;
-      first-of-a-kind goals (the first bore, grinder, iron plate...) and conditions (a floor reached,
-      something dug up) count everything so far. Reaching a floor still unlocks its technology by itself.
+    - Technologies with a count to reach are chosen: select one in the research screen and reach the goal
+      in its description; counted goals (produce or build so many) only count while it is being researched.
+      First-of-a-kind goals (the first bore, grinder, iron plate...) and conditions (a floor reached,
+      something dug up) are researched by themselves once met and their prerequisites are done.
     - Pollution draws biters: military (submachine gun, shotgun; now made with iron instead of copper)
       comes with floor 2, military 3 with floor 4. Poison capsules take 2000 polluted air, slowdown
       capsules 1000, made in an assembling machine 2.

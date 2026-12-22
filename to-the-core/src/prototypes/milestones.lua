@@ -7,8 +7,9 @@
 --     technology is the current research;
 --   - first-of-a-kind goals (a count of 1: the first bore, grinder, iron
 --     plate, steam engine) and conditions (a floor reached, a discovery)
---     count everything so far, so choosing them late loses nothing: they
---     only steer the player.
+--     count everything so far, and finish by themselves once met (and their
+--     prerequisites are done), chosen or not: choosing one only shows the
+--     way.
 -- Floor arrivals and halfway-down-a-shaft unlocks stay automatic, as they
 -- come with an event of their own.
 -- The goals go into mod-data "ttc-milestones" for the runtime and tests.

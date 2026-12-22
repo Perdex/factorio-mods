@@ -37,7 +37,9 @@ and drill heads.
    from sand) and bricks (fired from clay). From here on, choose what to
    research in the research screen: each technology's description says its
    goal (craft the first bore, produce 20 iron plates...), and its bar fills
-   as you reach it. Crafting the first bore unlocks clay drill heads (shape clay, then fire it in a furnace), so don't spend
+   as you reach it. Goals of a first of something (the first bore, a floor
+   reached, something dug up) are researched by themselves once met; only
+   counted goals need choosing. Crafting the first bore unlocks clay drill heads (shape clay, then fire it in a furnace), so don't spend
    the first shaft's clay on anything else. Firing the first clay head unlocks
    clay pots (8 clay, fired): chests with 24 slots, between a wooden
    chest and an iron one. The bore can be placed anywhere on open

@@ -4,7 +4,10 @@
 --   - Counted goals count only what's produced (or built) while the
 --     technology is the current research; switching away keeps what it has.
 --   - Steering goals (first of a kind, floors reached, discoveries) count
---     everything so far.
+--     everything so far, and finish by themselves once met and their
+--     prerequisites are done, chosen or not: the moment for one can pass
+--     (the core drill leaves the floor that gave it), and a tree waiting on
+--     it would stay locked.
 -- Production is read from the force's statistics, summed over its
 -- surfaces, so it counts machines as well as hand crafting, and what bores
 -- dig (runtime/wear.lua records it).
@@ -87,8 +90,49 @@ function progression.update(force)
   end
 end
 
+-- Steering goals, met and ready: researched without being chosen.
+local steering = {}
+for name, goal in pairs(goals) do
+  if goal.steer then
+    steering[#steering + 1] = name
+  end
+end
+table.sort(steering)
+
+local function ready(technology)
+  for _, prerequisite in pairs(technology.prerequisites) do
+    if not prerequisite.researched then
+      return false
+    end
+  end
+  return true
+end
+
+function progression.finish_met(force)
+  local state = milestones(force)
+  -- One pass can make others ready: go round until nothing changes.
+  local changed = true
+  while changed do
+    changed = false
+    for _, name in ipairs(steering) do
+      local technology = force.technologies[name]
+      if technology and technology.enabled and not technology.researched and ready(technology) then
+        local goal = goals[name]
+        if reached(force, state, name, goal) >= goal.count then
+          if state.current == name then
+            state.current = nil
+          end
+          technology.researched = true
+          changed = true
+        end
+      end
+    end
+  end
+end
+
 function progression.tick()
   for _, force in pairs(game.forces) do
+    progression.finish_met(force)
     if force.current_research then
       progression.update(force)
     end
