@@ -70,6 +70,16 @@ local technologies = {
     trigger = {type = "craft-item", item = "ttc-grinder", count = 2}
   },
   {
+    -- Pipes, the offshore pump and the floor pipe on floor 2, not with steam
+    -- power (prototypes/power.lua moves them here): the shaft to floor 3
+    -- needs water piped down to the core drill.
+    name = "ttc-water-pipes",
+    prerequisites = {"ttc-first-iron"},
+    icon = "__base__/graphics/icons/offshore-pump.png",
+    recipes = {},
+    trigger = {type = "craft-item", item = "iron-plate", count = 50}
+  },
+  {
     -- Some way into floor 2, with belts everywhere: splitters, though they
     -- take circuits, so they wait for floor 3's copper
     -- (prototypes/power.lua moves the unlock here from logistics).

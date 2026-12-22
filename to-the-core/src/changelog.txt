@@ -12,9 +12,12 @@ Date: 2026-12-18
       apart after 6 minutes worn on the surface.
     - Only belts, inserters, chests, pipes and pumps, power poles, lamps, winnowers, rocket silos and the
       core drill can be built on the surface. Rocket silos, like winnowers, can't be built underground.
-    - The core drill needs a fluid piped in for the deeper shafts: drilling mud (water and clay, mixed in
-      an assembling machine 2) for the shaft to floor 4, bore coolant for the shaft to floor 5. It has a pipe
-      connection near a corner of each side.
+    - The core drill needs a fluid piped in for the deeper shafts: water for the shaft to floor 3, drilling
+      mud (water and rock dust, mixed in an assembling machine 2) for the shaft to floor 4, bore coolant for
+      the shaft to floor 5. It has a pipe connection near a corner of each side.
+    - Pipes, the offshore pump and the floor pipe come on floor 2 (water pipes: 50 iron plates), not with
+      steam power, so water can be piped down.
+    - A large tunnel bore can run on drilling mud instead of coolant, at half speed.
     - Underground absorbs no pollution, and it stays in the dug-out chunks instead of spreading into the
       rock. The new air vent (automation) lets it up a floor: each second each side passes 0.2% of its chunk's
       pollution to the other.
@@ -39,7 +42,7 @@ Date: 2026-12-18
   Balancing:
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
     - Floor 3's veins and floor 2's stone veins are half the size; floor 5's veins a fifth.
-    - Floors 2 and 3's walls give half as much iron-rich rock again.
+    - Floors 2 and 3's walls give 2.25 times the iron-rich rock they did.
     - Builder inserters work as fast as electric inserters.
     - The core drill's and the large tunnel bore's loaders are red, at a fast belt's speed.
     - Iron-tipped clay drill heads take 2 gears; steel drill heads take 2 steel and last 120 hits, so they

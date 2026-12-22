@@ -239,10 +239,11 @@ for head_name in pairs(require("shared.bore").heads) do
   })
 end
 
--- Drilling mud for the shaft to floor 4: water thickened with floor 1's clay,
--- mixed in an assembling machine 2 (electric machinery).
+-- Drilling mud for the shaft to floor 4 (and the large bore, at half speed):
+-- water thickened with rock dust, mixed in an assembling machine 2 (electric
+-- machinery).
 local water = data.raw.fluid["water"]
-local clay = data.raw.item["ttc-clay"]
+local dust = data.raw.item["ttc-dust"]
 data:extend({
   {
     type = "fluid",
@@ -262,12 +263,12 @@ data:extend({
     energy_required = 1,
     ingredients = {
       {type = "fluid", name = "water", amount = 100},
-      {type = "item", name = "ttc-clay", amount = 5}
+      {type = "item", name = "ttc-dust", amount = 10}
     },
     results = {{type = "fluid", name = "ttc-drilling-mud", amount = 100}},
     icons = {
       {icon = water.icon, icon_size = water.icon_size or 64, tint = {r = 0.55, g = 0.4, b = 0.28}},
-      {icon = clay.icon, icon_size = clay.icon_size or 64, scale = 0.25, shift = {-8, -8}}
+      {icon = dust.icon, icon_size = dust.icon_size or 64, scale = 0.25, shift = {-8, -8}}
     },
     subgroup = "fluid-recipes",
     order = "z[ttc-drilling-mud]"

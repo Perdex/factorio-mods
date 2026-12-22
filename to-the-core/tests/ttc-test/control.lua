@@ -58,6 +58,7 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
+local mud_mk3
 local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
@@ -974,10 +975,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    -- Copper is scarce in floor 3's walls: a ninth of the iron.
-    check("floor 3's walls give iron-rich rock, a ninth as much copper-rich, no plain ore",
+    -- Copper is scarce in floor 3's walls: under a tenth of the iron.
+    check("floor 3's walls give iron-rich rock, ~1/13.5 as much copper-rich, no plain ore",
       floor_3["ttc-iron-rich-rock"] and floor_3["ttc-copper-rich-rock"]
-      and math.abs(floor_3["ttc-copper-rich-rock"] * 9 - floor_3["ttc-iron-rich-rock"]) < 0.001
+      and math.abs(floor_3["ttc-copper-rich-rock"] * 13.5 - floor_3["ttc-iron-rich-rock"]) < 0.001
       and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}
@@ -990,9 +991,14 @@ script.on_event(defines.events.on_tick, function(event)
     for _, effect in ipairs(prototypes.technology["steam-power"].effects) do
       steam[effect.recipe or ""] = true
     end
-    check("power waits for the first copper-rich rock, and pipes with it",
-      research_trigger("steam-power").type == "scripted"
-      and steam["pipe"] and steam["offshore-pump"] and steam["ttc-pipe-down"] and not unlocked_on_floor("pipe"))
+    local water_pipes = {}
+    for _, effect in ipairs(prototypes.technology["ttc-water-pipes"].effects) do
+      water_pipes[effect.recipe or ""] = true
+    end
+    check("power waits for the first copper-rich rock; pipes come on floor 2, for the core drill's water",
+      research_trigger("steam-power").type == "scripted" and steam["boiler"] and not steam["pipe"]
+      and water_pipes["pipe"] and water_pipes["offshore-pump"] and water_pipes["ttc-pipe-down"]
+      and prototypes.technology["ttc-water-pipes"].prerequisites["ttc-first-iron"] ~= nil)
     local smelt = prototypes.recipe["ttc-copper-plate-from-granules"]
     check("granules smelt 4:1 into plates", smelt.categories[1] == "smelting" and smelt.ingredients[1].amount == 4
       and smelt.products[1].name == "copper-plate" and smelt.products[1].amount == 1)
@@ -1000,8 +1006,8 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[2].drops) do
       floor_2[drop.name] = drop.chance
     end
-    check("floor 2's walls give iron-rich rock and a third as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
-      and floor_2.stone * 3 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
+    check("floor 2's walls give iron-rich rock and under a quarter as much stone, no iron ore", floor_2["ttc-iron-rich-rock"]
+      and floor_2.stone * 4.5 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
     local half_stone = true
     -- Floor 3's copper was cut afterwards, leaving it a little stonier.
     for index = 4, 5 do
@@ -1167,8 +1173,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("uranium only in veins", not wall_uranium)
     check("floor 2 has stone and coal veins, no iron", floor_2_veins.stone and floor_2_veins.coal
       and not floor_2_veins["iron-ore"])
-    check("floor 2's walls take 40 hits a tile, 30 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 40
-      and layer_configs[2].drops[1].chance * 40 * 2 == 30)
+    check("floor 2's walls take 40 hits a tile, 45 iron-rich rock a 2-wide step", layer_configs[2].hits_per_tile == 40
+      and layer_configs[2].drops[1].chance * 40 * 2 == 45)
     check("a grinder grinds stone to gravel", grinder.get_output_inventory().get_item_count("ttc-gravel") > 0,
       serpent.line(grinder.get_output_inventory().get_contents()))
     check("a winnower lets dust blow away on the surface",
@@ -1783,6 +1789,13 @@ script.on_event(defines.events.on_tick, function(event)
     hot_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
     hot_mk3.set_fluid(1, {name = "ttc-coolant", amount = 200})
+    -- One beside it on drilling mud: half speed.
+    tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
+    mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
+      force = "player", raise_built = true})
+    mud_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
+    mud_mk3.insert({name = "coal", count = 10})
+    mud_mk3.set_fluid(1, {name = "ttc-drilling-mud", amount = 200})
     -- Uranium is only in its veins: a Mk3 facing one.
     local uranium_tile
     for x = -200, 200, 2 do
@@ -1835,9 +1848,9 @@ script.on_event(defines.events.on_tick, function(event)
     soft_bore.insert({name = "ttc-clay-drill-head", count = 2})
   elseif tick > 10101 and tick < 11000 and tick % 10 == 0 then
     -- Keep the Mk3 cooled: with carbide heads it uses ~400 coolant a second.
-    for _, cooled in ipairs({hot_mk3}) do
+    for _, cooled in ipairs({hot_mk3, mud_mk3}) do
       if cooled and cooled.valid then
-        cooled.set_fluid(1, {name = "ttc-coolant", amount = 200})
+        cooled.set_fluid(1, {name = cooled == mud_mk3 and "ttc-drilling-mud" or "ttc-coolant", amount = 200})
         cooled.get_output_inventory().clear()
       end
     end
@@ -2162,6 +2175,9 @@ script.on_event(defines.events.on_tick, function(event)
     check("bores without coolant are too hot on floor 5", hot_mk2.custom_status
       and hot_mk2.custom_status.label[1] == "ttc-status.too-hot")
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)
+    local ratio = mud_mk3.crafting_progress / hot_mk3.crafting_progress
+    check("a Mk3 on drilling mud digs at half speed", ratio > 0.4 and ratio < 0.6,
+      {mud_mk3.crafting_progress, hot_mk3.crafting_progress})
     local hatchlings = game.surfaces["ttc-floor-4"].find_entities_filtered({name = "small-biter", force = "enemy",
       position = {4.5, -45.5}, radius = 30})
     -- It goes for the chest it hatched in.

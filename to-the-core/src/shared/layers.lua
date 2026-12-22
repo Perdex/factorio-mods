@@ -102,16 +102,16 @@ local layers = {
     -- Stone, four times harder than clay, soft enough to go looking for the
     -- coal veins. Iron is found here.
     hits_per_tile = 40,
-    -- Per step: 30 iron-rich rock and 10 stone, nothing to burn. No
-    -- copper. Sorted by hand, the rock gives ~6 iron ore; ground,
-    -- ~24 iron granules (4 make a plate):
-    -- 6 iron plates, under half of what iron-tipped heads take (12.8 a
-    -- step), so iron digging doesn't pay for itself. Clay heads from floor 1
-    -- dig here.
+    -- Per step: 45 iron-rich rock and 10 stone, nothing to burn. No
+    -- copper. Sorted by hand, the rock gives ~9 iron ore; ground,
+    -- ~36 iron granules (4 make a plate):
+    -- 9 iron plates, under what iron-tipped heads take (12.8 a step), so
+    -- iron digging doesn't quite pay for itself. Clay heads from floor 1 dig
+    -- here.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.375, minimum = 1, maximum = 1},
-      -- A quarter of what floor 2's walls give is plain stone; from floor 4
-      -- down, half.
+      {name = "ttc-iron-rich-rock", chance = 0.5625, minimum = 1, maximum = 1},
+      -- Under a fifth of what floor 2's walls give is plain stone; from
+      -- floor 4 down, half.
       {name = "stone", chance = 0.125, minimum = 1, maximum = 1}
     },
     veins = {
@@ -141,16 +141,19 @@ local layers = {
       drops = {
         {name = "stone", chance = 0.2, minimum = 2, maximum = 2},
         {name = "ttc-iron-rich-rock", chance = 0.01, minimum = 1, maximum = 1}
-      }
+      },
+      -- Water, piped down from the surface (water pipes, floor 2): 6 000 in
+      -- all.
+      fluid = {name = "water", per_hit = 0.2}
     },
     reached_unlocks = {"ttc-reach-floor-3"},
     hits_per_tile = 160,
-    -- Per step: ~48 iron-rich and ~5 copper-rich rock (~9.6 iron and ~1
+    -- Per step: ~72 iron-rich and ~5 copper-rich rock (~14 iron and ~1
     -- copper plate when ground) and ~64 stone. Copper is scarce in the
     -- walls: enough to get going, the rest from the veins. Plain ore and coal
     -- only in the veins.
     drops = {
-      {name = "ttc-iron-rich-rock", chance = 0.15, minimum = 1, maximum = 1},
+      {name = "ttc-iron-rich-rock", chance = 0.225, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.0167, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.2, minimum = 1, maximum = 1},
       -- Now and then a biter egg (one every ~10 tiles), which hatches if
@@ -181,7 +184,7 @@ local layers = {
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       },
-      -- Drilling mud (water and floor 1's clay): 50 000 in all, 2 500 clay.
+      -- Drilling mud (water and rock dust): 50 000 in all, 5 000 dust.
       fluid = {name = "ttc-drilling-mud", per_hit = 0.5},
       unlocks = {
         {progress = 0.5, technology = "ttc-manhole", message = "ttc.manhole-realized"}

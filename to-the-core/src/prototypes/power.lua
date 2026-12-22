@@ -41,3 +41,5 @@ end
 -- unlocks on floor 2 (ttc-splitter), to be wanted before copper turns up.
 move_unlocks("automation", "electronics", {"long-handed-inserter"})
 move_unlocks("logistics", "ttc-splitter", {"splitter"})
+-- Water down to floor 2's core drill: its pipes before steam power.
+move_unlocks("steam-power", "ttc-water-pipes", {"pipe", "offshore-pump", "ttc-pipe-down"})

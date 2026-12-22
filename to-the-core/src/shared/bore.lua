@@ -29,6 +29,8 @@ local bore = {
   -- Mostly water, with a little petroleum gas or lubricant and dust
   -- (prototypes/bore.lua).
   coolant_fluid = "ttc-coolant",
+  -- Drilling mud cools too, but a large bore runs at half speed on it.
+  mud_fluid = "ttc-drilling-mud",
   -- Belts a lane bore lays behind it per tile. Taken from the supply lane into
   -- its belt stock, not via the dig recipe.
   paving_item = "transport-belt",

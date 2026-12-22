@@ -92,7 +92,8 @@ local function set_status(state, status_key, ...)
   local entity = state.entity
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
-    diode = status_key == "waiting-push" and defines.entity_status_diode.yellow or defines.entity_status_diode.red,
+    diode = (status_key == "waiting-push" or status_key == "mud-half-speed") and defines.entity_status_diode.yellow
+      or defines.entity_status_diode.red,
     label = {"ttc-status." .. status_key, ...}
   } or nil
 end
@@ -1044,9 +1045,19 @@ local function update(state)
   -- while digging, whatever the head.
   local per_update = state.coolant and bore_config.tiers[entity.name].coolant * update_ticks / 60
   local coolant = per_update and entity.get_fluid(1)
-  if per_update and (not coolant or coolant.amount < per_update) then
+  if per_update and (not coolant or coolant.amount < per_update
+    or (coolant.name ~= bore_config.coolant_fluid and coolant.name ~= bore_config.mud_fluid)) then
     set_status(state, "needs-coolant")
     return
+  end
+  -- On drilling mud it digs every other update: half speed (and half the
+  -- mud a second).
+  if coolant and coolant.name == bore_config.mud_fluid then
+    state.mud_rest = not state.mud_rest
+    if state.mud_rest then
+      set_status(state, "mud-half-speed")
+      return
+    end
   end
 
   local dealt, whole = wear.update(state, entity, bore_config.recipe_heads, floor_of[entity.surface.name])
