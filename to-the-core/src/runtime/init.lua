@@ -20,13 +20,14 @@ local winnower = require("runtime.winnower")
 -- A normal start has nothing but what survived the crash: the player's pistol
 -- and a magazine's worth of ammunition, the core drill, a few wooden drill
 -- heads and resource radars for floors 1 and 2 in the ship, and in the
--- wreckage a little coal to start the drill with and 15 iron plates
--- salvaged from the hull. Wood and stone come from trees and rocks.
+-- wreckage a little coal to start the drill with, 15 iron plates salvaged
+-- from the hull and a resource radar for floor 3. Wood and stone come from
+-- trees and rocks.
 local starter = {
   player = {pistol = 1, ["firearm-magazine"] = 10},
   ship = {["ttc-core-drill"] = 1, ["ttc-wooden-drill-head"] = 5, [radar_config.radars[1].item] = 1,
     [radar_config.radars[2].item] = 1},
-  debris = {coal = 2, ["iron-plate"] = 15}
+  debris = {coal = 2, ["iron-plate"] = 15, [radar_config.radars[3].item] = 1}
 }
 
 local function state()

@@ -10,8 +10,8 @@ a core drill and a starter supply of iron plates, stone, wood, gears, belts
 and drill heads.
 
 1. The starting surface has no ore. Salvage the core drill, five wooden
-   drill heads and resource radars for floors 1 and 2 from the crashed ship and 2 coal and 15
-   iron plates from the wreckage (you carry only a pistol and 10 rounds), and gather wood and
+   drill heads and resource radars for floors 1 and 2 from the crashed ship and 2 coal, 15
+   iron plates and a floor 3 resource radar from the wreckage (you carry only a pistol and 10 rounds), and gather wood and
    stone. Be quick: the surface is radioactive. Your radiation shielding
    keeps most of it off but falls apart after 6 minutes up there, armor
    helps less, and only belts, inserters, chests, pipes, power poles, lamps

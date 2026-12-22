@@ -337,7 +337,8 @@ What that means upstream and downstream:
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and resource radars for floors 1
   and 2, and 2 coal
-  (to start it with) and 15 iron plates in the wreckage; the player carries a pistol and 10
+  (to start it with), 15 iron plates and a floor 3 resource radar in the
+  wreckage; the player carries a pistol and 10
   rounds. The floor 1 radar, used once on floor 1,
   reveals one tile of the nearest vein not yet found (not stone) and says
   which way it lies. Each floor has its own radar, working only there and
