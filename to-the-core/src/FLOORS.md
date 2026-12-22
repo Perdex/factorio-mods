@@ -167,7 +167,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 |---|---|---|---|
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
 | 2 | 40 | 22.5 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
-| 3 | 160 | 36 iron-rich rock, 5.3 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
+| 3 | 160 | 36 iron-rich rock, 10.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 biter eggs | none: everything is in the walls |
 | 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
 
@@ -234,7 +234,7 @@ shaft to floor 3 with clay heads at full rate).
 Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
 more thing to want once copper turns up; so do fast splitters, with red belts
 after 500 yellow belts. Copper is scarce in floor 3's
-walls (a third of the iron), so the first copper has to be spent with care
+walls (under a third of the iron), so the first copper has to be spent with care
 until a copper vein is found.
 
 Floors 1 and 2 have no electricity (no copper for poles), so they are dug
@@ -434,8 +434,8 @@ What that means upstream and downstream:
 
 ## Floor 3 — copper and coal (hardness 160)
 
-- **Walls give per step:** ~72 iron-rich and ~11 copper-rich rock (~14 and
-  ~2 plates, ground), ~64 stone, no coal; copper, iron and coal veins. A step
+- **Walls give per step:** ~72 iron-rich and ~21 copper-rich rock (~14 and
+  ~4 plates, ground), ~64 stone, no coal; copper, iron and coal veins. A step
   takes 2.7 steel heads (37 iron and 8 copper plates' worth, ~2.6 times the
   iron its walls give: plain rock is dug for room, iron veins pay for the
   heads); clay heads only hit a quarter

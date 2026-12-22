@@ -150,13 +150,13 @@ local layers = {
     },
     reached_unlocks = {"ttc-reach-floor-3"},
     hits_per_tile = 160,
-    -- Per step: ~72 iron-rich and ~11 copper-rich rock (~14 iron and ~2
+    -- Per step: ~72 iron-rich and ~21 copper-rich rock (~14 iron and ~4
     -- copper plates when ground) and ~64 stone. Copper is scarce in the
     -- walls: enough to get going, the rest from the veins. Plain ore and coal
     -- only in the veins.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.225, minimum = 1, maximum = 1},
-      {name = "ttc-copper-rich-rock", chance = 0.0333, minimum = 1, maximum = 1},
+      {name = "ttc-copper-rich-rock", chance = 0.0667, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.2, minimum = 1, maximum = 1},
       -- Now and then a biter egg (one every ~10 tiles), which hatches if
       -- it isn't dealt with in time.

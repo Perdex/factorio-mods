@@ -204,12 +204,16 @@ for _, layer in ipairs(require("shared.layers")) do
     add_drops(vein.drops)
   end
 end
+-- A furnace keeps one output slot per product, so a drop listed twice gets
+-- two: stone, which stacks only to 20 and comes from every floor.
 local output_slots = {}
 for _, name in ipairs(drop_names) do
-  output_slots[#output_slots + 1] = {type = "item", name = name, amount = 0}
+  for _ = 1, name == "stone" and 2 or 1 do
+    output_slots[#output_slots + 1] = {type = "item", name = name, amount = 0}
+  end
 end
 for name in pairs(bore.tiers) do
-  data.raw.furnace[name].result_inventory_size = #drop_names
+  data.raw.furnace[name].result_inventory_size = #output_slots
 end
 
 for head_name, head in pairs(bore.heads) do

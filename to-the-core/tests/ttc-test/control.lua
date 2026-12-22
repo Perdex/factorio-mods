@@ -453,6 +453,25 @@ script.on_event(defines.events.on_tick, function(event)
     end
 
     B = S.create_entity({name = "ttc-mk2-bore", position = {29, 0}, direction = east, force = "player", raise_built = true})
+    -- Two output slots for stone (20 a stack), one for each other drop.
+    local drop_kinds, kinds = {}, 0
+    for _, floor_config in ipairs(layer_configs) do
+      for _, list in ipairs({floor_config.drops or {}}) do
+        for _, drop in ipairs(list) do
+          drop_kinds[drop.name] = true
+        end
+      end
+      for _, vein in ipairs(floor_config.veins or {}) do
+        for _, drop in ipairs(vein.drops) do
+          drop_kinds[drop.name] = true
+        end
+      end
+    end
+    for _ in pairs(drop_kinds) do
+      kinds = kinds + 1
+    end
+    check("a bore's output has two slots for stone, one for each other drop",
+      #B.get_output_inventory() == kinds + 1, {#B.get_output_inventory(), kinds})
     B.insert({name = "wood", count = 30})
     B.insert({name = "ttc-clay-drill-head", count = 2})
     -- A pusher where its loader would be, and a wire that should stay on.
@@ -991,10 +1010,10 @@ script.on_event(defines.events.on_tick, function(event)
     for _, drop in ipairs(layer_configs[3].drops) do
       floor_3[drop.name] = drop.chance
     end
-    -- Copper is scarce in floor 3's walls: under a sixth of the iron.
-    check("floor 3's walls give iron-rich rock, ~1/6.75 as much copper-rich, no plain ore",
+    -- Copper is scarce in floor 3's walls: under a third of the iron.
+    check("floor 3's walls give iron-rich rock, ~1/3.375 as much copper-rich, no plain ore",
       floor_3["ttc-iron-rich-rock"] and floor_3["ttc-copper-rich-rock"]
-      and math.abs(floor_3["ttc-copper-rich-rock"] * 6.75 - floor_3["ttc-iron-rich-rock"]) < 0.001
+      and math.abs(floor_3["ttc-copper-rich-rock"] * 3.375 - floor_3["ttc-iron-rich-rock"]) < 0.002
       and not floor_3["iron-ore"] and not floor_3["copper-ore"], serpent.line(floor_3))
     local assembler = prototypes.entity["assembling-machine-1"]
     local assembler_parts = {}

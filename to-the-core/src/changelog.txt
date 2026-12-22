@@ -12,8 +12,9 @@ Date: 2026-12-22
   Changes:
     - The pollution monitor has no window and nothing to set: it only outputs its pollution.
     - Copper-rich rock can no longer be sorted by hand: only a grinder gets the copper out.
+    - Tunnel bores have two output slots for stone, which stacks only to 20.
   Balancing:
-    - Floor 3's walls give twice the copper-rich rock (a third of the iron-rich rock).
+    - Floor 3's walls give four times the copper-rich rock (under a third of the iron-rich rock).
     - The floor 3 resource radar takes half the copper: 12 electronic circuits and 25 copper cables.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.18
