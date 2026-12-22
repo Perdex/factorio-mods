@@ -6,6 +6,7 @@ local layers = require("runtime.layers")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
+local pollution = require("runtime.pollution")
 local radiation = require("runtime.radiation")
 local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
@@ -191,6 +192,7 @@ local function initialize()
   shaft.rescan()
   transfer.migrate()
   radiation.initialize()
+  pollution.initialize()
   if storage.ttc.wall_style ~= wall_style then
     for _, layer in ipairs(layer_configs) do
       local surface = game.surfaces[layer.surface_name]
@@ -330,6 +332,7 @@ script.on_event({
 }, progression.on_research_changed)
 script.on_nth_tick(progression.interval, progression.tick)
 script.on_nth_tick(require("shared.radiation").interval, radiation.tick)
+script.on_nth_tick(pollution.interval, pollution.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)

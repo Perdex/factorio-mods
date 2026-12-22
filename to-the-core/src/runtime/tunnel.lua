@@ -126,6 +126,40 @@ local function rebuild_walls(surface, center)
   end
 end
 
+-- The chunks of a surface with any dug-out ground in them, by "x,y" chunk
+-- position (runtime/pollution.lua keeps pollution in them).
+function tunnel.dug_chunks(surface)
+  storage.ttc = storage.ttc or {}
+  storage.ttc.dug_chunks = storage.ttc.dug_chunks or {}
+  local all = storage.ttc.dug_chunks
+  all[surface.index] = all[surface.index] or {}
+  return all[surface.index]
+end
+
+local function mark_dug(surface, tiles)
+  local dug = tunnel.dug_chunks(surface)
+  for _, tile in ipairs(tiles) do
+    local x, y = math.floor(tile.position.x / 32), math.floor(tile.position.y / 32)
+    local key = x .. "," .. y
+    if not dug[key] then
+      dug[key] = {x = x, y = y}
+    end
+  end
+end
+
+-- Finds the dug chunks of a surface from its tiles (saves from before they
+-- were kept).
+function tunnel.scan_dug_chunks(surface)
+  local dug = tunnel.dug_chunks(surface)
+  for chunk in surface.get_chunks() do
+    local key = chunk.x .. "," .. chunk.y
+    if not dug[key] and surface.is_chunk_generated(chunk)
+      and surface.count_tiles_filtered({area = chunk.area, name = tunnel.void_tile, invert = true, limit = 1}) > 0 then
+      dug[key] = {x = chunk.x, y = chunk.y}
+    end
+  end
+end
+
 -- Turns the void tiles among positions into tile_name and rebuilds the rock
 -- walls around them. Already open tiles are left as they are.
 function tunnel.open(surface, positions, tile_name)
@@ -138,6 +172,7 @@ function tunnel.open(surface, positions, tile_name)
     end
   end
   surface.set_tiles(opened, true, false, true, false)
+  mark_dug(surface, opened)
 
   local rebuilt = {}
   for _, tile in ipairs(opened) do

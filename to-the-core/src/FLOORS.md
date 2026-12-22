@@ -58,6 +58,14 @@ The loop on every floor:
   that is dug out on the floor below. Step in and you land there; holes
   over holes drop you several floors at once. Back up is by the stairs.
 
+## Pollution underground
+
+Pollution underground stays in the chunks that have been dug out
+(`runtime/pollution.lua`): the game spreads it into the rock like anywhere
+else, so every second whatever got into a rock chunk next to dug ground is
+put back into the dug chunks beside it. The rock absorbs nothing, and the
+dug-out ground very little, so it builds up where the digging is.
+
 ## Getting rid of rock
 
 Every floor yields far more stone than anything needs, and it's hard to get

@@ -2344,6 +2344,27 @@ script.on_event(defines.events.on_tick, function(event)
       and not force.technologies["ttc-firearms"].researched,
       remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+  elseif tick == 20500 then
+    -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua).
+    game.surfaces["ttc-floor-1"].pollute({100, 100}, 100000)
+  elseif tick == 21240 then
+    local floor_1 = game.surfaces["ttc-floor-1"]
+    local in_rock, total = 0, floor_1.get_total_pollution()
+    local cx, cy = math.floor(100 / 32), math.floor(100 / 32)
+    for dx = -8, 8 do
+      for dy = -8, 8 do
+        local chunk = {x = cx + dx, y = cy + dy}
+        local area = {{chunk.x * 32, chunk.y * 32}, {chunk.x * 32 + 32, chunk.y * 32 + 32}}
+        local dug = floor_1.is_chunk_generated(chunk)
+          and floor_1.count_tiles_filtered({area = area, name = "out-of-map", invert = true, limit = 1}) > 0
+        if not dug then
+          in_rock = in_rock + floor_1.get_pollution({chunk.x * 32 + 16, chunk.y * 32 + 16})
+        end
+      end
+    end
+    -- At most what spread since the last pull, a second ago.
+    check("underground, pollution stays in the dug-out chunks", total > 90000 and in_rock < total * 0.02,
+      {in_rock = in_rock, total = total})
   elseif tick == 21250 then
     -- The surface is radioactive (runtime/radiation.lua).
     local nauvis = game.surfaces.nauvis
