@@ -70,7 +70,7 @@ digging is, and only leaves through air vents.
 
 - **Air vent** (2x2, with automation: 20 iron plates, 20 bricks, 5 gears): a
   hole in the ceiling under a steel bunker, its air path twisted enough to
-  keep radiation out. Every second each side passes 2% of its chunk's
+  keep radiation out. Every second each side passes 0.2% of its chunk's
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
   under it; it can be built on the surface. Every shaft's stairs work the
@@ -82,9 +82,9 @@ digging is, and only leaves through air vents.
   unit of polluted air for each pollution; an **air discharge point** (1x1)
   lets polluted air out as pollution where it stands, best on the surface.
   Neither air goes in barrels.
-- **Danger:** over 200 pollution hurts, from nothing at 200 to 2 health a
-  second at 300 (and on, linearly); any underground chunk over 200 raises a
-  "Pollution levels dangerous" alert. Over 100, a brownish haze drifts over
+- **Danger:** over 100 pollution hurts, from nothing at 100 to 2 health a
+  second at 300 (and on, linearly); any underground chunk over 100 raises a
+  "Pollution levels dangerous" alert. Over 75, a brownish haze drifts over
   the ground near players.
 
 ## Getting rid of rock

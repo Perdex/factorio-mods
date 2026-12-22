@@ -2386,7 +2386,7 @@ script.on_event(defines.events.on_tick, function(event)
     local nauvis, floor_1 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"]
     local up, down = nauvis.get_pollution(vent_spot), floor_1.get_pollution(vent_spot)
     check("an air vent lets the floor's pollution up through the ceiling", vent and vent.valid
-      and up > 10 and down < 1000 and down > 900, {up = up, down = down})
+      and up > 1 and down < 1000 and down > 900, {up = up, down = down})
     local taken = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(2)
     local left = floor_1.get_pollution({340, 300})
     check("an air exchanger swaps surface air for its chunk's pollution, a tenth a second",
@@ -2395,15 +2395,15 @@ script.on_event(defines.events.on_tick, function(event)
     check("an air discharge point lets polluted air out", air_discharge and air_discharge.valid
       and air_discharge.get_fluid(1) == nil)
     local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
-    check("shaft stairs let air through like a vent", stairs_down >= 20, stairs_down)
+    check("shaft stairs let air through like a vent", stairs_down >= 2, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
     local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
       force = "player"})
-    floor_1.set_pollution(body.position, 150)
+    floor_1.set_pollution(body.position, 90)
     local clean = remote.call("to-the-core", "breathe", body)
     floor_1.set_pollution(body.position, 300)
     local foul = remote.call("to-the-core", "breathe", body)
-    check("pollution hurts from 200 up: 2 health a second at 300", clean == 0
+    check("pollution hurts from 100 up: 2 health a second at 300", clean == 0
       and math.abs(foul - 2 * 61 / 60) < 1e-6, {clean, foul})
     body.destroy()
   elseif tick == 21240 then

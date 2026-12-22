@@ -65,11 +65,11 @@ local function contain(surface)
 end
 
 -- Air vents ------------------------------------------------------------------
--- A hole in the ceiling: every second each side's chunk gives the other 2%
+-- A hole in the ceiling: every second each side's chunk gives the other 0.2%
 -- of its pollution. It needs a floor below, dug out under it.
 
 pollution.vent_name = "ttc-air-vent"
-pollution.vent_share = 0.02
+pollution.vent_share = 0.002
 
 local function vents()
   storage.ttc.air_vents = storage.ttc.air_vents or {}
@@ -230,12 +230,12 @@ local function exchange(share)
 end
 
 -- Danger -----------------------------------------------------------------------
--- Pollution over 200 hurts: from nothing at 200 to 2 health a second at 300,
+-- Pollution over 100 hurts: from nothing at 100 to 2 health a second at 300,
 -- and on. Any chunk underground that high raises an alert.
 
-pollution.harmful = 200
-pollution.damage_per_hundred = 2
-pollution.haze_from = 100
+pollution.harmful = 100
+pollution.damage_per_hundred = 1
+pollution.haze_from = 75
 local alert_icon = {type = "virtual", name = "signal-skull"}
 
 local function hurt()
@@ -293,7 +293,7 @@ local function haze()
         local level = not done[key] and surface.get_pollution(center(x, y)) or 0
         done[key] = true
         if level > pollution.haze_from then
-          local puffs = math.min(6, math.ceil((level - pollution.haze_from) / 40))
+          local puffs = math.min(6, math.ceil((level - pollution.haze_from) / 30))
           for _ = 1, puffs * 2 do
             local position = {x = x * 32 + math.random() * 32, y = y * 32 + math.random() * 32}
             if puffs > 0 and surface.get_tile(position).name ~= tunnel.void_tile then
