@@ -95,8 +95,22 @@ data:extend({
 -- to plates. Icons from tools/ore_gfx.py.
 for index, metal in ipairs({"iron", "copper"}) do
   local rock = "ttc-" .. metal .. "-rich-rock"
+  local granules = "ttc-" .. metal .. "-granules"
   make_item(rock, metal .. "-rich-rock", "z[ttc]-rich-rock-" .. index, 50, "raw-resource")
-  make_item("ttc-" .. metal .. "-granules", metal .. "-granules", "z[ttc]-granules-" .. index, 100, "raw-resource")
+  make_item(granules, metal .. "-granules", "z[ttc]-granules-" .. index, 100, "raw-resource")
+  -- Iron, the first metal, sorts quickly: a stone and, 80% of the time, a
+  -- granule (what a grinder gets out). Copper: one roll per rock, 20% ore
+  -- (as much metal), otherwise stone.
+  local sort_time, sorted = 2, {
+    {type = "item", name = metal .. "-ore", amount = 1, shared_probability = {min = 0, max = 0.2}},
+    {type = "item", name = "stone", amount = 1, shared_probability = {min = 0.2, max = 1}}
+  }
+  if metal == "iron" then
+    sort_time, sorted = 1, {
+      {type = "item", name = granules, amount = 1, independent_probability = 0.8},
+      {type = "item", name = "stone", amount = 1}
+    }
+  end
   data:extend({
     {
       type = "recipe",
@@ -104,14 +118,9 @@ for index, metal in ipairs({"iron", "copper"}) do
       -- Only by hand: nothing but the player crafts in this category.
       categories = {"hand-crafting"},
       enabled = false,
-      energy_required = 2,
+      energy_required = sort_time,
       ingredients = {{type = "item", name = rock, amount = 1}},
-      -- One roll per rock: 20% ore (as much metal as grinding gets out),
-      -- otherwise plain stone.
-      results = {
-        {type = "item", name = metal .. "-ore", amount = 1, shared_probability = {min = 0, max = 0.2}},
-        {type = "item", name = "stone", amount = 1, shared_probability = {min = 0.2, max = 1}}
-      },
+      results = sorted,
       icon = icons .. metal .. "-rich-rock.png",
       icon_size = 64,
       subgroup = "raw-resource",

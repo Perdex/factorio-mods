@@ -31,6 +31,8 @@ Date: 2026-12-18
       more pollution there is.
   Changes:
     - The crash wreckage holds 15 iron plates and a floor 3 resource radar besides the 2 coal.
+    - Sorting iron-rich rock by hand takes 1 s (was 2) and gives a stone and, 80% of the time, an iron
+      granule (was 20% iron ore, otherwise stone): the same iron, twice as fast.
     - Iron discovery (sorting iron-rich rock by hand) comes on floor 1, with the first iron-rich rock the
       shaft to floor 2 brings up, not once a bore digs some up on floor 2.
     - Freeplay's intro tells this world's story (as in the chat) instead of "This is Factorio freeplay".

@@ -151,8 +151,9 @@ is worth it. Once 100 copper plates have been crafted (vein crushing), a bore ca
 be set to **crush veins** (its wall panel): each hit
 on a vein counts ten, still bringing out one hit's drops, so a wide platform
 that runs into one isn't held up for long, at the cost of most of the vein. The walls themselves give no plain ore from floor 2 on, only
-iron- and copper-rich rock, which is sorted by hand (20% ore) or ground
-(80% granules, 4 to a plate); plain ore is in the veins.
+iron- and copper-rich rock, which is sorted by hand (iron: a stone and 80%
+granules, 1 s; copper: 20% ore, 2 s) or ground (a gravel and 80% granules,
+4 to a plate); plain ore is in the veins.
 
 Per tile (a 2-wide step is two tiles, a large bore's three):
 
@@ -395,9 +396,9 @@ What that means upstream and downstream:
 - **Walls give per step:** 45 iron-rich rock and 10 stone (under a fifth of what
   walls give; from floor 4 down, half), nothing to burn; no iron veins and
   **no copper at all**:
-  - **Sorted by hand** (2 s each): 20% iron ore, otherwise stone:
-    as much iron as grinding gets out (~9 iron ore a step), but slow, and
-    it needs no machines.
+  - **Sorted by hand** (1 s each): a stone, plus iron granules 80% of the
+    time: as much iron as grinding gets out (~36 granules, ~9 plates a
+    step), with no machines, but by hand.
   - **Ground** in a grinder (1 s each): one gravel, plus iron granules 80% of
     the time: ~36 granules a step. Four smelt into a plate, so ~9 iron
     plates a step, but iron-tipped heads (12.8 plates a step) would eat more,

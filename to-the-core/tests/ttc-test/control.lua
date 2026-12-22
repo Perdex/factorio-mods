@@ -965,10 +965,11 @@ script.on_event(defines.events.on_tick, function(event)
       return found
     end
     local sorted = products("ttc-sort-iron-rich-rock")
-    check("iron-rich rock is sorted only by hand", prototypes.recipe["ttc-sort-iron-rich-rock"].categories[1] == "hand-crafting"
-      and prototypes.recipe["ttc-sort-iron-rich-rock"].energy == 2
-      and sorted["iron-ore"] == 0.2 and not sorted["copper-ore"] and not sorted.coal and math.abs(sorted.stone - 0.8) < 1e-9,
-      serpent.line(sorted))
+    check("iron-rich rock is sorted only by hand, in a second: a stone and 80% an iron granule",
+      prototypes.recipe["ttc-sort-iron-rich-rock"].categories[1] == "hand-crafting"
+      and prototypes.recipe["ttc-sort-iron-rich-rock"].energy == 1
+      and sorted["ttc-iron-granules"] == 0.8 and sorted.stone == 1 and not sorted["iron-ore"]
+      and not sorted["ttc-copper-granules"] and table_size(sorted) == 2, serpent.line(sorted))
     local grains = products("ttc-grind-iron-rich-rock")
     local copper_grains = products("ttc-grind-copper-rich-rock")
     check("grinding gives 80% granules of the rock's metal", grains["ttc-gravel"] == 1
