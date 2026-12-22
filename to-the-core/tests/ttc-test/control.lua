@@ -2511,6 +2511,11 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(floor_1, {x = 336, y = 296}, {x = 346, y = 306}, "ttc-floor-1-ground")
     air_exchanger = floor_1.create_entity({name = "ttc-air-exchanger", position = {340, 300}, force = "player",
       raise_built = true})
+    -- It flips, like a chemical plant (and flips back for the checks below).
+    air_exchanger.mirroring = true
+    local flipped = air_exchanger.mirroring
+    air_exchanger.mirroring = false
+    check("an air exchanger can be flipped", flipped == true and air_exchanger.mirroring == false, flipped)
     local power = floor_1.create_entity({name = "electric-energy-interface", position = {343, 300}, force = "player"})
     power.electric_buffer_size = 1e9
     power.power_production = 1e7

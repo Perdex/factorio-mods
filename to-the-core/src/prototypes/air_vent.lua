@@ -264,6 +264,10 @@ data:extend({
   building_recipe("ttc-air-discharge", {{"pipe", 10}, {"stone-brick", 10}, {"iron-plate", 5}})
 })
 
+-- The air exchanger's inlet and outlet sit at opposite corners: flipping it
+-- (F, G) swaps which corners, as for a chemical plant.
+data.raw["assembling-machine"]["ttc-air-exchanger"].use_mirroring = true
+
 -- Poison and slowdown capsules (military 3) are made with polluted air, so
 -- the floors' foul air has a use: in an assembling machine 2 or 3.
 -- Amounts in pollution taken out of the air.
