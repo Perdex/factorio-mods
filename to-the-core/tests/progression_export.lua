@@ -7,6 +7,7 @@ package.path = arg[1] .. "/?.lua;" .. package.path
 local layers = require("shared.layers")
 local progression = require("shared.progression")
 local bore = require("shared.bore")
+local air = require("shared.air")
 
 local function encode(value)
   local kind = type(value)
@@ -37,4 +38,4 @@ local function encode(value)
 end
 
 print(encode({layers = layers, triggers = progression.triggers,
-  bore = {tiers = bore.tiers, heads = bore.heads, weak_factor = bore.weak_factor}}))
+  bore = {tiers = bore.tiers, heads = bore.heads, weak_factor = bore.weak_factor}, air = air}))

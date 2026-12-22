@@ -23,8 +23,9 @@ Date: 2026-12-18
       pollution to the other.
     - Shaft stairs let air through like an air vent.
     - Air handling (electric machinery): an electric air pump on the surface makes surface air; piped down,
-      an air exchanger swaps it for its chunk's pollution (a tenth a second) as polluted air, which an air
-      discharge point lets out wherever it stands.
+      an air exchanger swaps it for its chunk's pollution (a tenth a second) as polluted air, 20 for each
+      pollution (it's bulky: no easy thing to store), which an air discharge point lets out wherever it
+      stands.
     - Pollution over 100 hurts, 2 health a second more for every 100 above (4 at 300); an alert warns of any underground chunk
       that high. Over 75 a faint brown haze hangs over the ground; from 100 it's thick, and thicker the
       more pollution there is.
@@ -34,8 +35,8 @@ Date: 2026-12-18
       first-of-a-kind goals (the first bore, grinder, iron plate...) and conditions (a floor reached,
       something dug up) count everything so far. Reaching a floor still unlocks its technology by itself.
     - Pollution draws biters: military (submachine gun, shotgun; now made with iron instead of copper)
-      comes with floor 2, military 3 with floor 4. Poison capsules take 100 polluted air, slowdown
-      capsules 50, made in an assembling machine 2.
+      comes with floor 2, military 3 with floor 4. Poison capsules take 2000 polluted air, slowdown
+      capsules 1000, made in an assembling machine 2.
     - Gun turrets unlock with the first 20 copper plates, their damage and shooting speed 1 with 5 turrets
       crafted.
     - Oil processing unlocks with the first 100 crude oil separated. No pumpjacks: there are no oil wells.

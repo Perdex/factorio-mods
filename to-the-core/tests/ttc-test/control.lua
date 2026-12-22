@@ -2398,7 +2398,7 @@ script.on_event(defines.events.on_tick, function(event)
     floor_1.set_pollution({340, 300}, 400)
     air_discharge = floor_1.create_entity({name = "ttc-air-discharge", position = {337.5, 304.5}, force = "player",
       raise_built = true})
-    air_discharge.set_fluid(1, {name = "ttc-polluted-air", amount = 100})
+    air_discharge.set_fluid(1, {name = "ttc-polluted-air", amount = 2000})
     -- The stairs of the shaft to floor 2 let air down.
     floor_1.set_pollution(drill_position, 1000)
     game.surfaces["ttc-floor-2"].set_pollution(drill_position, 0)
@@ -2414,8 +2414,8 @@ script.on_event(defines.events.on_tick, function(event)
       and up > 1 and down < 1000 and down > 900, {up = up, down = down})
     local taken = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(2)
     local left = floor_1.get_pollution({340, 300})
-    check("an air exchanger swaps surface air for its chunk's pollution, a tenth a second",
-      taken and taken.name == "ttc-polluted-air" and taken.amount > 50 and left < 360,
+    check("an air exchanger swaps surface air for its chunk's pollution, a tenth a second, 20 polluted air each",
+      taken and taken.name == "ttc-polluted-air" and taken.amount > 20 * 50 and left < 360,
       {taken and taken.amount, left})
     check("an air discharge point lets polluted air out", air_discharge and air_discharge.valid
       and air_discharge.get_fluid(1) == nil)
@@ -2446,8 +2446,8 @@ script.on_event(defines.events.on_tick, function(event)
         end
       end
     end
-    check("poison and slowdown capsules take polluted air", polluted_air("poison-capsule") == 100
-      and polluted_air("slowdown-capsule") == 50)
+    check("poison and slowdown capsules take 100 and 50 pollution's worth of polluted air",
+      polluted_air("poison-capsule") == 2000 and polluted_air("slowdown-capsule") == 1000)
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]
     local in_rock, total = 0, floor_1.get_total_pollution()

@@ -78,17 +78,19 @@ digging is, and only leaves through air vents.
 - **Air handling** (electric machinery), for floors too deep for vents to
   keep up: an **electric air pump** (2x2, surface only: it needs open sky)
   makes 50 surface air a second; piped down, an **air exchanger** (2x2,
-  electric) swaps it for its chunk's pollution, a tenth of it a second, one
-  unit of polluted air for each pollution; an **air discharge point** (1x1)
-  lets polluted air out as pollution where it stands, best on the surface.
-  Neither air goes in barrels.
+  electric) swaps it for its chunk's pollution, a tenth of it a second, a
+  surface air in and 20 polluted air out for each pollution (polluted air
+  is bulky, so storing it in tanks is no easy way out; `shared/air.lua`); an
+  **air discharge point** (1x1) lets polluted air out as pollution where it
+  stands, a pollution for every 20, best on the surface. Neither air goes in
+  barrels.
 - **Danger:** over 100 pollution hurts, from nothing at 100 rising by 2
   health a second for every 100 more (4 at 300); any underground chunk over 100 raises a
   "Pollution levels dangerous" alert. Over 75, a faint brownish haze drifts
   over the ground near players; from 100 it's thick, thicker the more
   pollution.
-- **Uses:** poison capsules take 100 polluted air and slowdown capsules 50
-  (military 3, floor 4).
+- **Uses:** poison capsules take 2 000 polluted air (100 pollution's worth)
+  and slowdown capsules 1 000 (military 3, floor 4).
 - **How much:** `tests/pollution_estimate.sh` works out a rough figure from
   the machines' emissions and a playthrough (its `SCENARIO`). With the
   current numbers: ~400 on floor 1, ~10 500 while on floor 2 (90 a minute;

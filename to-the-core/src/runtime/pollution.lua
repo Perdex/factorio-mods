@@ -139,13 +139,15 @@ end
 
 -- Air exchangers and discharge points ------------------------------------------
 -- An exchanger, while it runs (power, and surface air in), swaps surface air
--- for its chunk's pollution: a tenth of it a second, one polluted air for
--- each pollution. A discharge point lets its polluted air out as pollution.
+-- for its chunk's pollution: a tenth of it a second, a unit of surface air
+-- and `polluted_per_pollution` polluted air (shared/air.lua) for each
+-- pollution. A discharge point lets its polluted air out as pollution.
 
 pollution.exchanger_name = "ttc-air-exchanger"
 pollution.discharge_name = "ttc-air-discharge"
 pollution.exchange_rate = 0.1
 local surface_air, polluted_air = "ttc-surface-air", "ttc-polluted-air"
+local bulk = require("shared.air").polluted_per_pollution
 
 local function air_machines()
   storage.ttc.air_machines = storage.ttc.air_machines or {}
@@ -170,14 +172,14 @@ local function run_exchanger(exchanger, seconds)
   local air = exchanger.get_fluid(1)
   local held = exchanger.get_fluid(2)
   local have = air and air.name == surface_air and air.amount or 0
-  local room = exchanger.get_fluid_capacity(2) - (held and held.amount or 0)
+  local room = (exchanger.get_fluid_capacity(2) - (held and held.amount or 0)) / bulk
   local amount = math.min(level * pollution.exchange_rate * seconds, have, room)
   if amount <= 0 then
     return 0
   end
   exchanger.surface.set_pollution(position, level - amount)
   exchanger.extract_fluid({name = surface_air, amount = amount})
-  exchanger.add_fluid(2, {name = polluted_air, amount = amount})
+  exchanger.add_fluid(2, {name = polluted_air, amount = amount * bulk})
   return amount
 end
 
@@ -187,7 +189,7 @@ local function run_discharge(point)
   if not (air and air.name == polluted_air and air.amount > 0) then
     return 0
   end
-  local amount = point.extract_fluid({name = polluted_air, amount = air.amount})
+  local amount = point.extract_fluid({name = polluted_air, amount = air.amount}) / bulk
   point.surface.pollute(point.position, amount)
   return amount
 end

@@ -204,6 +204,7 @@ class Data:
         self.tiers = config["bore"]["tiers"]
         self.heads = config["bore"]["heads"]
         self.weak_factor = config["bore"]["weak_factor"]
+        self.polluted_per_pollution = config["air"]["polluted_per_pollution"]
         self.recipes = dump["recipe"]
         self.producers = defaultdict(list)
         for name, recipe in self.recipes.items():
@@ -334,8 +335,10 @@ class Phase:
             if count <= 0:
                 continue
             if item == "ttc-polluted-air":
-                # Each unit was a unit of pollution taken out of a chunk.
-                self.pollution[(self.floor, "polluted air used up in crafting")] -= count
+                # Every `polluted_per_pollution` was a unit of pollution taken
+                # out of a chunk.
+                self.pollution[(self.floor, "polluted air used up in crafting")] -= (
+                    count / self.data.polluted_per_pollution)
                 continue
             if item in RAW:
                 made = min(count, make.get(item, 0))

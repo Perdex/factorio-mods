@@ -3,6 +3,9 @@
 -- the surface's radiation out. It evens out the pollution of its chunk and
 -- the one below. Art from tools/air_vent_gfx.py.
 local graphics = "__to-the-core__/graphics/"
+local air = require("shared.air")
+-- Fluid boxes for polluted air hold as much pollution as those for surface air.
+local polluted_volume = air.box_volume * air.polluted_per_pollution
 
 data:extend({
   {
@@ -89,7 +92,8 @@ data:extend({haze, faint_haze})
 -- Air handling (runtime/pollution.lua), for floors too deep for vents to
 -- keep up: an electric air pump on the surface makes surface air, piped down
 -- to air exchangers, which swap it for the polluted air of their chunk
--- (pollution / 10 a second, a unit of polluted air for each pollution); an
+-- (pollution / 10 a second, `polluted_per_pollution` polluted air for each
+-- pollution: shared/air.lua); an
 -- air discharge point lets polluted air out as pollution where it stands.
 -- Art from tools/air_gfx.py.
 local assembler = data.raw["assembling-machine"]["assembling-machine-2"]
@@ -108,10 +112,10 @@ local function picture(name, tiles)
   }
 end
 
-local function fluid_box(production_type, direction, position, filter)
+local function fluid_box(production_type, direction, position, volume)
   return {
     production_type = production_type,
-    volume = 1000,
+    volume = volume or air.box_volume,
     filter = filter,
     pipe_picture = pipe_picture,
     pipe_covers = pipe_covers,
@@ -198,7 +202,7 @@ local discharge = {
   collision_box = {{-0.4, -0.4}, {0.4, 0.4}},
   selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
   fluid_box = {
-    volume = 1000,
+    volume = polluted_volume,
     filter = "ttc-polluted-air",
     pipe_covers = pipe_covers,
     pipe_connections = {
@@ -249,7 +253,7 @@ data:extend({
     {fluid_box("output", defines.direction.north, {-0.5, -0.5})}, 2),
   machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "200kW",
     {fluid_box("input", defines.direction.north, {-0.5, -0.5}),
-      fluid_box("output", defines.direction.south, {0.5, 0.5})}, 2),
+      fluid_box("output", defines.direction.south, {0.5, 0.5}, polluted_volume)}, 2),
   discharge,
   air_item("ttc-air-pump", "a"),
   air_item("ttc-air-exchanger", "b"),
@@ -262,7 +266,9 @@ data:extend({
 
 -- Poison and slowdown capsules (military 3) are made with polluted air, so
 -- the floors' foul air has a use: in an assembling machine 2 or 3.
-for name, amount in pairs({["poison-capsule"] = 100, ["slowdown-capsule"] = 50}) do
+-- Amounts in pollution taken out of the air.
+for name, pollution in pairs({["poison-capsule"] = 100, ["slowdown-capsule"] = 50}) do
+  local amount = pollution * air.polluted_per_pollution
   local recipe = data.raw.recipe[name]
   if recipe then
     recipe.categories = {"crafting-with-fluid"}
