@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.18
-Date: 2026-12-18
+Date: 2026-12-22
   Features:
     - Biter eggs: now and then in floor 3's walls, five times as often in floor 4's. An egg hatches after 3
       minutes wherever it is (a bore, a belt, a chest, your pocket) into a small biter that attacks what's
