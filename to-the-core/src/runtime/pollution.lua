@@ -293,7 +293,7 @@ local function haze()
         local level = not done[key] and surface.get_pollution(center(x, y)) or 0
         done[key] = true
         if level > pollution.haze_from then
-          local puffs = math.min(6, math.ceil((level - pollution.haze_from) / 30))
+          local puffs = math.min(12, math.ceil((level - pollution.haze_from) / 15))
           for _ = 1, puffs * 2 do
             local position = {x = x * 32 + math.random() * 32, y = y * 32 + math.random() * 32}
             if puffs > 0 and surface.get_tile(position).name ~= tunnel.void_tile then

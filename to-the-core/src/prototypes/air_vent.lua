@@ -64,18 +64,22 @@ data:extend({
   {type = "damage-type", name = "ttc-pollution"}
 })
 
-local haze = table.deepcopy(data.raw["trivial-smoke"]["smoke-fast"])
+-- Base's big rolling smoke cloud (not the small fast puff), dark and thick,
+-- each lasting long enough to overlap the next ones into one layer. Shown
+-- even with smoke turned off in the graphics settings: it warns of danger.
+local haze = table.deepcopy(data.raw["trivial-smoke"]["smoke"])
 haze.name = "ttc-pollution-haze"
 haze.localised_name = {"entity-name.ttc-pollution-haze"}
-haze.color = {r = 0.42, g = 0.36, b = 0.24, a = 0.45}
-haze.duration = 300
-haze.fade_in_duration = 60
-haze.fade_away_duration = 120
+haze.color = {r = 0.33, g = 0.27, b = 0.14, a = 0.8}
+haze.duration = 480
+haze.fade_in_duration = 90
+haze.fade_away_duration = 180
 haze.start_scale = 1.5
 haze.end_scale = 3
-haze.spread_duration = 300
+haze.spread_duration = 480
 haze.affected_by_wind = false
 haze.movement_slow_down_factor = 0.95
+haze.show_when_smoke_off = true
 data:extend({haze})
 
 -- Air handling (runtime/pollution.lua), for floors too deep for vents to
