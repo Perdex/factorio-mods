@@ -1,8 +1,11 @@
--- Mobile Platforms' events: pushers, rotators and builder inserters register
+-- Mobile Platforms' events: pushers, rotators, builder inserters and laser
+-- rangers register
 -- when built and go when removed; their windows' panels; settings on ghosts,
 -- in blueprints and copy-paste (runtime/entity_settings.lua).
 local builder = require("runtime.builder")
 local entity_settings = require("runtime.entity_settings")
+local laser_ranger = require("runtime.laser_ranger")
+local laser_ranger_config = require("shared.laser_ranger")
 local pusher = require("runtime.pusher")
 local pusher_config = require("shared.pusher")
 local rotator = require("runtime.rotator")
@@ -19,6 +22,8 @@ local function on_built(event)
     rotator.register(entity)
   elseif builder.handles(entity) then
     builder.register(entity)
+  elseif laser_ranger.handles(entity) then
+    laser_ranger.register(entity)
   end
   -- Built from a ghost or blueprint: its settings come with it.
   if entity.valid then
@@ -37,6 +42,8 @@ local function on_removed(event)
     rotator.unregister(entity)
   elseif builder.handles(entity) then
     builder.unregister(entity, event.buffer)
+  elseif laser_ranger.handles(entity) then
+    laser_ranger.unregister(entity)
   end
 end
 
@@ -44,7 +51,7 @@ end
 -- from before this mod (when they were part of To the Core) all of them, with
 -- their settings back to the defaults.
 local function rescan()
-  local names = {pusher_config.builder, pusher_config.rotator.name}
+  local names = {pusher_config.builder, pusher_config.rotator.name, laser_ranger_config.name}
   for name in pairs(pusher_config.tiers) do
     names[#names + 1] = name
   end
@@ -56,6 +63,8 @@ local function rescan()
         rotator.adopt(entity)
       elseif builder.handles(entity) then
         builder.adopt(entity)
+      elseif laser_ranger.handles(entity) then
+        laser_ranger.adopt(entity)
       end
     end
   end
@@ -96,6 +105,11 @@ remote.add_interface("mobile-platforms", {
   -- What setting up a blueprint does: puts their settings in it.
   tag_blueprint = function(blueprint, mapping)
     entity_settings.tag_blueprint(blueprint, mapping)
+  end,
+  -- A laser ranger measured now: the distance it puts out (nil: nothing
+  -- solid within range).
+  read_laser_ranger = function(entity)
+    return laser_ranger.read(entity)
   end
 })
 
@@ -115,6 +129,7 @@ script.on_event(defines.events.on_gui_opened, function(event)
   pusher.on_gui_opened(event)
   builder.on_gui_opened(event)
   rotator.on_gui_opened(event)
+  laser_ranger.on_gui_opened(event)
 end)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
@@ -122,7 +137,13 @@ script.on_event({
 }, pusher.on_gui_changed)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
 script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
-script.on_event(defines.events.on_entity_settings_pasted, entity_settings.on_settings_pasted)
+script.on_event(defines.events.on_entity_settings_pasted, function(event)
+  entity_settings.on_settings_pasted(event)
+  laser_ranger.on_entity_changed(event.destination)
+end)
+script.on_event(defines.events.on_player_rotated_entity, function(event)
+  laser_ranger.on_entity_changed(event.entity)
+end)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
 script.on_event({
   defines.events.on_pre_player_mined_item,
@@ -138,4 +159,5 @@ script.on_nth_tick(10, function()
   pusher.tick()
   builder.tick()
   rotator.tick()
+  laser_ranger.tick()
 end)

@@ -1,6 +1,6 @@
 -- Technologies, for games with science: mobile floor, the burner pusher and
--- builder inserters with automation; the electric pusher and the rotator
--- with electronics. Overhauls may replace them with their own unlocks.
+-- builder inserters with automation; the electric pusher, the rotator and
+-- the laser ranger with electronics. Overhauls may replace them with their own unlocks.
 local graphics = "__mobile-platforms__/graphics/"
 
 data:extend({
@@ -25,7 +25,8 @@ data:extend({
     prerequisites = {"mobile-platforms", "electronics", "logistic-science-pack"},
     effects = {
       {type = "unlock-recipe", recipe = "ttc-electric-pusher"},
-      {type = "unlock-recipe", recipe = "ttc-rotator"}
+      {type = "unlock-recipe", recipe = "ttc-rotator"},
+      {type = "unlock-recipe", recipe = "ttc-laser-ranger"}
     },
     unit = {count = 100, ingredients = {{"automation-science-pack", 1}, {"logistic-science-pack", 1}}, time = 15}
   }

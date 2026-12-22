@@ -18,6 +18,11 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
 - **Builder inserter**: picks up only what it can build in front of it, and
   builds it, at the rotation (and for wide buildings the side) set in its
   window: a platform can lay its own belts, pipes and poles behind it.
+- **Laser ranger**: looks the way it's turned and puts the distance to the
+  nearest solid ground that way (rock, water, the edge of the map) on the
+  circuit network as signal R, in tiles (1 right beside it; no signal when
+  there's none within 64), with a red line drawn to it. It moves and turns
+  with its platform, so a platform can tell how far it is from a wall.
 
 Some things never move, so a pusher facing one, or a platform with one on
 it, stays put: trees, rocks, cliffs, the crash site's wreckage, rails and
@@ -29,8 +34,8 @@ Pusher and builder settings live on ghosts and in blueprints (a builder's
 rotation turns with a turned blueprint) and copy-paste between buildings.
 
 Technologies: mobile floor, burner pushers and builder inserters after
-automation (red science); electric pushers and rotators after electronics
-(red and green).
+automation (red science); electric pushers, rotators and laser rangers
+after electronics (red and green).
 
 ## For other mods
 

@@ -176,6 +176,37 @@ script.on_event(defines.events.on_tick, function(event)
     check("a player riding a platform goes along, not nudged", rider_pusher.position.x > 30.5
       and ridden == rider_pusher.position.x - 30.5 and rider.position.y == 12.5,
       {rider.position, rider_pusher.position})
+  elseif tick == 20 then
+    -- A laser ranger on open ground, water 5 tiles east and 3 west.
+    s.set_tiles({{name = "water", position = {5, 18}}, {name = "water", position = {-3, 18}}})
+    local laser = s.create_entity({name = "ttc-laser-ranger", position = {0.5, 18.5}, direction = east,
+      force = "player", raise_built = true})
+    local function measured()
+      return remote.call("mobile-platforms", "read_laser_ranger", laser)
+    end
+    local function output()
+      local filters = laser.get_control_behavior().get_section(1).filters
+      return filters[1] and filters[1].value.name == "signal-R" and filters[1].min or nil
+    end
+    local east_reading, east_output = measured(), output()
+    laser.direction = defines.direction.west
+    local west_reading = measured()
+    laser.teleport({1.5, 18.5})
+    local moved_reading = measured()
+    laser.direction = defines.direction.south
+    local south_reading, south_output = measured(), output()
+    check("a laser ranger reads the distance to solid ground the way it's turned, as signal R", east_reading == 5
+      and east_output == 5 and west_reading == 3 and moved_reading == 4 and south_reading == nil
+      and south_output == nil, {east_reading, east_output, west_reading, moved_reading, south_reading})
+    check("the laser ranger unlocks with the electric pusher and rotator", (function()
+      for _, effect in ipairs(prototypes.technology["mobile-platforms-2"].effects) do
+        if effect.recipe == "ttc-laser-ranger" then
+          return true
+        end
+      end
+      return false
+    end)())
+    laser.destroy({raise_destroy = true})
   elseif tick == 460 then
     check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
       {rival_chest.position, rival_floor_chest.position})

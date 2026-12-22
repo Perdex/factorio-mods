@@ -250,6 +250,8 @@ for technology, recipes in pairs({
   -- Steel heads (ttc-iron-drill-head) take circuits and sticks: they come
   -- with electronics, on floor 3, sticks and all.
   ["electronics"] = {"ttc-electric-pusher", "ttc-iron-drill-head", "iron-stick"},
+  -- Mobile Platforms' laser ranger: only of use with wires.
+  ["circuit-network"] = {"ttc-laser-ranger"},
   ["electric-energy-distribution-1"] = {"ttc-power-connector"},
   -- With the first grinder (shared/progression.lua).
   -- With the first grinder, the first thing to pollute underground.

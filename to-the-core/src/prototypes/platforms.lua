@@ -51,6 +51,6 @@ builder.energy_source = {type = "void"}
 builder.allow_burner_leech = nil
 
 for _, name in ipairs({"ttc-burner-pusher", "ttc-electric-pusher", "ttc-rotator", "ttc-builder-inserter",
-  "ttc-mobile-floor"}) do
+  "ttc-mobile-floor", "ttc-laser-ranger"}) do
   data.raw.item[name].subgroup = "ttc-boring"
 end

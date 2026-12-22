@@ -2522,6 +2522,20 @@ script.on_event(defines.events.on_tick, function(event)
     check("an air vent over rock is refused", nauvis.count_entities_filtered({name = "ttc-air-vent",
       position = rock_spot, radius = 1}) == 0 and nauvis.count_entities_filtered({type = "item-entity",
       position = rock_spot, radius = 2}) == 1)
+    -- Mobile Platforms' laser ranger in the little room dug under the vent:
+    -- the rock walls are solid to it.
+    local laser = floor_1.create_entity({name = "ttc-laser-ranger", position = {spot.x - 1.5, spot.y - 1.5},
+      direction = defines.direction.east, force = "player", raise_built = true})
+    local to_wall = laser and remote.call("mobile-platforms", "read_laser_ranger", laser)
+    local ranger_unlock = false
+    for _, effect in ipairs(prototypes.technology["circuit-network"].effects) do
+      ranger_unlock = ranger_unlock or effect.recipe == "ttc-laser-ranger"
+    end
+    check("a laser ranger sees a floor's rock walls, and comes with the circuit network", to_wall
+      and to_wall >= 1 and to_wall <= 5 and ranger_unlock, {to_wall, ranger_unlock})
+    if laser and laser.valid then
+      laser.destroy({raise_destroy = true})
+    end
     -- The build preview shades red where the floor below would refuse it:
     -- over rock, not over dug-out ground; nothing for a one-floor building.
     local function refused(item, position)
