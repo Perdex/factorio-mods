@@ -65,11 +65,11 @@ local function contain(surface)
 end
 
 -- Air vents ------------------------------------------------------------------
--- A hole in the ceiling: every second each side's chunk gives the other 0.4%
+-- A hole in the ceiling: every second each side's chunk gives the other 0.8%
 -- of its pollution. It needs a floor below, dug out under it.
 
 pollution.vent_name = "ttc-air-vent"
-pollution.vent_share = 0.004
+pollution.vent_share = 0.008
 -- A shaft's stairwell is wide open: twice a vent's.
 pollution.stairs_share = 2 * pollution.vent_share
 

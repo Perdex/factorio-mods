@@ -70,11 +70,11 @@ digging is, and only leaves through air vents.
 
 - **Air vent** (2x2, with automation: 10 iron plates, 20 bricks, 5 gears): a
   hole in the ceiling that blocks radiation but lets air pass. Every second
-  each side passes 0.4% of its chunk's
+  each side passes 0.8% of its chunk's
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
   under it; it can be built on the surface. Every shaft's stairs work the
-  same way, twice as well (0.8%), between the pit and the landing below.
+  same way, twice as well (1.6%), between the pit and the landing below.
 - **Air handling** (ventilation: after electric machinery, 4 floor pipes
   crafted), for floors too deep for vents to
   keep up: an **electric air pump** (2x2, surface only: it needs open sky)
@@ -101,8 +101,8 @@ digging is, and only leaves through air vents.
 - **How much:** `tests/pollution_estimate.sh` works out a rough figure from
   the machines' emissions and a playthrough (its `SCENARIO`). With the
   current numbers: ~300 on floor 1, ~9 000 while on floor 2 (75 a minute;
-  ~4 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
-  ~6 vents), ~118 000 on floor 4 (~650 a minute: ~36 vents or 1–2 air
+  ~2 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
+  ~3 vents), ~118 000 on floor 4 (~650 a minute: ~18 vents or 1–2 air
   exchangers). Smelting (steel for drill heads) and grinding waste rock make
   most of it; digging itself little. Floor 4's walls only pay back their oil
   dug with steel heads: reinforced heads' plastic and sulfur, or the large

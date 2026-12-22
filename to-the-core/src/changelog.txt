@@ -19,7 +19,7 @@ Date: 2026-12-18
       steam power, so water can be piped down.
     - A large tunnel bore can run on drilling mud instead of coolant, at half speed.
     - Underground absorbs no pollution, and it stays in the dug-out chunks instead of spreading into the
-      rock. The new air vent (automation) lets it up a floor: each second each side passes 0.4% of its chunk's
+      rock. The new air vent (automation) lets it up a floor: each second each side passes 0.8% of its chunk's
       pollution to the other.
     - Shaft stairs let air through twice as well as an air vent.
     - Pollution monitor (floor 2): shows its chunk's pollution and outputs it as a circuit signal.
