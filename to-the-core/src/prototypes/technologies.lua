@@ -244,7 +244,9 @@ for technology, recipes in pairs({
   ["electric-energy-distribution-1"] = {"ttc-power-connector"},
   -- With the first grinder (shared/progression.lua).
   -- With the first grinder, the first thing to pollute underground.
-  ["automation"] = {"ttc-mobile-floor", "ttc-air-vent"}
+  ["automation"] = {"ttc-mobile-floor", "ttc-air-vent"},
+  -- Floor 2's air is the first to watch.
+  ["ttc-reach-floor-2"] = {"ttc-pollution-monitor"}
 }) do
   for _, recipe in ipairs(recipes) do
     table.insert(data.raw.technology[technology].effects, {type = "unlock-recipe", recipe = recipe})

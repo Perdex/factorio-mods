@@ -90,6 +90,11 @@ digging is, and only leaves through air vents.
   "Pollution levels dangerous, build more vents or air exchangers!" alert. Over 75, a faint brownish haze drifts
   over the ground near players; from 100 it's thick, thicker the more
   pollution.
+- **Pollution monitor** (floor 2: 5 iron plates, 2 glass, 2 bricks; no circuits,
+  so it comes before copper): a tinted constant combinator that shows its
+  chunk's pollution above it and outputs it as the Pollution signal, every
+  second. Wires come with the circuit network on floor 3. It can stand on the
+  surface.
 - **Uses:** poison capsules take 2 000 polluted air (100 pollution's worth)
   and slowdown capsules 1 000 (military 3, floor 4).
 - **How much:** `tests/pollution_estimate.sh` works out a rough figure from

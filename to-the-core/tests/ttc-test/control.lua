@@ -2420,6 +2420,35 @@ script.on_event(defines.events.on_tick, function(event)
     air_discharge = floor_1.create_entity({name = "ttc-air-discharge", position = {337.5, 304.5}, force = "player",
       raise_built = true})
     air_discharge.set_fluid(1, {name = "ttc-polluted-air", amount = 2000})
+    -- A pollution monitor in a chunk of its own, at 250.5 pollution.
+    tunnel.open_area(floor_1, {x = 368, y = 296}, {x = 370, y = 298}, "ttc-floor-1-ground")
+    local monitor = floor_1.create_entity({name = "ttc-pollution-monitor", position = {369.5, 297.5},
+      force = "player", raise_built = true})
+    floor_1.set_pollution({369.5, 297.5}, 250.5)
+    local shown = monitor and remote.call("to-the-core", "read_pollution_monitor", monitor)
+    local slot = monitor and monitor.get_control_behavior().get_section(1).get_slot(1)
+    local label
+    for _, object in pairs(rendering.get_all_objects("to-the-core")) do
+      if object.valid and object.type == "text" and object.target and object.target.entity == monitor then
+        label = object.text
+      end
+    end
+    local unlocks_monitor = false
+    for _, effect in ipairs(prototypes.technology["ttc-reach-floor-2"].effects) do
+      unlocks_monitor = unlocks_monitor or effect.recipe == "ttc-pollution-monitor"
+    end
+    check("a pollution monitor shows and outputs its chunk's pollution, from floor 2", shown == 250
+      and slot and slot.value and slot.value.name == "ttc-pollution" and slot.min == 250
+      and label and label:find("250", 1, true) and unlocks_monitor
+      and not prototypes.recipe["ttc-pollution-monitor"].ingredients[3].name:find("circuit"),
+      {shown, slot and slot.min, label})
+    local up_top = game.surfaces.nauvis.create_entity({name = "ttc-pollution-monitor", position = {40.5, -260.5},
+      force = "player"})
+    check("a pollution monitor can stand on the surface",
+      up_top and not remote.call("to-the-core", "refuse_on_surface", up_top))
+    if up_top and up_top.valid then
+      up_top.destroy()
+    end
     -- The stairs of the shaft to floor 2 let air down.
     floor_1.set_pollution(drill_position, 1000)
     game.surfaces["ttc-floor-2"].set_pollution(drill_position, 0)

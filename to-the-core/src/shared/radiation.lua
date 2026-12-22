@@ -51,6 +51,7 @@ return {
     ["ttc-air-vent"] = true,
     ["ttc-air-pump"] = true,
     ["ttc-air-discharge"] = true,
+    ["ttc-pollution-monitor"] = true,
     -- The floor pipe's top end (a storage tank).
     ["ttc-pipe-down"] = true
   }

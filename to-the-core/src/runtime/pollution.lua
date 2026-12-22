@@ -158,10 +158,68 @@ end
 
 function pollution.handles(entity)
   return entity.name == pollution.exchanger_name or entity.name == pollution.discharge_name
+    or entity.name == pollution.monitor_name
 end
 
 function pollution.register(entity)
+  if entity.name == pollution.monitor_name then
+    pollution.monitors()[entity.unit_number] = {entity = entity}
+    pollution.read_monitor(entity)
+    return
+  end
   air_machines()[entity.unit_number] = entity
+end
+
+-- Pollution monitors ------------------------------------------------------------
+-- A constant combinator kept set to its chunk's pollution (rounded down), as
+-- the "Pollution" signal, with the value shown above it. Its own switch turns
+-- the output off; the value still shows.
+
+pollution.monitor_name = "ttc-pollution-monitor"
+pollution.monitor_signal = {type = "virtual", name = "ttc-pollution", quality = "normal"}
+
+function pollution.monitors()
+  storage.ttc.pollution_monitors = storage.ttc.pollution_monitors or {}
+  return storage.ttc.pollution_monitors
+end
+
+-- Updates a monitor: its signal and its label. Returns the value.
+function pollution.read_monitor(entity)
+  local record = pollution.monitors()[entity.unit_number]
+  local value = math.floor(entity.surface.get_pollution(entity.position))
+  local behavior = entity.get_control_behavior()
+  if behavior then
+    local section = behavior.sections_count > 0 and behavior.get_section(1) or behavior.add_section()
+    section.set_slot(1, {value = pollution.monitor_signal, min = value})
+  end
+  if record then
+    local label = record.label
+    if not (label and label.valid) then
+      label = rendering.draw_text({
+        text = "",
+        surface = entity.surface,
+        target = {entity = entity, offset = {0, -0.9}},
+        color = {r = 0.9, g = 0.8, b = 0.55},
+        scale = 1.1,
+        alignment = "center",
+        vertical_alignment = "middle",
+        use_rich_text = true
+      })
+      record.label = label
+    end
+    label.text = "[virtual-signal=ttc-pollution] " .. value
+  end
+  return value
+end
+
+local function read_monitors()
+  for number, record in pairs(pollution.monitors()) do
+    if record.entity.valid then
+      pollution.read_monitor(record.entity)
+    else
+      pollution.monitors()[number] = nil
+    end
+  end
 end
 
 -- One interval of an exchanger: the pollution it took in.
@@ -344,6 +402,7 @@ function pollution.tick()
   exchange(pollution.vent_share * seconds)
   stairs(pollution.stairs_share * seconds)
   run_air_machines(seconds)
+  read_monitors()
   hurt()
   alert()
   haze()

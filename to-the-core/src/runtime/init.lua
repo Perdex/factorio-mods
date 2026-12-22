@@ -260,6 +260,10 @@ remote.add_interface("to-the-core", {
   haze_puffs = function(level)
     return {pollution.haze_puffs(level)}
   end,
+  -- A pollution monitor read now: the value it shows and outputs.
+  read_pollution_monitor = function(entity)
+    return pollution.read_monitor(entity)
+  end,
   -- One second of an air exchanger or discharge point: the pollution moved.
   run_air_machine = function(entity)
     return pollution.run(entity)
