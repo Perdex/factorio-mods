@@ -251,7 +251,8 @@ remote.add_interface("to-the-core", {
   expose_to_radiation = function(character)
     return radiation.expose(character)
   end,
-  -- One second of the air where a character stands: the damage it took.
+  -- One interval of the air where a character stands: the damage it took
+  -- (it lands every few intervals, all at once).
   breathe = function(character)
     return pollution.hurt_character(character)
   end,

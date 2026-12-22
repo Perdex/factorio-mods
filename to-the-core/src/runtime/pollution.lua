@@ -234,9 +234,13 @@ end
 -- Danger -----------------------------------------------------------------------
 -- Pollution over 100 hurts: from nothing at 100, 2 health a second more for
 -- every 100 above (4 at 300). Any chunk underground that high raises an alert.
+-- The damage builds up each interval and lands every `hurt_every` intervals
+-- in one hit: not a hit every second, but often enough (under the 600 ticks
+-- a character waits after a hit) that health never starts to regenerate.
 
 pollution.harmful = 100
 pollution.damage_per_hundred = 2
+pollution.hurt_every = 9
 pollution.haze_from = 75
 local alert_icon = {type = "virtual", name = "signal-skull"}
 
@@ -245,6 +249,12 @@ local function hurt()
     local character = player.character
     if character and character.valid then
       pollution.hurt_character(character)
+    end
+  end
+  -- Forget characters that are gone.
+  for unit_number, owed in pairs(storage.ttc.pollution_owed or {}) do
+    if not owed.character.valid then
+      storage.ttc.pollution_owed[unit_number] = nil
     end
   end
 end
@@ -347,15 +357,36 @@ function pollution.tick()
   end
 end
 
--- One interval for a character (the engine test has no players): the
--- damage it took.
-function pollution.hurt_character(character)
+-- One interval's worth of the air where a character stands.
+local function breath(character)
   local level = character.surface.get_pollution(character.position)
   if level <= pollution.harmful then
     return 0
   end
-  local damage = (level - pollution.harmful) / 100 * pollution.damage_per_hundred * pollution.interval / 60
-  character.damage(damage, "neutral", "ttc-pollution")
+  return (level - pollution.harmful) / 100 * pollution.damage_per_hundred * pollution.interval / 60
+end
+
+-- One interval for a character (the engine test has no players): adds up
+-- what the air does to it, and every `hurt_every` intervals deals it. The
+-- damage it took this interval.
+function pollution.hurt_character(character)
+  storage.ttc.pollution_owed = storage.ttc.pollution_owed or {}
+  local all = storage.ttc.pollution_owed
+  local owed = all[character.unit_number]
+  if not owed then
+    owed = {character = character, damage = 0, intervals = 0}
+    all[character.unit_number] = owed
+  end
+  owed.damage = owed.damage + breath(character)
+  owed.intervals = owed.intervals + 1
+  if owed.intervals < pollution.hurt_every then
+    return 0
+  end
+  local damage = owed.damage
+  owed.damage, owed.intervals = 0, 0
+  if damage > 0 then
+    character.damage(damage, "neutral", "ttc-pollution")
+  end
   return damage
 end
 

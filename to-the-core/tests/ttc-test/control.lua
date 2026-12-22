@@ -2437,11 +2437,23 @@ script.on_event(defines.events.on_tick, function(event)
     local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
       force = "player"})
     floor_1.set_pollution(body.position, 90)
-    local clean = remote.call("to-the-core", "breathe", body)
+    local clean = 0
+    for _ = 1, 9 do
+      clean = clean + remote.call("to-the-core", "breathe", body)
+    end
     floor_1.set_pollution(body.position, 300)
-    local foul = remote.call("to-the-core", "breathe", body)
+    local hits = {}
+    for i = 1, 9 do
+      hits[i] = remote.call("to-the-core", "breathe", body)
+    end
+    local quiet = true
+    for i = 1, 8 do
+      quiet = quiet and hits[i] == 0
+    end
     check("pollution hurts from 100 up, 2 health a second per 100: 4 at 300", clean == 0
-      and math.abs(foul - 4 * 61 / 60) < 1e-6, {clean, foul})
+      and math.abs(hits[9] - 9 * 4 * 61 / 60) < 1e-6, {clean, hits[9]})
+    check("pollution's damage lands every 9 intervals, before health would regenerate",
+      quiet and 9 * 61 < prototypes.entity["character"].ticks_to_stay_in_combat, hits)
     body.destroy()
     local function haze(level)
       local puffs = remote.call("to-the-core", "haze_puffs", level)
