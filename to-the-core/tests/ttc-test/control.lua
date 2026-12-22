@@ -700,7 +700,8 @@ script.on_event(defines.events.on_tick, function(event)
       check("the player starts with a pistol and 10 rounds", carried.pistol == 1
         and carried["firearm-magazine"] == 10, carried)
       local debris = remote.call("freeplay", "get_debris_items")
-      check("only coal (no iron) in the wreckage", debris.coal == 2 and table_size(debris) == 1, serpent.line(debris))
+      check("2 coal and 15 iron plates in the wreckage", debris.coal == 2 and debris["iron-plate"] == 15
+        and table_size(debris) == 2, serpent.line(debris))
       check("blades are gone", prototypes.item["ttc-blade"] == nil)
       local intro = remote.call("freeplay", "get_custom_intro_message")
       check("freeplay's intro is the mod's own story, as in the chat", intro
