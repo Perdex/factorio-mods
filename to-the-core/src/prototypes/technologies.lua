@@ -141,9 +141,18 @@ local technologies = {
     name = "ttc-electric-machinery",
     prerequisites = {"steam-power", "electronics", "steel-processing"},
     icons = {{icon = icons .. "grinder.png", icon_size = 64, tint = {r = 0.7, g = 0.85, b = 1}}},
-    recipes = {"ttc-electric-grinder", "ttc-mk2-bore", "assembling-machine-2", "ttc-rotator", "ttc-drilling-mud",
-      "ttc-air-pump", "ttc-pump-surface-air", "ttc-air-exchanger", "ttc-exchange-air", "ttc-air-discharge"},
+    recipes = {"ttc-electric-grinder", "ttc-mk2-bore", "assembling-machine-2", "ttc-rotator", "ttc-drilling-mud"},
     trigger = {type = "craft-item", item = "steam-engine", count = 1}
+  },
+  {
+    -- Air handling (runtime/pollution.lua): surface air pumped down through
+    -- floor pipes, swapped for polluted air and let out up top. Comes once
+    -- there are floor pipes to carry it.
+    name = "ttc-ventilation",
+    prerequisites = {"ttc-electric-machinery"},
+    icon = icons .. "air-pump.png",
+    recipes = {"ttc-air-pump", "ttc-pump-surface-air", "ttc-air-exchanger", "ttc-exchange-air", "ttc-air-discharge"},
+    trigger = {type = "craft-item", item = "ttc-pipe-down", count = 4}
   },
   {
     -- Researched halfway down the shaft to floor 4 (`unlocks` in the shaft

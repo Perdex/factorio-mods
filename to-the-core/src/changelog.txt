@@ -23,7 +23,7 @@ Date: 2026-12-18
       pollution to the other.
     - Shaft stairs let air through twice as well as an air vent.
     - Pollution monitor (floor 2): shows its chunk's pollution and outputs it as a circuit signal.
-    - Air handling (electric machinery): an electric air pump on the surface makes surface air; piped down,
+    - Air handling (ventilation: after electric machinery, 4 floor pipes crafted): an electric air pump on the surface makes surface air; piped down,
       an air exchanger swaps it for its chunk's pollution (a tenth a second) as polluted air, 20 for each
       pollution (it's bulky: no easy thing to store), which an air discharge point lets out wherever it
       stands.

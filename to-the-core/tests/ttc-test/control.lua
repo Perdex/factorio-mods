@@ -1088,6 +1088,17 @@ script.on_event(defines.events.on_tick, function(event)
       and unlocks_recipe("ttc-electric-machinery", "assembling-machine-2")
       and prototypes.technology["automation-2"].hidden and #prototypes.technology["automation-2"].effects == 0,
       {machinery_item, machinery_count})
+    local ventilation_item, ventilation_count = craft_trigger("ttc-ventilation")
+    local air_machines = {"ttc-air-pump", "ttc-air-exchanger", "ttc-air-discharge"}
+    local in_ventilation, in_machinery = true, false
+    for _, name in ipairs(air_machines) do
+      in_ventilation = in_ventilation and unlocks_recipe("ttc-ventilation", name)
+      in_machinery = in_machinery or unlocks_recipe("ttc-electric-machinery", name)
+    end
+    check("ventilation (the air machines) comes after electric machinery, with 4 floor pipes crafted",
+      ventilation_item == "ttc-pipe-down" and ventilation_count == 4 and in_ventilation and not in_machinery
+      and prototypes.technology["ttc-ventilation"].prerequisites["ttc-electric-machinery"] ~= nil,
+      {ventilation_item, ventilation_count})
     check("the electric grinder grinds twice as fast, on electricity",
       electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()
       and electric_grinder.electric_energy_source_prototype ~= nil

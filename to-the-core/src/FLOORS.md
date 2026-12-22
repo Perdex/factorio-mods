@@ -75,7 +75,8 @@ digging is, and only leaves through air vents.
   the surface, which absorbs it. It needs a floor below with dug-out ground
   under it; it can be built on the surface. Every shaft's stairs work the
   same way, twice as well (0.8%), between the pit and the landing below.
-- **Air handling** (electric machinery), for floors too deep for vents to
+- **Air handling** (ventilation: after electric machinery, 4 floor pipes
+  crafted), for floors too deep for vents to
   keep up: an **electric air pump** (2x2, surface only: it needs open sky)
   makes 50 surface air a second; piped down, an **air exchanger** (2x2,
   electric) swaps it for its chunk's pollution, a tenth of it a second, a
@@ -525,6 +526,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft 500 belts | logistics 2: red belts (the fast splitter waits for circuits) |
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
+| Craft 4 floor pipes (after electric machinery) | ventilation: air pump, air exchanger, air discharge point |
 | Reach floor 3 | radar, toolbelt, steel |
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
