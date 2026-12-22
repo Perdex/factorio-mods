@@ -20,7 +20,7 @@ function radiation.expose(character)
   local armor = character.get_inventory(defines.inventory.character_armor)
   local stack = armor and armor[1]
   local share = stack and stack.valid_for_read and config.shielding[stack.name] or 0
-  local damage = strength * config.damage * (1 - share)
+  local damage = strength * config.damage_per_second * config.interval / 60 * (1 - share)
   if share > 0 then
     local worn = stack.health - config.interval / 60 / config.lasts
     if worn <= 0.0001 then

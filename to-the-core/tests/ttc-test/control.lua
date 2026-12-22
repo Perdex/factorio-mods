@@ -2361,11 +2361,12 @@ script.on_event(defines.events.on_tick, function(event)
     local gone = armor.is_empty()
     armor.insert({name = "light-armor", count = 1})
     local light = remote.call("to-the-core", "expose_to_radiation", body)
-    check("radiation: 1 health every 2 s, 80% less in the shielding, 40% in light armor",
-      math.abs(bare - 1) < 1e-6 and math.abs(shielded - 0.2) < 1e-6 and math.abs(light - 0.6) < 1e-6,
+    -- Dealt every 2 s: 4 health.
+    check("radiation: 2 health a second, 80% less in the shielding, 40% in light armor",
+      math.abs(bare - 4) < 1e-6 and math.abs(shielded - 0.8) < 1e-6 and math.abs(light - 2.4) < 1e-6,
       {bare, shielded, light})
-    check("shielding wears out in 300 s on the surface, then falls apart",
-      worn and math.abs(worn - (1 - 2 / 300)) < 1e-4 and gone, {worn, gone})
+    check("shielding wears out in 360 s on the surface, then falls apart",
+      worn and math.abs(worn - (1 - 2 / 360)) < 1e-4 and gone, {worn, gone})
     body.destroy()
     -- What a player builds there: only what the surface needs stays.
     local furnace_spot = nauvis.find_non_colliding_position("stone-furnace", {10, -150}, 50, 1)

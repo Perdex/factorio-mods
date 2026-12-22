@@ -6,12 +6,13 @@ return {
   -- as they're built, runtime/radiation.lua).
   property = "ttc-radiation",
   damage_type = "ttc-radiation",
-  -- Health lost every `interval` ticks per unit of radiation.
-  damage = 1,
+  -- Health lost a second per unit of radiation (a character has 250), dealt
+  -- every `interval` ticks.
+  damage_per_second = 2,
   interval = 120,
   -- Seconds an armor's shielding lasts while worn on a radioactive surface;
   -- then it falls apart.
-  lasts = 300,
+  lasts = 360,
   -- The share of the radiation each armor keeps off.
   shielding = {
     ["ttc-radiation-shielding"] = 0.8,
