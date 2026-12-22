@@ -91,8 +91,8 @@ digging is, and only leaves through air vents.
   (military 3, floor 4).
 - **How much:** `tests/pollution_estimate.sh` works out a rough figure from
   the machines' emissions and a playthrough (its `SCENARIO`). With the
-  current numbers: ~400 on floor 1, ~12 000 while on floor 2 (100 a minute;
-  ~10 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
+  current numbers: ~400 on floor 1, ~10 500 while on floor 2 (90 a minute;
+  ~9 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
   ~12 vents), ~118 000 on floor 4 (~650 a minute: ~70 vents or 1–2 air
   exchangers). Smelting (steel for drill heads) and grinding waste rock make
   most of it; digging itself little. Floor 4's walls only pay back their oil

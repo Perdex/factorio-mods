@@ -376,7 +376,8 @@ class Phase:
         # Gravel and sand also come from grinding the waste rock down.
         if self.spec["grind_waste"] and item in ("ttc-gravel", "ttc-sand"):
             gravel = self.dug.get("ttc-gravel", 0) + self.byproduct.get("ttc-gravel", 0) + (
-                self.dug.get("stone", 0) - self.needed.get("stone", 0)) * 2 / 3
+                self.dug.get("stone", 0) - self.needed.get("stone", 0)) * 2 / 3 + self.dug.get(
+                "ttc-hardened-stone", 0)
             have = gravel if item == "ttc-gravel" else have + max(0, gravel) * 2 / 3
         return have
 
