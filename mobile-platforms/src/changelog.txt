@@ -3,6 +3,9 @@ Version: 0.1.3
 Date: 2026-12-18
   Changes:
     - The electric pusher takes 5 bricks instead of a burner pusher, so it needs no wood.
+  Bugfixes:
+    - Someone a push or a turn would leave inside a building (standing just in front of a platform, say)
+      steps out to the nearest free spot instead of getting stuck.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-18

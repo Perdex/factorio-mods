@@ -22,7 +22,7 @@ Date: 2026-12-18
     - Air handling (electric machinery): an electric air pump on the surface makes surface air; piped down,
       an air exchanger swaps it for its chunk's pollution (a tenth a second) as polluted air, which an air
       discharge point lets out wherever it stands.
-    - Pollution over 100 hurts, up to 2 health a second at 300; an alert warns of any underground chunk
+    - Pollution over 100 hurts, 2 health a second more for every 100 above (4 at 300); an alert warns of any underground chunk
       that high. Over 75, a haze hangs over the ground.
   Changes:
     - Technologies are chosen: select one in the research screen and reach the goal in its description.

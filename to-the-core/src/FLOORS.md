@@ -82,8 +82,8 @@ digging is, and only leaves through air vents.
   unit of polluted air for each pollution; an **air discharge point** (1x1)
   lets polluted air out as pollution where it stands, best on the surface.
   Neither air goes in barrels.
-- **Danger:** over 100 pollution hurts, from nothing at 100 to 2 health a
-  second at 300 (and on, linearly); any underground chunk over 100 raises a
+- **Danger:** over 100 pollution hurts, from nothing at 100 rising by 2
+  health a second for every 100 more (4 at 300); any underground chunk over 100 raises a
   "Pollution levels dangerous" alert. Over 75, a brownish haze drifts over
   the ground near players.
 

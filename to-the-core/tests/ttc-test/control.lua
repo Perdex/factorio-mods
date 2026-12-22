@@ -2403,8 +2403,8 @@ script.on_event(defines.events.on_tick, function(event)
     local clean = remote.call("to-the-core", "breathe", body)
     floor_1.set_pollution(body.position, 300)
     local foul = remote.call("to-the-core", "breathe", body)
-    check("pollution hurts from 100 up: 2 health a second at 300", clean == 0
-      and math.abs(foul - 2 * 61 / 60) < 1e-6, {clean, foul})
+    check("pollution hurts from 100 up, 2 health a second per 100: 4 at 300", clean == 0
+      and math.abs(foul - 4 * 61 / 60) < 1e-6, {clean, foul})
     body.destroy()
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]

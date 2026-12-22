@@ -230,11 +230,11 @@ local function exchange(share)
 end
 
 -- Danger -----------------------------------------------------------------------
--- Pollution over 100 hurts: from nothing at 100 to 2 health a second at 300,
--- and on. Any chunk underground that high raises an alert.
+-- Pollution over 100 hurts: from nothing at 100, 2 health a second more for
+-- every 100 above (4 at 300). Any chunk underground that high raises an alert.
 
 pollution.harmful = 100
-pollution.damage_per_hundred = 1
+pollution.damage_per_hundred = 2
 pollution.haze_from = 75
 local alert_icon = {type = "virtual", name = "signal-skull"}
 
