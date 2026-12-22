@@ -259,6 +259,19 @@ local function face_progress(state, layer)
   return hits, hits + math.max(remaining, state.lays_belts and 1 or 0), hardest
 end
 
+-- The hits left on the tiles in front the bore is set to dig (its wall
+-- panel's mine walls and mine veins): what its hits-remaining signal reads.
+local function hits_to_dig(state, layer)
+  local left = 0
+  for _, tile in ipairs(face(state.entity, layer)) do
+    if state[tile.vein and "mine_veins" or "mine_walls"] ~= false then
+      left = left + tile.left
+    end
+  end
+  -- A lane bore still has its step to make.
+  return math.max(left, state.lays_belts and 1 or 0)
+end
+
 -- Chips of rock flying off the wall ahead, one burst per hit.
 local function hit_effect(entity)
   local surface = entity.surface
@@ -446,8 +459,7 @@ end
 local function refresh_signals(state)
   local layer = layers_by_surface[state.entity.surface.name]
   if layer then
-    local hits, needed = face_progress(state, layer)
-    output_signals(state, needed - hits, #face(state.entity, layer) > 0)
+    output_signals(state, hits_to_dig(state, layer), #face(state.entity, layer) > 0)
   end
 end
 
@@ -1049,8 +1061,7 @@ local function update(state)
   local stop = dig(state, layer, whole)
   attach_loaders(state)
   show_rates(state, layer)
-  local hits, needed = face_progress(state, layer)
-  output_signals(state, needed - hits, stop ~= "waiting-push")
+  output_signals(state, hits_to_dig(state, layer), stop ~= "waiting-push")
   if state.moved then
     state.moved = nil
     if state.read_moved then

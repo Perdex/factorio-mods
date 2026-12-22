@@ -1654,7 +1654,13 @@ script.on_event(defines.events.on_tick, function(event)
         force = "player", raise_built = true})
       picky.insert({name = "ttc-iron-drill-head", count = 5})
       picky.insert({name = "coal", count = 10})
-      remote.call("to-the-core", "set_bore_options", picky.unit_number, {mine_veins = false})
+      remote.call("to-the-core", "set_bore_options", picky.unit_number, {mine_veins = false, read_hits = true})
+      -- Wired to a combinator behind it, to read its hits remaining.
+      tunnel.open(S, {{x = picky_tile.x - 3, y = picky_tile.y}}, "dirt-7")
+      local reader = S.create_entity({name = "constant-combinator", position = {picky_tile.x - 2.5, picky_tile.y + 0.5},
+        force = "player"})
+      reader.get_wire_connector(defines.wire_connector_id.circuit_red, true).connect_to(
+        picky.get_wire_connector(defines.wire_connector_id.circuit_red, true))
     end
     if crush_tile then
       -- And one crushing through its vein: 10 hits' worth a hit, so the
@@ -2093,6 +2099,9 @@ script.on_event(defines.events.on_tick, function(event)
     local stopped = V and V.valid and V.custom_status and V.custom_status.label
     check("a bore set not to mine veins stops at one", stopped and stopped[1] == "ttc-status.vein-ahead", stopped)
     local picky_status = picky and picky.custom_status and picky.custom_status.label
+    local picky_hits = picky and picky.valid
+      and picky.get_signal({type = "virtual", name = "signal-H"}, defines.wire_connector_id.circuit_red)
+    check("a bore not mining veins counts no hits for the vein it won't dig", picky_hits == 0, picky_hits)
     check("a bore not mining veins digs the plain rock beside one, and stops", picky_status
       and picky_status[1] == "ttc-status.vein-ahead" and tunnel.is_void(S, picky_tile)
       and not tunnel.is_void(S, {x = picky_tile.x, y = picky_tile.y + 1}), picky_status)

@@ -45,6 +45,7 @@ Date: 2026-12-18
     - Iron-tipped clay drill heads take 2 gears; steel drill heads take 2 steel and last 120 hits, so they
       get more hits out of their iron.
   Bugfixes:
+    - A tunnel bore's hits remaining signal counts only the walls and veins it's set to mine.
     - The core drill no longer stops most of the time on deep shafts ("the dug-out rock has nowhere to
       go"): its output had room for only one hardened stone at a time; now 16.
     - Q over the planned bottom end of a belt end's (or floor pipe's) ghost picks up that belt end, not
