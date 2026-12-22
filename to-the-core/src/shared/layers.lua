@@ -51,12 +51,13 @@ local layers = {
     surface_name = "ttc-floor-1",
     tunnel_tile = "ttc-floor-1-ground",
     tunnel_look = "dirt-7",
-    -- 10 wooden heads, ~120 clay to start with and ~45 sand.
+    -- 10 wooden heads, ~240 clay to start with and ~90 sand (two bores' glass
+    -- and some to spare).
     shaft = {
       hits = 100,
       drops = {
-        {name = "ttc-sand", chance = 0.15, minimum = 3, maximum = 3},
-        {name = "ttc-clay", chance = 0.2, minimum = 5, maximum = 7}
+        {name = "ttc-sand", chance = 0.3, minimum = 3, maximum = 3},
+        {name = "ttc-clay", chance = 0.4, minimum = 5, maximum = 7}
       }
     },
     reached_unlocks = {"ttc-reach-floor-1"},

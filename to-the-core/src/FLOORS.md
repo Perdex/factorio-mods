@@ -293,7 +293,7 @@ each side; two always face the stairs, two can be reached.
 
 | Shaft | Hits | Heads | Head materials | Fuel | Time | Brings up |
 |---|---|---|---|---|---|---|
-| Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~120 clay, ~45 sand |
+| Surface → 1 | 100 | 10 wooden | 20 wood, 10 stone | ~1 coal | 15 s | ~240 clay, ~90 sand |
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~75 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 834 steel | 1 668 steel, 3 336 iron sticks, 1 668 electronic circuits (11 700 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
@@ -348,8 +348,8 @@ What that means upstream and downstream:
   crafted there).
   Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
-- **Shaft to floor 1:** 100 hits (10 wooden heads), one hit in 5 bringing up
-  5–7 clay and 3 hits in 20 bringing up 3 sand (~120 clay, ~45 sand to start with). The core drill takes any
+- **Shaft to floor 1:** 100 hits (10 wooden heads), two hits in 5 bringing up
+  5–7 clay and 3 hits in 10 bringing up 3 sand (~240 clay, ~90 sand to start with). The core drill takes any
   drill head and hits 20 times as fast as a burner bore with it. The
   core drill is the factory's main sink for drill heads. With "Use
   loaders" ticked in its panel (off by default), a yellow loader on each

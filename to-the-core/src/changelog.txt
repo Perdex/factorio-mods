@@ -47,6 +47,8 @@ Date: 2026-12-18
       burner pusher. (The small electric pole keeps its wood: medium poles need none.)
     - Crushing veins in a tunnel bore's panel comes with a technology, unlocked by 100 copper plates crafted.
   Balancing:
+    - The shaft to floor 1 brings up twice the sand (~90) and clay (~240): glass and bricks for a second
+      burner bore.
     - Floor 3's walls give half as much copper-rich rock: a sixth of the iron-rich rock.
     - Floor 3's veins and floor 2's stone veins are half the size; floor 5's veins a fifth.
     - Floors 2 and 3's walls give 2.25 times the iron-rich rock they did.
