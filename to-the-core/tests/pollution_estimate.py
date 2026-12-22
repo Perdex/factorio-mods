@@ -40,10 +40,10 @@ import json
 from collections import defaultdict
 
 # The haze level, and what moves pollution out of a chunk at that level: an
-# air vent passes 0.2% of its chunk's pollution up a second (at best, with
+# air vent passes 0.4% of its chunk's pollution up a second (at best, with
 # clean air above); an air exchanger takes a tenth a second.
 HAZE_LEVEL = 75
-VENT_SHARE = 0.002
+VENT_SHARE = 0.004
 EXCHANGER_SHARE = 0.1
 # Chunks a dug-out tunnel touches: a 2-wide tunnel, winding a little.
 CHUNKS_PER_TILE = 1.5 / 2 / 32
