@@ -59,7 +59,7 @@ end
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
 local mud_mk3
-local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge
+local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, drill_reader
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -2062,9 +2062,38 @@ script.on_event(defines.events.on_tick, function(event)
     check("with coolant piped in, it digs and draws 0.2 a hit", label and label[1] ~= "ttc-status.needs-fluid"
       and left and left.amount <= 1000 - 0.2 * 100,
       {serpent.line(label), left and left.amount})
-  elseif tick == 10341 then
-    -- The Mk3's face, while it's still digging (3 tiles at 5 hits a second).
-    wide_label = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label
+    -- Wired up, it reads its inputs, outputs and hits (runtime/shaft.lua).
+    if fluid_drill and fluid_drill.valid then
+      drill_reader = fluid_drill.surface.create_entity({name = "constant-combinator", position = {20.5, -49.5},
+        force = "player"})
+      drill_reader.get_wire_connector(defines.wire_connector_id.circuit_red, true).connect_to(
+        fluid_drill.get_wire_connector(defines.wire_connector_id.circuit_red, true), false, defines.wire_origin.player)
+      remote.call("to-the-core", "set_core_drill_options", fluid_drill.unit_number,
+        {read_inputs = true, read_outputs = true, read_hits_done = true, read_hits_left = true})
+    end
+  elseif tick == 10341 or tick == 10343 then
+    local function read(type, name)
+      return fluid_drill and fluid_drill.valid
+        and fluid_drill.get_signal({type = type, name = name}, defines.wire_connector_id.circuit_red) or 0
+    end
+    local seen = {heads = read("item", "ttc-reinforced-drill-head"), coal = read("item", "coal"),
+      stone = read("item", "ttc-hardened-stone"), done = read("virtual", "signal-D"), left = read("virtual", "signal-H")}
+    if tick == 10341 then
+      check("a wired core drill reads its heads and fuel, its drops, hits dug and hits remaining", seen.heads > 0
+        and seen.coal > 0 and seen.stone > 0 and seen.done > 0 and seen.done + seen.left == 500000, seen)
+      remote.call("to-the-core", "set_core_drill_options", fluid_drill.unit_number, {read_outputs = false,
+        read_hits_done = false})
+    else
+      check("turned off, a core drill's readings leave the wire", seen.stone == 0 and seen.done == 0
+        and seen.heads > 0 and seen.left > 0, seen)
+      local copied = remote.call("to-the-core", "get_settings", fluid_drill)
+      check("a core drill's circuit options go with copy-paste and blueprints", copied and copied.read_inputs == true
+        and copied.read_outputs == false and copied.read_hits_left == true, copied)
+    end
+    if tick == 10341 then
+      -- The Mk3's face, while it's still digging (3 tiles at 5 hits a second).
+      wide_label = wide_bore and wide_bore.valid and wide_bore.custom_status and wide_bore.custom_status.label
+    end
   elseif tick == 10351 then
     regrown_label = regrown_bore.custom_status and regrown_bore.custom_status.label
     check("a bore digs past a tile of its face", regrown_label and regrown_label[1]:find("digging", 1, true)

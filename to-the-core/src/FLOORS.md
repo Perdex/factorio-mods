@@ -281,6 +281,12 @@ hundred tiles, best dug from all sides at once.
 
 ## Core drill stages
 
+**Circuit network:** wired, the core drill can read (its depth panel, as
+well as the furnace's own settings) its inputs (drill heads and fuel), its
+outputs (what the shaft brought up), the hits dug so far (D) and the hits
+left to the floor below (H). The choices go with copy-paste, blueprints and
+the drill when it breaks through.
+
 What each shaft takes and gives in all, with the heads meant for it (a head
 lasts its stated hits, so heads are hits over those, and the core drill hits
 20 times as fast as a burner bore with the same head). Fuel is the drill's own (300 kW;

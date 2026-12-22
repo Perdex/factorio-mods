@@ -91,6 +91,15 @@ data:extend({
       animation = drill_animation
     },
     return_ingredients_on_change = true,
+    -- Circuit connection near the south-west corner: the depth panel picks
+    -- what it reads (runtime/shaft.lua), besides the furnace's own settings.
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
+    circuit_connector = circuit_connector_definitions.create_vector(universal_connector_template, {
+      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true}
+    }),
     -- The fluid a shaft needs (`fluid` in shared/layers.lua), drawn by the
     -- script per hit. A
     -- pipe connection near one corner of each side: two of them always face

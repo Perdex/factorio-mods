@@ -14,6 +14,8 @@ local research = require("runtime.research")
 local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
 local wear = require("runtime.wear")
+local signals = require("runtime.signals")
+local entity_settings = require("runtime.entity_settings")
 
 local drill_name = shaft_config.drill_name
 local half = shaft_config.size / 2
@@ -31,6 +33,66 @@ for name in pairs(shaft_kinds) do
 end
 
 local shaft = {}
+
+-- Circuit network ---------------------------------------------------------------
+-- What a wired core drill can put on its wires (the depth panel's options),
+-- through a hidden combinator (runtime/signals.lua): its inputs (drill heads,
+-- waiting ones too, and fuel), its outputs (the shaft's drops in it), the
+-- hits dug into the shaft so far and the hits left to the floor below.
+shaft.circuit_options = {"read_inputs", "read_outputs", "read_hits_done", "read_hits_left"}
+shaft.hits_done_signal = {type = "virtual", name = "signal-D"}
+shaft.hits_left_signal = {type = "virtual", name = "signal-H"}
+
+local function add_contents(totals, contents)
+  for _, item in ipairs(contents) do
+    totals[item.name] = (totals[item.name] or 0) + item.count
+  end
+end
+
+function shaft.output_signals(state)
+  local drill = state.entity
+  if not (drill and drill.valid) then
+    return
+  end
+  local outputs = {}
+  local items = {}
+  if state.read_inputs then
+    add_contents(items, drill.get_inventory(defines.inventory.crafter_input).get_contents())
+    add_contents(items, drill.get_fuel_inventory().get_contents())
+    add_contents(items, state.waiting_heads or {})
+  end
+  if state.read_outputs then
+    add_contents(items, drill.get_output_inventory().get_contents())
+  end
+  local names = {}
+  for name in pairs(items) do
+    names[#names + 1] = name
+  end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    outputs[#outputs + 1] = {{type = "item", name = name}, items[name]}
+  end
+  local below = layers.below(drill.surface)
+  local hits = math.floor(state.hits or 0)
+  if state.read_hits_done and below then
+    outputs[#outputs + 1] = {shaft.hits_done_signal, hits}
+  end
+  if state.read_hits_left and below then
+    outputs[#outputs + 1] = {shaft.hits_left_signal, math.max(0, below.shaft.hits - hits)}
+  end
+  -- Another list of signals than last time: emptied first, so none is
+  -- left behind or asked into a slot another still holds.
+  local key = {}
+  for index, output in ipairs(outputs) do
+    key[index] = output[1].name
+  end
+  key = table.concat(key, ",")
+  if key ~= state.signal_key then
+    signals.clear(state)
+    state.signal_key = key
+  end
+  signals.output(state, outputs)
+end
 
 local function drills()
   storage.ttc.core_drills = storage.ttc.core_drills or {}
@@ -193,6 +255,7 @@ function shaft.unregister(entity, buffer)
   local state = drills()[entity.unit_number]
   if state then
     destroy_loaders(state)
+    signals.remove(state)
     for _, item in ipairs(state.waiting_heads or {}) do
       local moved = buffer and buffer.insert(item) or 0
       if moved < item.count then
@@ -437,8 +500,11 @@ local function break_through(state, below, below_index)
   moved_state.pending = pending
   moved_state.waiting_heads = waiting[1] and waiting or nil
   moved_state.worn_head = worn
-  -- It keeps its loader setting on the new floor.
+  -- It keeps its loader and circuit settings on the new floor.
   moved_state.use_loaders = state.use_loaders
+  for _, key in ipairs(shaft.circuit_options) do
+    moved_state[key] = state[key]
+  end
   attach_loaders(moved_state)
 
   connect(surface, lower, position)
@@ -543,11 +609,12 @@ end
 
 -- A panel beside the core drill's window: the crafting bar there is the drill
 -- head's wear, so the shaft's depth gets its own bar.
+-- (Its circuit options are below: shaft.output_signals.)
 local depth_frame = "ttc-core-drill-depth"
 
 -- The panel stays in the player's GUI between saves: bump this whenever what
 -- it holds changes, so panels built by an older version are built anew.
-local depth_panel_version = 2
+local depth_panel_version = 3
 
 local function depth_panel(player)
   local frame = player.gui.relative[depth_frame]
@@ -573,6 +640,13 @@ local function depth_panel(player)
     frame.add({type = "line"})
     frame.add({type = "checkbox", name = "ttc-core-drill-use-loaders", state = false,
       caption = {"ttc.bore-use-loaders"}})
+    local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
+    circuit.add({type = "line"})
+    circuit.add({type = "label", caption = {"ttc.bore-circuit-title"}, style = "caption_label"})
+    for _, option in ipairs(shaft.circuit_options) do
+      circuit.add({type = "checkbox", name = "ttc-core-drill-" .. option:gsub("_", "-"), state = false,
+        caption = {"ttc.core-drill-" .. option:gsub("_", "-")}, tags = {setting = option}})
+    end
   end
   return frame
 end
@@ -581,6 +655,11 @@ local function show_depth(player, drill)
   local frame = depth_panel(player)
   local state = drills()[drill.unit_number]
   frame["ttc-core-drill-use-loaders"].state = state and state.use_loaders or false
+  -- Its circuit options once it's wired.
+  frame.circuit.visible = state ~= nil and signals.wired(drill)
+  for _, option in ipairs(shaft.circuit_options) do
+    frame.circuit["ttc-core-drill-" .. option:gsub("_", "-")].state = state and state[option] or false
+  end
   local below = layers.below(drill.surface)
   if not (state and below) then
     frame.depth.caption = {"ttc-status.deepest-layer"}
@@ -598,26 +677,66 @@ function shaft.on_gui_opened(event)
   end
 end
 
--- What the depth panel sets: use_loaders. For scenarios and the engine test too.
+-- What the depth panel sets: use_loaders and the circuit options. For
+-- scenarios and the engine test too.
 function shaft.set_options(unit_number, options)
   local state = drills()[unit_number]
-  if state and options.use_loaders ~= nil then
+  if not state then
+    return
+  end
+  if options.use_loaders ~= nil then
     state.use_loaders = options.use_loaders
     attach_loaders(state)
   end
+  for _, key in ipairs(shaft.circuit_options) do
+    if options[key] ~= nil then
+      state[key] = options[key]
+    end
+  end
+  shaft.output_signals(state)
 end
 
 function shaft.on_gui_changed(event)
   local element = event.element
-  if not (element.valid and element.name == "ttc-core-drill-use-loaders") then
+  if not (element.valid and element.name:find("^ttc%-core%-drill%-")) then
     return
   end
   local player = game.get_player(event.player_index)
   local opened = player.opened
   if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and opened.name == drill_name then
-    shaft.set_options(opened.unit_number, {use_loaders = element.state})
+    if element.name == "ttc-core-drill-use-loaders" then
+      shaft.set_options(opened.unit_number, {use_loaders = element.state})
+    elseif element.tags.setting then
+      shaft.set_options(opened.unit_number, {[element.tags.setting] = element.state})
+    end
   end
 end
+
+-- Settings live on in copy-paste and blueprints (runtime/entity_settings.lua).
+entity_settings.register("ttc_core_drill", {
+  names = {drill_name},
+  keys = {
+    use_loaders = entity_settings.boolean,
+    read_inputs = entity_settings.boolean,
+    read_outputs = entity_settings.boolean,
+    read_hits_done = entity_settings.boolean,
+    read_hits_left = entity_settings.boolean
+  },
+  get = function(entity)
+    local state = drills()[entity.unit_number]
+    if not state then
+      return nil
+    end
+    local settings = {use_loaders = state.use_loaders}
+    for _, key in ipairs(shaft.circuit_options) do
+      settings[key] = state[key]
+    end
+    return settings
+  end,
+  set = function(entity, settings)
+    shaft.set_options(entity.unit_number, settings)
+  end
+})
 
 local function refresh_depth_panels()
   for _, player in pairs(game.connected_players) do
@@ -682,6 +801,10 @@ function shaft.tick()
       -- Gone since the copy was taken.
     elseif state.entity.valid then
       update(state)
+      -- Gone if it broke through (the drill below has a state of its own).
+      if state.entity.valid then
+        shaft.output_signals(state)
+      end
     else
       destroy_loaders(state)
       drills()[unit_number] = nil

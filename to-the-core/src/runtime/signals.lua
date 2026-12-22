@@ -81,6 +81,18 @@ function signals.output(state, outputs)
   end
 end
 
+-- Empties the combinator's slots (it stays): for a machine whose list of
+-- signals changes, as a combinator won't take a signal into one slot while
+-- another still holds it.
+function signals.clear(state)
+  if state.signals and state.signals.valid then
+    local behavior = state.signals.get_control_behavior()
+    for index = behavior.sections_count, 1, -1 do
+      behavior.remove_section(index)
+    end
+  end
+end
+
 -- A one-tick pulse in the slot after those `output` uses.
 function signals.pulse(state, signal, slot)
   if not signals.wired(state.entity) then
