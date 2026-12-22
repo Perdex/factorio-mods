@@ -31,6 +31,9 @@
 --   marks it in the wall (default `name`), with an optional `tint`.
 --   `resource`: breaking into the vein leaves that resource entity (once per
 --   vein), e.g. crude oil for pumpjacks.
+-- tunnel_tile: the ground a tunnel opens onto: a copy of the base game's
+--   `tunnel_look` that absorbs no pollution (prototypes/underground.lua):
+--   underground, nothing does.
 -- needs_coolant: too hot for tunnel bores without coolant (Mk3).
 --
 -- Coal: a bore burns the same per hit whatever its tier, by head: 450 kJ
@@ -46,7 +49,8 @@ local layers = {
   {
     name = "floor_1",
     surface_name = "ttc-floor-1",
-    tunnel_tile = "dirt-7",
+    tunnel_tile = "ttc-floor-1-ground",
+    tunnel_look = "dirt-7",
     -- 10 wooden heads, ~120 clay to start with and ~45 sand.
     shaft = {
       hits = 100,
@@ -82,7 +86,8 @@ local layers = {
   {
     name = "floor_2",
     surface_name = "ttc-floor-2",
-    tunnel_tile = "dirt-4",
+    tunnel_tile = "ttc-floor-2-ground",
+    tunnel_look = "dirt-4",
     -- 80 clay heads. 2 stone and 0.75 of floor 2's iron-rich rock a second
     -- (~200 and ~75 in all, a head start on the first grinder's iron); the
     -- rock can only be sorted once a bore digs it up on floor 2.
@@ -126,7 +131,8 @@ local layers = {
   {
     name = "floor_3",
     surface_name = "ttc-floor-3",
-    tunnel_tile = "red-desert-2",
+    tunnel_tile = "ttc-floor-3-ground",
+    tunnel_look = "red-desert-2",
     -- The deep shafts are projects: 1200 clay heads, and the drill stops
     -- whenever its output isn't cleared. 8 stone a second (~12 000 in all)
     -- and a touch of floor 2's iron-rich rock and coal.
@@ -166,7 +172,8 @@ local layers = {
   {
     name = "floor_4",
     surface_name = "ttc-floor-4",
-    tunnel_tile = "dry-dirt",
+    tunnel_tile = "ttc-floor-4-ground",
+    tunnel_look = "dry-dirt",
     -- 834 steel heads; hardened stone that doesn't stack and can't be sorted
     -- by hand, 5 a second (~8 300 in all).
     shaft = {
@@ -199,7 +206,8 @@ local layers = {
   {
     name = "floor_5",
     surface_name = "ttc-floor-5",
-    tunnel_tile = "red-desert-0",
+    tunnel_tile = "ttc-floor-5-ground",
+    tunnel_look = "red-desert-0",
     needs_coolant = true,
     -- 1000 reinforced heads; hardened stone at three times the rate, 15 a
     -- second (~41 700 in all).

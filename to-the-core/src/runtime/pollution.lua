@@ -1,7 +1,10 @@
--- Pollution underground stays in the dug-out chunks. The game spreads it
--- into the rock around them like anywhere else, where nothing would ever
--- absorb it; so every second whatever got into a rock chunk next to dug
--- ground goes back into the dug chunks beside it. Pollution moves only a
+-- Pollution: air vents between floors, the damage and alerts high levels
+-- bring, a haze over polluted ground; and underground it stays in the
+-- dug-out chunks. The game spreads it into the rock around them like
+-- anywhere else, and the rock absorbs a little (~6 a minute a chunk), so
+-- spread over endless rock it vanished; every second whatever got into a
+-- rock chunk next to dug ground goes back into the dug chunks beside it,
+-- where only their own rock and ground take it in. Pollution moves only a
 -- chunk at a time, about once a second, so it never gets further.
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
@@ -61,11 +64,166 @@ local function contain(surface)
   end
 end
 
+-- Air vents ------------------------------------------------------------------
+-- A hole in the ceiling: every second each side's chunk gives the other 2%
+-- of its pollution. It needs a floor below, dug out under it.
+
+pollution.vent_name = "ttc-air-vent"
+pollution.vent_share = 0.02
+
+local function vents()
+  storage.ttc.air_vents = storage.ttc.air_vents or {}
+  return storage.ttc.air_vents
+end
+
+local function surface_below(surface)
+  local layer = layers.below(surface)
+  return layer and game.surfaces[layer.surface_name]
+end
+
+-- Why a vent can't go here, or nil.
+local function vent_blocked(entity)
+  local below = surface_below(entity.surface)
+  if not below then
+    return "vent-no-floor-below"
+  end
+  local box = entity.bounding_box
+  for x = math.floor(box.left_top.x + 0.5), math.ceil(box.right_bottom.x - 0.5) - 1 do
+    for y = math.floor(box.left_top.y + 0.5), math.ceil(box.right_bottom.y - 0.5) - 1 do
+      if not tunnel.is_open(below, {x = x + 0.5, y = y + 0.5}) then
+        return "vent-rock-below"
+      end
+    end
+  end
+end
+
+function pollution.on_vent_built(entity, player)
+  local reason = vent_blocked(entity)
+  if reason then
+    local surface, position = entity.surface, entity.position
+    entity.destroy()
+    local stack = {name = pollution.vent_name, count = 1}
+    if not (player and player.valid and player.insert(stack) > 0) then
+      surface.spill_item_stack({position = position, stack = stack, allow_belts = false})
+    end
+    if player and player.valid then
+      player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
+    end
+    return
+  end
+  vents()[entity.unit_number] = entity
+  -- What comes down the vent stays in that chunk below.
+  local below = surface_below(entity.surface)
+  local x, y = math.floor(entity.position.x / 32), math.floor(entity.position.y / 32)
+  local dug = tunnel.dug_chunks(below)
+  dug[x .. "," .. y] = dug[x .. "," .. y] or {x = x, y = y}
+end
+
+local function exchange(share)
+  for number, vent in pairs(vents()) do
+    if not vent.valid then
+      vents()[number] = nil
+    else
+      local below = surface_below(vent.surface)
+      if below then
+        local position = vent.position
+        local up, down = vent.surface.get_pollution(position), below.get_pollution(position)
+        local moved = share * (up - down)
+        vent.surface.set_pollution(position, up - moved)
+        below.set_pollution(position, down + moved)
+      end
+    end
+  end
+end
+
+-- Danger -----------------------------------------------------------------------
+-- Pollution over 200 hurts: from nothing at 200 to 2 health a second at 300,
+-- and on. Any chunk underground that high raises an alert.
+
+pollution.harmful = 200
+pollution.damage_per_hundred = 2
+pollution.haze_from = 100
+local alert_icon = {type = "virtual", name = "signal-skull"}
+
+local function hurt()
+  for _, player in pairs(game.connected_players) do
+    local character = player.character
+    if character and character.valid then
+      pollution.hurt_character(character)
+    end
+  end
+end
+
+local function chunk_area(chunk)
+  return {{chunk.x * 32, chunk.y * 32}, {chunk.x * 32 + 32, chunk.y * 32 + 32}}
+end
+
+-- Where underground the air is dangerous: something in each such chunk for
+-- an alert to point at.
+local function danger_spots()
+  local spots = {}
+  for _, surface in pairs(game.surfaces) do
+    if layers.of_surface(surface) then
+      for _, chunk in pairs(tunnel.dug_chunks(surface)) do
+        if surface.get_pollution(center(chunk.x, chunk.y)) > pollution.harmful then
+          local found = surface.find_entities_filtered({area = chunk_area(chunk), limit = 1})[1]
+          if found then
+            spots[#spots + 1] = found
+          end
+        end
+      end
+    end
+  end
+  return spots
+end
+
+local function alert()
+  local spots = danger_spots()
+  for _, player in pairs(game.connected_players) do
+    player.remove_alert({type = defines.alert_type.custom, icon = alert_icon})
+    for _, spot in ipairs(spots) do
+      player.add_custom_alert(spot, alert_icon, {"ttc.pollution-dangerous"}, true)
+    end
+  end
+end
+
+-- A brownish haze drifting over polluted ground near players, thicker the
+-- more pollution there is.
+local function haze()
+  local done = {}
+  for _, player in pairs(game.connected_players) do
+    local surface = player.surface
+    local cx, cy = math.floor(player.position.x / 32), math.floor(player.position.y / 32)
+    for x = cx - 2, cx + 2 do
+      for y = cy - 2, cy + 2 do
+        local key = surface.index .. ":" .. x .. "," .. y
+        local level = not done[key] and surface.get_pollution(center(x, y)) or 0
+        done[key] = true
+        if level > pollution.haze_from then
+          local puffs = math.min(6, math.ceil((level - pollution.haze_from) / 40))
+          for _ = 1, puffs * 2 do
+            local position = {x = x * 32 + math.random() * 32, y = y * 32 + math.random() * 32}
+            if puffs > 0 and surface.get_tile(position).name ~= tunnel.void_tile then
+              surface.create_trivial_smoke({name = "ttc-pollution-haze", position = position})
+              puffs = puffs - 1
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
 -- Ground can be opened by other means than digging (other mods, scenarios):
 -- the dug chunks are looked for again now and then.
 local rescan_every = 30
 
 function pollution.tick()
+  local seconds = pollution.interval / 60
+  exchange(pollution.vent_share * seconds)
+  hurt()
+  alert()
+  haze()
   storage.ttc.pollution_ticks = (storage.ttc.pollution_ticks or 0) + 1
   local rescan = storage.ttc.pollution_ticks % rescan_every == 0
   for _, surface in pairs(game.surfaces) do
@@ -78,9 +236,45 @@ function pollution.tick()
   end
 end
 
+-- One interval for a character (the engine test has no players): the
+-- damage it took.
+function pollution.hurt_character(character)
+  local level = character.surface.get_pollution(character.position)
+  if level <= pollution.harmful then
+    return 0
+  end
+  local damage = (level - pollution.harmful) / 100 * pollution.damage_per_hundred * pollution.interval / 60
+  character.damage(damage, "neutral", "ttc-pollution")
+  return damage
+end
+
 -- Saves from before: find the dug chunks, and bring back what had spread
 -- into the rock further out to the nearest of them.
+-- Saves from when tunnels opened onto the base game's ground (which absorbs
+-- pollution): the floors' own ground in its place.
+local function replace_ground(surface)
+  local layer = layers.of_surface(surface)
+  storage.ttc.ground_replaced = storage.ttc.ground_replaced or {}
+  if not layer or storage.ttc.ground_replaced[surface.index] then
+    return
+  end
+  storage.ttc.ground_replaced[surface.index] = true
+  local tiles = {}
+  for _, tile in pairs(surface.find_tiles_filtered({name = layer.tunnel_look})) do
+    tiles[#tiles + 1] = {name = layer.tunnel_tile, position = tile.position}
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles, false, false, false, false)
+  end
+end
+
 function pollution.initialize()
+  for _, surface in pairs(game.surfaces) do
+    replace_ground(surface)
+    for _, vent in pairs(surface.find_entities_filtered({name = pollution.vent_name})) do
+      vents()[vent.unit_number] = vent
+    end
+  end
   storage.ttc.pollution_contained = storage.ttc.pollution_contained or {}
   for _, surface in pairs(game.surfaces) do
     if layers.of_surface(surface) and not storage.ttc.pollution_contained[surface.index] then

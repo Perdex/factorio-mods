@@ -60,11 +60,24 @@ The loop on every floor:
 
 ## Pollution underground
 
-Pollution underground stays in the chunks that have been dug out
-(`runtime/pollution.lua`): the game spreads it into the rock like anywhere
-else, so every second whatever got into a rock chunk next to dug ground is
-put back into the dug chunks beside it. The rock absorbs nothing, and the
-dug-out ground very little, so it builds up where the digging is.
+Underground absorbs no pollution (`runtime/pollution.lua`,
+`prototypes/underground.lua`): not the rock, not the tunnels' ground (each
+floor's own copy of a base tile), not mobile floor. And it stays in the
+chunks that have been dug out: the game spreads it into the rock like
+anywhere else, so every second whatever got into a rock chunk next to dug
+ground is put back into the dug chunks beside it. So it builds up where the
+digging is, and only leaves through air vents.
+
+- **Air vent** (2x2, with automation: 20 iron plates, 20 bricks, 5 gears): a
+  hole in the ceiling under a steel bunker, its air path twisted enough to
+  keep radiation out. Every second each side passes 2% of its chunk's
+  pollution to the other, so pollution works its way up floor by floor to
+  the surface, which absorbs it. It needs a floor below with dug-out ground
+  under it; it can be built on the surface.
+- **Danger:** over 200 pollution hurts, from nothing at 200 to 2 health a
+  second at 300 (and on, linearly); any underground chunk over 200 raises a
+  "Pollution levels dangerous" alert. Over 100, a brownish haze drifts over
+  the ground near players.
 
 ## Getting rid of rock
 

@@ -131,6 +131,8 @@ local function on_built(event)
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif manhole.handles(entity) then
     manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
+  elseif entity.name == pollution.vent_name then
+    pollution.on_vent_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == "ttc-winnower" or entity.type == "rocket-silo" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
@@ -239,6 +241,10 @@ remote.add_interface("to-the-core", {
   -- test has no players): the damage it took.
   expose_to_radiation = function(character)
     return radiation.expose(character)
+  end,
+  -- One second of the air where a character stands: the damage it took.
+  breathe = function(character)
+    return pollution.hurt_character(character)
   end,
   -- As if a player had just built the entity: whether the surface refused it.
   refuse_on_surface = function(entity)

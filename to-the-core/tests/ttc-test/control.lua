@@ -58,7 +58,7 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
-local fed_loader, fed_plates, fluid_drill
+local fed_loader, fed_plates, fluid_drill, vent, vent_spot
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -611,7 +611,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("dug chunks marked generated", S.is_chunk_generated({1, 0}) and S.is_chunk_generated({1, -1}))
     S.request_to_generate_chunks({48, 16}, 1)
     S.force_generate_chunk_requests()
-    check("tunnel survives generation", count_tiles({x = 30, y = -1}, {x = 31, y = 0}, "dirt-7") == 4)
+    check("tunnel survives generation", count_tiles({x = 30, y = -1}, {x = 31, y = 0}, "ttc-floor-1-ground") == 4)
     local walls = wall_tiles({{29, -3}, {37, 3}})
     L("tunnel walls", table.concat(walls, " "))
     -- Each wall shows the shape of its open neighbours, in one of its variants.
@@ -726,7 +726,7 @@ script.on_event(defines.events.on_tick, function(event)
     -- Landing: the drill's 5x5 plus, on the stair sides only, the 5-tile
     -- stair strips and two rows beyond them.
     local reach = 5.5
-    local open = count_tiles({x = drill_position.x - reach, y = drill_position.y - reach}, {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}, "dirt-7")
+    local open = count_tiles({x = drill_position.x - reach, y = drill_position.y - reach}, {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}, "ttc-floor-1-ground")
     check("landing is the drill spot and the two stair sides", open == 25 + 2 * 5 * 3, open)
     check("the sides without stairs stay rock", S.get_tile(drill_position.x + 3, drill_position.y).name == "out-of-map"
       and S.get_tile(drill_position.x - 3, drill_position.y).name == "out-of-map")
@@ -2347,6 +2347,38 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 20500 then
     -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua).
     game.surfaces["ttc-floor-1"].pollute({100, 100}, 100000)
+  elseif tick == 21100 then
+    -- An air vent on the surface over dug-out ground on floor 1, and one
+    -- over rock, which is refused.
+    local nauvis, floor_1 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"]
+    local spot = nauvis.find_non_colliding_position("ttc-air-vent", {60, -220}, 80, 1)
+    tunnel.open_area(floor_1, {x = spot.x - 2, y = spot.y - 2}, {x = spot.x + 1, y = spot.y + 1}, "ttc-floor-1-ground")
+    vent = nauvis.create_entity({name = "ttc-air-vent", position = spot, force = "player", raise_built = true})
+    vent_spot = spot
+    nauvis.set_pollution(spot, 0)
+    floor_1.set_pollution(spot, 1000)
+    local rock_spot = nauvis.find_non_colliding_position("ttc-air-vent", {spot.x + 20, spot.y}, 30, 1)
+    nauvis.create_entity({name = "ttc-air-vent", position = rock_spot, force = "player", raise_built = true})
+    check("an air vent over rock is refused", nauvis.count_entities_filtered({name = "ttc-air-vent",
+      position = rock_spot, radius = 1}) == 0 and nauvis.count_entities_filtered({type = "item-entity",
+      position = rock_spot, radius = 2}) == 1)
+  elseif tick == 21230 then
+    -- Two passes: floor 1 gave ~2% a second up, the surface (soaking some
+    -- up) next to nothing back.
+    local nauvis, floor_1 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"]
+    local up, down = nauvis.get_pollution(vent_spot), floor_1.get_pollution(vent_spot)
+    check("an air vent lets the floor's pollution up through the ceiling", vent and vent.valid
+      and up > 10 and down < 1000 and down > 900, {up = up, down = down})
+    -- Pollution's damage: none up to 200, 2 health a second at 300.
+    local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
+      force = "player"})
+    floor_1.set_pollution(body.position, 150)
+    local clean = remote.call("to-the-core", "breathe", body)
+    floor_1.set_pollution(body.position, 300)
+    local foul = remote.call("to-the-core", "breathe", body)
+    check("pollution hurts from 200 up: 2 health a second at 300", clean == 0
+      and math.abs(foul - 2 * 61 / 60) < 1e-6, {clean, foul})
+    body.destroy()
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]
     local in_rock, total = 0, floor_1.get_total_pollution()
@@ -2362,6 +2394,13 @@ script.on_event(defines.events.on_tick, function(event)
         end
       end
     end
+    local function absorbs(tile)
+      return ((prototypes.tile[tile].absorptions_per_second or {}).pollution or 0) > 0
+    end
+    check("underground absorbs no pollution: not the rock, not the tunnels' ground",
+      not absorbs("out-of-map") and not absorbs("ttc-floor-1-ground") and not absorbs("ttc-floor-5-ground")
+      and absorbs("dirt-7"), serpent.line({prototypes.tile["out-of-map"].absorptions_per_second,
+        prototypes.tile["ttc-floor-1-ground"].absorptions_per_second, prototypes.tile["dirt-7"].absorptions_per_second}))
     -- At most what spread since the last pull, a second ago.
     check("underground, pollution stays in the dug-out chunks", total > 90000 and in_rock < total * 0.02,
       {in_rock = in_rock, total = total})

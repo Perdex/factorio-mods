@@ -15,7 +15,11 @@ Date: 2026-12-18
     - The core drill needs a fluid piped in for the deeper shafts: drilling mud (water and clay, mixed in
       an assembling machine 2) for the shaft to floor 4, bore coolant for the shaft to floor 5. It has a pipe
       connection near a corner of each side.
-    - Pollution underground stays in the dug-out chunks instead of spreading into the rock.
+    - Underground absorbs no pollution, and it stays in the dug-out chunks instead of spreading into the
+      rock. The new air vent (automation) lets it up a floor: each second each side passes 2% of its chunk's
+      pollution to the other.
+    - Pollution over 200 hurts, up to 2 health a second at 300; an alert warns of any underground chunk
+      that high. Over 100, a haze hangs over the ground.
   Changes:
     - Technologies are chosen: select one in the research screen and reach the goal in its description.
       Counted goals (produce or build so many) only count while that technology is being researched;
