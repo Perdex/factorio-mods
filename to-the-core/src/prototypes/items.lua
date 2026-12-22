@@ -91,43 +91,38 @@ data:extend({
   }
 })
 -- Metal-rich rock from the walls (iron from floor 2, copper from floor 3),
--- sorted by hand or ground (prototypes/grinding.lua); the granules smelt 4:1
--- to plates. Icons from tools/ore_gfx.py.
+-- ground (prototypes/grinding.lua), and iron-rich rock sorted by hand too;
+-- the granules smelt 4:1 to plates. Icons from tools/ore_gfx.py.
 for index, metal in ipairs({"iron", "copper"}) do
   local rock = "ttc-" .. metal .. "-rich-rock"
   local granules = "ttc-" .. metal .. "-granules"
   make_item(rock, metal .. "-rich-rock", "z[ttc]-rich-rock-" .. index, 50, "raw-resource")
   make_item(granules, metal .. "-granules", "z[ttc]-granules-" .. index, 100, "raw-resource")
-  -- Iron, the first metal, sorts quickly: a stone and, 80% of the time, a
-  -- granule (what a grinder gets out). Copper: one roll per rock, 20% ore
-  -- (as much metal), otherwise stone.
-  local sort_time, sorted = 2, {
-    {type = "item", name = metal .. "-ore", amount = 1, shared_probability = {min = 0, max = 0.2}},
-    {type = "item", name = "stone", amount = 1, shared_probability = {min = 0.2, max = 1}}
-  }
+  -- Iron, the first metal (before there are grinders), sorts by hand,
+  -- quickly: a stone and, 80% of the time, a granule (what a grinder gets
+  -- out). Copper comes once there are grinders: only ground.
   if metal == "iron" then
-    sort_time, sorted = 1, {
-      {type = "item", name = granules, amount = 1, independent_probability = 0.8},
-      {type = "item", name = "stone", amount = 1}
-    }
+    data:extend({
+      {
+        type = "recipe",
+        name = "ttc-sort-" .. metal .. "-rich-rock",
+        -- Only by hand: nothing but the player crafts in this category.
+        categories = {"hand-crafting"},
+        enabled = false,
+        energy_required = 1,
+        ingredients = {{type = "item", name = rock, amount = 1}},
+        results = {
+          {type = "item", name = granules, amount = 1, independent_probability = 0.8},
+          {type = "item", name = "stone", amount = 1}
+        },
+        icon = icons .. metal .. "-rich-rock.png",
+        icon_size = 64,
+        subgroup = "raw-resource",
+        order = "z[ttc]-rich-rock-" .. index .. "-a[sort]",
+        allow_decomposition = false
+      }
+    })
   end
-  data:extend({
-    {
-      type = "recipe",
-      name = "ttc-sort-" .. metal .. "-rich-rock",
-      -- Only by hand: nothing but the player crafts in this category.
-      categories = {"hand-crafting"},
-      enabled = false,
-      energy_required = sort_time,
-      ingredients = {{type = "item", name = rock, amount = 1}},
-      results = sorted,
-      icon = icons .. metal .. "-rich-rock.png",
-      icon_size = 64,
-      subgroup = "raw-resource",
-      order = "z[ttc]-rich-rock-" .. index .. "-a[sort]",
-      allow_decomposition = false
-    }
-  })
   make_recipe("ttc-" .. metal .. "-plate-from-granules", false, 3.2,
     {{"ttc-" .. metal .. "-granules", 4}}, {{metal .. "-plate", 1}}, "smelting")
 end

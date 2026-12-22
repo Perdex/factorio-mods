@@ -157,9 +157,9 @@ is worth it. Once 100 copper plates have been crafted (vein crushing), a bore ca
 be set to **crush veins** (its wall panel): each hit
 on a vein counts ten, still bringing out one hit's drops, so a wide platform
 that runs into one isn't held up for long, at the cost of most of the vein. The walls themselves give no plain ore from floor 2 on, only
-iron- and copper-rich rock, which is sorted by hand (iron: a stone and 80%
-granules, 1 s; copper: 20% ore, 2 s) or ground (a gravel and 80% granules,
-4 to a plate); plain ore is in the veins.
+iron- and copper-rich rock, which is ground (a gravel and 80% granules, 4 to
+a plate); iron-rich rock can also be sorted by hand (a stone and 80%
+granules, 1 s), copper-rich rock can't. Plain ore is in the veins.
 
 Per tile (a 2-wide step is two tiles, a large bore's three):
 

@@ -133,7 +133,7 @@ local technologies = {
     name = "ttc-reach-floor-3",
     prerequisites = {"ttc-reach-floor-2"},
     icon = icons .. "core-drill.png",
-    recipes = {"ttc-sort-copper-rich-rock", "ttc-copper-plate-from-granules", "ttc-resource-radar-3"}
+    recipes = {"ttc-copper-plate-from-granules", "ttc-resource-radar-3"}
   },
   {
     -- Electricity for machines: the first steam engine. Takes over automation

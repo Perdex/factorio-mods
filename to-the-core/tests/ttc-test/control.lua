@@ -975,8 +975,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("grinding gives 80% granules of the rock's metal", grains["ttc-gravel"] == 1
       and grains["ttc-iron-granules"] == 0.8 and not grains["ttc-copper-granules"]
       and copper_grains["ttc-copper-granules"] == 0.8, serpent.line({grains, copper_grains}))
-    check("copper-rich rock is sorted and smelted from floor 3", unlocked_on_floor("ttc-sort-copper-rich-rock") == 3
-      and unlocked_on_floor("ttc-copper-plate-from-granules") == 3)
+    check("copper-rich rock is only ground, not sorted by hand, and smelted from floor 3",
+      prototypes.recipe["ttc-sort-copper-rich-rock"] == nil and unlocked_on_floor("ttc-copper-plate-from-granules") == 3)
     local pot = prototypes.entity["ttc-clay-pot"]
     local shaped, fired = prototypes.recipe["ttc-unfired-clay-pot"], prototypes.recipe["ttc-clay-pot"]
     local wooden_slots = prototypes.entity["wooden-chest"].get_inventory_size(defines.inventory.chest)
