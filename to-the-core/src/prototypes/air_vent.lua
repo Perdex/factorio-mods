@@ -1,7 +1,7 @@
 -- The air vent (runtime/pollution.lua): a hole in the ceiling to the floor
--- below, under a steel bunker whose air path is convoluted enough to keep
--- the surface's radiation out. It evens out the pollution of its chunk and
--- the one below. Art from tools/air_vent_gfx.py.
+-- below that blocks radiation but lets air pass. It evens out the pollution
+-- of its chunk and the one below (shaft stairs do the same, twice as well).
+-- Art from tools/air_vent_gfx.py.
 local graphics = "__to-the-core__/graphics/"
 local air = require("shared.air")
 -- Fluid boxes for polluted air hold as much pollution as those for surface air.

@@ -2438,7 +2438,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("an air discharge point lets polluted air out", air_discharge and air_discharge.valid
       and air_discharge.get_fluid(1) == nil)
     local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
-    check("shaft stairs let air through like a vent", stairs_down >= 2, stairs_down)
+    check("shaft stairs let air through twice as well as a vent", stairs_down >= 9, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
     local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
       force = "player"})

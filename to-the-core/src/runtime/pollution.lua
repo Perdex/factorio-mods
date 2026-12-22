@@ -70,6 +70,8 @@ end
 
 pollution.vent_name = "ttc-air-vent"
 pollution.vent_share = 0.002
+-- A shaft's stairwell is wide open: twice a vent's.
+pollution.stairs_share = 2 * pollution.vent_share
 
 local function vents()
   storage.ttc.air_vents = storage.ttc.air_vents or {}
@@ -119,8 +121,8 @@ function pollution.on_vent_built(entity, player)
   dug[x .. "," .. y] = dug[x .. "," .. y] or {x = x, y = y}
 end
 
--- The stairs of every shaft let air through too, like a vent: between the
--- pit's chunk and the landing's below.
+-- The stairs of every shaft let air through too, twice as well as a vent:
+-- between the pit's chunk and the landing's below.
 local function stairs(share)
   for key, link in pairs(storage.ttc.shafts or {}) do
     if link.down then
@@ -340,7 +342,7 @@ local rescan_every = 30
 function pollution.tick()
   local seconds = pollution.interval / 60
   exchange(pollution.vent_share * seconds)
-  stairs(pollution.vent_share * seconds)
+  stairs(pollution.stairs_share * seconds)
   run_air_machines(seconds)
   hurt()
   alert()

@@ -69,12 +69,12 @@ ground is put back into the dug chunks beside it. So it builds up where the
 digging is, and only leaves through air vents.
 
 - **Air vent** (2x2, with automation: 10 iron plates, 20 bricks, 5 gears): a
-  hole in the ceiling under a steel bunker, its air path twisted enough to
-  keep radiation out. Every second each side passes 0.2% of its chunk's
+  hole in the ceiling that blocks radiation but lets air pass. Every second
+  each side passes 0.2% of its chunk's
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
   under it; it can be built on the surface. Every shaft's stairs work the
-  same way, between the pit and the landing below.
+  same way, twice as well (0.4%), between the pit and the landing below.
 - **Air handling** (electric machinery), for floors too deep for vents to
   keep up: an **electric air pump** (2x2, surface only: it needs open sky)
   makes 50 surface air a second; piped down, an **air exchanger** (2x2,
