@@ -173,7 +173,7 @@ end
 
 -- Burner bore (Mk1): timber and fired clay, no iron, so it can dig out the
 -- first iron.
-recipe("ttc-mk1-bore", {{"wood", 20}, {"stone-brick", 10}, {"ttc-glass", 10}})
+recipe("ttc-mk1-bore", {{"wood", 10}, {"stone-brick", 10}, {"ttc-glass", 10}})
 -- Electric bore (Mk2): loaders at its rear, twice as fast, on electricity.
 recipe("ttc-mk2-bore", {{"iron-plate", 20}, {"iron-gear-wheel", 10}, {"stone-brick", 10}, {"ttc-glass", 10},
   {"electronic-circuit", 5}})
