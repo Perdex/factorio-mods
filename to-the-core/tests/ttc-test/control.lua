@@ -807,8 +807,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("technologies keep what the science packs needed", needs("military-3", "military-2")
       and needs("military-3", "advanced-circuit") and needs("defender", "military-2")
       and needs("advanced-oil-processing", "sulfur-processing") and needs("processing-unit", "advanced-circuit"))
-    check("floor technologies wait for their floor", needs("military", "ttc-reach-floor-4")
-      and needs("military-3", "ttc-reach-floor-5") and needs("uranium-processing", "ttc-reach-floor-5")
+    check("floor technologies wait for their floor", needs("military", "ttc-reach-floor-2")
+      and needs("military-3", "ttc-reach-floor-4") and needs("uranium-processing", "ttc-reach-floor-5")
       and needs("steam-power", "ttc-reach-floor-3") and needs("landfill", "ttc-reach-floor-6"))
     check("floors are named one by one, not as levels of one technology",
       prototypes.technology["ttc-reach-floor-2"].localised_name[1] == "technology-name.ttc-reach-floor-2"
@@ -2431,6 +2431,23 @@ script.on_event(defines.events.on_tick, function(event)
     check("pollution hurts from 100 up, 2 health a second per 100: 4 at 300", clean == 0
       and math.abs(foul - 4 * 61 / 60) < 1e-6, {clean, foul})
     body.destroy()
+    local function haze(level)
+      local puffs = remote.call("to-the-core", "haze_puffs", level)
+      return (puffs[1] or "none") .. " " .. puffs[2]
+    end
+    local hazes = {haze(75), haze(80), haze(99), haze(100), haze(101), haze(200), haze(325), haze(1000)}
+    check("haze: faint from 75, thick from 100, thicker by 25s up to 12 puffs", table.concat(hazes, ",")
+      == "none 0,ttc-pollution-haze-faint 1,ttc-pollution-haze-faint 2,ttc-pollution-haze-faint 2,"
+      .. "ttc-pollution-haze 3,ttc-pollution-haze 7,ttc-pollution-haze 12,ttc-pollution-haze 12", hazes)
+    local function polluted_air(recipe)
+      for _, ingredient in pairs(prototypes.recipe[recipe].ingredients) do
+        if ingredient.name == "ttc-polluted-air" then
+          return ingredient.amount
+        end
+      end
+    end
+    check("poison and slowdown capsules take polluted air", polluted_air("poison-capsule") == 100
+      and polluted_air("slowdown-capsule") == 50)
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]
     local in_rock, total = 0, floor_1.get_total_pollution()

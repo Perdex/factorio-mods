@@ -280,6 +280,20 @@ local function alert()
   end
 end
 
+-- The haze a chunk at `level` pollution gets each interval: which smoke and
+-- how many puffs. Barely there from `haze_from` to harmful (1-2 faint
+-- puffs), then clearly thick from harmful on (3 puffs), one more for every
+-- 25 above, up to 12 (at 325).
+function pollution.haze_puffs(level)
+  if level <= pollution.haze_from then
+    return nil, 0
+  elseif level <= pollution.harmful then
+    local share = (level - pollution.haze_from) / (pollution.harmful - pollution.haze_from)
+    return "ttc-pollution-haze-faint", 1 + math.floor(share * 1.99)
+  end
+  return "ttc-pollution-haze", math.min(12, 3 + math.floor((level - pollution.harmful) / 25))
+end
+
 -- A brownish haze drifting over polluted ground near players, thicker the
 -- more pollution there is.
 local function haze()
@@ -293,11 +307,11 @@ local function haze()
         local level = not done[key] and surface.get_pollution(center(x, y)) or 0
         done[key] = true
         if level > pollution.haze_from then
-          local puffs = math.min(12, math.ceil((level - pollution.haze_from) / 15))
+          local name, puffs = pollution.haze_puffs(level)
           for _ = 1, puffs * 2 do
             local position = {x = x * 32 + math.random() * 32, y = y * 32 + math.random() * 32}
             if puffs > 0 and surface.get_tile(position).name ~= tunnel.void_tile then
-              surface.create_trivial_smoke({name = "ttc-pollution-haze", position = position})
+              surface.create_trivial_smoke({name = name, position = position})
               puffs = puffs - 1
             end
           end

@@ -43,3 +43,20 @@ move_unlocks("automation", "electronics", {"long-handed-inserter"})
 move_unlocks("logistics", "ttc-splitter", {"splitter"})
 -- Water down to floor 2's core drill: its pipes before steam power.
 move_unlocks("steam-power", "ttc-water-pipes", {"pipe", "offshore-pump", "ttc-pipe-down"})
+
+-- Military comes with floor 2 (shared/progression.lua): its guns and shells
+-- take iron where they took copper.
+for _, name in pairs({"submachine-gun", "shotgun", "shotgun-shell"}) do
+  local ingredients = data.raw.recipe[name] and data.raw.recipe[name].ingredients or {}
+  local copper = 0
+  for i = #ingredients, 1, -1 do
+    if ingredients[i].name == "copper-plate" then
+      copper = copper + table.remove(ingredients, i).amount
+    end
+  end
+  for _, ingredient in pairs(ingredients) do
+    if ingredient.name == "iron-plate" then
+      ingredient.amount = ingredient.amount + copper
+    end
+  end
+end

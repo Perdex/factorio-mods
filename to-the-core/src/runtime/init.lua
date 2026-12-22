@@ -248,6 +248,10 @@ remote.add_interface("to-the-core", {
   breathe = function(character)
     return pollution.hurt_character(character)
   end,
+  -- The haze a chunk at `level` pollution gets: its smoke and puffs.
+  haze_puffs = function(level)
+    return {pollution.haze_puffs(level)}
+  end,
   -- One second of an air exchanger or discharge point: the pollution moved.
   run_air_machine = function(entity)
     return pollution.run(entity)

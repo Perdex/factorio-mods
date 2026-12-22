@@ -84,8 +84,20 @@ digging is, and only leaves through air vents.
   Neither air goes in barrels.
 - **Danger:** over 100 pollution hurts, from nothing at 100 rising by 2
   health a second for every 100 more (4 at 300); any underground chunk over 100 raises a
-  "Pollution levels dangerous" alert. Over 75, a brownish haze drifts over
-  the ground near players.
+  "Pollution levels dangerous" alert. Over 75, a faint brownish haze drifts
+  over the ground near players; from 100 it's thick, thicker the more
+  pollution.
+- **Uses:** poison capsules take 100 polluted air and slowdown capsules 50
+  (military 3, floor 4).
+- **How much:** `tests/pollution_estimate.sh` works out a rough figure from
+  the machines' emissions and a playthrough (its `SCENARIO`). With the
+  current numbers: ~400 on floor 1, ~12 000 while on floor 2 (100 a minute;
+  ~10 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
+  ~12 vents), ~118 000 on floor 4 (~650 a minute: ~70 vents or 1–2 air
+  exchangers). Smelting (steel for drill heads) and grinding waste rock make
+  most of it; digging itself little. Floor 4's walls only pay back their oil
+  dug with steel heads: reinforced heads' plastic and sulfur, or the large
+  bore's coolant, cost more petroleum than a tile's oily rock gives.
 
 ## Getting rid of rock
 
@@ -393,8 +405,8 @@ What that means upstream and downstream:
   waits for floor 3's copper, and with it pipes, the pipe down and the
   offshore pump. The splitter and long-handed inserter, which
   take circuits, come with electronics.
-- **Discovery — iron-rich rock:** sorting it by hand. Red tier (automation, logistics); military waits
-  for floor 4.
+- **Discovery — iron-rich rock:** sorting it by hand. Red tier (automation, logistics); military (submachine gun,
+  shotgun) on arrival: pollution draws biters.
 - **Shaft to floor 3:** 30 000 hits through floor 2's own rock — 1 200 clay
   heads (6 000 clay, about a quarter of a clay vein), about 25 minutes of
   digging: 8 stone a second (~12 000) and a touch of iron-rich rock, a real
@@ -440,7 +452,8 @@ What that means upstream and downstream:
   and 25 crude oil in 2 s, ~500 crude oil a step. No wells and no pumpjacks;
   the first 100 crude oil separated brings oil processing.
 - **Arrival unlocks:** reinforced drill heads, oil gathering (the oil
-  separator), plastics, sulfur processing, and the rest of the military tier.
+  separator), plastics, sulfur processing, military 3 (poison and slowdown
+  capsules, made with polluted air) and the rest of the military tier.
 - **Large bore:** oil processing brings the large tunnel bore and
   its coolant: 100 water, 20 petroleum gas and 2 dust make 100 bore coolant
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
@@ -506,7 +519,8 @@ machines, hand crafting and what bores dig all count. Examples:
 | Reach floor 4 | oil gathering (oil separator), plastics, sulfur, fluid handling (once 10 engines are crafted) |
 | Craft 20 copper plates (floor 3) | gun turrets |
 | Craft 5 gun turrets | damage and shooting speed 1 |
-| Reach floor 4 | military, flamethrower, energy shields |
+| Reach floor 2 | military: submachine gun, shotgun |
+| Reach floor 4 | military 3 (capsules take polluted air), flamethrower, energy shields |
 | Separate 100 crude oil (floor 4) | oil processing |
 | Craft 200 magazines (floor 4) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |

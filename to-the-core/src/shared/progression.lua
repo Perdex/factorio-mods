@@ -79,6 +79,8 @@ return {
     -- Floor 2: iron, but no copper.
     -- The first grinder: rock to deal with is what automation is for.
     ["automation"] = {craft = "ttc-grinder", count = 1, after = {"ttc-reach-floor-2"}},
+    -- Pollution builds up underground and draws biters: guns come early.
+    ["military"] = {floor = 2},
     -- Power is no use without copper for the poles: it comes with the first
     -- copper-rich rock (floor 3). Its pipes and offshore pump come with
     -- floor 2 instead (prototypes/power.lua).
@@ -106,13 +108,12 @@ return {
 
     -- Biter eggs turn up in floor 3's walls (and more in floor 4's): gun
     -- turrets come with the first copper, turret upgrades once there are a
-    -- few turrets about (not after military, which waits for floor 4).
+    -- few turrets about.
     ["gun-turret"] = {craft = "copper-plate", count = 20, after = {"ttc-reach-floor-3"}},
     ["physical-projectile-damage-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
     ["weapon-shooting-speed-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
 
     -- Floor 4: sulfur and oil in the walls; the green tier completes.
-    ["military"] = {floor = 4},
     ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 200},
     ["weapon-shooting-speed-2"] = {craft = "firearm-magazine", count = 200},
     ["heavy-armor"] = {craft = "steel-plate", count = 20},
@@ -156,12 +157,14 @@ return {
     ["belt-immunity-equipment"] = {floor = 5},
     ["battery-equipment"] = {floor = 5},
 
-    -- Military tier (the military science pack is gone): floor 4 and
-    -- military crafting milestones.
+    -- Military tier (the military science pack is gone): floors 2 and 4
+    -- and military crafting milestones.
     ["defender"] = {craft = "piercing-rounds-magazine", count = 200},
     ["follower-robot-count-1"] = {craft = "defender-capsule", count = 50},
     ["follower-robot-count-2"] = {craft = "defender-capsule", count = 150},
     ["energy-shield-equipment"] = {floor = 4},
+    -- Poison and slowdown capsules, made with polluted air.
+    ["military-3"] = {floor = 4},
     ["flamethrower"] = {floor = 4},
     ["refined-flammables-1"] = {craft = "flamethrower-ammo", count = 50},
     ["refined-flammables-2"] = {craft = "flamethrower-ammo", count = 200},
@@ -202,7 +205,6 @@ return {
     ["electric-energy-distribution-2"] = {floor = 5},
     ["inserter-capacity-bonus-3"] = {floor = 5},
     ["mining-productivity-2"] = {floor = 5},
-    ["military-3"] = {floor = 5},
     ["distractor"] = {floor = 5},
     ["tank"] = {floor = 5},
     ["explosive-rocketry"] = {floor = 5},

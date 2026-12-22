@@ -80,7 +80,11 @@ haze.spread_duration = 480
 haze.affected_by_wind = false
 haze.movement_slow_down_factor = 0.95
 haze.show_when_smoke_off = true
-data:extend({haze})
+-- Between the haze level and harmful: barely there.
+local faint_haze = table.deepcopy(haze)
+faint_haze.name = "ttc-pollution-haze-faint"
+faint_haze.color = {r = 0.33, g = 0.27, b = 0.14, a = 0.25}
+data:extend({haze, faint_haze})
 
 -- Air handling (runtime/pollution.lua), for floors too deep for vents to
 -- keep up: an electric air pump on the surface makes surface air, piped down
@@ -255,3 +259,13 @@ data:extend({
     {{"steel-plate", 10}, {"iron-gear-wheel", 10}, {"electronic-circuit", 10}, {"pipe", 10}}),
   building_recipe("ttc-air-discharge", {{"pipe", 10}, {"stone-brick", 10}, {"iron-plate", 5}})
 })
+
+-- Poison and slowdown capsules (military 3) are made with polluted air, so
+-- the floors' foul air has a use: in an assembling machine 2 or 3.
+for name, amount in pairs({["poison-capsule"] = 100, ["slowdown-capsule"] = 50}) do
+  local recipe = data.raw.recipe[name]
+  if recipe then
+    recipe.categories = {"crafting-with-fluid"}
+    table.insert(recipe.ingredients, {type = "fluid", name = "ttc-polluted-air", amount = amount})
+  end
+end
