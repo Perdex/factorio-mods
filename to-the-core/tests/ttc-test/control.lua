@@ -59,7 +59,8 @@ end
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
 local mud_mk3
-local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, drill_reader
+local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, drill_reader,
+  pocket_egg_spot, chest_egg_spot
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
 local lane_bore, lane_x, lane_belts = nil, 211, 0
@@ -2369,6 +2370,34 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 21000 then
     local floor_2 = game.surfaces["ttc-floor-2"]
     check("core drill reaches floor 2", floor_2 ~= nil and floor_2.find_entity("ttc-core-drill", drill_position) ~= nil)
+    -- The floors let biters be (and attack): eggs hatch there. An egg about
+    -- to hatch in a chest and one in a pocket, on floor 2's landing.
+    check("the floors allow enemies: no no-enemies mode, no peaceful mode", floor_2 ~= nil
+      and not floor_2.no_enemies_mode and not floor_2.peaceful_mode,
+      floor_2 and {floor_2.no_enemies_mode, floor_2.peaceful_mode})
+    if floor_2 then
+      local function about_to_hatch(inventory)
+        for i = 1, #inventory do
+          if inventory[i].valid_for_read and inventory[i].name == "ttc-biter-egg" then
+            inventory[i].spoil_percent = 0.99
+          end
+        end
+      end
+      chest_egg_spot = floor_2.find_non_colliding_position("wooden-chest", {drill_position.x + 4, drill_position.y}, 6, 1)
+      local hatchery = chest_egg_spot and floor_2.create_entity({name = "wooden-chest", position = chest_egg_spot,
+        force = "player"})
+      if hatchery then
+        hatchery.insert({name = "ttc-biter-egg", count = 1})
+        about_to_hatch(hatchery.get_inventory(defines.inventory.chest))
+      end
+      pocket_egg_spot = floor_2.find_non_colliding_position("character", {drill_position.x - 4, drill_position.y}, 6, 1)
+      local carrier = pocket_egg_spot and floor_2.create_entity({name = "character", position = pocket_egg_spot,
+        force = "player"})
+      if carrier then
+        carrier.insert({name = "ttc-biter-egg", count = 1})
+        about_to_hatch(carrier.get_inventory(defines.inventory.character_main))
+      end
+    end
     -- The landing (5 across, up to 5 out along its stairs) opens with plain
     -- wall all round; veins may start a tile further out.
     local shown, ring_veins, beyond = 0, 0, 0
@@ -2572,6 +2601,15 @@ script.on_event(defines.events.on_tick, function(event)
       and shading.vent_rock == true and shading.manhole_rock == true and shading.pipe_open == false
       and shading.pipe_rock == true and shading.chest == nil, shading)
   elseif tick == 21230 then
+    local floor_2 = game.surfaces["ttc-floor-2"]
+    local function hatched(spot)
+      return spot and floor_2 and floor_2.count_entities_filtered({name = "small-biter", force = "enemy",
+        position = spot, radius = 10}) or 0
+    end
+    check("small biter eggs hatch on a floor, in a chest and in a pocket", hatched(chest_egg_spot) >= 1
+      and hatched(pocket_egg_spot) >= 1, {hatched(chest_egg_spot), hatched(pocket_egg_spot)})
+    check("small biter eggs don't burn", prototypes.item["ttc-biter-egg"].fuel_value == 0
+      and prototypes.item["ttc-biter-egg"].localised_name[1] == "item-name.ttc-biter-egg")
     -- Two passes: floor 1 gave ~0.8% a second up, the surface (soaking
     -- some up) next to nothing back.
     local nauvis, floor_1 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"]

@@ -440,10 +440,10 @@ What that means upstream and downstream:
   iron its walls give: plain rock is dug for room, iron veins pay for the
   heads); clay heads only hit a quarter
   as fast and last a quarter of the hits here.
-- **Biter eggs:** one in the walls every ~10 tiles. An egg hatches after 3
-  minutes wherever it is (a bore's output, a belt, a chest, a pocket) into a
-  small biter that attacks whatever is near; burnt as fuel, it's gone. Send
-  them off to a kill zone, burn them, or guard the bores. Gun turrets come
+- **Small biter eggs:** one in the walls every ~10 tiles. An egg hatches
+  after 3 minutes wherever it is (a bore's output, a belt, a chest, a pocket)
+  into a small biter that attacks whatever is near; eggs don't burn. Send
+  them off to a kill zone, or guard the bores. Gun turrets come
   with the first 20 copper plates, their damage and shooting speed 1 with 5
   turrets crafted: one more reason to want copper.
 - **Discovery — copper-rich rock:** steam power (boilers, steam engines);

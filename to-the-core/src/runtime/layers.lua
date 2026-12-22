@@ -36,6 +36,15 @@ function layers.above(surface)
   return game.surfaces[layer_configs[index - 1].surface_name]
 end
 
+-- Biter eggs hatch on the floors (runtime/eggs.lua), so enemies have to be
+-- able to exist there, and to attack: no no-enemies mode, no peaceful mode.
+-- (Nothing else hostile generates: the floors are rock.) Saves from before
+-- had both on, which kept every egg from hatching.
+function layers.allow_enemies(surface)
+  surface.no_enemies_mode = false
+  surface.peaceful_mode = false
+end
+
 function layers.surface(layer)
   local surface = game.surfaces[layer.surface_name]
   if surface then
@@ -49,7 +58,6 @@ function layers.surface(layer)
     default_enable_all_autoplace_controls = false,
     width = 1,
     height = 1,
-    no_enemies_mode = true,
     autoplace_settings = {
       entity = {treat_missing_as_default = false, settings = {}},
       decorative = {treat_missing_as_default = false, settings = {}},
@@ -59,7 +67,7 @@ function layers.surface(layer)
   surface.localised_name = {"ttc-layer-name." .. layer.name}
   surface.daytime = 0
   surface.freeze_daytime = true
-  surface.peaceful_mode = true
+  layers.allow_enemies(surface)
   return surface
 end
 

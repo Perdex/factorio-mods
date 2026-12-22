@@ -134,12 +134,10 @@ make_item("ttc-oil-sand", "oil-sand", "z[ttc]-granules-3", 100, "raw-resource")
 
 -- Biter eggs, now and then in the walls from floor 3 on. They hatch after a
 -- while wherever they are (a bore's output, a belt, a chest, a pocket): a
--- small biter, hostile. Burnt, they're gone. Hatchlings get to work on
--- what's around them (runtime/eggs.lua).
+-- small biter, hostile. They can't be burnt: deal with what hatches.
+-- Hatchlings get to work on what's around them (runtime/eggs.lua).
 make_item("ttc-biter-egg", "biter-egg", "z[ttc]-biter-egg", 10, "raw-resource")
 local egg = data.raw.item["ttc-biter-egg"]
-egg.fuel_categories = {"chemical"}
-egg.fuel_value = "2MJ"
 egg.spoil_ticks = 3 * 60 * 60
 egg.spoil_to_trigger_result = {
   items_per_trigger = 1,

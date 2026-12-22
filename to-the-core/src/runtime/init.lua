@@ -205,6 +205,12 @@ local function initialize()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
+  for _, layer in ipairs(layer_configs) do
+    local surface = game.surfaces[layer.surface_name]
+    if surface then
+      layers.allow_enemies(surface)
+    end
+  end
   if storage.ttc.wall_style ~= wall_style then
     for _, layer in ipairs(layer_configs) do
       local surface = game.surfaces[layer.surface_name]
