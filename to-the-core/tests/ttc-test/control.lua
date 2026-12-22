@@ -1493,7 +1493,8 @@ script.on_event(defines.events.on_tick, function(event)
     remote.call("mobile-platforms", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
     local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
       force = "player", raise_built = true})
-    remote.call("to-the-core", "set_bore_options", source_bore.unit_number, {mine_veins = false})
+    remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
+      {mine_veins = false, read_hits = true, read_blocked = true})
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
       if loader.loader_type == "output" then
         loader.rotate()
@@ -1524,6 +1525,17 @@ script.on_event(defines.events.on_tick, function(event)
     check("a bore's settings and loaders go through blueprints and ghosts", bore_options
       and bore_options.mine_veins == false and bore_options.output_loader_type == "input"
       and bore_options.input_loader_type == "input", bore_options)
+    check("a bore's read hits and cannot move go through blueprints and ghosts", bore_options
+      and bore_options.read_hits == true and bore_options.read_blocked == true, bore_options)
+    local paste_target = S.create_entity({name = "ttc-mk2-bore", position = {218, 47}, direction = east,
+      force = "player", raise_built = true})
+    remote.call("to-the-core", "paste_settings", source_bore, paste_target)
+    local paste_options = paste_target and remote.call("to-the-core", "get_settings", paste_target)
+    check("a bore's read hits and cannot move copy-paste", paste_options and paste_options.read_hits == true
+      and paste_options.read_blocked == true, paste_options)
+    if paste_target and paste_target.valid then
+      paste_target.destroy({raise_destroy = true})
+    end
     local flipped = 0
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = bore_copy.position, radius = 3})) do
       flipped = flipped + (loader.loader_type == "input" and 1 or 0)

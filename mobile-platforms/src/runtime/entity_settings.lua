@@ -163,9 +163,10 @@ function entity_settings.tag_blueprint(blueprint, mapping)
 end
 
 -- The blueprint being set up: the event's item or library record, else the
--- one the player is making.
+-- one the player is making, else the one in the cursor (a Ctrl+C copy, which
+-- is neither).
 local function blueprint_of(event, player)
-  for _, candidate in ipairs({event.stack, event.record, player.blueprint_to_setup}) do
+  for _, candidate in ipairs({event.stack, event.record, player.blueprint_to_setup, player.cursor_stack}) do
     if candidate and candidate.valid and (candidate.object_name == "LuaRecord" or candidate.valid_for_read)
       and candidate.type == "blueprint" then
       return candidate

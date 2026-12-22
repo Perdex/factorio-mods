@@ -4,6 +4,8 @@ Date: 2026-12-18
   Changes:
     - The electric pusher takes 5 bricks instead of a burner pusher, so it needs no wood.
   Bugfixes:
+    - Settings set in the mod's panels (pushers, builder inserters) now survive Ctrl+C / Ctrl+V copies, not
+      only blueprints and shift-click paste.
     - Someone a push or a turn would leave inside a building (standing just in front of a platform, say)
       steps out to the nearest free spot instead of getting stuck.
 ---------------------------------------------------------------------------------------------------
