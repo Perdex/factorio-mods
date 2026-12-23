@@ -37,7 +37,15 @@ the next stage.
 ## Stages
 
 Each story goes through its stages by itself, as far as the rules below
-allow.
+allow: a story's walls and fit-out can go in as soon as its own shaft is
+open, while the floors below are still being dug. The only link between
+stories is that a hole needs the floor below dug out under it.
+
+The stake comes partway through floor 4 (the silo survey technology: 100
+reinforced drill heads crafted, after reaching floor 4 and holes), long
+before the silo can be finished: it's the target for floors 5 and 6, which
+are dug with its shaft in mind, and the upper stories can be built while
+they are.
 
 1. **Survey.** A *silo survey stake* (cheap, 1x1, allowed on the
    radioactive surface: `shared/radiation.lua`) placed on the surface marks
@@ -65,7 +73,7 @@ allow.
    hole (holes don't block it).
 5. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
-   floor 6). Once a story's walls stand, nobody can walk into its hole.
+   floor 6). Once a story's section stands, nobody can walk into its hole.
 6. **Fit out.** Each story's own machinery (roles below). When this is done
    the story starts making its **rocket segment**.
 7. **Ready.** With all seven stories fitted out, the surface section turns
@@ -315,9 +323,6 @@ shows the story's own inventory.
   what the silo's roles want from it; its shaft sets the cost of breaking
   through floor 5.
 - All the numbers: stage recipes, segment costs, the deluge, the exhaust.
-- Order: may stories go ahead of each other freely (as above), or does
-  breaking through a floor need the story above walled first, so nobody
-  gets caught in a floor opening above them?
 - Does a launch's exhaust also heat up floor 6, or stir the magma (a later
   hazard)?
 - Small biters die from any fall: wanted, or should units take less?

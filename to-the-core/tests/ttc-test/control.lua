@@ -2745,6 +2745,11 @@ script.on_event(defines.events.on_tick, function(event)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes == 1
       and hole_test.stake.valid and not hole_test.stake.minable_flag, {after.locked, after.stories[1].holes})
+    local survey = prototypes.technology["ttc-silo-survey"]
+    local survey_trigger = research_trigger("ttc-silo-survey")
+    check("the silo survey comes partway through floor 4, before the silo", survey.prerequisites["ttc-reach-floor-4"] ~= nil
+      and survey_trigger.type == "craft-item" and survey.effects[1].recipe == "ttc-silo-stake",
+      survey_trigger)
     local magma = hole_test.magma
     check("a stake over floor 6's magma is refused, and shows red while held", magma and not magma.placed
       and not magma.silo and magma.shaded == true, magma)

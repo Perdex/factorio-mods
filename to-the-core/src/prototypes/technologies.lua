@@ -172,6 +172,15 @@ local technologies = {
     recipes = {"ttc-reinforced-drill-head"}
   },
   {
+    -- The way out, marked well before it can be built: the silo goes down
+    -- to floor 6, so floors 5 and 6 are dug with it in mind (SILO.md).
+    name = "ttc-silo-survey",
+    prerequisites = {"ttc-reach-floor-4", "ttc-manhole"},
+    icon = "__base__/graphics/icons/rocket-silo.png",
+    recipes = {"ttc-silo-stake"},
+    trigger = {type = "craft-item", item = "ttc-reinforced-drill-head", count = 100}
+  },
+  {
     name = "ttc-reach-floor-5",
     prerequisites = {"ttc-reach-floor-4"},
     icon = icons .. "depleted-uranium-drill-head.png",

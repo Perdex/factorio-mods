@@ -1,5 +1,6 @@
 -- The silo survey stake (runtime/silo.lua): marks where the rocket silo goes
--- through the floors. Unlocked with the base game's rocket silo technology.
+-- through the floors. Unlocked partway through floor 4 (silo survey,
+-- prototypes/technologies.lua), long before the silo itself.
 local silo = require("shared.silo")
 
 local icon = {{icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64, tint = {r = 1, g = 0.85, b = 0.55}}}
@@ -48,9 +49,3 @@ data:extend({
     results = {{type = "item", name = silo.stake, amount = 1}}
   }
 })
-
-local technology = data.raw.technology["rocket-silo"]
-if technology then
-  technology.effects = technology.effects or {}
-  table.insert(technology.effects, 1, {type = "unlock-recipe", recipe = silo.stake})
-end
