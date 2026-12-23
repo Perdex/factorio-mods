@@ -108,6 +108,81 @@ def arm(scene, start, end, caps=(False, False), window=False):
     grating(scene, start, end, skip)
 
 
+# Corners bend round the tile corner between their two sides, half a tile
+# out: they meet each edge square, and the far corner stays empty.
+EDGE_MIDDLE = {"north": (0, -0.5), "east": (0.5, 0), "south": (0, 0.5), "west": (-0.5, 0)}
+BEND = 0.5
+
+
+def bend_frame(sides):
+    """The bend's centre and its start and end angles, the short way round."""
+    (ax, ay), (bx, by) = EDGE_MIDDLE[sides[0]], EDGE_MIDDLE[sides[1]]
+    centre = (ax + bx, ay + by)
+    a0 = math.atan2(ay - centre[1], ax - centre[0])
+    a1 = math.atan2(by - centre[1], bx - centre[0])
+    if a1 - a0 > math.pi:
+        a1 -= 2 * math.pi
+    elif a0 - a1 > math.pi:
+        a1 += 2 * math.pi
+    return centre, a0, a1
+
+
+def bent_point(centre, angle, out, z):
+    """A point `out` from the bend's middle line (outward positive)."""
+    radius = BEND + out
+    return (centre[0] + radius * math.cos(angle), centre[1] + radius * math.sin(angle), z)
+
+
+def sweep(scene, centre, a0, a1, colour, scale=1.0, steps=16):
+    """The profile swept round the bend from angle a0 to a1."""
+    shape = profile(scale)
+    angles = [a0 + (a1 - a0) * i / steps for i in range(steps + 1)]
+    for b0, b1 in zip(angles, angles[1:]):
+        for (x0, z0), (x1, z1) in zip(shape, shape[1:]):
+            scene.quad(bent_point(centre, b0, x0, z0), bent_point(centre, b1, x0, z0),
+                       bent_point(centre, b1, x1, z1), bent_point(centre, b0, x1, z1), colour)
+
+
+def corner(sides):
+    """A bend from one side's edge to the other's, its outside rounded."""
+    scene = render3d.Scene()
+    centre, a0, a1 = bend_frame(sides)
+    sweep(scene, centre, a0, a1, PIPE)
+    # Joint bands where it meets each tile edge.
+    band = 0.07 / BEND * math.copysign(1, a1 - a0)
+    sweep(scene, centre, a0, a0 + band, PIPE_DARK, scale=1.06, steps=2)
+    sweep(scene, centre, a1 - band, a1, PIPE_DARK, scale=1.06, steps=2)
+    # The grating, following the bend: criss-cross in (along, across), each
+    # strip in short straight pieces.
+    z = TOP + 0.012
+    length = BEND * abs(a1 - a0)
+
+    def at(along, across):
+        return bent_point(centre, a0 + (a1 - a0) * along / length, across, z)
+
+    step = 0.22
+    for slope in (1, -1):
+        c = -GRATE - step
+        while c < length + GRATE + step:
+            if slope == 1:
+                lo, hi = max(-GRATE, -c), min(GRATE, length - c)
+            else:
+                lo, hi = max(-GRATE, c - length), min(GRATE, c)
+            if hi - lo > 0.02:
+                pieces = 4
+                for i in range(pieces):
+                    t0 = lo + (hi - lo) * i / pieces
+                    t1 = lo + (hi - lo) * (i + 1) / pieces
+                    scene.strut(at(c + slope * t0, t0), at(c + slope * t1, t1), 0.014, COPPER)
+            c += step
+    for side in (-GRATE, GRATE):
+        pieces = 12
+        for i in range(pieces):
+            s0, s1 = length * i / pieces, length * (i + 1) / pieces
+            scene.strut(at(s0, side), at(s1, side), 0.016, COPPER_DARK)
+    return scene
+
+
 # Facing each way: u along the arm, v across it.
 FACING = {"north": ((0, -1), (1, 0)), "east": ((1, 0), (0, 1)), "south": ((0, 1), (-1, 0)),
           "west": ((-1, 0), (0, -1))}
@@ -134,6 +209,8 @@ def low_pipe(sides, window=False):
     scene = render3d.Scene()
     vertical = set(sides) == {"north", "south"}
     horizontal = set(sides) == {"east", "west"}
+    if len(sides) == 2 and not (vertical or horizontal):
+        return corner(sides)
     if vertical or horizontal:
         facing = "north" if vertical else "east"
         part = render3d.Scene(*FACING[facing])
