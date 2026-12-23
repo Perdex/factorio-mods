@@ -52,6 +52,8 @@ local function research_trigger(name)
     return {type = "build-entity", entity = {name = goal.name}}
   elseif goal.kind == "floor" then
     return {type = "scripted", trigger_description = {"ttc-trigger.reach-floor", tostring(goal.floor)}}
+  elseif goal.kind == "kill" then
+    return {type = "scripted", kill = goal.count}
   end
   return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
 end
@@ -892,8 +894,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("what still costs science waits for floors to come", needs("automation-3", "ttc-reach-floor-6")
       and needs("rocket-silo", "ttc-reach-floor-6"))
     check("10 belts unlock logistics", trigger("logistics").type == "craft-item" and trigger("logistics").count == 10)
-    check("500 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
-      and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 500,
+    check("200 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
+      and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 200,
       trigger("logistics-2"))
     local winnower_cost = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-winnower"].ingredients) do
@@ -947,12 +949,12 @@ script.on_event(defines.events.on_tick, function(event)
     check("military waits for floor 4", trigger("military").type == "scripted"
       and not game.forces.player.technologies["military"].researched)
     local turret_prerequisites = game.forces.player.technologies["physical-projectile-damage-1"].prerequisites
-    check("gun turrets come with 20 copper plates, their upgrades with 5 turrets",
+    check("gun turrets come with 20 copper plates, their upgrades with enemies killed: 50, then 250",
       trigger("gun-turret").type == "craft-item" and trigger("gun-turret").item.name == "copper-plate"
       and trigger("gun-turret").count == 20
-      and trigger("physical-projectile-damage-1").item.name == "gun-turret"
-      and trigger("physical-projectile-damage-1").count == 5
-      and trigger("weapon-shooting-speed-1").item.name == "gun-turret"
+      and trigger("physical-projectile-damage-1").kill == 50 and trigger("weapon-shooting-speed-1").kill == 50
+      and trigger("physical-projectile-damage-2").kill == 250 and trigger("weapon-shooting-speed-2").kill == 250
+      and trigger("concrete").count == 200
       and turret_prerequisites["gun-turret"] ~= nil and turret_prerequisites["military"] == nil,
       serpent.line({trigger("gun-turret"), trigger("physical-projectile-damage-1")}))
     local separate = prototypes.recipe["ttc-separate-oil-sand"]
@@ -2940,5 +2942,27 @@ script.on_event(defines.events.on_tick, function(event)
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
       and force.recipes["light-armor"].enabled and force.current_research == nil)
+  elseif tick == 21212 then
+    -- A kill goal (50 enemies): its prerequisites done, chosen.
+    local force = game.forces.player
+    local technology = force.technologies["physical-projectile-damage-1"]
+    for _, prerequisite in pairs(technology.prerequisites) do
+      prerequisite.researched = true
+    end
+    force.research_queue = {"physical-projectile-damage-1"}
+  elseif tick == 21245 then
+    -- Biters count; trees don't.
+    local kills = game.forces.player.get_kill_count_statistics(game.surfaces.nauvis)
+    kills.on_flow("small-biter", 30)
+    kills.on_flow("tree-01", 40)
+  elseif tick == 21310 then
+    local force = game.forces.player
+    check("a kill goal counts enemies killed while it's chosen, not trees",
+      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1") == 30
+      and not force.technologies["physical-projectile-damage-1"].researched,
+      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1"))
+    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
+  elseif tick == 21370 then
+    check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
   end
 end)

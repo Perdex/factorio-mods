@@ -10,7 +10,8 @@
 --     it would stay locked.
 -- Production is read from the force's statistics, summed over its
 -- surfaces, so it counts machines as well as hand crafting, and what bores
--- dig (runtime/wear.lua records it).
+-- dig (runtime/wear.lua records it). Kills too: enemies only (biters,
+-- spitters, nests and worms), by turrets as well as by hand.
 local progression = {}
 
 local goals = prototypes.mod_data["ttc-milestones"].data.goals
@@ -26,8 +27,28 @@ local function milestones(force)
 end
 
 -- All of something the force has produced (or built), on every surface.
+local enemy_types = {["unit"] = true, ["unit-spawner"] = true, ["turret"] = true, ["segmented-unit"] = true,
+  ["spider-unit"] = true}
+
+local function enemies_killed(statistics)
+  local sum = 0
+  for name, count in pairs(statistics.input_counts) do
+    local prototype = prototypes.entity[name]
+    if prototype and enemy_types[prototype.type] then
+      sum = sum + count
+    end
+  end
+  return sum
+end
+
 local function total(force, goal)
   local sum = 0
+  if goal.kind == "kill" then
+    for _, surface in pairs(game.surfaces) do
+      sum = sum + enemies_killed(force.get_kill_count_statistics(surface))
+    end
+    return sum
+  end
   for _, surface in pairs(game.surfaces) do
     local statistics
     if goal.kind == "fluid" then

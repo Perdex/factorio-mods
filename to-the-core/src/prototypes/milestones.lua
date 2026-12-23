@@ -1,9 +1,10 @@
 -- Technologies are chosen, not stumbled on: every technology that unlocks by
--- a milestone (a craft, a build, a fluid, a discovery, reaching a floor)
+-- a milestone (a craft, a build, a fluid, enemies killed, a discovery,
+-- reaching a floor)
 -- becomes one to select in the research screen, costing one "milestone",
 -- which no lab makes. The script moves its bar towards the goal
 -- (runtime/progression.lua):
---   - counted goals (produce or build so many) count only while the
+--   - counted goals (produce, build or kill so many) count only while the
 --     technology is the current research;
 --   - first-of-a-kind goals (a count of 1: the first bore, grinder, iron
 --     plate, steam engine) and conditions (a floor reached, a discovery)
@@ -30,6 +31,8 @@ for name, trigger in pairs(progression.triggers) do
     scripted[name] = {kind = "floor", floor = trigger.floor}
   elseif trigger.discover then
     scripted[name] = {kind = "discover", name = trigger.discover}
+  elseif trigger.kill then
+    scripted[name] = {kind = "kill", count = trigger.kill}
   end
 end
 for _, layer in ipairs(layers) do
@@ -55,6 +58,8 @@ local function goal_of(name, trigger)
     local known = scripted[name]
     if known.kind == "floor" then
       return {kind = "floor", floor = known.floor, technology = floor_technology(known.floor), count = 1}
+    elseif known.kind == "kill" then
+      return {kind = "kill", count = known.count}
     end
     return {kind = "discover", name = known.name, count = 1}
   end
@@ -66,6 +71,8 @@ local function goal_text(goal)
     return {"ttc-goal.floor", tostring(goal.floor)}
   elseif goal.kind == "discover" then
     return {"ttc-goal.discover", "[item=" .. goal.name .. "]"}
+  elseif goal.kind == "kill" then
+    return {"ttc-goal.kill", tostring(goal.count)}
   end
   local icon = goal.kind == "fluid" and "[fluid=" .. goal.name .. "]"
     or goal.kind == "build" and "[entity=" .. goal.name .. "]"

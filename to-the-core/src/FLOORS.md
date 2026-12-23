@@ -254,7 +254,7 @@ shaft to floor 3 with clay heads at full rate).
 
 Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
 more thing to want once copper turns up; so do fast splitters, with red belts
-after 500 yellow belts. Copper is scarce in floor 3's
+after 200 yellow belts. Copper is scarce in floor 3's
 walls (under a third of the iron), so the first copper has to be spent with care
 until a copper vein is found.
 
@@ -560,11 +560,11 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft steel / engines / plastic | engines, railways, advanced circuits |
 | Reach floor 4 | oil gathering (oil separator), plastics, sulfur, fluid handling (once 10 engines are crafted) |
 | Craft 20 copper plates (floor 3) | gun turrets |
-| Craft 5 gun turrets | damage and shooting speed 1 |
+| Kill 50 enemies (while researching) | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |
 | Reach floor 4 | military 3 (capsules take foul compressed air), flamethrower, energy shields |
 | Separate 100 crude oil (floor 4) | oil processing |
-| Craft 200 magazines (floor 4) | damage and shooting speed 2 |
+| Kill 250 enemies (while researching) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |
 | Craft plastic, heavy oil, lubricant, robot frames | advanced oil, lubricant, electric engines, robotics |
 | Craft processing units / batteries | level-2 modules, lasers |

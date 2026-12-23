@@ -104,7 +104,7 @@ for name, technology in pairs(data.raw.technology) do
     technology.prerequisites = tree_prerequisites(name, technology, trigger)
   end
 
-  if trigger.craft or trigger.craft_fluid or trigger.build or trigger.floor or trigger.discover then
+  if trigger.craft or trigger.craft_fluid or trigger.build or trigger.floor or trigger.discover or trigger.kill then
     technology.unit = nil
     if trigger.floor then
       technology.research_trigger = {
@@ -119,6 +119,13 @@ for name, technology in pairs(data.raw.technology) do
       technology.research_trigger = {type = "craft-fluid", fluid = trigger.craft_fluid, amount = trigger.amount}
     elseif trigger.build then
       technology.research_trigger = {type = "build-entity", entity = trigger.build}
+    elseif trigger.kill then
+      technology.research_trigger = {
+        type = "scripted",
+        trigger_description = {"ttc-trigger.kill", tostring(trigger.kill)},
+        icon = "__base__/graphics/icons/small-biter.png",
+        icon_size = 64
+      }
     elseif trigger.discover then
       technology.research_trigger = {
         type = "scripted",

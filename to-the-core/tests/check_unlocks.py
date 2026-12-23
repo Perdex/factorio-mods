@@ -84,6 +84,9 @@ GOAL_TRIGGERS = {
     "craft": lambda goal: {"type": "craft-item", "item": goal["name"]},
     "fluid": lambda goal: {"type": "craft-fluid", "fluid": goal["name"]},
     "build": lambda goal: {"type": "build-entity", "entity": goal["name"]},
+    # Enemies are about from the start: met once its prerequisites (the
+    # turret to kill them with) are done.
+    "kill": lambda goal: {"type": "kill"},
 }
 milestone_goals = raw.get("mod-data", {}).get("ttc-milestones", {}).get("data", {}).get("goals", {})
 for name, goal in milestone_goals.items():
@@ -170,6 +173,8 @@ def trigger_fires(name, technology, floor, dug):
                    and craftable(recipes[r]))
     if kind == "build-entity":
         return can_place(item_name(trigger["entity"]))
+    if kind == "kill":
+        return True
     if kind == "mine-entity":
         entities = trigger.get("entities") or [trigger.get("entity")]
         return any(item_name(entity) in mined for entity in entities)

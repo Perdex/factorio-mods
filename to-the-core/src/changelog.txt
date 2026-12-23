@@ -22,6 +22,9 @@ Date: ????
       connector sits after the electric poles.
     - Building from below (Alt+K), the floor pipe, power connector and belt ends show in hand as their bottom
       end, as it will be built, a belt end going in or coming out the right way.
+    - Red belts take 200 yellow belts and concrete 200 bricks (were 500 and 1000).
+    - Physical projectile damage and weapon shooting speed 1 and 2 take enemies killed while researching
+      them: 50, then 250 (were gun turrets and magazines made).
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

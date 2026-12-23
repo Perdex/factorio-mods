@@ -7,6 +7,9 @@
 --   {craft = item, count = n}  the game's own craft-item trigger
 --   {craft_fluid = fluid, amount = n}  the game's own craft-fluid trigger
 --   {build = entity}           the game's own build-entity trigger
+--   {kill = n}                 kill n enemies (biters, spitters, their nests
+--                              and worms) while it's the current research
+--                              (runtime/progression.lua)
 --   {discover = item}          researched when a tunnel bore first digs the
 --                              item up (`unlocks` in shared/layers.lua)
 -- A trigger's `after` lists technologies that have to come first, when nothing
@@ -94,7 +97,7 @@ return {
     ["radar"] = {floor = 3},
     ["toolbelt"] = {floor = 3},
     -- Red belts once 500 yellow ones have been made.
-    ["logistics-2"] = {craft = "transport-belt", count = 500},
+    ["logistics-2"] = {craft = "transport-belt", count = 200},
     -- No floor 9 yet: landfill stays out of reach for now.
     ["landfill"] = {floor = 9},
     ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
@@ -110,18 +113,18 @@ return {
     -- turrets come with the first copper, turret upgrades once there are a
     -- few turrets about.
     ["gun-turret"] = {craft = "copper-plate", count = 20, after = {"ttc-reach-floor-3"}},
-    ["physical-projectile-damage-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
-    ["weapon-shooting-speed-1"] = {craft = "gun-turret", count = 5, prerequisites = {"gun-turret"}},
+    ["physical-projectile-damage-1"] = {kill = 50, prerequisites = {"gun-turret"}},
+    ["weapon-shooting-speed-1"] = {kill = 50, prerequisites = {"gun-turret"}},
 
     -- Floor 4: sulfur and oil in the walls; the green tier completes.
-    ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 200},
-    ["weapon-shooting-speed-2"] = {craft = "firearm-magazine", count = 200},
+    ["physical-projectile-damage-2"] = {kill = 250},
+    ["weapon-shooting-speed-2"] = {kill = 250},
     ["heavy-armor"] = {craft = "steel-plate", count = 20},
     ["military-2"] = {craft = "steel-plate", count = 50},
     ["engine"] = {craft = "steel-plate", count = 100},
     ["solar-energy"] = {craft = "steel-plate", count = 100},
     ["advanced-material-processing"] = {craft = "steel-plate", count = 200},
-    ["concrete"] = {craft = "stone-brick", count = 1000},
+    ["concrete"] = {craft = "stone-brick", count = 200},
     -- Its barrels are for floor 4's oil, though engines come with floor 3's
     -- steel.
     ["fluid-handling"] = {craft = "engine-unit", count = 10, after = {"ttc-reach-floor-4"}},
