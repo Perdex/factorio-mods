@@ -2,13 +2,10 @@
 Version: 0.1.5
 Date: ????
   Features:
-    - Deconstructor inserter, the builder inserter's opposite: it takes apart the building it picks up
-      from and drops what it was made of where it drops. It empties the building first, inputs, outputs,
-      fuel and all, and only then takes it apart. Optionally (on by default) the building is marked for
-      deconstruction as it starts, which stops it working and lets robots finish the job.
+    - Deconstructor inserter: empties the building at its pickup spot, then takes it apart. Can mark it
+      for deconstruction as it starts.
   Changes:
-    - Builder inserters are electric, made from an inserter; the mobile platforms technology needs
-      electronics too.
+    - Builder and deconstructor inserters are electric; the mobile platforms technology needs electronics.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.4
 Date: 2026-12-23

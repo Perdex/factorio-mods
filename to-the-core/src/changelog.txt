@@ -2,36 +2,28 @@
 Version: 0.0.20
 Date: ????
   Features:
-    - Mobile Platforms' deconstructor inserter (0.1.5) unlocks with the builder inserter.
-  Graphics:
-    - The floor pipe's bottom end is the base game's pipe: its sides meet the pipes it connects to, and a
-      stub rises toward the ceiling with a window showing what's in it.
-    - Low pipes and their risers are shaded like the base game's pipes, in the same iron, rust and grain;
-      the riser's pipe is a normal pipe's size.
-    - Low pipes are drawn lower on their tile, lying on the ground rather than floating at a normal pipe's
-      middle.
+    - Deconstructor inserter (Mobile Platforms 0.1.5).
+    - Pollution monitor rebuilt: a display panel showing the value, with its own window to set the signal.
+    - Building from below (Alt+K) shows the bottom end in hand.
+    - Bores have separate switches for their left and right loaders.
   Changes:
-    - Steel and electric furnaces stack to 50 again, as in the base game; stone furnaces still stack to 5.
-    - The low pipe riser recipe makes two risers.
-    - Air exchangers use half the power: 100kW.
-    - Bores switch their left and right loaders on and off separately, and both start as inputs.
-    - The core drill's loaders start as inputs, facing the drill.
-    - Builder inserters are electric, made from an inserter, and unlock once there's power (electronics
-      and steam power).
-    - Mobile Platforms' buildings have their own row at the end of the Logistics tab again, and the power
-      connector sits after the electric poles.
-    - Building from below (Alt+K), the floor pipe, power connector and belt ends show in hand as their bottom
-      end, as it will be built, a belt end going in or coming out the right way.
-    - Red belts take 200 yellow belts and concrete 200 bricks (were 500 and 1000).
-    - Physical projectile damage and weapon shooting speed 1 and 2 take enemies killed while researching
-      them: 50, then 250 (were gun turrets and magazines made).
-    - The pollution monitor looks like a display panel showing its chunk's pollution on its face. Its window
-      shows the pollution in its chunk and sets the signal it puts it out on (Pollution by default).
-    - Turrets, walls and gates can be built on the surface. Anything else not made for it can now be built
-      there too, with the notice, but loses 1 health a second until it breaks (it used to be refused).
+    - Recipes: low pipe riser (makes 2).
+    - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and
+      weapon shooting speed 1-2 (kill 50 / 250 enemies), builder inserter (needs electronics and steam
+      power).
+    - Builder and deconstructor inserters are electric.
+    - Air exchanger power halved (100kW).
+    - Steel and electric furnaces stack to 50.
+    - Bore and core drill loaders start as inputs.
+    - Turrets, walls and gates can be built on the surface; other buildings there no longer refused, but
+      take 1 damage a second.
+    - Mobile Platforms items in their own Logistics row; power connector next to the electric poles.
+  Graphics:
+    - Floor pipe bottom end uses the base pipe, with a window.
+    - Low pipes and risers match the base pipe, and sit lower.
   Bugfixes:
-    - The air pump's and air exchanger's recipes no longer show in the crafting menu.
-    - The pollution monitor no longer flashes a combinator window when clicked.
+    - Air pump and air exchanger recipes hidden from the crafting menu.
+    - Pollution monitor no longer flashes a combinator window.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23
