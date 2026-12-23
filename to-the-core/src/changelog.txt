@@ -25,8 +25,11 @@ Date: ????
     - Red belts take 200 yellow belts and concrete 200 bricks (were 500 and 1000).
     - Physical projectile damage and weapon shooting speed 1 and 2 take enemies killed while researching
       them: 50, then 250 (were gun turrets and magazines made).
+    - The pollution monitor looks like a display panel showing its chunk's pollution on its face. Its window
+      shows the pollution in its chunk and sets the signal it puts it out on (Pollution by default).
   Bugfixes:
     - The air pump's and air exchanger's recipes no longer show in the crafting menu.
+    - The pollution monitor no longer flashes a combinator window when clicked.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

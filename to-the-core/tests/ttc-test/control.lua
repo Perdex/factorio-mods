@@ -2756,6 +2756,29 @@ script.on_event(defines.events.on_tick, function(event)
     check("a pollution monitor outputs only its pollution: nothing set on it like a combinator stays", only,
       monitor_behavior and {monitor_behavior.sections_count, monitor_behavior.get_section(1).filters,
         monitor_behavior.enabled})
+    -- Its window is the script's (the combinator's never opens); the signal
+    -- set there is what it puts out, and goes on through copy-paste and
+    -- blueprints (in its slot).
+    local signal_c = {type = "virtual", name = "signal-C", quality = "normal"}
+    remote.call("to-the-core", "set_pollution_monitor_signal", monitor, signal_c)
+    local chosen = monitor.get_control_behavior().get_section(1).filters[1]
+    local pasted_monitor = floor_1.create_entity({name = "ttc-pollution-monitor", position = {368.5, 297.5},
+      force = "player", raise_built = true})
+    remote.call("to-the-core", "paste_settings", monitor, pasted_monitor)
+    local pasted_filter = pasted_monitor.get_control_behavior().get_section(1).filters[1]
+    local printed = floor_1.create_entity({name = "ttc-pollution-monitor", position = {368.5, 296.5}, force = "player"})
+    printed.get_control_behavior().get_section(1).set_slot(1, {value = signal_c, min = 1})
+    script.raise_script_built({entity = printed})
+    local printed_filter = printed.get_control_behavior().get_section(1).filters[1]
+    check("a pollution monitor has its own window, and puts its value out on the signal set there",
+      not monitor.operable and chosen and chosen.value.name == "signal-C" and chosen.min == 250
+      and pasted_filter and pasted_filter.value.name == "signal-C"
+      and printed_filter and printed_filter.value.name == "signal-C"
+      and prototypes.custom_input["ttc-open-pollution-monitor"].linked_game_control == "open-gui",
+      {monitor.operable, chosen, pasted_filter, printed_filter})
+    remote.call("to-the-core", "set_pollution_monitor_signal", monitor, nil)
+    pasted_monitor.destroy()
+    printed.destroy()
     local up_top = game.surfaces.nauvis.create_entity({name = "ttc-pollution-monitor", position = {40.5, -260.5},
       force = "player"})
     check("a pollution monitor can stand on the surface",

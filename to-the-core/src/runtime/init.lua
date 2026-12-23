@@ -351,6 +351,12 @@ remote.add_interface("to-the-core", {
   -- What copy-paste does between two of them.
   paste_settings = function(source, destination)
     entity_settings.on_settings_pasted({source = source, destination = destination})
+    pollution.on_settings_pasted({source = source, destination = destination})
+  end,
+  -- What choosing a signal in a pollution monitor's window does (nil: the
+  -- Pollution signal).
+  set_pollution_monitor_signal = function(entity, signal)
+    pollution.set_monitor_signal(entity, signal)
   end,
   -- What setting up a blueprint does: puts their settings in it.
   tag_blueprint = function(blueprint, mapping)
@@ -403,8 +409,11 @@ script.on_nth_tick(pollution.interval, pollution.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
-  pollution.on_gui_opened(event)
 end)
+-- A pollution monitor's window (runtime/pollution.lua).
+script.on_event("ttc-open-pollution-monitor", pollution.on_open_input)
+script.on_event(defines.events.on_gui_closed, pollution.on_gui_closed)
+script.on_event(defines.events.on_gui_click, pollution.on_gui_click)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event(defines.events.on_trigger_created_entity, eggs.on_trigger_created_entity)
@@ -438,6 +447,9 @@ script.on_event({
 }, function(event)
   bore.on_gui_changed(event)
   shaft.on_gui_changed(event)
+  if event.name == defines.events.on_gui_elem_changed then
+    pollution.on_gui_elem_changed(event)
+  end
 end)
 script.on_event(defines.events.on_entity_settings_pasted, function(event)
   entity_settings.on_settings_pasted(event)

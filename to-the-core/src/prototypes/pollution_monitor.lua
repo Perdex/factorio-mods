@@ -1,38 +1,43 @@
 -- The pollution monitor (runtime/pollution.lua): a constant combinator the
--- script keeps set to its chunk's pollution, as the "Pollution" signal, and
--- whose value it shows above it. Nothing else: no window, no switch.
+-- script keeps set to its chunk's pollution, as one signal (the "Pollution"
+-- signal unless set otherwise), dressed as a display panel that shows the
+-- value where a panel shows its icon. Its window is the script's own: the
+-- pollution in its chunk, and the signal to put it out on (a key bound to
+-- the game's "open" opens it; the combinator's own never does).
 -- Comes on floor 2, before copper: no circuits in it, and it shows its value
 -- even before there are wires to read it with.
 local graphics = "__to-the-core__/graphics/"
 local tint = {r = 0.78, g = 0.66, b = 0.45}
 
-local function tint_layers(sprite)
-  if type(sprite) ~= "table" then
-    return
-  end
-  if sprite.filename and not sprite.draw_as_shadow then
-    sprite.tint = tint
-  end
-  for _, value in pairs(sprite) do
-    if type(value) == "table" then
-      tint_layers(value)
-    end
-  end
-end
+local panel = data.raw["display-panel"]["display-panel"]
 
 local monitor = table.deepcopy(data.raw["constant-combinator"]["constant-combinator"])
 monitor.name = "ttc-pollution-monitor"
 monitor.minable = {mining_time = 0.1, result = "ttc-pollution-monitor"}
 monitor.fast_replaceable_group = nil
 monitor.next_upgrade = nil
-monitor.icons = {{icon = monitor.icon, icon_size = monitor.icon_size or 64, tint = tint}}
+monitor.icons = {{icon = panel.icon, icon_size = panel.icon_size or 64, tint = tint}}
 monitor.icon = nil
-tint_layers(monitor.sprites)
+monitor.collision_box = table.deepcopy(panel.collision_box)
+monitor.selection_box = table.deepcopy(panel.selection_box)
+monitor.corpse = panel.corpse
+monitor.dying_explosion = panel.dying_explosion
+monitor.max_health = panel.max_health
+monitor.sprites = table.deepcopy(panel.sprites)
+monitor.activity_led_sprites = nil
+monitor.activity_led_light = nil
+monitor.activity_led_light_offsets = {{0, 0}, {0, 0}, {0, 0}, {0, 0}}
+monitor.circuit_wire_connection_points = {}
+for index, connector in ipairs(panel.circuit_connector) do
+  monitor.circuit_wire_connection_points[index] = table.deepcopy(connector.points)
+end
+monitor.circuit_wire_max_distance = panel.circuit_wire_max_distance
+monitor.water_reflection = table.deepcopy(panel.water_reflection)
 
 local item = table.deepcopy(data.raw.item["constant-combinator"])
 item.name = "ttc-pollution-monitor"
 item.place_result = "ttc-pollution-monitor"
-item.icons = {{icon = item.icon, icon_size = item.icon_size or 64, tint = tint}}
+item.icons = {{icon = panel.icon, icon_size = panel.icon_size or 64, tint = tint}}
 item.icon = nil
 item.order = (item.order or "") .. "-ttc-pollution-monitor"
 
@@ -58,5 +63,14 @@ data:extend({
     icon_size = 64,
     subgroup = "virtual-signal",
     order = "z[ttc]-pollution"
+  },
+  -- Opening a monitor (the game's own "open" control) opens the script's
+  -- window for it.
+  {
+    type = "custom-input",
+    name = "ttc-open-pollution-monitor",
+    key_sequence = "",
+    linked_game_control = "open-gui",
+    consuming = "none"
   }
 })
