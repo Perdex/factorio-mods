@@ -4,8 +4,6 @@
 -- Art from tools/air_vent_gfx.py.
 local graphics = "__to-the-core__/graphics/"
 local air = require("shared.air")
--- Fluid boxes for polluted air hold as much pollution as those for surface air.
-local polluted_volume = air.box_volume * air.polluted_per_pollution
 
 data:extend({
   {
@@ -89,13 +87,11 @@ faint_haze.name = "ttc-pollution-haze-faint"
 faint_haze.color = {r = 0.33, g = 0.27, b = 0.14, a = 0.25}
 data:extend({haze, faint_haze})
 
--- Air handling (runtime/pollution.lua), for floors too deep for vents to
--- keep up: an electric air pump on the surface makes surface air, piped down
--- to air exchangers, which swap it for the polluted air of their chunk
--- (pollution / 10 a second, `polluted_per_pollution` polluted air for each
--- pollution: shared/air.lua); an
--- air discharge point lets polluted air out as pollution where it stands.
--- Art from tools/air_gfx.py.
+-- Air handling (runtime/pollution.lua, shared/air.lua), for floors too deep
+-- for vents to keep up: compressed air, as hot as the air it was drawn from
+-- is polluted. An electric air pump on the surface draws it, piped down to
+-- air exchangers, which swap it for their chunk's air; an air discharge point
+-- lets it out where it stands. Art from tools/air_gfx.py.
 local assembler = data.raw["assembling-machine"]["assembling-machine-2"]
 local pipe_picture, pipe_covers = assembler.fluid_boxes[1].pipe_picture, assembler.fluid_boxes[1].pipe_covers
 local steam = data.raw.fluid["steam"]
@@ -116,7 +112,7 @@ local function fluid_box(production_type, direction, position, volume)
   return {
     production_type = production_type,
     volume = volume or air.box_volume,
-    filter = filter,
+    filter = air.fluid,
     pipe_picture = pipe_picture,
     pipe_covers = pipe_covers,
     pipe_connections = {{flow_direction = production_type, direction = direction, position = position}},
@@ -181,7 +177,9 @@ local function gas(name, tint, order)
     icons = {{icon = steam.icon, icon_size = steam.icon_size or 64, tint = tint}},
     base_color = tint,
     flow_color = tint,
-    default_temperature = 15,
+    -- Its temperature is the pollution it carries: from clean, 0 °C.
+    default_temperature = 0,
+    max_temperature = air.max_temperature,
     gas_temperature = 0,
     -- Air goes by pipe, not in barrels.
     auto_barrel = false,
@@ -202,8 +200,8 @@ local discharge = {
   collision_box = {{-0.4, -0.4}, {0.4, 0.4}},
   selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
   fluid_box = {
-    volume = polluted_volume,
-    filter = "ttc-polluted-air",
+    volume = air.discharge_volume,
+    filter = air.fluid,
     pipe_covers = pipe_covers,
     pipe_connections = {
       {direction = defines.direction.north, position = {0, 0}},
@@ -221,39 +219,40 @@ local discharge = {
 }
 
 data:extend({
-  gas("ttc-surface-air", {r = 0.75, g = 0.88, b = 1}, "a"),
-  gas("ttc-polluted-air", {r = 0.5, g = 0.42, b = 0.3}, "b"),
+  gas(air.fluid, {r = 0.62, g = 0.6, b = 0.52}, "a"),
   {type = "recipe-category", name = "ttc-air-pumping"},
   {type = "recipe-category", name = "ttc-air-exchange"},
   {
     type = "recipe",
-    name = "ttc-pump-surface-air",
+    -- Made at 0 °C: the script warms it to its chunk's pollution, and takes
+    -- that out of the chunk.
+    name = "ttc-pump-air",
     categories = {"ttc-air-pumping"},
     enabled = false,
     hidden_in_factoriopedia = true,
     energy_required = 1,
     ingredients = {},
-    results = {{type = "fluid", name = "ttc-surface-air", amount = 50}}
+    results = {{type = "fluid", name = air.fluid, amount = air.flow}}
   },
   {
     -- The swap itself is the script's: this keeps the machine running (and
-    -- drawing power) while it has surface air. A machine's fluid input holds
-    -- only a few crafts' worth, so it takes a lot at a time, slowly: room
-    -- for the swap, but just 1 a second of its own.
+    -- drawing power) while it has air coming in, using next to none of its
+    -- own (0.05 a second). A crafting machine's fluid input holds four
+    -- crafts' worth, so a craft takes a lot, slowly: room for the swap.
     type = "recipe",
     name = "ttc-exchange-air",
     categories = {"ttc-air-exchange"},
     enabled = false,
     hidden_in_factoriopedia = true,
-    energy_required = 200,
-    ingredients = {{type = "fluid", name = "ttc-surface-air", amount = 200}},
-    results = {{type = "fluid", name = "ttc-polluted-air", amount = 0}}
+    energy_required = 5000,
+    ingredients = {{type = "fluid", name = air.fluid, amount = 250}},
+    results = {{type = "fluid", name = air.fluid, amount = 0}}
   },
-  machine("ttc-air-pump", "ttc-air-pumping", "ttc-pump-surface-air", "150kW",
+  machine("ttc-air-pump", "ttc-air-pumping", "ttc-pump-air", "150kW",
     {fluid_box("output", defines.direction.north, {-0.5, -0.5})}, 2),
   machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "200kW",
     {fluid_box("input", defines.direction.north, {-0.5, -0.5}),
-      fluid_box("output", defines.direction.south, {0.5, 0.5}, polluted_volume)}, 2),
+      fluid_box("output", defines.direction.south, {0.5, 0.5})}, 2),
   discharge,
   air_item("ttc-air-pump", "a"),
   air_item("ttc-air-exchanger", "b"),
@@ -266,14 +265,14 @@ data:extend({
 
 -- (The air machines flip: data-final-fixes.lua.)
 
--- Poison and slowdown capsules (military 3) are made with polluted air, so
+-- Poison and slowdown capsules (military 3) are made with foul compressed
+-- air, at least `capsule_temperature` (that polluted where it was drawn), so
 -- the floors' foul air has a use: in an assembling machine 2 or 3.
--- Amounts in pollution taken out of the air.
-for name, pollution in pairs({["poison-capsule"] = 100, ["slowdown-capsule"] = 50}) do
-  local amount = pollution * air.polluted_per_pollution
+for name, amount in pairs({["poison-capsule"] = 1000, ["slowdown-capsule"] = 500}) do
   local recipe = data.raw.recipe[name]
   if recipe then
     recipe.categories = {"crafting-with-fluid"}
-    table.insert(recipe.ingredients, {type = "fluid", name = "ttc-polluted-air", amount = amount})
+    table.insert(recipe.ingredients, {type = "fluid", name = air.fluid, amount = amount,
+      minimum_temperature = air.capsule_temperature})
   end
 end

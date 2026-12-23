@@ -14,6 +14,12 @@ Date: 2026-12-22
     - Copper-rich rock can no longer be sorted by hand: only a grinder gets the copper out.
     - Tunnel bores have two output slots for stone, which stacks only to 20.
     - Biter eggs are small biter eggs, and no longer burn.
+    - Air handling runs on compressed air, whose temperature is how polluted the air was where it was
+      drawn (up to 500 °C): an air pump draws 200 a second as hot as its surface chunk is polluted, an
+      air exchanger swaps 200 a second for its chunk's air (2% of it), taking out the difference, and a
+      discharge point lets the air out with its pollution. Surface and polluted air are gone. An
+      exchanger takes about a tenth of what it did: a few are needed, in different chunks.
+    - Poison and slowdown capsules take 1000 and 500 compressed air at 100 °C or more.
   Bugfixes:
     - The air exchanger, air pump, oil separator, core drill and tunnel bores can be flipped.
     - Biter eggs hatch on the floors: the floors were in no-enemies and peaceful mode, which kept every

@@ -59,7 +59,7 @@ end
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
 local mud_mk3
-local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, drill_reader,
+local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, air_pump, drill_reader,
   pocket_egg_spot, chest_egg_spot
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
@@ -2537,11 +2537,31 @@ script.on_event(defines.events.on_tick, function(event)
     power.electric_buffer_size = 1e9
     power.power_production = 1e7
     floor_1.create_entity({name = "medium-electric-pole", position = {341.5, 302.5}, force = "player"})
-    air_exchanger.set_fluid(1, {name = "ttc-surface-air", amount = 1000})
+    -- Compressed air at 40 °C piped in, in a chunk at 400 pollution.
+    air_exchanger.set_fluid(1, {name = "ttc-compressed-air", amount = 1000, temperature = 40})
     floor_1.set_pollution({340, 300}, 400)
-    air_discharge = floor_1.create_entity({name = "ttc-air-discharge", position = {337.5, 304.5}, force = "player",
+    -- A discharge point in a chunk of its own: 1000 units at 300 °C are 30
+    -- pollution.
+    tunnel.open_area(floor_1, {x = 336, y = 276}, {x = 338, y = 278}, "ttc-floor-1-ground")
+    air_discharge = floor_1.create_entity({name = "ttc-air-discharge", position = {337.5, 277.5}, force = "player",
       raise_built = true})
-    air_discharge.set_fluid(1, {name = "ttc-polluted-air", amount = 2000})
+    air_discharge.set_fluid(1, {name = "ttc-compressed-air", amount = 1000, temperature = 300})
+    local discharge_before = floor_1.get_pollution({337.5, 277.5})
+    local released = remote.call("to-the-core", "run_air_machine", air_discharge)
+    local discharge_after = floor_1.get_pollution({337.5, 277.5})
+    check("an air discharge point lets out the pollution its air carries: 1000 at 300 °C is 30",
+      math.abs(released - 30) < 1e-6 and math.abs(discharge_after - discharge_before - 30) < 1e-6
+        and air_discharge.get_fluid(1) == nil, {released, discharge_after - discharge_before})
+    -- An air pump on the surface, in a chunk at 60 pollution, powered.
+    local nauvis_air = game.surfaces.nauvis
+    air_pump = nauvis_air.create_entity({name = "ttc-air-pump", position = {121, -301}, force = "player",
+      raise_built = true})
+    local pump_power = nauvis_air.create_entity({name = "electric-energy-interface", position = {124, -301},
+      force = "player"})
+    pump_power.electric_buffer_size = 1e9
+    pump_power.power_production = 1e7
+    nauvis_air.create_entity({name = "medium-electric-pole", position = {122.5, -298.5}, force = "player"})
+    nauvis_air.set_pollution({121, -301}, 60)
     -- A pollution monitor in a chunk of its own, at 250.5 pollution.
     tunnel.open_area(floor_1, {x = 368, y = 296}, {x = 370, y = 298}, "ttc-floor-1-ground")
     local monitor = floor_1.create_entity({name = "ttc-pollution-monitor", position = {369.5, 297.5},
@@ -2638,13 +2658,19 @@ script.on_event(defines.events.on_tick, function(event)
     local up, down = nauvis.get_pollution(vent_spot), floor_1.get_pollution(vent_spot)
     check("an air vent lets the floor's pollution up through the ceiling", vent and vent.valid
       and up > 1 and down < 980 and down > 900, {up = up, down = down})
-    local taken = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(2)
+    local swapped = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(2)
+    local piped_in = air_exchanger and air_exchanger.valid and air_exchanger.get_fluid(1)
     local left = floor_1.get_pollution({340, 300})
-    check("an air exchanger swaps surface air for its chunk's pollution, a tenth a second, 20 polluted air each",
-      taken and taken.name == "ttc-polluted-air" and taken.amount > 20 * 50 and left < 360,
-      {taken and taken.amount, left})
-    check("an air discharge point lets polluted air out", air_discharge and air_discharge.valid
-      and air_discharge.get_fluid(1) == nil)
+    check("an air exchanger swaps the air piped in for its chunk's: out comes air as hot as the chunk is polluted",
+      swapped and swapped.name == "ttc-compressed-air" and swapped.amount >= 190
+        and swapped.temperature > 300 and swapped.temperature <= 400.01
+        and (not piped_in or math.abs(piped_in.temperature - 40) < 0.01) and left < 400,
+      {swapped and swapped.amount, swapped and swapped.temperature, piped_in and piped_in.temperature, left})
+    local drawn = air_pump and air_pump.valid and air_pump.get_fluid(1)
+    check("an air pump draws compressed air as hot as its surface chunk is polluted",
+      drawn and drawn.name == "ttc-compressed-air" and drawn.amount > 0
+        and drawn.temperature > 30 and drawn.temperature <= 60.01,
+      drawn and {drawn.amount, drawn.temperature})
     local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
     check("shaft stairs let air through twice as well as a vent", stairs_down >= 36, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
@@ -2677,15 +2703,18 @@ script.on_event(defines.events.on_tick, function(event)
     check("haze: faint from 75, thick from 100, thicker by 25s up to 12 puffs", table.concat(hazes, ",")
       == "none 0,ttc-pollution-haze-faint 1,ttc-pollution-haze-faint 2,ttc-pollution-haze-faint 2,"
       .. "ttc-pollution-haze 3,ttc-pollution-haze 7,ttc-pollution-haze 12,ttc-pollution-haze 12", hazes)
-    local function polluted_air(recipe)
+    local function foul_air(recipe)
       for _, ingredient in pairs(prototypes.recipe[recipe].ingredients) do
-        if ingredient.name == "ttc-polluted-air" then
-          return ingredient.amount
+        if ingredient.name == "ttc-compressed-air" then
+          return ingredient.amount, ingredient.minimum_temperature
         end
       end
     end
-    check("poison and slowdown capsules take 100 and 50 pollution's worth of polluted air",
-      polluted_air("poison-capsule") == 2000 and polluted_air("slowdown-capsule") == 1000)
+    local poison_air, poison_heat = foul_air("poison-capsule")
+    local slowdown_air, slowdown_heat = foul_air("slowdown-capsule")
+    check("poison and slowdown capsules take compressed air at 100 °C or more",
+      poison_air == 1000 and slowdown_air == 500 and poison_heat == 100 and slowdown_heat == 100,
+      {poison_air, poison_heat, slowdown_air, slowdown_heat})
   elseif tick == 21240 then
     local floor_1 = game.surfaces["ttc-floor-1"]
     local in_rock, total = 0, floor_1.get_total_pollution()

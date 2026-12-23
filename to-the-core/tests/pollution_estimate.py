@@ -25,7 +25,7 @@ rest comes from the game's own numbers:
 Nothing but belts, poles, pipes, winnowers and the like can be built on the
 surface, so all of it, boilers too, pollutes underground. Not counted: fuel
 (burner machines' emissions are counted, not the coal they burn), anything
-built on the surface, polluted air let out on the surface.
+built on the surface, foul air let out on the surface.
 
 For each floor it prints how many air vents (or air exchangers) would keep
 the phase's pollution from building up past the haze level, counting what
@@ -41,10 +41,12 @@ from collections import defaultdict
 
 # The haze level, and what moves pollution out of a chunk at that level: an
 # air vent passes 0.8% of its chunk's pollution up a second (at best, with
-# clean air above); an air exchanger takes a tenth a second.
+# clean air above); an air exchanger swaps 2% of the chunk's air a second
+# (shared/air.lua) for compressed air piped down at INLET_TEMPERATURE (30-50
+# near a base), taking out 2% of the difference.
 HAZE_LEVEL = 75
 VENT_SHARE = 0.008
-EXCHANGER_SHARE = 0.1
+INLET_TEMPERATURE = 40
 # Chunks a dug-out tunnel touches: a 2-wide tunnel, winding a little.
 CHUNKS_PER_TILE = 1.5 / 2 / 32
 
@@ -204,7 +206,7 @@ class Data:
         self.tiers = config["bore"]["tiers"]
         self.heads = config["bore"]["heads"]
         self.weak_factor = config["bore"]["weak_factor"]
-        self.polluted_per_pollution = config["air"]["polluted_per_pollution"]
+        self.air = config["air"]
         self.recipes = dump["recipe"]
         self.producers = defaultdict(list)
         for name, recipe in self.recipes.items():
@@ -334,11 +336,11 @@ class Phase:
             item, count = pending.popitem()
             if count <= 0:
                 continue
-            if item == "ttc-polluted-air":
-                # Every `polluted_per_pollution` was a unit of pollution taken
-                # out of a chunk.
-                self.pollution[(self.floor, "polluted air used up in crafting")] -= (
-                    count / self.data.polluted_per_pollution)
+            if item == self.data.air["fluid"]:
+                # Foul compressed air (capsules): at least capsule_temperature,
+                # so at least that much pollution taken out of the air.
+                self.pollution[(self.floor, "foul air used up in crafting")] -= (
+                    count * self.data.air["capsule_temperature"] / self.data.air["chunk_air"])
                 continue
             if item in RAW:
                 made = min(count, make.get(item, 0))
@@ -432,6 +434,12 @@ def balanced_phase(data, spec, rounds=100):
     return phase, short
 
 
+def exchanger_rate(data):
+    """Pollution an air exchanger takes a second from a chunk at the haze
+    level, fed compressed air at INLET_TEMPERATURE."""
+    return data.air["flow"] / data.air["chunk_air"] * (HAZE_LEVEL - INLET_TEMPERATURE)
+
+
 def report(data, phases, verbose):
     print("Pollution made underground, by phase (SCENARIO in tests/pollution_estimate.py)\n")
     cumulative = 0
@@ -464,7 +472,7 @@ def report(data, phases, verbose):
             chunks = max(1, dug_tiles[floor] * CHUNKS_PER_TILE)
             print(f"     floor {floor}: {made:>8,.0f} made ({made / chunks:>5,.0f} a dug chunk if it all stays,"
                   f" ~{chunks:.0f} chunks); ~{rate / (VENT_SHARE * HAZE_LEVEL):.0f} air vents"
-                  f" or ~{rate / (EXCHANGER_SHARE * HAZE_LEVEL):.1f} air exchangers")
+                  f" or ~{rate / exchanger_rate(data):.1f} air exchangers")
         if unbalanced:
             print("   DOESN'T BALANCE: these sources take more than they give:")
             for item, amount in sorted(unbalanced.items()):
@@ -482,7 +490,8 @@ def report(data, phases, verbose):
         print()
     print(f"{cumulative:,.0f} pollution in all, none of it absorbed underground.")
     print(f"Vents and exchangers: with clean air above and the chunk at {HAZE_LEVEL} (the haze), a vent moves"
-          f" {VENT_SHARE * HAZE_LEVEL * 60:g} a minute, an exchanger {EXCHANGER_SHARE * HAZE_LEVEL * 60:g}.")
+          f" {VENT_SHARE * HAZE_LEVEL * 60:g} a minute; an exchanger fed air at {INLET_TEMPERATURE} °C"
+          f" {exchanger_rate(data) * 60:g}.")
 
 
 def main():

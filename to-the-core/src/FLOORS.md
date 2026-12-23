@@ -76,15 +76,25 @@ digging is, and only leaves through air vents.
   under it; it can be built on the surface. Every shaft's stairs work the
   same way, twice as well (1.6%), between the pit and the landing below.
 - **Air handling** (ventilation: after electric machinery, 4 floor pipes
-  crafted), for floors too deep for vents to
-  keep up: an **electric air pump** (2x2, surface only: it needs open sky)
-  makes 50 surface air a second; piped down, an **air exchanger** (2x2,
-  electric) swaps it for its chunk's pollution, a tenth of it a second, a
-  surface air in and 20 polluted air out for each pollution (polluted air
-  is bulky, so storing it in tanks is no easy way out; `shared/air.lua`); an
-  **air discharge point** (1x1) lets polluted air out as pollution where it
-  stands, a pollution for every 20, best on the surface. Neither air goes in
-  barrels.
+  crafted), for floors too deep for vents to keep up. It all runs on
+  **compressed air**, whose temperature is how polluted the air was where it
+  was drawn (75 °C from a chunk at 75; up to 500 °C). A chunk holds 10 000
+  units of it, so a unit at T carries T / 10 000 pollution, and that moves
+  with the air; pipes and tanks mix it by amount, which keeps the total
+  exact (`shared/air.lua`, `runtime/pollution.lua`).
+  - **Electric air pump** (2x2, surface only: it needs open sky): draws 200 a
+    second from its chunk, as hot as the chunk is polluted (30-50 near a
+    busy base: take the intake further out for cleaner air), and takes that
+    pollution with it.
+  - **Air exchanger** (2x2, electric): swaps 200 a second of the air piped
+    in for its chunk's air, 2% of it: out comes air as hot as the chunk is
+    polluted, and the chunk loses 2% of the difference, 1 a second from a
+    chunk at 100 with 50 °C air in. Cleaner air in takes more out; one at the
+    haze level fed 40 °C air does about as much as an air vent. A few, in
+    different chunks, rather than many in one.
+  - **Air discharge point** (1x1): lets the air out where it stands, and the
+    pollution it carries with it; best on the surface.
+  - No barrels.
 - **Danger:** over 100 pollution hurts, from nothing at 100 rising by 2
   health a second for every 100 more (4 at 300), dealt every ~9 s in one hit
   (often enough that health never regenerates); any underground chunk over 100 raises a
@@ -96,14 +106,15 @@ digging is, and only leaves through air vents.
   chunk's pollution above it and outputs it as the Pollution signal, every
   second, and nothing else (no window, no signals of its own to set). Wires come with the circuit network on floor 3. It can stand on the
   surface.
-- **Uses:** poison capsules take 2 000 polluted air (100 pollution's worth)
-  and slowdown capsules 1 000 (military 3, floor 4).
+- **Uses:** poison capsules take 1 000 compressed air and slowdown
+  capsules 500, at 100 °C or more (military 3, floor 4): air from foul
+  chunks.
 - **How much:** `tests/pollution_estimate.sh` works out a rough figure from
   the machines' emissions and a playthrough (its `SCENARIO`). With the
   current numbers: ~300 on floor 1, ~9 000 while on floor 2 (75 a minute;
   ~2 vents to keep it under the haze), ~19 000 on floor 3 (~110 a minute,
-  ~3 vents), ~118 000 on floor 4 (~650 a minute: ~18 vents or 1–2 air
-  exchangers). Smelting (steel for drill heads) and grinding waste rock make
+  ~3 vents), ~118 000 on floor 4 (~650 a minute: ~18 vents, or ~15 air
+  exchangers at the haze level fed 40 °C air, fewer where it's fouler). Smelting (steel for drill heads) and grinding waste rock make
   most of it; digging itself little. Floor 4's walls only pay back their oil
   dug with steel heads: reinforced heads' plastic and sulfur, or the large
   bore's coolant, cost more petroleum than a tile's oily rock gives.
@@ -470,7 +481,7 @@ What that means upstream and downstream:
   the first 100 crude oil separated brings oil processing.
 - **Arrival unlocks:** reinforced drill heads, oil gathering (the oil
   separator), plastics, sulfur processing, military 3 (poison and slowdown
-  capsules, made with polluted air) and the rest of the military tier.
+  capsules, made with foul compressed air) and the rest of the military tier.
 - **Large bore:** oil processing brings the large tunnel bore and
   its coolant: 100 water, 20 petroleum gas and 2 dust make 100 bore coolant
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
@@ -541,7 +552,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft 20 copper plates (floor 3) | gun turrets |
 | Craft 5 gun turrets | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |
-| Reach floor 4 | military 3 (capsules take polluted air), flamethrower, energy shields |
+| Reach floor 4 | military 3 (capsules take foul compressed air), flamethrower, energy shields |
 | Separate 100 crude oil (floor 4) | oil processing |
 | Craft 200 magazines (floor 4) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |

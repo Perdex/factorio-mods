@@ -139,17 +139,27 @@ local function stairs(share)
   end
 end
 
--- Air exchangers and discharge points ------------------------------------------
--- An exchanger, while it runs (power, and surface air in), swaps surface air
--- for its chunk's pollution: a tenth of it a second, a unit of surface air
--- and `polluted_per_pollution` polluted air (shared/air.lua) for each
--- pollution. A discharge point lets its polluted air out as pollution.
+-- Air pumps, exchangers and discharge points -----------------------------------
+-- Compressed air (shared/air.lua) is as hot as the air it was drawn from is
+-- polluted, and a unit at T carries T / chunk_air pollution:
+--   - an air pump, while it runs, draws `flow` a second from its surface
+--     chunk, as hot as the chunk's pollution, taking that pollution out;
+--   - an air exchanger, while it runs (power, and air coming in), swaps
+--     `flow` a second of the air piped in for its chunk's air: out comes air
+--     as hot as the chunk's pollution, and the chunk keeps the air that came
+--     in, so it loses flow * (pollution - incoming temperature) / chunk_air;
+--   - a discharge point lets its air out where it stands, its pollution with
+--     it.
 
+local air = require("shared.air")
 pollution.exchanger_name = "ttc-air-exchanger"
 pollution.discharge_name = "ttc-air-discharge"
-pollution.exchange_rate = 0.1
-local surface_air, polluted_air = "ttc-surface-air", "ttc-polluted-air"
-local bulk = require("shared.air").polluted_per_pollution
+pollution.pump_name = "ttc-air-pump"
+
+-- The pollution `amount` units of air at `temperature` carry.
+function pollution.air_pollution(amount, temperature)
+  return amount * temperature / air.chunk_air
+end
 
 local function air_machines()
   storage.ttc.air_machines = storage.ttc.air_machines or {}
@@ -158,7 +168,7 @@ end
 
 function pollution.handles(entity)
   return entity.name == pollution.exchanger_name or entity.name == pollution.discharge_name
-    or entity.name == pollution.monitor_name
+    or entity.name == pollution.pump_name or entity.name == pollution.monitor_name
 end
 
 function pollution.register(entity)
@@ -250,36 +260,87 @@ local function read_monitors()
   end
 end
 
--- One interval of an exchanger: the pollution it took in.
+-- A machine's fluid box `index` as {amount, temperature}; nothing if empty.
+local function box(entity, index)
+  local fluid = entity.get_fluid(index)
+  if fluid and fluid.name == air.fluid then
+    return fluid.amount, fluid.temperature
+  end
+  return 0, 0
+end
+
+local function set_box(entity, index, amount, temperature)
+  if amount <= 1e-9 then
+    entity.clear_fluid(index)
+  else
+    entity.set_fluid(index, {name = air.fluid, amount = amount,
+      temperature = math.max(0, math.min(air.max_temperature, temperature))})
+  end
+end
+
+-- The pollution air is drawn at: the chunk's, up to the hottest air there is.
+local function drawn_temperature(surface, position)
+  return math.min(surface.get_pollution(position), air.max_temperature)
+end
+
+-- One interval of a pump: what it made since last time is warmed to its
+-- chunk's pollution, which the chunk loses. Returns the pollution taken.
+local function run_pump(pump)
+  storage.ttc.pumps_finished = storage.ttc.pumps_finished or {}
+  local finished = pump.products_finished
+  local before = storage.ttc.pumps_finished[pump.unit_number] or finished
+  storage.ttc.pumps_finished[pump.unit_number] = finished
+  local made = (finished - before) * air.flow
+  local amount, temperature = box(pump, 1)
+  if made <= 0 or amount <= 0 then
+    return 0
+  end
+  -- Made at 0 °C and mixed in: warm just that share.
+  made = math.min(made, amount)
+  local surface, position = pump.surface, pump.position
+  local level = surface.get_pollution(position)
+  local drawn = drawn_temperature(surface, position)
+  set_box(pump, 1, amount, temperature + made * drawn / amount)
+  local taken = math.min(level, pollution.air_pollution(made, drawn))
+  surface.set_pollution(position, level - taken)
+  return taken
+end
+
+-- One interval of an exchanger: the pollution it took out of its chunk
+-- (less than nothing if the air piped in was dirtier).
 local function run_exchanger(exchanger, seconds)
   if exchanger.status ~= defines.entity_status.working then
     return 0
   end
-  local position = exchanger.position
-  local level = exchanger.surface.get_pollution(position)
-  local air = exchanger.get_fluid(1)
-  local held = exchanger.get_fluid(2)
-  local have = air and air.name == surface_air and air.amount or 0
-  local room = (exchanger.get_fluid_capacity(2) - (held and held.amount or 0)) / bulk
-  local amount = math.min(level * pollution.exchange_rate * seconds, have, room)
+  local incoming, incoming_temperature = box(exchanger, 1)
+  local held, held_temperature = box(exchanger, 2)
+  local room = exchanger.get_fluid_capacity(2) - held
+  local amount = math.min(air.flow * seconds, incoming, room)
   if amount <= 0 then
     return 0
   end
-  exchanger.surface.set_pollution(position, level - amount)
-  exchanger.extract_fluid({name = surface_air, amount = amount})
-  exchanger.add_fluid(2, {name = polluted_air, amount = amount * bulk})
-  return amount
+  local surface, position = exchanger.surface, exchanger.position
+  local level = surface.get_pollution(position)
+  local drawn = drawn_temperature(surface, position)
+  local taken = pollution.air_pollution(amount, drawn - incoming_temperature)
+  surface.set_pollution(position, math.max(0, level - taken))
+  set_box(exchanger, 1, incoming - amount, incoming_temperature)
+  set_box(exchanger, 2, held + amount, (held * held_temperature + amount * drawn) / (held + amount))
+  return taken
 end
 
 -- One interval of a discharge point: the pollution it let out.
 local function run_discharge(point)
-  local air = point.get_fluid(1)
-  if not (air and air.name == polluted_air and air.amount > 0) then
+  local amount, temperature = box(point, 1)
+  if amount <= 0 then
     return 0
   end
-  local amount = point.extract_fluid({name = polluted_air, amount = air.amount}) / bulk
-  point.surface.pollute(point.position, amount)
-  return amount
+  set_box(point, 1, 0, 0)
+  local released = pollution.air_pollution(amount, temperature)
+  if released > 0 then
+    point.surface.pollute(point.position, released)
+  end
+  return released
 end
 
 local function run_air_machines(seconds)
@@ -288,16 +349,21 @@ local function run_air_machines(seconds)
       air_machines()[number] = nil
     elseif entity.name == pollution.exchanger_name then
       run_exchanger(entity, seconds)
+    elseif entity.name == pollution.pump_name then
+      run_pump(entity)
     else
       run_discharge(entity)
     end
   end
 end
 
--- For the engine test: one interval of an air exchanger or discharge point.
+-- For the engine test: one interval of an air pump, exchanger or discharge
+-- point.
 function pollution.run(entity)
   if entity.name == pollution.exchanger_name then
     return run_exchanger(entity, pollution.interval / 60)
+  elseif entity.name == pollution.pump_name then
+    return run_pump(entity)
   end
   return run_discharge(entity)
 end
@@ -506,7 +572,7 @@ function pollution.initialize()
       vents()[vent.unit_number] = vent
     end
     for _, machine in pairs(surface.find_entities_filtered({name = {pollution.exchanger_name,
-      pollution.discharge_name}})) do
+      pollution.discharge_name, pollution.pump_name}})) do
       air_machines()[machine.unit_number] = machine
     end
   end

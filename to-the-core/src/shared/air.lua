@@ -1,11 +1,26 @@
 -- Air handling constants shared by the data and control stages
 -- (prototypes/air_vent.lua, runtime/pollution.lua).
+--
+-- One fluid, compressed air, whose temperature is the pollution where it was
+-- drawn: air pumped from a surface chunk at 40 pollution is 40 °C. A chunk
+-- holds `chunk_air` units of it, so a unit at T °C carries T / chunk_air
+-- pollution, and that is what moves wherever the air goes: an air pump takes
+-- it out of its surface chunk, an air exchanger swaps a chunk's air for the
+-- air piped in (taking out the difference), a discharge point lets it out.
+-- Pipes and tanks mix air by amount, which keeps the total exact.
 return {
-  -- Polluted air is bulky: an air exchanger makes this much of it for each
-  -- unit of pollution it takes out of its chunk, and a discharge point lets
-  -- out a unit of pollution for this much. So it's no easy thing to store.
-  polluted_per_pollution = 20,
-  -- Fluid box volume of an air machine, in units of surface air (one a unit
-  -- of pollution); boxes holding polluted air are this times the above.
-  box_volume = 1000
+  fluid = "ttc-compressed-air",
+  -- A chunk's air, compressed.
+  chunk_air = 10000,
+  -- What an air pump draws, and an air exchanger swaps, a second: 2% of a
+  -- chunk's air.
+  flow = 200,
+  -- The dirtiest air there is: a chunk any more polluted gives air this hot.
+  max_temperature = 500,
+  -- Fluid boxes: the machines', and a discharge point's, which lets out all
+  -- it holds each second.
+  box_volume = 1000,
+  discharge_volume = 2000,
+  -- Poison and slowdown capsules want air at least this dirty.
+  capsule_temperature = 100
 }

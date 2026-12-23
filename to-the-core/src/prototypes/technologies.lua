@@ -151,7 +151,7 @@ local technologies = {
     name = "ttc-ventilation",
     prerequisites = {"ttc-electric-machinery"},
     icon = icons .. "air-pump.png",
-    recipes = {"ttc-air-pump", "ttc-pump-surface-air", "ttc-air-exchanger", "ttc-exchange-air", "ttc-air-discharge"},
+    recipes = {"ttc-air-pump", "ttc-pump-air", "ttc-air-exchanger", "ttc-exchange-air", "ttc-air-discharge"},
     trigger = {type = "craft-item", item = "ttc-pipe-down", count = 4}
   },
   {
