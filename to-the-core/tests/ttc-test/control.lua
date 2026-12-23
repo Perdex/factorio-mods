@@ -705,6 +705,16 @@ script.on_event(defines.events.on_tick, function(event)
     local nauvis = game.surfaces.nauvis
     check("core drill left the starting surface", not D.valid)
     check("shaft top left on starting surface", nauvis.find_entity("ttc-shaft-top-ns", drill_position) ~= nil)
+    local pit_holes = 0
+    for dx = -2, 2 do
+      for dy = -2, 2 do
+        if nauvis.get_tile(drill_position.x + dx, drill_position.y + dy).name == "ttc-hole" then
+          pit_holes = pit_holes + 1
+        end
+      end
+    end
+    local fences = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns", position = drill_position, radius = 3})
+    check("the pit is a 5x5 hole, fenced on the stairs' sides", pit_holes == 25 and fences == 2, {pit_holes, fences})
     local spilled = 0
     for _, item in pairs(nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8})) do
       if item.stack.name ~= "wooden-chest" then
@@ -2934,7 +2944,7 @@ script.on_event(defines.events.on_tick, function(event)
         and drawn.temperature >= 50 and drawn.temperature <= 60.01,
       {drawn and drawn.amount, drawn and drawn.temperature})
     local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
-    check("shaft stairs let air through twice as well as a vent", stairs_down >= 36, stairs_down)
+    check("a shaft's pit, holes onto the landing, lets air through", stairs_down >= 36, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
     local body = floor_1.create_entity({name = "character", position = {vent_spot.x - 1, vent_spot.y - 1},
       force = "player"})

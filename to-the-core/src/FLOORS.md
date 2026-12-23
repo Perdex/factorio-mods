@@ -83,8 +83,9 @@ digging is, and only leaves through air vents.
   each side passes 0.8% of its chunk's
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
-  under it; it can be built on the surface. Every shaft's stairs work the
-  same way, twice as well (1.6%), between the pit and the landing below.
+  under it; it can be built on the surface. Holes (SILO.md) pass 0.1% a
+  tile: a shaft's pit, a 5x5 hole onto the landing below once the core
+  drill is through, passes 2.5%.
 - **Air handling** (ventilation: after electric machinery, 4 floor pipes
   crafted), for floors too deep for vents to keep up. It all runs on
   **compressed air**, whose temperature is how polluted the air was where it

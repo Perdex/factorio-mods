@@ -71,8 +71,7 @@ end
 
 pollution.vent_name = "ttc-air-vent"
 pollution.vent_share = 0.008
--- A shaft's stairwell is wide open: twice a vent's.
-pollution.stairs_share = 2 * pollution.vent_share
+-- A shaft's pit vents through its holes (runtime/holes.lua).
 
 local function vents()
   storage.ttc.air_vents = storage.ttc.air_vents or {}
@@ -120,24 +119,6 @@ function pollution.on_vent_built(entity, player)
   local x, y = math.floor(entity.position.x / 32), math.floor(entity.position.y / 32)
   local dug = tunnel.dug_chunks(below)
   dug[x .. "," .. y] = dug[x .. "," .. y] or {x = x, y = y}
-end
-
--- The stairs of every shaft let air through too, twice as well as a vent:
--- between the pit's chunk and the landing's below.
-local function stairs(share)
-  for key, link in pairs(storage.ttc.shafts or {}) do
-    if link.down then
-      local surface_index, x, y = key:match("^(%d+):([%-%d.]+):([%-%d.]+)$")
-      local upper, lower = game.surfaces[tonumber(surface_index)], game.surfaces[link.down]
-      if upper and lower then
-        local position = {x = tonumber(x), y = tonumber(y)}
-        local up, down = upper.get_pollution(position), lower.get_pollution(position)
-        local moved = share * (up - down)
-        upper.set_pollution(position, up - moved)
-        lower.set_pollution(position, down + moved)
-      end
-    end
-  end
 end
 
 -- Air pumps, exchangers and discharge points -----------------------------------
@@ -707,7 +688,6 @@ local rescan_every = 30
 function pollution.tick()
   local seconds = pollution.interval / 60
   exchange(pollution.vent_share * seconds)
-  stairs(pollution.stairs_share * seconds)
   holes.vent(seconds)
   run_air_machines()
   read_monitors()

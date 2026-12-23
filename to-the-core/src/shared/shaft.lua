@@ -50,6 +50,12 @@ function shaft.stair_blocker_name(axis)
   return "ttc-stairs-" .. axis
 end
 
+-- Fences along a pit's hole where the stairs run, so the stairs don't lead
+-- into it; the other two sides are open (runtime/shaft.lua).
+function shaft.fence_name(axis)
+  return "ttc-shaft-fence-" .. axis
+end
+
 function shaft.recipe_name(head_name)
   return "ttc-shaft-" .. head_name
 end

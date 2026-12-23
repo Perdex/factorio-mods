@@ -147,9 +147,10 @@ for _, axis in ipairs(shaft.axes) do
       icon_size = 64,
       flags = {"placeable-neutral", "not-blueprintable", "not-deconstructable", "not-flammable"},
       hidden = true,
-      -- Only the pit blocks; the stairs along its rims are walkable.
+      -- The pit's 5x5 is holes (runtime/holes.lua), which keep buildings
+      -- off; anyone may jump in from the sides without stairs.
       collision_box = {{-2.4, -2.4}, {2.4, 2.4}},
-      collision_mask = {layers = {object = true, player = true, item = true}},
+      collision_mask = {layers = {}},
       selection_box = {{-half, -half}, {half, half}},
       selection_priority = 1,
       render_layer = "floor-mechanics-under-corpse",
@@ -170,6 +171,28 @@ for _, axis in ipairs(shaft.axes) do
       render_layer = "floor",
       picture = shaft_picture("shaft-bottom-" .. axis),
       map_color = {r = 0.45, g = 0.4, b = 0.33}
+    }
+  })
+end
+
+-- Fences along the pit's hole on the stairs' sides: they stop characters and
+-- units (both collide on `player`), drawn as a rail (runtime/shaft.lua).
+for _, axis in ipairs(shaft.axes) do
+  local long, short = 2.5, 0.1
+  data:extend({
+    {
+      type = "simple-entity",
+      name = shaft.fence_name(axis),
+      localised_name = {"entity-name.ttc-shaft-fence"},
+      icon = icon,
+      icon_size = 64,
+      hidden = true,
+      flags = {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
+        "not-flammable"},
+      selectable_in_game = false,
+      collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
+      collision_mask = {layers = {player = true}},
+      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
     }
   })
 end

@@ -9,6 +9,7 @@
 -- Players travel by walking along the stairs: down to their low end on a shaft
 -- top to descend, up to their high end on a shaft bottom to ascend.
 local shaft_config = require("shared.shaft")
+local holes = require("runtime.holes")
 local layers = require("runtime.layers")
 local research = require("runtime.research")
 local tunnel = require("runtime.tunnel")
@@ -312,6 +313,40 @@ local function clear_site(surface, position, size)
   dropped.destroy()
 end
 
+-- A pit's 5x5 becomes holes onto the landing below (runtime/holes.lua), with
+-- a fence along each side the stairs run on: those sides lead down the
+-- stairs, the other two straight into the hole.
+local fence_colour = {r = 0.55, g = 0.45, b = 0.3}
+
+local function open_pit(surface, position, axis)
+  local reach = 2
+  local tiles = {}
+  for dx = -reach, reach do
+    for dy = -reach, reach do
+      tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
+    end
+  end
+  holes.open(surface, tiles)
+  local name = shaft_config.fence_name(axis)
+  local edge = reach + 0.5
+  for _, side in ipairs({-1, 1}) do
+    local spot = axis == "ns" and {x = position.x, y = position.y + side * edge}
+      or {x = position.x + side * edge, y = position.y}
+    if not surface.find_entity(name, spot) then
+      local fence = surface.create_entity({name = name, position = spot})
+      local from = axis == "ns" and {-edge, 0} or {0, -edge}
+      local to = axis == "ns" and {edge, 0} or {0, edge}
+      rendering.draw_line({color = fence_colour, width = 4, from = {entity = fence, offset = from},
+        to = {entity = fence, offset = to}, surface = surface})
+      for step = 0, 5 do
+        local offset = axis == "ns" and {-edge + step, 0} or {0, -edge + step}
+        rendering.draw_circle({color = fence_colour, radius = 0.08, filled = true,
+          target = {entity = fence, offset = offset}, surface = surface})
+      end
+    end
+  end
+end
+
 -- The strips that keep buildings off a shaft's stairs.
 local function block_stairs(surface, position, axis)
   local name = shaft_config.stair_blocker_name(axis)
@@ -358,6 +393,21 @@ local function open_tiles(surface, position, offsets, tile)
     positions[#positions + 1] = {x = position.x + offset.x, y = position.y + offset.y}
   end
   tunnel.open(surface, positions, tile)
+end
+
+-- Saves from before pits were holes get their holes and fences once.
+local function ensure_pit_holes()
+  if storage.ttc.pit_holes then
+    return
+  end
+  storage.ttc.pit_holes = true
+  for _, axis in ipairs(shaft_config.axes) do
+    for _, surface in pairs(game.surfaces) do
+      for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do
+        open_pit(surface, top.position, axis)
+      end
+    end
+  end
 end
 
 -- Saves from before stairs kept buildings off get their blockers once.
@@ -473,6 +523,7 @@ local function break_through(state, below, below_index)
   open_pit_stairs(surface, position, axis)
   surface.create_entity({name = shaft_config.top_name(axis), position = position})
   block_stairs(surface, position, axis)
+  open_pit(surface, position, axis)
 
   local moved = lower.create_entity({name = drill_name, position = position, force = force})
   moved.health = health
@@ -791,6 +842,7 @@ end
 function shaft.tick()
   ensure_links()
   ensure_stair_blockers()
+  ensure_pit_holes()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
   local states = {}
