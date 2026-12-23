@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.4
-Date: 2026-12-22
+Date: 2026-12-23
   Features:
     - Laser ranger: looks the way it's turned and puts the distance to the nearest solid ground that way
       (rock, water, the map's edge) on the circuit network as signal R. It moves and turns with its
