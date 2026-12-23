@@ -971,7 +971,8 @@ script.on_event(defines.events.on_tick, function(event)
       and separated["crude-oil"] == 25 and separated["ttc-sand"] == 1
       and oil_effects["ttc-oil-separator"] and not oil_effects["pumpjack"]
       and trigger("oil-processing").type == "craft-fluid", serpent.line({separated, oil_effects}))
-    check("biter eggs hatch", prototypes.item["ttc-biter-egg"].get_spoil_ticks() > 0)
+    check("biter eggs hatch", prototypes.item["ttc-biter-egg"].get_spoil_ticks() > 0
+      and prototypes.item["ttc-medium-biter-egg"].get_spoil_ticks() > 0)
     check("landfill waits for floor 9", serpent.line(trigger("landfill").trigger_description):find('"9"') ~= nil,
       serpent.line(trigger("landfill").trigger_description))
     check("uranium processing waits for the first uranium dug up", trigger("uranium-processing").type == "scripted"
@@ -1086,7 +1087,7 @@ script.on_event(defines.events.on_tick, function(event)
       for _, drop in ipairs(layer_configs[index].drops) do
         if drop.name == "stone" then
           stone = stone + drop.chance
-        elseif drop.name ~= "ttc-biter-egg" then
+        elseif not drop.name:find("biter%-egg") then
           useful = useful + drop.chance
         end
       end

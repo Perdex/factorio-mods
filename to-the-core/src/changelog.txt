@@ -8,6 +8,7 @@ Date: ????
     - Bores have separate switches for their left and right loaders.
     - Depleted uranium drill head (27 hits/s, 3000 hits; steel, uranium-238, advanced circuit), with
       uranium processing; replaces the hardened and carbide heads.
+    - Medium biter eggs in floor 4's walls (every ~10 tiles), hatching medium biters.
   Changes:
     - Recipes: low pipe riser (makes 2).
     - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and
