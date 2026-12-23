@@ -40,46 +40,136 @@ allow. Floors are numbered from the surface (S) down to 7.
    what digs it out: tunnel bores, pushers, rotators and mobile floor, with
    whatever a platform carries through. Placing a stake checks nothing
    below: it's a plan. One silo at a time. Mining the stake cancels the
-   whole silo, until the first slab is broken; from then on the stake
-   can't be removed.
-2. **Clear.** Dig the 13x13 out on floors 1–7 with tunnel bores. As soon
-   as a floor's 13x13 is all open, its **section** appears in the 9x9 (an
-   assembling machine with a fixed recipe, like every stage after it). On
-   the surface the section appears with the stake.
-3. **Break the slab** (S–6; floor 7 keeps its floor). The section digs out
-   the rock between its story and the one below, the way the core drill
-   digs a shaft: drill heads in, hits per tile set by the floor below's
-   hardness, the rock out through loaders on the section's sides into the
-   apron. It can start only once the floor below is cleared (so there's
-   something to break into). The slab goes tile by tile: every tile broken
-   opens the hole a bit more (see "The hole" below).
-4. **Walls.** Line the shaft: a recipe per floor, its material by depth
+   whole silo, until the first slab tile is broken; from then on the stake
+   can't be removed. The reservation lets in what the slab needs too: slab
+   drills and scaffolding.
+2. **Clear.** Dig the 13x13 out on floors 1–7 with tunnel bores.
+3. **Break the slabs** (S–6; floor 7 keeps its floor) with **slab drills**,
+   one tile at a time, on the player's own platforms (see "Holes, slab
+   drills and scaffolding" below). Nothing about this is special to the
+   silo: it's 81 holes side by side, on seven stories.
+4. **The section appears** on a story once its whole 9x9 is open: every
+   slab tile broken and no scaffolding left over it (pulling the
+   scaffolding out is the last step), nothing standing there. Floor 7's
+   appears once its 13x13 is dug out; the surface's once its slab is
+   broken. A section is an assembling machine with a fixed recipe, like
+   every stage after it, and stands over the hole (holes don't block it).
+5. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    below). Once a story's walls stand, nobody can walk into its hole.
-5. **Fit out.** Each story's own machinery (roles below). When this is done
+6. **Fit out.** Each story's own machinery (roles below). When this is done
    the story starts making its **rocket segment**.
-6. **Ready.** With all eight stories fitted out, the surface section turns
+7. **Ready.** With all eight stories fitted out, the surface section turns
    into the real rocket silo (the base game's entity, kept because it does
    the launch).
 
-## The hole
+## Holes, slab drills and scaffolding
 
-From the first tile of a slab broken until that story's walls are up:
+Holes are a general mechanic, anywhere, not just for the silo; they
+**replace the manhole**.
 
-- **Falling.** A character walking onto broken slab falls through, on
-  through every broken slab below, and lands on the first floor whose slab
-  is still whole (or floor 7). 40 physical damage a floor fallen (armor
-  resists as usual): from the surface to floor 7 is 280, more than a
-  character's 250 health. The manhole's fall (`runtime/manhole.lua`) does
-  the landing; it takes no damage there.
-- **Venting.** Every broken slab tile passes **0.2%** a second of its
-  chunk's pollution to the same chunk on the story below and back, like an
-  air vent (0.8%) or the stairs (1.6%) do (`runtime/pollution.lua`). A
-  whole slab (81 tiles) is 16.2% a second: all eight stories even out
-  within a minute or so, and the surface at the top absorbs it. Worked
-  tile by tile, so a shaft across a chunk border just splits between the
-  chunks. It keeps venting once the walls are up and after the silo is
-  finished: the shaft is the base's biggest chimney.
+### The slab drill
+
+- A small drill that breaks through the floor under **one tile**: the
+  tile under the front of its body (its bit). The building is **1x2**,
+  turnable (the bit always at the front), electric; it takes drill heads
+  like the core drill (a furnace, one dig recipe per head) and, for the
+  deep slabs, the same fluid the shaft from that floor took, through a
+  pipe connection at its back. Its drops come out of its output slots, to
+  inserters at its sides or back.
+- It works only where the ground under its bit is solid floor and the
+  floor below is dug out there (as the manhole needs now), on any story
+  with a floor below: the surface (it joins the surface's allowed
+  buildings) down to floor 6, as long as floor 7 is the bottom.
+- **What a tile takes and gives:** a twenty-fifth of the shaft dug from
+  that floor (the core drill's shaft is 5x5): its hits, its fluid and its
+  drops, per tile. The head rules are the core drill's: weak heads are
+  weak by the floor the drill stands on.
+- **Speed:** 5 times a burner bore's hits with the same head (the large
+  bore's pace), so a platform of 9 does a slab in about the time the core
+  drill took for that floor's shaft, times 1.5.
+- When the tile breaks, the drill lays **scaffolding** into the hole (one
+  from its input, a slot of its own; without one it waits, "needs
+  scaffolding"), so a platform can go on over it. The scaffolding is a
+  tile hidden under the platform's mobile floor (LuaSurface.set_hidden_tile)
+  until the platform moves on. A circuit enable condition, as pushers
+  have, to switch single drills off.
+
+| Slab | A tile: hits | The silo's 81 tiles | Fluid in all | With |
+|---|---|---|---|---|
+| S → 1 | 4 | 324 | none | wooden heads |
+| 1 → 2 | 80 | 6 480 | none | clay heads |
+| 2 → 3 | 1 200 | 97 200 | 19 440 water | clay heads |
+| 3 → 4 | 4 000 | 324 000 | 162 000 drilling mud | steel heads |
+| 4 → 5 | 20 000 | 1 620 000 | 324 000 coolant | reinforced heads (5 400 of them) |
+| 5 → 6, 6 → 7 | from floors 6 and 7's shafts | | | |
+
+A platform of 9 drills hits 45 times as fast as one burner bore with the
+same heads: 3 → 4 in ~40 min with steel heads (the shaft took 28),
+4 → 5 in ~67 min with reinforced (46).
+
+### Doing the whole 9x9
+
+- **The bit is at the front of the drill**, so a drill on a platform
+  moving forward breaks the row it's arriving at, and then rolls on over
+  its own scaffolding. Starting with the bit on the last row of the 9x9,
+  the drill's back and the pushers behind it stand in the 2-tile apron;
+  ending on the first row, they stand on scaffolding. The 2-tile apron is
+  just enough for that. Bigger platforms dig more apron.
+- **Across the width:** drills side by side cover one column each, but
+  with their inputs and outputs at their sides they want gaps. Drills at
+  every third column (3 of them, a belt and inserters between each) cover
+  the 9x9 in 3 passes, the platform shifted one column sideways between
+  passes by a second pusher facing sideways (on circuits) or turned with a
+  rotator. The drill's enable condition keeps a stray drill from holing
+  the apron on a pass.
+- Platforms can roll over **scaffolding**, never over a **bare hole**. So
+  from one floor's view, a slab done means a 9x9 of scaffolding, and
+  pulling it up (by hand or with robots' deconstruction planner) opens the
+  shaft.
+
+### Holes
+
+- **The hole tile:** walkable (that's how one falls in), not buildable: no
+  building, no other tile goes over it, except scaffolding, and the
+  silo's sections. Mobile floor can't be laid over one by hand; a platform
+  can't move onto one (`mobile-platforms` needs a list of tiles a platform
+  refuses, in its mod data, read by `platform.can_move`).
+- **Falling.** A character stepping onto a bare hole falls through, on
+  through every hole directly below, and lands on the first floor with
+  solid ground (or scaffolding) under that spot. **40 physical damage a
+  floor fallen** (armor resists as usual): a one-floor drop is 40, the
+  surface to floor 7 is 280, more than a character's 250 health. The
+  manhole's landing (`runtime/manhole.lua`) is reused.
+- **Venting.** Every hole tile, bare or under scaffolding (it's a grating),
+  passes **0.2%** a second of its chunk's pollution to the same chunk below
+  and back, worked tile by tile (a hole across a chunk border just splits).
+  That's the air vent's rate per tile (0.8% for its 2x2). The silo's 81
+  tiles are 16.2% a second: all eight stories even out within a minute or
+  so, and the surface at the top absorbs it. It keeps venting once the
+  walls are up and after the silo is finished: the shaft is the base's
+  biggest chimney. Capped at some share a chunk (50%?) for huge fields of
+  holes.
+
+### Scaffolding
+
+- A tile, the only one that can go over a hole: placed only on hole
+  tiles, mined to open the hole again. Cheap (steel and wood?). Players
+  and buildings can stand on it; a platform can roll over it. The game
+  doesn't let a tile be mined from under a building that couldn't stand
+  on what's under it, so a building on scaffolding keeps its scaffolding.
+- On a platform's path it sits under the mobile floor as the hidden tile,
+  as any ground does.
+
+### The manhole goes
+
+- The manhole's unlock (halfway down the shaft to floor 4) unlocks the
+  slab drill and scaffolding instead. A one-tile hole is enough to jump
+  through.
+- Saves: every manhole turns into four hole tiles where it stood, given
+  the floor below is dug out there (it was, to be built), and the manhole
+  item into slab drills or scaffolding.
+- Fall damage is new: the manhole's drop was free.
 
 ## The rocket (one segment per story)
 
@@ -158,17 +248,33 @@ shows the story's own inventory.
 - **Sections:** one entity per story per stage, replaced as each stage's
   recipe completes (watched like the core drill's progress, on an
   nth-tick handler). Graphics per stage, for the 9x9.
-- **Slab breaking:** the core drill's hit and drop code (`runtime/shaft.lua`,
-  `runtime/wear.lua`), with the floor below's hits per tile and a slab
-  drop table (hardened stone, mostly).
-- **Opening the hole:** broken slab tiles become a "shaft" tile on the
-  story above (fall, vent) and stay ordinary dug ground below.
+- **Slab drill:** the core drill's hit, drop and fluid code
+  (`runtime/shaft.lua`, `runtime/wear.lua`), with the shaft's `hits` / 25
+  and its drops and fluid (`shared/layers.lua`); a 1x2 furnace with its bit
+  offset to the front tile, and the bores' push hooks so it moves with
+  platforms (and stops them while a tile is half broken, as a bore does).
+- **Hole tile:** collides with buildings and tiles but not players; the
+  fall checks characters on hole tiles (a tick handler on players only,
+  like radiation's). Scaffolding: a tile placeable only on holes
+  (`on_built_tile` refusal, given back otherwise). Mobile floor gets
+  refused there the same way, and `mobile-platforms` learns tiles to
+  refuse moving onto.
+- **Venting:** `runtime/pollution.lua`'s air-vent exchange, counting hole
+  tiles per chunk (kept in storage as they're made and filled, not
+  searched for).
 - **State:** `storage.ttc.silo`: stake position, each story's stage and
   progress, the slab tiles broken, the segments waiting.
 
 ## Open questions
 
-- Floors 6 and 7: what they give, and what the silo's roles want from them.
+- Floors 6 and 7 (another agent's first version): what they give, and
+  what the silo's roles want from them; their shafts set the 5 → 6 and
+  6 → 7 slabs.
+- Holes on the surface: do they let the radiation down onto the tile
+  below? (The air vent blocks it.)
+- Does the air vent stay (cheap, early, the same rate per tile) or go
+  with the manhole?
+- Biters falling through holes, and items dropped on one.
 - All the numbers: stage recipes, slab hardness, segment costs, the
   deluge, the exhaust.
 - Order: may stories go ahead of each other freely (as above), or does
