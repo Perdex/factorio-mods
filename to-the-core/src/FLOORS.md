@@ -41,7 +41,13 @@ The loop on every floor:
   pipe in steam power), whose lower end opens directly below; fluid flows
   either way through it, evening out its two ends, up to 1200/s. Its top end
   is a pipe-to-ground to look at and use: it connects on one side and turns;
-  the bottom end connects all round. Both ends
+  the bottom end connects all round.
+- **Low pipes** (floor 3: an iron and a copper plate each): flat pipes on a
+  copper grating, to walk over and build on, since pipes otherwise block
+  the way. They only connect to each other and to a **low pipe riser**,
+  which takes them up to a normal pipe (its low side behind it, its normal
+  side the way it faces). Two can't share a tile or cross, so they're no
+  underground pipe; whether building on them stays is up to playtesting. Both ends
   are placed from the upper floor, or with *Build from below* (Alt+K or its
   shortcut) from the lower one, the top end going directly above. To cross something, route the belt or pipe
   through the floor below and bring it back up.

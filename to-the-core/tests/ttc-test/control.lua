@@ -2542,6 +2542,65 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     check("the mods' machines with a direction can all be flipped", #unflippable == 0, unflippable)
+    -- Low pipes, on open ground up top: a normal pipe, two low pipes, a riser
+    -- facing east (low side west) and a normal pipe after it.
+    local top = game.surfaces.nauvis
+    local row = -450.5
+    -- Plain grass to work on, nothing in the way.
+    local grass = {}
+    for x = 296, 307 do
+      for y = -453, -448 do
+        grass[#grass + 1] = {name = "grass-1", position = {x, y}}
+      end
+    end
+    top.set_tiles(grass)
+    for _, thing in pairs(top.find_entities_filtered({area = {{296, -453}, {308, -447}}})) do
+      if thing.type ~= "character" then
+        thing.destroy()
+      end
+    end
+    local function place(name, x, direction)
+      return top.create_entity({name = name, position = {x, row}, direction = direction, force = "player"})
+    end
+    local plain_before = place("pipe", 299.5)
+    local low_a, low_b = place("ttc-low-pipe", 300.5), place("ttc-low-pipe", 301.5)
+    local riser = place("ttc-low-pipe-riser", 302.5, defines.direction.east)
+    local plain_after = place("pipe", 303.5)
+    local function joined(entity, other)
+      for _, neighbour in pairs(entity and entity.get_fluid_box_neighbours(1) or {}) do
+        if neighbour.entity == other then
+          return true
+        end
+      end
+      return false
+    end
+    check("low pipes join each other and a riser, not a normal pipe; the riser joins a normal pipe",
+      joined(low_a, low_b) and not joined(low_a, plain_before) and joined(low_b, riser)
+        and joined(riser, plain_after) and not joined(riser, plain_before),
+      {joined(low_a, low_b), joined(low_a, plain_before), joined(low_b, riser), joined(riser, plain_after)})
+    local low_room = {
+      walk = top.can_place_entity({name = "character", position = {300.5, row}}),
+      build = top.can_place_entity({name = "wooden-chest", position = {301.5, row}, force = "player"}),
+      double = top.can_place_entity({name = "ttc-low-pipe", position = {300.5, row}, force = "player"}),
+      rock = S.can_place_entity({name = "ttc-low-pipe", position = {900.5, 900.5}, force = "player"})
+    }
+    check("a low pipe can be walked on and built on, but not doubled up or laid on rock",
+      low_room.walk and low_room.build and not low_room.double and not low_room.rock, low_room)
+    local low_recipe = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-low-pipe"].ingredients) do
+      low_recipe[ingredient.name] = ingredient.amount
+    end
+    local with_floor_3 = false
+    for _, effect in ipairs(prototypes.technology["ttc-reach-floor-3"].effects) do
+      with_floor_3 = with_floor_3 or effect.recipe == "ttc-low-pipe"
+    end
+    check("low pipes take an iron and a copper plate, and come with floor 3", low_recipe["iron-plate"] == 1
+      and low_recipe["copper-plate"] == 1 and with_floor_3, low_recipe)
+    for _, placed in pairs({plain_before, low_a, low_b, riser, plain_after}) do
+      if placed and placed.valid then
+        placed.destroy()
+      end
+    end
     local power = floor_1.create_entity({name = "electric-energy-interface", position = {343, 300}, force = "player"})
     power.electric_buffer_size = 1e9
     power.power_production = 1e7

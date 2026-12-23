@@ -9,6 +9,9 @@ Date: 2026-12-22
       its outputs, the hits dug (D) and the hits remaining (H) to the floor below.
     - Mobile Platforms' laser ranger (0.1.4) comes with the circuit network: it reads the distance to the
       rock walls the way it's turned.
+    - Low pipes (floor 3, an iron and a copper plate): flat pipes on a copper grating that can be walked
+      over and built on. They connect only to each other and to low pipe risers, which take them up to
+      normal pipes.
   Changes:
     - The pollution monitor has no window and nothing to set: it only outputs its pollution.
     - Copper-rich rock can no longer be sorted by hand: only a grinder gets the copper out.

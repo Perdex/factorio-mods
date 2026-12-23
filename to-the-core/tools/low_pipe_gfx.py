@@ -1,0 +1,213 @@
+"""Render the low pipe and its riser (prototypes/low_pipe.lua).
+
+A low pipe is a flattened pipe you can walk on: a flat top 0.7 tiles wide and
+0.2 high, rounded down at the sides, with a copper criss-cross grating on the
+top to walk on and, in the window pieces, a window in the middle like a
+normal pipe's. A riser takes it from that up to a normal pipe.
+
+Usage: python3 tools/low_pipe_gfx.py src/graphics
+
+Outputs into <graphics>/entities:
+  low-pipe-<shape>.png and -shadow.png    128x128 (2x2 tiles, the tile in the
+                                          middle), one per pipe picture
+  low-pipe-window-horizontal.png, -vertical.png   the windows' glass
+  low-pipe-riser-<direction>.png and -shadow.png  128x128
+and into <graphics>/icons: low-pipe.png, low-pipe-riser.png (64x64).
+"""
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+import render3d
+
+root = sys.argv[1]
+entities, icons = os.path.join(root, "entities"), os.path.join(root, "icons")
+
+PIPE, PIPE_DARK = (122, 117, 108), (88, 84, 78)
+COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
+GLASS = (34, 44, 52)
+HOLE = (255, 0, 255)          # marks the window cut out of the top
+FRAME, GROUND = 2, 1          # 2x2-tile frame, the tile in its middle
+
+TOP, FLAT, ROUND = 0.2, 0.35, 0.1   # height; half the flat top; the sides' radius
+GRATE = FLAT - 0.03                  # half width the grating covers
+WINDOW_ALONG, WINDOW_ACROSS = 0.16, 0.1
+
+
+def profile(scale=1.0):
+    """The cross-section as (across, z), left foot over the top to the right
+    foot: a flat top with quarter-round... half-round sides."""
+    points = []
+    for i in range(9):
+        a = math.pi * (1.5 - i / 8)            # 270 -> 90 degrees: left side
+        points.append((-FLAT + ROUND * math.cos(a), ROUND + ROUND * math.sin(a)))
+    for i in range(9):
+        a = math.pi * (0.5 - i / 8)            # 90 -> -90 degrees: right side
+        points.append((FLAT + ROUND * math.cos(a), ROUND + ROUND * math.sin(a)))
+    return [(x * scale, z * scale) for x, z in points]
+
+
+def extrude(scene, start, end, colour, scale=1.0, caps=(False, False)):
+    """The profile along u from `start` to `end` (v across)."""
+    shape = profile(scale)
+    for (x0, z0), (x1, z1) in zip(shape, shape[1:]):
+        scene.quad((start, x0, z0), (end, x0, z0), (end, x1, z1), (start, x1, z1), colour)
+    middle = (0.0, ROUND * scale)
+    for at, capped in zip((start, end), caps):
+        if capped:
+            for (x0, z0), (x1, z1) in zip(shape, shape[1:]):
+                scene.quad((at, middle[0], middle[1]), (at, x0, z0), (at, x1, z1), (at, x1, z1), colour)
+
+
+def grating(scene, start, end, skip=None):
+    """Copper criss-cross strips on the flat top between u = start and end,
+    leaving out u in `skip` (the window)."""
+    z = TOP + 0.012
+    spans = [(start, end)]
+    if skip:
+        spans = [(start, max(start, skip[0])), (min(end, skip[1]), end)]
+    step = 0.22
+    for lo, hi in spans:
+        if hi - lo < 0.02:
+            continue
+        for slope in (1, -1):
+            c = lo - GRATE - step
+            while c < hi + GRATE + step:
+                # u = c + slope * v, for v across the top.
+                if slope == 1:
+                    v_lo, v_hi = max(-GRATE, lo - c), min(GRATE, hi - c)
+                else:
+                    v_lo, v_hi = max(-GRATE, c - hi), min(GRATE, c - lo)
+                if v_hi - v_lo > 0.02:
+                    a = (c + slope * v_lo, v_lo, z)
+                    b = (c + slope * v_hi, v_hi, z)
+                    scene.strut(a, b, 0.014, COPPER)
+                c += step
+    # Rails along both edges of the top, holding the grating.
+    for side in (-GRATE, GRATE):
+        scene.strut((start, side, z), (end, side, z), 0.016, COPPER_DARK)
+
+
+def arm(scene, start, end, caps=(False, False), window=False):
+    """One straight run of low pipe along u: body, joint band at a tile edge,
+    grating, and a window in the middle if asked."""
+    extrude(scene, start, end, PIPE, caps=caps)
+    for edge in (start, end):
+        if abs(abs(edge) - 0.5) < 1e-6:
+            inner = edge - math.copysign(0.07, edge)
+            extrude(scene, min(edge, inner), max(edge, inner), PIPE_DARK, scale=1.06)
+    skip = None
+    if window:
+        skip = (-WINDOW_ALONG - 0.03, WINDOW_ALONG + 0.03)
+        scene.quad((-WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002), (WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002),
+                   (WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002), (-WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002),
+                   HOLE, glow=True)
+    grating(scene, start, end, skip)
+
+
+# Facing each way: u along the arm, v across it.
+FACING = {"north": ((0, -1), (1, 0)), "east": ((1, 0), (0, 1)), "south": ((0, 1), (-1, 0)),
+          "west": ((-1, 0), (0, -1))}
+# The pipe's pictures: which sides each connects to.
+SHAPES = {
+    "straight_vertical_single": (), "straight_vertical": ("north", "south"),
+    "straight_vertical_window": ("north", "south"), "straight_horizontal": ("east", "west"),
+    "straight_horizontal_window": ("east", "west"), "corner_up_right": ("north", "east"),
+    "corner_up_left": ("north", "west"), "corner_down_right": ("south", "east"),
+    "corner_down_left": ("south", "west"), "t_up": ("north", "east", "west"),
+    "t_down": ("south", "east", "west"), "t_right": ("north", "south", "east"),
+    "t_left": ("north", "south", "west"), "cross": ("north", "south", "east", "west"),
+    "ending_up": ("north",), "ending_down": ("south",), "ending_right": ("east",), "ending_left": ("west",),
+}
+
+
+def low_pipe(sides, window=False):
+    scenes = []
+    if not sides:
+        # A lone piece: a short run north-south, closed at both ends.
+        scene = render3d.Scene(*FACING["north"])
+        arm(scene, -0.32, 0.32, caps=(True, True))
+        return scene
+    scene = render3d.Scene()
+    vertical = set(sides) == {"north", "south"}
+    horizontal = set(sides) == {"east", "west"}
+    if vertical or horizontal:
+        facing = "north" if vertical else "east"
+        part = render3d.Scene(*FACING[facing])
+        arm(part, -0.5, 0.5, window=window)
+        scenes.append(part)
+    else:
+        for side in sides:
+            part = render3d.Scene(*FACING[side])
+            # From a little past the middle (so the arms meet in a block) out
+            # to the tile's edge; a lone arm is closed at the middle.
+            start = -FLAT - ROUND if len(sides) > 1 else -0.15
+            arm(part, start, 0.5, caps=(len(sides) == 1, False))
+            scenes.append(part)
+    for part in scenes:
+        scene.triangles.extend(part.triangles)
+    return scene
+
+
+def cut_window(image):
+    """The window marked in HOLE goes clear: the glass and the fluid show
+    through it (drawn by the game behind the pipe)."""
+    pixels = np.array(image)
+    r, g, b = pixels[..., 0].astype(int), pixels[..., 1].astype(int), pixels[..., 2].astype(int)
+    # How magenta each pixel is: the hole itself, and its blended edge.
+    tint = np.minimum(r - g, b - g)
+    hole = tint > 120
+    pixels[hole, 3] = 0
+    # The edge, half hole and half pipe: the window's dark frame instead.
+    edge = (tint > 25) & ~hole
+    pixels[edge, 0:3] = PIPE_DARK
+    return Image.fromarray(pixels, "RGBA")
+
+
+def save(scene, name, window=False):
+    image = render3d.render(scene, FRAME, FRAME, GROUND)
+    if window:
+        image = cut_window(image)
+    image.save(os.path.join(entities, name + ".png"), optimize=True)
+    render3d.shadow(scene, FRAME, FRAME, GROUND).save(os.path.join(entities, name + "-shadow.png"), optimize=True)
+    return image
+
+
+for shape, sides in SHAPES.items():
+    window = shape.endswith("_window")
+    image = save(low_pipe(sides, window), "low-pipe-" + shape.replace("_", "-"), window)
+    if shape == "straight_horizontal":
+        render3d.icon(image).save(os.path.join(icons, "low-pipe.png"), optimize=True)
+
+# The windows' glass, behind the cut-out: the same spot on the top.
+for name, facing in (("horizontal", "east"), ("vertical", "north")):
+    scene = render3d.Scene(*FACING[facing])
+    scene.quad((-WINDOW_ALONG - 0.01, -WINDOW_ACROSS - 0.01, TOP), (WINDOW_ALONG + 0.01, -WINDOW_ACROSS - 0.01, TOP),
+               (WINDOW_ALONG + 0.01, WINDOW_ACROSS + 0.01, TOP), (-WINDOW_ALONG - 0.01, WINDOW_ACROSS + 0.01, TOP),
+               GLASS, glow=True)
+    render3d.render(scene, FRAME, FRAME, GROUND).save(os.path.join(entities, f"low-pipe-window-{name}.png"),
+                                                      optimize=True)
+
+
+def riser(facing):
+    """From a low pipe (behind, -u) up to a normal pipe (ahead, +u)."""
+    scene = render3d.Scene(*FACING[facing])
+    arm(scene, -0.5, -0.02)
+    # The ramp: a block from the low pipe's top up to the round pipe.
+    scene.block(-0.08, 0.16, -0.3, 0.3, 0.0, TOP + 0.02, 0.5, PIPE)
+    # The normal pipe, as the base game's: round, at its height, with a
+    # collar where it meets the ramp and a band at the tile's edge.
+    scene.lying_cylinder("u", (0.33, 0, 0.34), 0.17, 0.17, PIPE, sides=20)
+    scene.lying_cylinder("u", (0.17, 0, 0.34), 0.21, 0.035, PIPE_DARK, sides=20)
+    scene.lying_cylinder("u", (0.465, 0, 0.34), 0.19, 0.035, PIPE_DARK, sides=20)
+    return scene
+
+
+for facing in FACING:
+    image = save(riser(facing), "low-pipe-riser-" + facing)
+    if facing == "east":
+        render3d.icon(image).save(os.path.join(icons, "low-pipe-riser.png"), optimize=True)
+print("done")
