@@ -4,7 +4,7 @@ Design goal (from the original brief): replace science-based progression with
 digging. Start with almost nothing, dig down with core drills to new floors,
 dig sideways with tunnel bores that need a constant supply of materials, and
 open the tech tree as new depths are reached. Floors, drops and unlocks stay
-easy to configure for balancing. `FLOORS.md` has the floor-by-floor plan,
+easy to configure for balancing. `FLOORS.md` has the floor-by-floor plan, `SILO.md` the rocket silo,
 `changelog.txt` what's been done.
 
 Legend: `[ ]` open, `[~]` partly done / needs revisiting.
@@ -84,9 +84,9 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 4. Progression and tech tree
 
-- [ ] The rocket silo as a construction through several floors (it reaches
-  underground after all), fed on every floor to build a rocket: space as a
-  win condition. For now it can only be built on the surface.
+- [ ] The rocket silo as an eight-story construction, surface to floor 7,
+  fed on every floor to build a rocket; the first launch wins. Planned in
+  `SILO.md`. For now it can only be built on the surface.
 
 - [ ] Production, utility and space tiers (floors 6+), win condition.
 - [ ] Freeplay intro / tips explaining the loop (tips and tricks entries).
