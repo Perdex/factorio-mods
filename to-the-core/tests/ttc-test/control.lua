@@ -2516,6 +2516,23 @@ script.on_event(defines.events.on_tick, function(event)
     local flipped = air_exchanger.mirroring
     air_exchanger.mirroring = false
     check("an air exchanger can be flipped", flipped == true and air_exchanger.mirroring == false, flipped)
+    -- And the rest of both mods' machines, like the base game's.
+    local unflippable = {}
+    for index, name in ipairs({"ttc-air-pump", "ttc-oil-separator", "ttc-core-drill", "ttc-mk1-bore", "ttc-mk2-bore",
+      "ttc-mk3-bore", "ttc-burner-pusher", "ttc-electric-pusher"}) do
+      local sample = game.surfaces.nauvis.create_entity({name = name, position = {200 + index * 8, -400},
+        force = "player"})
+      if sample then
+        sample.mirroring = true
+        if not sample.mirroring then
+          unflippable[#unflippable + 1] = name
+        end
+        sample.destroy()
+      else
+        unflippable[#unflippable + 1] = name .. " (not placed)"
+      end
+    end
+    check("the mods' machines with a direction can all be flipped", #unflippable == 0, unflippable)
     local power = floor_1.create_entity({name = "electric-energy-interface", position = {343, 300}, force = "player"})
     power.electric_buffer_size = 1e9
     power.power_production = 1e7

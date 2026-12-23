@@ -5,6 +5,8 @@ Date: 2026-12-22
     - Laser ranger: looks the way it's turned and puts the distance to the nearest solid ground that way
       (rock, water, the map's edge) on the circuit network as signal R. It moves and turns with its
       platform.
+  Changes:
+    - Pushers can be flipped.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-22
