@@ -10,5 +10,6 @@
     "base >= 2.1.23",
     "mobile-platforms >= 0.1.5"
   ],
-  "spoiling_required": true
+  "spoiling_required": true,
+  "expansion_shaders_required": true
 }

@@ -19,7 +19,8 @@ local recipes = {
   [1] = {{"stone-brick", 50}, {"ttc-glass", 25}, {"wood", 10}},
   [2] = {{"iron-plate", 80}, {"iron-gear-wheel", 20}, {"ttc-glass", 20}},
   [3] = {{"electronic-circuit", 12}, {"copper-cable", 25}, {"steel-plate", 20}},
-  [5] = {{"processing-unit", 10}, {"advanced-circuit", 20}, {"steel-plate", 50}}
+  [5] = {{"processing-unit", 10}, {"advanced-circuit", 20}, {"steel-plate", 50}},
+  [6] = {{"processing-unit", 20}, {"low-density-structure", 10}, {"steel-plate", 50}}
 }
 
 -- Like a fish: eaten, as it were, on use; the script does the rest.

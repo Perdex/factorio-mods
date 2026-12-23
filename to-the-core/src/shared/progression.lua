@@ -23,9 +23,10 @@
 -- replaced_by: removed technology -> the mod's technology that took over its
 --   unlocks.
 --
--- Red, green, military and chemical (blue) science technologies are mapped;
--- production, utility and space science ones keep their costs and stay out
--- of reach until deeper floors exist.
+-- Every technology is mapped, up to the production (purple) and utility
+-- (yellow) tiers, split over floors 5 and 6, and the rocket silo on floor 6.
+-- What would still cost science (the space science pack's endless levels)
+-- is taken out (prototypes/progression.lua).
 return {
   removed = {
     "automation-science-pack",
@@ -98,8 +99,8 @@ return {
     ["toolbelt"] = {floor = 3},
     -- Red belts once 500 yellow ones have been made.
     ["logistics-2"] = {craft = "transport-belt", count = 200},
-    -- No floor 9 yet: landfill stays out of reach for now.
-    ["landfill"] = {floor = 9},
+    -- For the surface's lakes, late: stone has better uses before then.
+    ["landfill"] = {floor = 6},
     ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
     -- Lamps take circuits: they come with them, not with the glass.
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
@@ -230,6 +231,62 @@ return {
     ["personal-roboport-equipment"] = {floor = 5},
     ["energy-shield-mk2-equipment"] = {floor = 5},
     ["discharge-defense-equipment"] = {floor = 5},
-    ["personal-laser-defense-equipment"] = {floor = 5}
+    ["personal-laser-defense-equipment"] = {floor = 5},
+
+    -- Floor 5: the start of the production and utility tiers, from what
+    -- floor 5 makes (uranium, modules, processing units) and from the
+    -- fighting in its caverns.
+    ["automation-3"] = {craft = "speed-module", count = 50},
+    ["logistics-3"] = {craft = "fast-transport-belt", count = 500, after = {"ttc-reach-floor-5"}},
+    ["kovarex-enrichment-process"] = {craft = "uranium-235", count = 40},
+    ["nuclear-fuel-reprocessing"] = {craft = "uranium-fuel-cell", count = 100},
+    ["fission-reactor-equipment"] = {craft = "uranium-fuel-cell", count = 50},
+    ["coal-liquefaction"] = {craft_fluid = "heavy-oil", amount = 10000, after = {"ttc-reach-floor-5"}},
+    ["inserter-capacity-bonus-4"] = {craft = "bulk-inserter", count = 100},
+    ["braking-force-3"] = {craft = "locomotive", count = 40},
+    ["braking-force-4"] = {craft = "locomotive", count = 60},
+    ["worker-robots-storage-2"] = {craft = "logistic-robot", count = 300},
+    ["worker-robots-speed-3"] = {craft = "logistic-robot", count = 400},
+    ["worker-robots-speed-4"] = {craft = "logistic-robot", count = 800},
+    ["military-4"] = {kill = 1000, after = {"ttc-reach-floor-5"}},
+    ["uranium-ammo"] = {craft = "uranium-238", count = 200},
+    ["destroyer"] = {craft = "distractor-capsule", count = 100},
+    ["follower-robot-count-4"] = {craft = "destroyer-capsule", count = 50},
+    ["stronger-explosives-4"] = {craft = "cluster-grenade", count = 100},
+    ["physical-projectile-damage-6"] = {kill = 1500, after = {"ttc-reach-floor-5"}},
+    ["weapon-shooting-speed-6"] = {kill = 1500, after = {"ttc-reach-floor-5"}},
+    ["refined-flammables-4"] = {kill = 1000, after = {"ttc-reach-floor-5"}},
+    ["laser-weapons-damage-5"] = {kill = 1500, after = {"ttc-reach-floor-5"}},
+    ["laser-shooting-speed-5"] = {kill = 1500, after = {"ttc-reach-floor-5"}},
+
+    -- Floor 6, the deepest: the rest of the production and utility tiers, and
+    -- the rocket silo. A launch wins the game.
+    ["rocket-silo"] = {floor = 6},
+    ["spidertron"] = {floor = 6},
+    ["logistic-system"] = {floor = 6},
+    ["power-armor-mk2"] = {floor = 6},
+    ["personal-roboport-mk2-equipment"] = {floor = 6},
+    ["effect-transmission"] = {floor = 6},
+    ["speed-module-3"] = {craft = "speed-module-2", count = 100, after = {"ttc-reach-floor-6"}},
+    ["efficiency-module-3"] = {craft = "efficiency-module-2", count = 100, after = {"ttc-reach-floor-6"}},
+    ["productivity-module-3"] = {craft = "productivity-module-2", count = 100, after = {"ttc-reach-floor-6"}},
+    ["inserter-capacity-bonus-5"] = {floor = 6},
+    ["inserter-capacity-bonus-6"] = {floor = 6},
+    ["inserter-capacity-bonus-7"] = {craft = "bulk-inserter", count = 500, after = {"ttc-reach-floor-6"}},
+    ["braking-force-5"] = {floor = 6},
+    ["braking-force-6"] = {floor = 6},
+    ["braking-force-7"] = {floor = 6},
+    ["worker-robots-storage-3"] = {floor = 6},
+    ["worker-robots-speed-5"] = {floor = 6},
+    ["mining-productivity-3"] = {floor = 6},
+    ["artillery"] = {floor = 6},
+    ["atomic-bomb"] = {craft = "uranium-235", count = 500, after = {"ttc-reach-floor-6"}},
+    ["stronger-explosives-5"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
+    ["stronger-explosives-6"] = {kill = 5000, after = {"ttc-reach-floor-6"}},
+    ["refined-flammables-5"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
+    ["refined-flammables-6"] = {kill = 5000, after = {"ttc-reach-floor-6"}},
+    ["laser-weapons-damage-6"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
+    ["laser-shooting-speed-6"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
+    ["laser-shooting-speed-7"] = {kill = 5000, after = {"ttc-reach-floor-6"}}
   }
 }

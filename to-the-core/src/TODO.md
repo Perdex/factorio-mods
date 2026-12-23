@@ -22,13 +22,19 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
    it digs the next shaft, so going down takes thousands of tiles dug.
    Floor 4 is now the excavation floor (no veins at all); the shaft
    material is still an idea. Needs balance numbers first.
-3. **Biter eggs**: in floor 3's walls, five times as many in floor 4's;
-   they hatch after 3 minutes into small biters. Playtest how they feel and
-   how many; bigger eggs deeper down; anything on the surface?
-   Floor 4's oil (oily rock, oil separator) and sulfur from the walls only
-   need balancing against plastic, sulfur and the reinforced heads.
-4. **Floors 6+** for production, utility and space science, and a win
-   condition.
+3. **Biter eggs**: in floor 3's walls, five times as many in floor 4's,
+   with medium ones there too; they hatch after 3 minutes. Playtest how
+   they feel and how many; anything on the surface? (Space Age's own eggs,
+   whose hatchlings follow evolution, would need Space Age itself, and
+   switching off nearly all of it: planets, its tech tree, quality. Not
+   worth it for now.) Floor 4's oil (oily rock, oil separator) and sulfur
+   from the walls only need balancing against sulfur, advanced circuits and
+   the reinforced heads.
+4. **Floor 6** playtesting: caverns (how many nests, how often found,
+   floor 5's evolution 0.55 and floor 6's 0.85), magma taps (20 MW each,
+   free: too much?), gas fissures (~30 petroleum gas a second each), the
+   shaft to floor 6 (2 million hits, 50 000 lubricant). The magma's look
+   (our own textures through the engine's lava shader) needs seeing in game.
 
 ## Known quirks
 
@@ -56,11 +62,15 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 2. Floors
 
-- [ ] Floors 6+ for the second half of the game.
+- [ ] Floor 7 and below (the silo plan wants seven floors), and the core.
+- [ ] A warning before a bore breaks into a cavern (beyond its darker rock),
+  and loot in them?
 - [ ] Rare finds (geodes, artifacts).
-- [ ] Veins can still leave a resource (`resource` in shared/layers.lua, as
-  floor 4's oil pockets did), but no floor uses it now: keep or remove.
-- [ ] More hazards: gas, flooding, collapses.
+- [ ] Magma: does it need to heat what's near it, or hurt? Lights over it are
+  drawn once, when it floods.
+- [ ] More hazards: flooding (breaking into water underground, pumping it out,
+  landfill to seal it), collapses. Floor 6's gas fissures are the start of
+  gas.
 - [ ] Pollution underground: where does it go, does it matter?
 - [ ] Wall polish: shadows on the floor, a tint per floor.
 - [ ] Per-floor ambience: lighting (floors are always dark), wall tint.
@@ -88,7 +98,9 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
   underground after all), fed on every floor to build a rocket: space as a
   win condition. For now it can only be built on the surface.
 
-- [ ] Production, utility and space tiers (floors 6+), win condition.
+- [ ] The space science pack's endless levels (mining productivity 4,
+  damage 7, robot speed 6...) are out of the game: back with rocket
+  launches?
 - [ ] Freeplay intro / tips explaining the loop (tips and tricks entries).
 
 ## 5. Items and balance

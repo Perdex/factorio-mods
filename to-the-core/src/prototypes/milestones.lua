@@ -19,9 +19,8 @@
 local layers = require("shared.layers")
 local progression = require("shared.progression")
 
--- Floors past the last one wait with it (as in prototypes/progression.lua).
 local function floor_technology(floor)
-  return "ttc-reach-floor-" .. math.min(floor, #layers + 1)
+  return "ttc-reach-floor-" .. floor
 end
 
 -- Scripted triggers this pass knows: technology -> {floor} or {discover}.

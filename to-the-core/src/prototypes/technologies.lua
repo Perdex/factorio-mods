@@ -177,11 +177,13 @@ local technologies = {
     recipes = {}
   },
   {
-    -- The deepest floor, for now.
+    -- The deepest floor, for now: geothermal power from its magma, gas from
+    -- its fissures.
     name = "ttc-reach-floor-6",
     prerequisites = {"ttc-reach-floor-5"},
     icon = icons .. "core-drill.png",
-    recipes = {}
+    recipes = {"ttc-magma-tap", "heat-pipe", "heat-exchanger", "steam-turbine", "ttc-gas-extractor",
+      "ttc-resource-radar-6"}
   }
 }
 

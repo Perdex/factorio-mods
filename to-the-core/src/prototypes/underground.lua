@@ -9,7 +9,7 @@ for _, layer in ipairs(layers) do
   local look = data.raw.tile[layer.tunnel_look]
   local ground = table.deepcopy(look)
   ground.name = layer.tunnel_tile
-  ground.localised_name = {"tile-name." .. layer.tunnel_look}
+  ground.localised_name = {"tile-name." .. (layer.tunnel_name or layer.tunnel_look)}
   ground.absorptions_per_second = {pollution = 0}
   ground.autoplace = nil
   ground.minable = nil

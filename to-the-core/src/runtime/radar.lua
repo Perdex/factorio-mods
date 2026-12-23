@@ -20,22 +20,9 @@ local function wanted(vein)
   return vein.name ~= "stone"
 end
 
--- The rock and open tiles that belong to a vein, within its bounding box
--- (a vein's ragged edge reaches 1.2 times its radius).
+-- The rock and open tiles that belong to a vein.
 local function vein_tiles(surface, candidate)
-  local reach = math.ceil(candidate.radius * 1.2) + 1
-  local x0, y0 = math.floor(candidate.center.x), math.floor(candidate.center.y)
-  local tiles = {}
-  for x = x0 - reach, x0 + reach do
-    for y = y0 - reach, y0 + reach do
-      local position = {x = x + 0.5, y = y + 0.5}
-      local _, key = veins.at(surface, position)
-      if key == candidate.key then
-        tiles[#tiles + 1] = position
-      end
-    end
-  end
-  return tiles
+  return veins.tiles(surface, candidate.key, candidate.center, candidate.radius)
 end
 
 -- Whether a tunnel has already reached the vein: some of it is dug out, or

@@ -9,11 +9,18 @@ Date: ????
     - Depleted uranium drill head (27 hits/s, 3000 hits; steel, uranium-238, advanced circuit), with
       uranium processing; replaces the hardened and carbide heads.
     - Medium biter eggs in floor 4's walls (every ~10 tiles), hatching medium biters.
+    - Floor 6, the deepest: shaft from floor 5 (2 million hits, lubricant), magma pockets with the magma
+      tap (20 MW of heat, no fuel), gas fissures (2 pollution/s until a gas extractor caps them), floor 6
+      resource radar.
+    - Caverns of biter nests on floors 5 and 6, opened whole when a bore breaks in; enemy evolution per
+      floor (0.55 and 0.85).
   Changes:
-    - Recipes: low pipe riser (makes 2).
+    - Recipes: low pipe riser (makes 2), reinforced drill head (6 steel, 4 sulfur, 3 advanced circuits).
     - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and
       weapon shooting speed 1-2 (kill 50 / 250 enemies), builder inserter (needs electronics and steam
-      power).
+      power), production and utility tiers (floors 5 and 6), rocket silo and landfill (floor 6); the space
+      science pack's endless levels removed.
+    - Feature flag: expansion shaders (for magma).
     - Builder and deconstructor inserters are electric.
     - Air exchanger power halved (100kW).
     - Steel and electric furnaces stack to 50.
