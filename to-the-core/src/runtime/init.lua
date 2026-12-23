@@ -4,6 +4,7 @@ local eggs = require("runtime.eggs")
 local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local holes = require("runtime.holes")
+local slab_drill = require("runtime.slab_drill")
 local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
@@ -139,6 +140,8 @@ local function on_built(event)
     shaft.register(entity)
   elseif bore.handles(entity) then
     bore.register(entity)
+  elseif slab_drill.handles(entity) then
+    slab_drill.register(entity)
   elseif transfer.handles(entity) then
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif manhole.handles(entity) then
@@ -176,6 +179,8 @@ local function on_removed(event)
     shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
+  elseif slab_drill.handles(entity) then
+    slab_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
   end
@@ -216,6 +221,7 @@ local function initialize()
   hand_over_platforms()
   bore.rescan()
   shaft.rescan()
+  slab_drill.rescan()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
@@ -476,6 +482,7 @@ script.on_event(defines.events.on_tick, function()
 end)
 script.on_nth_tick(10, function()
   bore.tick()
+  slab_drill.tick()
   transfer.tick()
   winnower.tick()
   shaft.feed_back()

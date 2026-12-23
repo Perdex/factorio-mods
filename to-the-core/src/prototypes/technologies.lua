@@ -162,7 +162,7 @@ local technologies = {
     name = "ttc-manhole",
     prerequisites = {"ttc-reach-floor-3"},
     icon = icons .. "manhole.png",
-    recipes = {"ttc-manhole", "ttc-scaffolding"}
+    recipes = {"ttc-manhole", "ttc-scaffolding", "ttc-slab-drill"}
   },
   {
     name = "ttc-reach-floor-4",

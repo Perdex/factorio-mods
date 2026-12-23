@@ -2607,6 +2607,18 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
     floor_1.set_pollution({600, 600}, 10000)
     floor_2.set_pollution({600, 600}, 0)
+    -- Slab drills, powered: one on floor 1 with reinforced heads (80 hits a
+    -- tile into floor 2), one on the surface over rock on floor 1.
+    for _, surface in ipairs({nauvis, floor_1}) do
+      surface.create_entity({name = "ttc-test-generator", position = {614.5, 598.5}, force = "player"})
+      surface.create_entity({name = "ttc-test-pole", position = {614.5, 598.5}, force = "player"})
+    end
+    hole_test.slab = floor_1.create_entity({name = "ttc-slab-drill", position = {604.5, 604}, direction = defines.direction.north,
+      force = "player", raise_built = true})
+    hole_test.slab.insert({name = "ttc-reinforced-drill-head", count = 1})
+    hole_test.rock_slab = nauvis.create_entity({name = "ttc-slab-drill", position = {620.5, 604}, force = "player",
+      raise_built = true})
+    hole_test.rock_slab.insert({name = "ttc-reinforced-drill-head", count = 1})
   elseif tick == 21340 then
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
@@ -2633,6 +2645,14 @@ script.on_event(defines.events.on_tick, function(event)
       and covered.hidden_tile == "ttc-hole", {covered.name, covered.hidden_tile})
     local up, down = floor_1.get_pollution({600, 600}), floor_2.get_pollution({600, 600})
     check("holes let pollution through to the floor below", up < 10000 and down > 0, {up, down})
+    local slab = hole_test.slab
+    local slab_label = slab.custom_status and slab.custom_status.label
+    local output = slab.get_output_inventory().get_contents()
+    check("a slab drill breaks through the tile in front of it and waits", floor_1.get_tile(604, 603).name == "ttc-hole"
+      and slab_label and slab_label[1] == "ttc-status.slab-through" and #output > 0, {slab_label, output})
+    local rock_label = hole_test.rock_slab.custom_status and hole_test.rock_slab.custom_status.label
+    check("a slab drill over rock below says so", rock_label and rock_label[1] == "ttc-status.slab-rock-below"
+      and nauvis.get_tile(620, 603).name ~= "ttc-hole", rock_label)
   elseif tick == 20500 then
     -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua):
     -- in the tunnel the first bore dug, away from the shaft's stairs.
