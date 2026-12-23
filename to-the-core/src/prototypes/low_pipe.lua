@@ -137,6 +137,7 @@ data:extend({
     enabled = false,
     energy_required = 0.5,
     ingredients = {{type = "item", name = "ttc-low-pipe", amount = 1}, {type = "item", name = "pipe", amount = 1}},
-    results = {{type = "item", name = "ttc-low-pipe-riser", amount = 1}}
+    -- Risers come in pairs: one up to normal pipes at each end of a run.
+    results = {{type = "item", name = "ttc-low-pipe-riser", amount = 2}}
   }
 })

@@ -10,6 +10,7 @@ Date: ????
       middle.
   Changes:
     - Steel and electric furnaces stack to 50 again, as in the base game; stone furnaces still stack to 5.
+    - The low pipe riser recipe makes two risers.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

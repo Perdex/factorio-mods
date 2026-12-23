@@ -2605,6 +2605,9 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("low pipes take an iron and a copper plate, and come with floor 3", low_recipe["iron-plate"] == 1
       and low_recipe["copper-plate"] == 1 and with_floor_3, low_recipe)
+    local riser_results = prototypes.recipe["ttc-low-pipe-riser"].products
+    check("the riser recipe makes two risers", #riser_results == 1 and riser_results[1].name == "ttc-low-pipe-riser"
+      and riser_results[1].amount == 2, riser_results)
     for _, placed in pairs({plain_before, low_a, low_b, riser, plain_after}) do
       if placed and placed.valid then
         placed.destroy()
