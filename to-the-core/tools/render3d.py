@@ -23,6 +23,33 @@ AMBIENT, DIRECT = 0.55, 0.6
 # Along this, points land on the same pixel; further along is nearer the camera.
 VIEW = np.array((0, RISE, 1.0))
 OUTLINE = 0.5
+# Towards the camera, and halfway between it and the sun: where shine is.
+TO_CAMERA = VIEW / np.linalg.norm(VIEW)
+HALFWAY = (SUN + TO_CAMERA) / np.linalg.norm(SUN + TO_CAMERA)
+
+
+class Material:
+    """A surface lit more like the base game's art than the flat default:
+    darker in shade, a shine where the sun glints, and a mottled grain.
+    `colour` is the surface in full light. Opt-in: pass one where a colour
+    goes; plain colours render as before."""
+
+    def __init__(self, colour, ambient=0.25, diffuse=0.8, shine=0.5, exponent=10, grain=0.0, sun=None):
+        self.colour = colour
+        self.ambient, self.diffuse = ambient, diffuse
+        self.shine, self.exponent = shine, exponent
+        self.grain = grain
+        # Its own light, for shading only (shadows keep the scene's sun): the
+        # base game's art is lit from the north-west.
+        self.sun = SUN if sun is None else np.array(sun, dtype=float) / np.linalg.norm(sun)
+        halfway = self.sun + TO_CAMERA
+        self.halfway = halfway / np.linalg.norm(halfway)
+
+    def light(self, normals):
+        """Light for unit normals (n x 3): a multiplier, and an added shine."""
+        facing = np.clip(normals @ self.sun, 0, None)
+        glint = np.clip(normals @ self.halfway, 0, None) ** self.exponent
+        return self.ambient + self.diffuse * facing, self.shine * glint * 255
 
 
 class Scene:
@@ -36,11 +63,20 @@ class Scene:
     def point(self, u, v, z):
         return (u * self.forward[0] + v * self.right[0], u * self.forward[1] + v * self.right[1], z)
 
-    def quad(self, a, b, c, d, colour, glow=False):
-        """Corners in order round the edge, as (u, v, z)."""
+    def direction(self, u, v, z):
+        """A direction (a normal) from model axes to the world's."""
+        return (u * self.forward[0] + v * self.right[0], u * self.forward[1] + v * self.right[1], z)
+
+    def quad(self, a, b, c, d, colour, glow=False, normals=None):
+        """Corners in order round the edge, as (u, v, z). `colour` may be a
+        Material; `normals` (one per corner, model axes) make it shade
+        smoothly across, as a curved surface."""
         a, b, c, d = (self.point(*p) for p in (a, b, c, d))
-        self.triangles.append((a, b, c, colour, glow))
-        self.triangles.append((a, c, d, colour, glow))
+        material = colour if isinstance(colour, Material) else None
+        rgb = material.colour if material else colour
+        n = [self.direction(*x) for x in normals] if normals else None
+        self.triangles.append((a, b, c, rgb, glow, material, (n[0], n[1], n[2]) if n else None))
+        self.triangles.append((a, c, d, rgb, glow, material, (n[0], n[2], n[3]) if n else None))
 
     def block(self, back, front, left, right, low, top_back, top_front, colour, glow=False):
         """A block whose top slopes from `top_back` to `top_front` along u."""
@@ -81,11 +117,14 @@ class Scene:
             def rim(radius, cos, sin, z):
                 return (cu + radius * cos, cv + radius * sin, z)
 
+            # Smooth round (only a Material uses these).
+            out0, out1 = (ca0, sa0, 0), (ca1, sa1, 0)
             self.quad(rim(outer, ca0, sa0, z0), rim(outer, ca1, sa1, z0), rim(outer, ca1, sa1, z1), rim(outer, ca0, sa0, z1),
-                      colour, glow)
+                      colour, glow, normals=(out0, out1, out1, out0))
             if inner > 0:
+                in0, in1 = (-ca0, -sa0, 0), (-ca1, -sa1, 0)
                 self.quad(rim(inner, ca0, sa0, z0), rim(inner, ca1, sa1, z0), rim(inner, ca1, sa1, z1), rim(inner, ca0, sa0, z1),
-                          colour, glow)
+                          colour, glow, normals=(in0, in1, in1, in0))
             face = top(i) if callable(top) else (top or colour)
             self.quad(rim(inner, ca0, sa0, z1), rim(inner, ca1, sa1, z1), rim(outer, ca1, sa1, z1), rim(outer, ca0, sa0, z1),
                       face, glow)
@@ -104,11 +143,16 @@ class Scene:
                 return (cu + along, cv + across, cz + up)
             return (cu + across, cv + along, cz + up)
 
+        def normal(angle):
+            across, up = math.cos(angle), math.sin(angle)
+            return (0, across, up) if axis == "u" else (across, 0, up)
+
         for i in range(sides):
             a0 = turn + 2 * math.pi * i / sides
             a1 = turn + 2 * math.pi * (i + 1) / sides
             self.quad(at(-half_length, radius, a0), at(half_length, radius, a0), at(half_length, radius, a1),
-                      at(-half_length, radius, a1), colour, glow)
+                      at(-half_length, radius, a1), colour, glow,
+                      normals=(normal(a0), normal(a0), normal(a1), normal(a1)))
             face = cap(i) if cap else colour
             for end in (-half_length, half_length):
                 middle, edge0, edge1 = at(end, 0, 0), at(end, radius, a0), at(end, radius, a1)
@@ -132,8 +176,9 @@ class Scene:
         self.quad(*(tuple(b + c) for c in corners), colour)
 
 
-def fill(triangle, width, height, want_depth=False):
-    """The pixels of a screen triangle: indices, and depth if wanted."""
+def fill(triangle, width, height, want_depth=False, want_weights=False):
+    """The pixels of a screen triangle: indices, depth if wanted, and the
+    corners' weights at each (for blending normals) if wanted."""
     (x0, y0), (x1, y1), (x2, y2) = triangle[:3]
     left, right = max(int(min(x0, x1, x2)), 0), min(int(max(x0, x1, x2)) + 2, width)
     top, bottom = max(int(min(y0, y1, y2)), 0), min(int(max(y0, y1, y2)) + 2, height)
@@ -150,7 +195,10 @@ def fill(triangle, width, height, want_depth=False):
     if not want_depth:
         return row, col
     d0, d1, d2 = triangle[3:6]
-    return row, col, (w0 * d0 + w1 * d1 + w2 * d2)[inside]
+    depth = (w0 * d0 + w1 * d1 + w2 * d2)[inside]
+    if want_weights:
+        return row, col, depth, (w0[inside], w1[inside], w2[inside])
+    return row, col, depth
 
 
 def render(scene, width, height, ground):
@@ -160,7 +208,8 @@ def render(scene, width, height, ground):
     w, h = width * scale, height * scale
     colours = np.zeros((h, w, 3))
     depth = np.full((h, w), -np.inf)
-    for a, b, c, colour, glow in scene.triangles:
+    grained = np.zeros((h, w))
+    for a, b, c, colour, glow, material, normals in scene.triangles:
         points = np.array((a, b, c), dtype=float)
         normal = np.cross(points[1] - points[0], points[2] - points[0])
         size = np.linalg.norm(normal)
@@ -169,19 +218,44 @@ def render(scene, width, height, ground):
         normal = normal / size
         if normal @ VIEW < 0:
             normal = -normal
-        light = 1.0 if glow else AMBIENT + DIRECT * max(0.0, float(normal @ SUN))
         xs = points[:, 0] * scale + w / 2
         ys = (points[:, 1] - points[:, 2] * RISE + ground - height / 2) * scale + h / 2
         depths = points @ VIEW
-        found = fill((*zip(xs, ys), *depths), w, h, True)
+        found = fill((*zip(xs, ys), *depths), w, h, True, True)
         if found is None:
             continue
-        row, col, z = found
+        row, col, z, weights = found
         nearer = z > depth[row, col]
         row, col = row[nearer], col[nearer]
         depth[row, col] = z[nearer]
-        colours[row, col] = np.minimum(np.array(colour) * light, 255)
+        if material is None or glow:
+            light = 1.0 if glow else AMBIENT + DIRECT * max(0.0, float(normal @ SUN))
+            colours[row, col] = np.minimum(np.array(colour) * light, 255)
+            grained[row, col] = 0
+            continue
+        if normals:
+            corner = np.array(normals, dtype=float)
+            corner /= np.linalg.norm(corner, axis=1, keepdims=True)
+            # Normals face the camera's side, as the face does.
+            corner[corner @ VIEW < 0] *= -1
+            blended = (weights[0][nearer, None] * corner[0] + weights[1][nearer, None] * corner[1]
+                       + weights[2][nearer, None] * corner[2])
+            blended /= np.maximum(np.linalg.norm(blended, axis=1, keepdims=True), 1e-9)
+        else:
+            blended = np.repeat(normal[None, :], len(row), axis=0)
+        times, plus = material.light(blended)
+        colours[row, col] = np.clip(np.array(colour)[None, :] * times[:, None] + plus[:, None], 0, 255)
+        grained[row, col] = material.grain
     solid = np.isfinite(depth)
+    # A mottled grain over materials that ask for it: soft blotches, the
+    # same each render.
+    if grained.any():
+        noise = np.random.default_rng(7).standard_normal((h // SS + 2, w // SS + 2))
+        noise = np.array(Image.fromarray(((noise * 40) + 128).clip(0, 255).astype(np.uint8)).resize(
+            (w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(SS * 0.3)), dtype=float)
+        noise = (noise - noise.mean()) / max(noise.std(), 1e-9)
+        colours *= (1 + grained * noise)[..., None]
+        colours = colours.clip(0, 255)
     # Dark lines where the depth jumps, between parts and round the outside.
     filled = np.where(solid, depth, -10.0)
     edges = np.zeros((h, w), dtype=bool)
@@ -199,7 +273,7 @@ def shadow(scene, width, height, ground, blur=1.5):
     scale = TILE * SS
     w, h = width * scale, height * scale
     mask = np.zeros((h, w), dtype=bool)
-    for a, b, c, _, _ in scene.triangles:
+    for a, b, c, *_ in scene.triangles:
         points = np.array((a, b, c), dtype=float)
         xs = (points[:, 0] - points[:, 2] * SUN[0] / SUN[2]) * scale + w / 2
         ys = (points[:, 1] - points[:, 2] * SUN[1] / SUN[2] + ground - height / 2) * scale + h / 2

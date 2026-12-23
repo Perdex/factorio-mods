@@ -1,24 +1,13 @@
 -- Links to the floor below (shared/transfer.lua): underground belts that go
--- down or come up, the pipe between floors, and power connectors. Pipe sprites
--- are rendered by tools/transfer_gfx.py; belts use the base game's.
+-- down or come up, the pipe between floors, and power connectors. Belts and
+-- the floor pipe use the base game's art; the power connector's is rendered
+-- by tools/transfer_gfx.py.
 local transfer = require("shared.transfer")
 
 local graphics = "__to-the-core__/graphics/"
 local flags = {"placeable-neutral", "placeable-player", "player-creation"}
-
--- 2x2-tile frames centred on the tile, with a shadow layer (render3d.py).
-local function sprite(name)
-  local function layer(suffix, shadow)
-    return {
-      filename = graphics .. "entities/" .. name .. suffix .. ".png",
-      width = 128,
-      height = 128,
-      scale = 0.5,
-      draw_as_shadow = shadow
-    }
-  end
-  return {layers = {layer("", nil), layer("-shadow", true)}}
-end
+-- The base game's pipe: the floor pipe's bottom end is made of its pieces.
+local base_pipe = data.raw.pipe["pipe"]
 
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds;
 -- the pipe, which goes both ways, gets both.
@@ -65,7 +54,19 @@ local function pipe_stubs()
   }
 end
 
-local function storage_tank(name, item, picture, icons)
+-- A base pipe picture moved up the screen by `up` tiles.
+local function raised(picture, up)
+  local moved = table.deepcopy(picture)
+  moved.shift = {0, -up}
+  return moved
+end
+
+-- The floor pipe's bottom end, on the floor below: the base game's pipe all
+-- through. Its pipes to the sides are halves of base pipes (pipe_stubs), and
+-- from the tile's middle a stub of base pipe rises toward the ceiling,
+-- its window showing what's in it (the base pipe's window, glass and fluid),
+-- filled to its level as a storage tank's.
+local function storage_tank(name, item, icons)
   return {
     type = "storage-tank",
     name = name,
@@ -85,9 +86,20 @@ local function storage_tank(name, item, picture, icons)
       secondary_draw_order = -1
     },
     two_direction_only = false,
-    window_bounding_box = {{0, 0}, {0, 0}},
-    flow_length_in_ticks = 1,
-    pictures = {picture = sprite(picture)},
+    -- The rising pipe's window: the base pipe's, half a tile up.
+    window_bounding_box = {
+      {base_pipe.vertical_window_bounding_box[1][1], base_pipe.vertical_window_bounding_box[1][2] - 0.5},
+      {base_pipe.vertical_window_bounding_box[2][1], base_pipe.vertical_window_bounding_box[2][2] - 0.5}
+    },
+    flow_length_in_ticks = 360,
+    pictures = {
+      -- A stub of pipe from the middle up toward the ceiling, its window on it.
+      picture = raised(base_pipe.pictures.straight_vertical_window, 0.5),
+      window_background = raised(base_pipe.pictures.vertical_window_background, 0.5),
+      fluid_background = base_pipe.pictures.fluid_background,
+      flow_sprite = base_pipe.pictures.low_temperature_flow,
+      gas_flow = base_pipe.pictures.gas_flow
+    },
     impact_category = "metal"
   }
 end
@@ -170,7 +182,7 @@ for key, kind in pairs(transfer.kinds) do
       add(linked_belt(underground, kind.top, kind.item, icons))
       add(linked_belt(underground, kind.bottom, kind.item, icons))
     else
-      local bottom = storage_tank(kind.bottom, kind.item, "downpipe-bottom", icons)
+      local bottom = storage_tank(kind.bottom, kind.item, icons)
       add(pipe_top(kind.top, kind.item, icons, bottom.fluid_box.volume))
       add(bottom)
     end

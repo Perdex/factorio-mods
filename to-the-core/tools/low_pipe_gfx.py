@@ -17,15 +17,15 @@ import math
 import os
 import sys
 
-
+import pipe_parts
 import render3d
 
 root = sys.argv[1]
 entities, icons = os.path.join(root, "entities"), os.path.join(root, "icons")
 
-# The base game's pipe iron, the body of its pipe-straight-vertical.png (about
-# 143, 136, 113; rusty only at the flanges), for faces in full light.
-PIPE, PIPE_DARK = (142, 135, 114), (86, 80, 66)
+# The base game's pipe iron and its flanges' rust, as tools/pipe_match.py
+# fitted them to pipe-straight-*.png: shaded smooth, with its grain.
+PIPE, PIPE_DARK, _ = pipe_parts.materials()
 COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
 GLASS = (34, 44, 52)
 FRAME, GROUND = 2, 1          # 2x2-tile frame, the tile in its middle
@@ -48,11 +48,23 @@ def profile(scale=1.0):
     return [(x * scale, z * scale) for x, z in points]
 
 
+def profile_normals():
+    """Each profile point's normal, (across, z): out from its side's round,
+    straight up along the flat top."""
+    normals = []
+    for start in (1.5, 0.5):
+        for i in range(9):
+            a = math.pi * (start - i / 8)
+            normals.append((math.cos(a), math.sin(a)))
+    return normals
+
+
 def extrude(scene, start, end, colour, scale=1.0, caps=(False, False)):
     """The profile along u from `start` to `end` (v across)."""
-    shape = profile(scale)
-    for (x0, z0), (x1, z1) in zip(shape, shape[1:]):
-        scene.quad((start, x0, z0), (end, x0, z0), (end, x1, z1), (start, x1, z1), colour)
+    shape, normals = profile(scale), profile_normals()
+    for (x0, z0), (x1, z1), (n0, m0), (n1, m1) in zip(shape, shape[1:], normals, normals[1:]):
+        scene.quad((start, x0, z0), (end, x0, z0), (end, x1, z1), (start, x1, z1), colour,
+                   normals=((0, n0, m0), (0, n0, m0), (0, n1, m1), (0, n1, m1)))
     middle = (0.0, ROUND * scale)
     for at, capped in zip((start, end), caps):
         if capped:
@@ -133,12 +145,17 @@ def bent_point(centre, angle, out, z):
 
 def sweep(scene, centre, a0, a1, colour, scale=1.0, steps=16):
     """The profile swept round the bend from angle a0 to a1."""
-    shape = profile(scale)
+    shape, normals = profile(scale), profile_normals()
     angles = [a0 + (a1 - a0) * i / steps for i in range(steps + 1)]
+
+    def normal(angle, out, up):
+        return (out * math.cos(angle), out * math.sin(angle), up)
+
     for b0, b1 in zip(angles, angles[1:]):
-        for (x0, z0), (x1, z1) in zip(shape, shape[1:]):
+        for (x0, z0), (x1, z1), (n0, m0), (n1, m1) in zip(shape, shape[1:], normals, normals[1:]):
             scene.quad(bent_point(centre, b0, x0, z0), bent_point(centre, b1, x0, z0),
-                       bent_point(centre, b1, x1, z1), bent_point(centre, b0, x1, z1), colour)
+                       bent_point(centre, b1, x1, z1), bent_point(centre, b0, x1, z1), colour,
+                       normals=(normal(b0, n0, m0), normal(b1, n0, m0), normal(b1, n1, m1), normal(b0, n1, m1)))
 
 
 def corner(sides):
