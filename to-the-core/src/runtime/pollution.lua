@@ -269,63 +269,120 @@ local function box(entity, index)
   return 0, 0
 end
 
-local function set_box(entity, index, amount, temperature)
-  if amount <= 1e-9 then
-    entity.clear_fluid(index)
-  else
-    entity.set_fluid(index, {name = air.fluid, amount = amount,
-      temperature = math.max(0, math.min(air.max_temperature, temperature))})
-  end
-end
-
 -- The pollution air is drawn at: the chunk's, up to the hottest air there is.
 local function drawn_temperature(surface, position)
-  return math.min(surface.get_pollution(position), air.max_temperature)
+  return math.min(math.max(surface.get_pollution(position), 0), air.max_temperature)
 end
 
--- One interval of a pump: what it made since last time is warmed to its
--- chunk's pollution, which the chunk loses. Returns the pollution taken.
+-- What each pump and exchanger had finished, and the incoming air's
+-- temperature last seen, by unit number.
+local function air_states()
+  storage.ttc.air_states = storage.ttc.air_states or {}
+  return storage.ttc.air_states
+end
+
+-- Crafts finished since last time, counted in air (`flow` a craft).
+local function made_since(entity, state)
+  local finished = entity.products_finished
+  local before = state.finished or finished
+  state.finished = finished
+  return math.max(0, finished - before) * air.flow
+end
+
+-- Warms air the game made at 0 °C to `temperature`. It leaves the machine at
+-- once, so the heat (amount x degrees) goes into what the outlet holds and
+-- what it feeds straight into: the machine's own box, and the pipe system
+-- (or tank, or machine) beyond it, all warmed alike. Mixing is what those do
+-- anyway, so the total is kept.
+local function warm(entity, index, made, temperature)
+  local heat = made * temperature
+  if heat <= 0 then
+    return
+  end
+  local stores, seen = {}, {}
+  local function add(owner, box_index)
+    if owner.has_fluid_segment(box_index) then
+      local id = owner.get_fluid_segment_id(box_index)
+      if seen[id] then
+        return
+      end
+      seen[id] = true
+      local fluid = owner.get_fluid_segment_fluid(box_index)
+      if fluid and fluid.name == air.fluid and fluid.amount > 0 then
+        stores[#stores + 1] = {owner = owner, index = box_index, segment = true, fluid = fluid}
+      end
+    else
+      local fluid = owner.get_fluid(box_index)
+      if fluid and fluid.name == air.fluid and fluid.amount > 0 then
+        stores[#stores + 1] = {owner = owner, index = box_index, fluid = fluid}
+      end
+    end
+  end
+  add(entity, index)
+  for _, neighbour in pairs(entity.get_fluid_box_neighbours(index) or {}) do
+    if neighbour.entity and neighbour.entity.valid then
+      add(neighbour.entity, neighbour.index)
+    end
+  end
+  local total = 0
+  for _, store in ipairs(stores) do
+    total = total + store.fluid.amount
+  end
+  if total <= 0 then
+    return
+  end
+  local rise = heat / total
+  for _, store in ipairs(stores) do
+    local fluid = {name = air.fluid, amount = store.fluid.amount,
+      temperature = math.min(air.max_temperature, store.fluid.temperature + rise)}
+    if store.segment then
+      store.owner.set_fluid_segment_fluid(store.index, fluid)
+    else
+      store.owner.set_fluid(store.index, fluid)
+    end
+  end
+end
+
+-- One interval of a pump: what it drew since last time comes out of its
+-- chunk, and the air is warmed to the chunk's pollution. Returns the
+-- pollution taken.
 local function run_pump(pump)
-  storage.ttc.pumps_finished = storage.ttc.pumps_finished or {}
-  local finished = pump.products_finished
-  local before = storage.ttc.pumps_finished[pump.unit_number] or finished
-  storage.ttc.pumps_finished[pump.unit_number] = finished
-  local made = (finished - before) * air.flow
-  local amount, temperature = box(pump, 1)
-  if made <= 0 or amount <= 0 then
+  local state = air_states()[pump.unit_number] or {}
+  air_states()[pump.unit_number] = state
+  local made = made_since(pump, state)
+  if made <= 0 then
     return 0
   end
-  -- Made at 0 °C and mixed in: warm just that share.
-  made = math.min(made, amount)
   local surface, position = pump.surface, pump.position
   local level = surface.get_pollution(position)
   local drawn = drawn_temperature(surface, position)
-  set_box(pump, 1, amount, temperature + made * drawn / amount)
   local taken = math.min(level, pollution.air_pollution(made, drawn))
   surface.set_pollution(position, level - taken)
+  warm(pump, 1, made, drawn)
   return taken
 end
 
--- One interval of an exchanger: the pollution it took out of its chunk
--- (less than nothing if the air piped in was dirtier).
-local function run_exchanger(exchanger, seconds)
-  if exchanger.status ~= defines.entity_status.working then
-    return 0
+-- One interval of an exchanger: what it swapped since last time went in at
+-- the incoming air's temperature (sampled) and comes out at its chunk's
+-- pollution; the chunk loses the difference (gains it, if the air piped in
+-- was dirtier). Returns the pollution taken.
+local function run_exchanger(exchanger)
+  local state = air_states()[exchanger.unit_number] or {}
+  air_states()[exchanger.unit_number] = state
+  local made = made_since(exchanger, state)
+  local incoming_amount, incoming_temperature = box(exchanger, 1)
+  if incoming_amount > 0 then
+    state.incoming = incoming_temperature
   end
-  local incoming, incoming_temperature = box(exchanger, 1)
-  local held, held_temperature = box(exchanger, 2)
-  local room = exchanger.get_fluid_capacity(2) - held
-  local amount = math.min(air.flow * seconds, incoming, room)
-  if amount <= 0 then
+  if made <= 0 then
     return 0
   end
   local surface, position = exchanger.surface, exchanger.position
   local level = surface.get_pollution(position)
   local drawn = drawn_temperature(surface, position)
-  local taken = pollution.air_pollution(amount, drawn - incoming_temperature)
+  local taken = pollution.air_pollution(made, drawn - (state.incoming or 0))
   surface.set_pollution(position, math.max(0, level - taken))
-  set_box(exchanger, 1, incoming - amount, incoming_temperature)
-  set_box(exchanger, 2, held + amount, (held * held_temperature + amount * drawn) / (held + amount))
+  warm(exchanger, 2, made, drawn)
   return taken
 end
 
@@ -335,7 +392,7 @@ local function run_discharge(point)
   if amount <= 0 then
     return 0
   end
-  set_box(point, 1, 0, 0)
+  point.clear_fluid(1)
   local released = pollution.air_pollution(amount, temperature)
   if released > 0 then
     point.surface.pollute(point.position, released)
@@ -343,15 +400,20 @@ local function run_discharge(point)
   return released
 end
 
-local function run_air_machines(seconds)
+local function run_air_machines()
+  -- Pumps and exchangers first: the air they made is warmed before a
+  -- discharge point can let any of it out.
   for number, entity in pairs(air_machines()) do
     if not entity.valid then
       air_machines()[number] = nil
     elseif entity.name == pollution.exchanger_name then
-      run_exchanger(entity, seconds)
+      run_exchanger(entity)
     elseif entity.name == pollution.pump_name then
       run_pump(entity)
-    else
+    end
+  end
+  for _, entity in pairs(air_machines()) do
+    if entity.valid and entity.name == pollution.discharge_name then
       run_discharge(entity)
     end
   end
@@ -361,7 +423,7 @@ end
 -- point.
 function pollution.run(entity)
   if entity.name == pollution.exchanger_name then
-    return run_exchanger(entity, pollution.interval / 60)
+    return run_exchanger(entity)
   elseif entity.name == pollution.pump_name then
     return run_pump(entity)
   end
@@ -495,7 +557,7 @@ function pollution.tick()
   local seconds = pollution.interval / 60
   exchange(pollution.vent_share * seconds)
   stairs(pollution.stairs_share * seconds)
-  run_air_machines(seconds)
+  run_air_machines()
   read_monitors()
   hurt()
   alert()

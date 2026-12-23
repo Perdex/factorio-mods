@@ -235,18 +235,18 @@ data:extend({
     results = {{type = "fluid", name = air.fluid, amount = air.flow}}
   },
   {
-    -- The swap itself is the script's: this keeps the machine running (and
-    -- drawing power) while it has air coming in, using next to none of its
-    -- own (0.05 a second). A crafting machine's fluid input holds four
-    -- crafts' worth, so a craft takes a lot, slowly: room for the swap.
+    -- The swap: the air piped in goes in, the chunk's comes out, `flow` a
+    -- second. Made at 0 °C, like the pump's: the script adds its chunk's
+    -- pollution as heat wherever the air has gone, and takes the difference
+    -- out of the chunk (runtime/pollution.lua).
     type = "recipe",
     name = "ttc-exchange-air",
     categories = {"ttc-air-exchange"},
     enabled = false,
     hidden_in_factoriopedia = true,
-    energy_required = 5000,
-    ingredients = {{type = "fluid", name = air.fluid, amount = 250}},
-    results = {{type = "fluid", name = air.fluid, amount = 0}}
+    energy_required = 1,
+    ingredients = {{type = "fluid", name = air.fluid, amount = air.flow}},
+    results = {{type = "fluid", name = air.fluid, amount = air.flow}}
   },
   machine("ttc-air-pump", "ttc-air-pumping", "ttc-pump-air", "150kW",
     {fluid_box("output", defines.direction.north, {-0.5, -0.5})}, 2),

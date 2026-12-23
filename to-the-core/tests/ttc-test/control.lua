@@ -2562,6 +2562,10 @@ script.on_event(defines.events.on_tick, function(event)
     pump_power.power_production = 1e7
     nauvis_air.create_entity({name = "medium-electric-pole", position = {122.5, -298.5}, force = "player"})
     nauvis_air.set_pollution({121, -301}, 60)
+    -- Pipes on its outlet: the air it draws leaves it at once.
+    for y = -302.5, -306.5, -1 do
+      nauvis_air.create_entity({name = "pipe", position = {120.5, y}, force = "player"})
+    end
     -- A pollution monitor in a chunk of its own, at 250.5 pollution.
     tunnel.open_area(floor_1, {x = 368, y = 296}, {x = 370, y = 298}, "ttc-floor-1-ground")
     local monitor = floor_1.create_entity({name = "ttc-pollution-monitor", position = {369.5, 297.5},
@@ -2666,11 +2670,12 @@ script.on_event(defines.events.on_tick, function(event)
         and swapped.temperature > 300 and swapped.temperature <= 400.01
         and (not piped_in or math.abs(piped_in.temperature - 40) < 0.01) and left < 400,
       {swapped and swapped.amount, swapped and swapped.temperature, piped_in and piped_in.temperature, left})
-    local drawn = air_pump and air_pump.valid and air_pump.get_fluid(1)
-    check("an air pump draws compressed air as hot as its surface chunk is polluted",
-      drawn and drawn.name == "ttc-compressed-air" and drawn.amount > 0
-        and drawn.temperature > 30 and drawn.temperature <= 60.01,
-      drawn and {drawn.amount, drawn.temperature})
+    local outlet = game.surfaces.nauvis.find_entity("pipe", {120.5, -304.5})
+    local drawn = outlet and outlet.get_fluid_segment_fluid(1)
+    check("an air pump draws compressed air as hot as its surface chunk is polluted, out into its pipes",
+      drawn and drawn.name == "ttc-compressed-air" and drawn.amount > 100
+        and drawn.temperature >= 50 and drawn.temperature <= 60.01,
+      {drawn and drawn.amount, drawn and drawn.temperature})
     local stairs_down = game.surfaces["ttc-floor-2"].get_pollution(drill_position)
     check("shaft stairs let air through twice as well as a vent", stairs_down >= 36, stairs_down)
     -- Pollution's damage: none up to 200, 2 health a second at 300.
