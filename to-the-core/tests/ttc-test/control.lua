@@ -581,7 +581,7 @@ script.on_event(defines.events.on_tick, function(event)
         and unlocked_by("ttc-clay-drill-head")["ttc-unfired-clay-drill-head"], serpent.line(clay_trigger))
       check("drill heads unlock floor by floor", head_floors["ttc-clay-drill-head"] == nil
         and unlocked_by("electronics")["ttc-iron-drill-head"] and head_floors["ttc-reinforced-drill-head"] == 4
-        and head_floors["ttc-hardened-drill-head"] == nil and head_floors["ttc-carbide-drill-head"] == 6
+        and unlocked_by("uranium-processing")["ttc-depleted-uranium-drill-head"]
         and not unlocked_by("ttc-iron-discovery")["ttc-iron-drill-head"]
         and prototypes.technology["ttc-reinforced-drill-head"] == nil, serpent.line(head_floors))
     end
@@ -1182,17 +1182,20 @@ script.on_event(defines.events.on_tick, function(event)
     for _, ingredient in ipairs(prototypes.recipe["ttc-reinforced-drill-head"].ingredients) do
       reinforced_parts[ingredient.name] = ingredient.amount
     end
-    local hardened_unlocked = false
-    for _, technology in pairs(prototypes.technology) do
-      for _, effect in ipairs(technology.effects) do
-        hardened_unlocked = hardened_unlocked or effect.recipe == "ttc-hardened-drill-head"
-      end
+    local uranium_parts = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-depleted-uranium-drill-head"].ingredients) do
+      uranium_parts[ingredient.name] = ingredient.amount
     end
-    check("reinforced heads: floor 4's plastic and sulfur, 300 hits; hardened heads don't unlock",
+    check("reinforced heads: floor 4's plastic and sulfur, 300 hits",
       reinforced_parts["steel-plate"] == 6 and reinforced_parts["plastic-bar"] == 4 and reinforced_parts["sulfur"] == 4
       and reinforced_parts["electronic-circuit"] == 2
-      and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001 and not hardened_unlocked,
+      and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001,
       {reinforced_parts, prototypes.recipe["ttc-dig-reinforced"].energy})
+    check("depleted uranium heads: steel and floor 5's uranium-238, 3000 hits at 27 a second",
+      uranium_parts["steel-plate"] == 5 and uranium_parts["uranium-238"] == 2 and uranium_parts["advanced-circuit"] == 1
+      and math.abs(prototypes.recipe["ttc-dig-depleted_uranium"].energy - 3000 / 27) < 0.001
+      and prototypes.item["ttc-hardened-drill-head"] == nil and prototypes.item["ttc-carbide-drill-head"] == nil,
+      {uranium_parts, prototypes.recipe["ttc-dig-depleted_uranium"].energy})
     check("stone furnaces stack to 5, steel and electric ones to 50", prototypes.item["stone-furnace"].stack_size == 5
       and prototypes.item["steel-furnace"].stack_size == 50 and prototypes.item["electric-furnace"].stack_size == 50)
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
@@ -1293,7 +1296,7 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.entity["ttc-mk3-bore"].electric_energy_source_prototype ~= nil)
     local head_rows = {}
     for _, name in ipairs({"ttc-wooden-drill-head", "ttc-clay-drill-head", "ttc-iron-drill-head",
-      "ttc-carbide-drill-head"}) do
+      "ttc-depleted-uranium-drill-head"}) do
       head_rows[prototypes.recipe[name].subgroup.name] = true
     end
     check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and next(head_rows, next(head_rows)) == nil
@@ -1470,7 +1473,7 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(S, {x = lane_x - 3, y = 84}, {x = lane_x, y = 85}, "stone-path")
     lane_bore = S.create_entity({name = "ttc-lane-bore", position = {lane_x, 85}, direction = east, force = "player",
       raise_built = true})
-    lane_bore.insert({name = "ttc-carbide-drill-head", count = 2})
+    lane_bore.insert({name = "ttc-depleted-uranium-drill-head", count = 2})
     lane_bore.insert({name = "coal", count = 20})
     -- A bore on the same plain rock, set not to mine walls.
     tunnel.open_area(S, {x = lane_x - 1, y = 88}, {x = lane_x, y = 89}, "stone-path")
@@ -1926,17 +1929,17 @@ script.on_event(defines.events.on_tick, function(event)
     local hot = game.create_surface("ttc-floor-5", {width = 1, height = 1})
     tunnel.open_area(hot, {x = -6, y = -3}, {x = 6, y = 3}, "red-desert-0")
     hot_mk2 = hot.create_entity({name = "ttc-mk2-bore", position = {6, -1}, direction = east, force = "player", raise_built = true})
-    hot_mk2.insert({name = "ttc-carbide-drill-head", count = 1})
+    hot_mk2.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk2.insert({name = "coal", count = 10})
     hot_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, -0.5}, direction = defines.direction.west, force = "player", raise_built = true})
-    hot_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
+    hot_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
     hot_mk3.set_fluid(1, {name = "ttc-coolant", amount = 200})
     -- One beside it on drilling mud: half speed.
     tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
     mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
       force = "player", raise_built = true})
-    mud_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
+    mud_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     mud_mk3.insert({name = "coal", count = 10})
     mud_mk3.set_fluid(1, {name = "ttc-drilling-mud", amount = 200})
     -- Uranium is only in its veins: a Mk3 facing one.
@@ -1953,7 +1956,7 @@ script.on_event(defines.events.on_tick, function(event)
         "red-desert-0")
       uranium_bore = hot.create_entity({name = "ttc-mk3-bore", position = {uranium_tile.x - 1.5, uranium_tile.y + 0.5},
         direction = east, force = "player", raise_built = true})
-      uranium_bore.insert({name = "ttc-carbide-drill-head", count = 1})
+      uranium_bore.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
       uranium_bore.insert({name = "coal", count = 10})
     end
     -- Floor 4: all in the walls, no veins.
@@ -1990,7 +1993,7 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     soft_bore.insert({name = "ttc-clay-drill-head", count = 2})
   elseif tick > 10101 and tick < 11000 and tick % 10 == 0 then
-    -- Keep the Mk3 cooled: with carbide heads it uses ~400 coolant a second.
+    -- Keep the Mk3 cooled: with depleted uranium heads it uses ~135 coolant a second.
     for _, cooled in ipairs({hot_mk3, mud_mk3}) do
       if cooled and cooled.valid then
         cooled.set_fluid(1, {name = cooled == mud_mk3 and "ttc-drilling-mud" or "ttc-coolant", amount = 200})

@@ -119,8 +119,8 @@ local technologies = {
   },
   -- Drill heads come floor by floor: clay heads from floor 1, iron heads from
   -- floor 2 (where clay heads from floor 1 still do most of the digging),
-  -- reinforced from floor 4; hardened ones (floor 5) and carbide ones
-  -- (floor 6) don't unlock for now.
+  -- reinforced from floor 4, depleted uranium ones with uranium processing
+  -- (floor 5).
   {
     -- Floor 5's radar waits for its circuits too. Floor 4 has no veins to
     -- find.
@@ -173,17 +173,15 @@ local technologies = {
   {
     name = "ttc-reach-floor-5",
     prerequisites = {"ttc-reach-floor-4"},
-    icon = icons .. "hardened-drill-head.png",
-    -- Hardened heads don't unlock for now: floor 5 is dug with reinforced
-    -- heads.
+    icon = icons .. "depleted-uranium-drill-head.png",
     recipes = {}
   },
   {
-    -- There is no floor 6 yet: out of reach for now.
+    -- The deepest floor, for now.
     name = "ttc-reach-floor-6",
     prerequisites = {"ttc-reach-floor-5"},
-    icon = icons .. "carbide-drill-head.png",
-    recipes = {"ttc-carbide-drill-head"}
+    icon = icons .. "core-drill.png",
+    recipes = {}
   }
 }
 
@@ -249,6 +247,8 @@ for technology, recipes in pairs({
   -- Oil comes from floor 4's oily rock, not from wells.
   ["oil-gathering"] = {"ttc-oil-separator", "ttc-separate-oil-sand"},
   ["lubricant"] = {"ttc-coolant-from-lubricant"},
+  -- Floor 5's uranium-238 tips the heads that dig floor 6.
+  ["uranium-processing"] = {"ttc-depleted-uranium-drill-head"},
   -- Steel heads (ttc-iron-drill-head) take circuits and sticks: they come
   -- with electronics, on floor 3, sticks and all.
   ["electronics"] = {"ttc-electric-pusher", "ttc-iron-drill-head", "iron-stick"},

@@ -1,0 +1,13 @@
+{
+  "item": [
+    ["ttc-hardened-drill-head", "ttc-depleted-uranium-drill-head"],
+    ["ttc-carbide-drill-head", "ttc-depleted-uranium-drill-head"]
+  ],
+  "recipe": [
+    ["ttc-hardened-drill-head", "ttc-depleted-uranium-drill-head"],
+    ["ttc-dig-hardened", "ttc-dig-depleted_uranium"],
+    ["ttc-dig-carbide", "ttc-dig-depleted_uranium"],
+    ["ttc-shaft-hardened", "ttc-shaft-depleted_uranium"],
+    ["ttc-shaft-carbide", "ttc-shaft-depleted_uranium"]
+  ]
+}

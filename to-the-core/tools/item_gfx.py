@@ -1,5 +1,5 @@
 """Render item icons: drill heads (wooden, unfired and fired clay, iron-tipped
-clay, steel, hardened, carbide), sand, clay, biomass, glass, gravel and dust (64x64).
+clay, steel, depleted uranium), sand, clay, biomass, glass, gravel and dust (64x64).
 
 Usage: python3 item_gfx.py <output-dir>
 """
@@ -338,8 +338,8 @@ save(glass(), "glass")
 save(gravel(), "gravel")
 save(dust(), "dust")
 save(metal_drill_head((150, 156, 166, 255), (50, 52, 58, 255), (188, 194, 204, 255), (244, 248, 255, 255)), "steel-drill-head")
-save(metal_drill_head((96, 100, 108, 255), (36, 38, 42, 255), (230, 140, 40, 255), (255, 210, 120, 255)), "hardened-drill-head")
-save(metal_drill_head((40, 40, 46, 255), (14, 14, 16, 255), (70, 72, 82, 255), (190, 230, 255, 255)), "carbide-drill-head")
+# Dense, dark uranium-238 teeth with a faint green sheen.
+save(metal_drill_head((74, 80, 74, 255), (24, 28, 24, 255), (96, 150, 60, 255), (190, 255, 120, 255)), "depleted-uranium-drill-head")
 save(sand(), "sand")
 save(clay(), "clay")
 save(biomass(), "biomass")
