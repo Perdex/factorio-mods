@@ -101,11 +101,12 @@ local technologies = {
     trigger = {type = "craft-item", item = "copper-plate", count = 100}
   },
   {
-    -- For building out a platform that has got some size to it.
+    -- For building out a platform that has got some size to it, and taking
+    -- apart what's in its way.
     name = "ttc-builder-inserter",
     prerequisites = {"automation"},
     icon = "__base__/graphics/icons/burner-inserter.png",
-    recipes = {"ttc-builder-inserter"},
+    recipes = {"ttc-builder-inserter", "ttc-deconstructor-inserter"},
     trigger = {type = "craft-item", item = "ttc-mobile-floor", count = 10}
   },
   {

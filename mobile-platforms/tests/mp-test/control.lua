@@ -9,6 +9,7 @@ local unpushables, rival_pusher, rival_chest, rival_floor_pusher, rival_floor_ch
 local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_chest, tree_pusher, tree,
   wooded_pusher, wooded_tree
 local bystander, bystander_chest, rider, rider_pusher
+local deconstructions = {}
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -39,6 +40,12 @@ end
 
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
+  -- Whether each deconstructor's building was ever marked for deconstruction.
+  for _, d in ipairs(deconstructions) do
+    if d.building.valid and d.building.to_be_deconstructed() then
+      d.marked = true
+    end
+  end
   if tick == 1 then
     s = game.surfaces.nauvis
     -- Flat ground to work on.
@@ -133,6 +140,25 @@ script.on_event(defines.events.on_tick, function(event)
     check("a builder's settings go through a blueprint", settings and settings.rotation == 3
       and settings.side == "right", settings)
     inventory.destroy()
+    -- Deconstructors, each with a building at its pickup spot and a chest
+    -- where it drops: an iron chest of plates (marked for deconstruction as
+    -- it starts), and with marking off, a fuelled stone furnace.
+    for i, case in ipairs({
+      {name = "iron-chest", contents = {{name = "iron-plate", count = 3}}, mark = true},
+      {name = "stone-furnace", contents = {{name = "coal", count = 2}}, mark = false}
+    }) do
+      local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {0.5, -6.5 + i * 3},
+        direction = east, force = "player", raise_built = true})
+      taker.insert({name = "coal", count = 5})
+      remote.call("mobile-platforms", "set_deconstructor_options", taker.unit_number, {mark = case.mark})
+      local pickup, drop = taker.pickup_position, taker.drop_position
+      local building = s.create_entity({name = case.name, position = pickup, force = "player"})
+      for _, stack in ipairs(case.contents) do
+        building.insert(stack)
+      end
+      local into = s.create_entity({name = "wooden-chest", position = drop, force = "player"})
+      deconstructions[i] = {taker = taker, building = building, into = into, case = case}
+    end
     -- A player standing where a pusher pushes a chest, and one riding a
     -- platform.
     local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
@@ -207,6 +233,21 @@ script.on_event(defines.events.on_tick, function(event)
       return false
     end)())
     laser.destroy({raise_destroy = true})
+  elseif tick == 200 then
+    local chest_case, furnace_case = deconstructions[1], deconstructions[2]
+    check("a deconstructor marks the building for deconstruction as it starts emptying it",
+      chest_case.marked and chest_case.into.get_item_count("iron-plate") > 0,
+      {chest_case.marked, chest_case.into.get_item_count("iron-plate")})
+    check("with marking off, it empties the building without marking it", not furnace_case.marked
+      and furnace_case.into.get_item_count("coal") > 0, {furnace_case.marked, furnace_case.into.get_item_count("coal")})
+  elseif tick == 1400 then
+    for _, d in ipairs(deconstructions) do
+      local item = d.case.contents[1]
+      check("a deconstructor empties a " .. d.case.name .. ", then takes it apart into its drop spot",
+        not d.building.valid and d.into.get_item_count(item.name) == item.count
+          and d.into.get_item_count(d.case.name) == 1,
+        {d.building.valid, d.into.get_inventory(defines.inventory.chest).get_contents()})
+    end
   elseif tick == 460 then
     check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
       {rival_chest.position, rival_floor_chest.position})

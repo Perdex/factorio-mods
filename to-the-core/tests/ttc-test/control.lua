@@ -1201,6 +1201,11 @@ script.on_event(defines.events.on_tick, function(event)
         builder_proto.get_inserter_rotation_speed()})
     check("10 mobile floor unlock the builder inserter", builder_item == "ttc-mobile-floor" and builder_count == 10,
       {builder_item, builder_count})
+    local deconstructor_proto = prototypes.entity["ttc-deconstructor-inserter"]
+    check("the deconstructor inserter unlocks with the builder, needs no power and is as fast",
+      unlocks_recipe("ttc-builder-inserter", "ttc-deconstructor-inserter")
+      and deconstructor_proto.electric_energy_source_prototype == nil and deconstructor_proto.burner_prototype == nil
+      and deconstructor_proto.get_inserter_rotation_speed() == electric.get_inserter_rotation_speed())
     local with_automation = {}
     for _, effect in ipairs(prototypes.technology["automation"].effects) do
       with_automation[effect.recipe or ""] = true

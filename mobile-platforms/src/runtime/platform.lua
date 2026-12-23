@@ -27,7 +27,8 @@ for _, name in ipairs(registered.fixed_names or {}) do
   fixed_names[name] = true
 end
 
-local passive_names = {[pusher_config.builder_chest] = true, [pusher_config.signal_entity] = true}
+local passive_names = {[pusher_config.builder_chest] = true, [pusher_config.deconstructor_chest] = true,
+  [pusher_config.signal_entity] = true}
 for _, name in ipairs(registered.passive_names or {}) do
   passive_names[name] = true
 end

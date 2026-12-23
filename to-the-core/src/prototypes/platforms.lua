@@ -46,11 +46,13 @@ for _, layer in ipairs(layers) do
 end
 add("hook_interfaces", "to-the-core")
 
-local builder = data.raw.inserter["ttc-builder-inserter"]
-builder.energy_source = {type = "void"}
-builder.allow_burner_leech = nil
+for _, name in ipairs({"ttc-builder-inserter", "ttc-deconstructor-inserter"}) do
+  local inserter = data.raw.inserter[name]
+  inserter.energy_source = {type = "void"}
+  inserter.allow_burner_leech = nil
+end
 
 for _, name in ipairs({"ttc-burner-pusher", "ttc-electric-pusher", "ttc-rotator", "ttc-builder-inserter",
-  "ttc-mobile-floor", "ttc-laser-ranger"}) do
+  "ttc-deconstructor-inserter", "ttc-mobile-floor", "ttc-laser-ranger"}) do
   data.raw.item[name].subgroup = "ttc-boring"
 end

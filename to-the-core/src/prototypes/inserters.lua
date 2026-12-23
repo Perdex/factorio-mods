@@ -11,10 +11,12 @@ end
 speed_up("burner-inserter", 0.85)
 speed_up("inserter", 1.2)
 
--- Builder inserters work as fast as electric ones (though they need no
--- power, prototypes/platforms.lua).
-local builder = data.raw.inserter["ttc-builder-inserter"]
-if builder then
-  builder.rotation_speed = data.raw.inserter["inserter"].rotation_speed
-  builder.extension_speed = data.raw.inserter["inserter"].extension_speed
+-- Builder and deconstructor inserters work as fast as electric ones (though
+-- they need no power, prototypes/platforms.lua).
+for _, name in ipairs({"ttc-builder-inserter", "ttc-deconstructor-inserter"}) do
+  local inserter = data.raw.inserter[name]
+  if inserter then
+    inserter.rotation_speed = data.raw.inserter["inserter"].rotation_speed
+    inserter.extension_speed = data.raw.inserter["inserter"].extension_speed
+  end
 end

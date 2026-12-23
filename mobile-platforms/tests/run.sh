@@ -2,7 +2,8 @@
 # Mobile Platforms on its own, with only the base game: loads it, checks every
 # sprite and sound path is in this mod or the game, checks its names and
 # descriptions have their locale keys, and runs a short map with the
-# mp-test mod (a push, a turn, a builder's settings through a blueprint).
+# mp-test mod (a push, a turn, a builder's settings through a blueprint, a
+# deconstructor taking buildings apart).
 # Uses its own write-data directory; the normal Factorio profile is untouched.
 #
 # Usage: tests/run.sh   (FACTORIO_BIN overrides the game binary)
@@ -48,5 +49,5 @@ python3 -I "$ttc_tests/check_locale.py" \
 
 setup "$work/game" true true
 run "$work/game" --create "$work/test.zip" | grep -iA6 "error" && exit 1
-run "$work/game" --benchmark "$work/test.zip" --benchmark-ticks 480 | grep -iE "MP |error|traceback|__.*\.lua" \
+run "$work/game" --benchmark "$work/test.zip" --benchmark-ticks 1500 | grep -iE "MP |error|traceback|__.*\.lua" \
   | sed 's/.*Script @__mp-test__\/control.lua:[0-9]*: //'

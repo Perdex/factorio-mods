@@ -1,6 +1,9 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.20
 Date: ????
+  Features:
+    - Mobile Platforms' deconstructor inserter (0.1.5) unlocks with the builder inserter, and like it needs no
+      power.
   Graphics:
     - The floor pipe's bottom end is the base game's pipe: its sides meet the pipes it connects to, and a
       stub rises toward the ceiling with a window showing what's in it.

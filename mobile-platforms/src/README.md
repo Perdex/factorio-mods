@@ -18,6 +18,13 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
 - **Builder inserter**: picks up only what it can build in front of it, and
   builds it, at the rotation (and for wide buildings the side) set in its
   window: a platform can lay its own belts, pipes and poles behind it.
+- **Deconstructor inserter**: the builder's opposite. It takes apart the
+  building it picks up from and drops the pieces where it drops (a belt, a
+  chest, the ground). It empties the building first, a handful a swing:
+  inputs, outputs, fuel, modules, a belt's items. Only then does it take the
+  building apart. A checkbox in its window (on by default) marks the
+  building for deconstruction as it starts, which stops it working and lets
+  robots finish the job if they get there first. Fluids are lost.
 - **Laser ranger**: looks the way it's turned and puts the distance to the
   nearest solid ground that way (rock, water, the edge of the map) on the
   circuit network as signal R, in tiles (1 right beside it; no signal when
@@ -30,10 +37,10 @@ trains. A map setting, "Push other forces' buildings" (on by default), can
 stop pushers and rotators moving buildings of other, unallied forces, for
 PvP.
 
-Pusher and builder settings live on ghosts and in blueprints (a builder's
+Pusher, builder and deconstructor settings live on ghosts and in blueprints (a builder's
 rotation turns with a turned blueprint) and copy-paste between buildings.
 
-Technologies: mobile floor, burner pushers and builder inserters after
+Technologies: mobile floor, burner pushers, builder and deconstructor inserters after
 automation (red science); electric pushers, rotators and laser rangers
 after electronics (red and green).
 
