@@ -5,6 +5,8 @@
 -- where it would be refused once placed (runtime/transfer.lua,
 -- pollution.lua). Only tiles that could be built on here are shaded.
 local layers = require("runtime.layers")
+local silo = require("runtime.silo")
+local silo_config = require("shared.silo")
 local tunnel = require("runtime.tunnel")
 local transfer = require("runtime.transfer")
 
@@ -50,6 +52,13 @@ local function fit_test(player, item, surface, force)
   if kind then
     return function(position)
       return transfer.fits_other_floor(player, kind, surface, position, force)
+    end
+  end
+  -- The silo's stake: red over magma on the floors below (its 13x13 must
+  -- have none).
+  if item == silo_config.stake and not layers.of_surface(surface) then
+    return function(position)
+      return not silo.magma_at(position)
     end
   end
   if needs_dug_below[item] then

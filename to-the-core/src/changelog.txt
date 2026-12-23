@@ -17,7 +17,7 @@ Date: ????
     - Holes through a floor: anything on one falls to the floor below (40 damage a floor); they vent.
       Scaffolding goes over them; the hole drill makes them, one tile at a time.
     - Silo survey stake (with the rocket silo): marks the silo's shaft through every floor down to floor 6,
-      reserved for it.
+      reserved for it; never over floor 6's magma (shown red while held).
     - Technologies: holes (in place of the manhole: hole drill, scaffolding). Old manholes become holes,
       their items scaffolding.
     - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs; it vents 2.5%.

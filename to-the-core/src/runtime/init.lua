@@ -283,6 +283,10 @@ remote.add_interface("to-the-core", {
   migrate_manholes = function()
     holes.migrate_manholes()
   end,
+  -- Whether any floor has magma at a position (the stake's red preview).
+  silo_magma_at = function(position)
+    return silo.magma_at(position)
+  end,
   -- An entity put through what a player building it meets in a silo's
   -- reserved shaft: whether it's still there.
   build_as_player = function(entity)

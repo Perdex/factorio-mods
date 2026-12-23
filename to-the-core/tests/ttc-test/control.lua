@@ -2642,8 +2642,33 @@ script.on_event(defines.events.on_tick, function(event)
     -- a hole broken through locks it. Another force's stake, mined before
     -- that, calls its silo off.
     tunnel.open_area(floor_1, {x = 634, y = 594}, {x = 646, y = 606}, "ttc-floor-1-ground")
+    -- (Magma follows the map seed: none anywhere while the main stake goes in.)
+    remote.call("to-the-core", "set_veins", false)
     hole_test.stake = nauvis.create_entity({name = "ttc-silo-stake", position = {640.5, 600.5}, force = "player",
       raise_built = true})
+    remote.call("to-the-core", "set_veins", true)
+    -- A stake over floor 6's magma is refused, and shown red while held.
+    local magma_spot
+    for x = 0, 4000, 2 do
+      if remote.call("to-the-core", "silo_magma_at", {x = x + 0.5, y = 800.5}) then
+        magma_spot = {x = x + 0.5, y = 800.5}
+        break
+      end
+    end
+    if magma_spot then
+      nauvis.set_tiles({{name = "grass-1", position = magma_spot}})
+      for _, entity in pairs(nauvis.find_entities_filtered({position = magma_spot, radius = 2})) do
+        if entity.type ~= "character" then
+          entity.destroy()
+        end
+      end
+      local magma_force = game.create_force("silo-magma-test")
+      local over_magma = nauvis.create_entity({name = "ttc-silo-stake", position = magma_spot, force = magma_force,
+        raise_built = true})
+      hole_test.magma = {spot = magma_spot, placed = over_magma ~= nil and over_magma.valid,
+        silo = remote.call("to-the-core", "silo", magma_force.index) ~= nil,
+        shaded = remote.call("to-the-core", "build_preview_refused", "ttc-silo-stake", nauvis.index, magma_spot)}
+    end
     hole_test.second_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {660.5, 600.5}, force = "player",
       raise_built = true})
     local function as_player(surface, name, position)
@@ -2720,6 +2745,9 @@ script.on_event(defines.events.on_tick, function(event)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes == 1
       and hole_test.stake.valid and not hole_test.stake.minable_flag, {after.locked, after.stories[1].holes})
+    local magma = hole_test.magma
+    check("a stake over floor 6's magma is refused, and shows red while held", magma and not magma.placed
+      and not magma.silo and magma.shaded == true, magma)
     check("a stake mined before that calls its silo off", hole_test.rival_had
       and remote.call("to-the-core", "silo", hole_test.rival_index) == nil)
     local drill = hole_test.drill

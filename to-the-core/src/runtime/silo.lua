@@ -1,5 +1,6 @@
 -- The rocket silo through the floors (SILO.md, shared/silo.lua). So far: the
--- survey. A stake on the surface marks the shaft; every story (the surface
+-- survey. A stake on the surface marks the shaft (never over magma on the
+-- floors below, within its 13x13); every story (the surface
 -- and floors 1 to the bottom one) gets its outline drawn, and the shaft's 9x9
 -- reserved: players and robots can't build there, except what digs it out
 -- (bores, hole drills and platform pieces); what builder inserters build is
@@ -12,6 +13,7 @@ local layer_configs = require("shared.layers")
 local layers = require("runtime.layers")
 local transfer = require("runtime.transfer")
 local tunnel = require("runtime.tunnel")
+local veins = require("runtime.veins")
 
 local silo = {}
 
@@ -85,6 +87,58 @@ local function reserved_by(surface, box)
       return record
     end
   end
+end
+
+-- Magma ---------------------------------------------------------------------------
+-- Pockets of magma (floor 6's) follow from the map seed (runtime/veins.lua),
+-- so they're known before anything is dug, even before the floor is reached.
+
+-- The floors down to the bottom one that have magma pockets, each as what
+-- veins.at needs of a surface.
+local function magma_floors()
+  local list = {}
+  for index = 1, math.min(config.bottom_floor, #layer_configs) do
+    local layer = layer_configs[index]
+    for _, vein in ipairs(layer.veins or {}) do
+      if vein.magma then
+        local surface = game.surfaces[layer.surface_name]
+        list[#list + 1] = {name = layer.surface_name, index = surface and surface.index or 0}
+        break
+      end
+    end
+  end
+  return list
+end
+
+-- Whether any floor has magma at the tile.
+function silo.magma_at(position)
+  for _, floor in ipairs(magma_floors()) do
+    local vein = veins.at(floor, position)
+    if vein and vein.magma then
+      return true
+    end
+  end
+  return false
+end
+
+-- Whether a silo with its middle at `position` would have magma in its 13x13.
+function silo.magma_in(position)
+  local floors = magma_floors()
+  if #floors == 0 then
+    return false
+  end
+  local left_top, right_bottom = config.square(position, config.cleared_size)
+  for x = left_top.x, right_bottom.x do
+    for y = left_top.y, right_bottom.y do
+      for _, floor in ipairs(floors) do
+        local vein = veins.at(floor, {x = x + 0.5, y = y + 0.5})
+        if vein and vein.magma then
+          return true
+        end
+      end
+    end
+  end
+  return false
 end
 
 -- Outlines ------------------------------------------------------------------------
@@ -184,6 +238,10 @@ end
 local function place_stake(entity, player)
   if layers.of_surface(entity.surface) then
     refuse(entity, player, "silo-stake-surface-only")
+    return
+  end
+  if silo.magma_in(entity.position) then
+    refuse(entity, player, "silo-magma")
     return
   end
   local force = entity.force
