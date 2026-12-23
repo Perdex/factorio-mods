@@ -23,7 +23,9 @@ import render3d
 root = sys.argv[1]
 entities, icons = os.path.join(root, "entities"), os.path.join(root, "icons")
 
-PIPE, PIPE_DARK = (122, 117, 108), (88, 84, 78)
+# The base game's pipe iron, the body of its pipe-straight-vertical.png (about
+# 143, 136, 113; rusty only at the flanges), for faces in full light.
+PIPE, PIPE_DARK = (142, 135, 114), (86, 80, 66)
 COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
 GLASS = (34, 44, 52)
 FRAME, GROUND = 2, 1          # 2x2-tile frame, the tile in its middle
@@ -95,15 +97,13 @@ def arm(scene, start, end, caps=(False, False), window=False):
         if abs(abs(edge) - 0.5) < 1e-6:
             inner = edge - math.copysign(0.07, edge)
             extrude(scene, min(edge, inner), max(edge, inner), PIPE_DARK, scale=1.06)
-    skip = None
     if window:
-        skip = (-WINDOW_ALONG - 0.03, WINDOW_ALONG + 0.03)
-        # Glass, dark: the game draws no fluid in it (it would draw it
-        # among the buildings, over what stands on the pipe).
+        # Glass, dark, under the grating: the game draws no fluid in it (it
+        # would draw it among the buildings, over what stands on the pipe).
         scene.quad((-WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002), (WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002),
                    (WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002), (-WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002),
                    GLASS)
-    grating(scene, start, end, skip)
+    grating(scene, start, end)
 
 
 # Corners bend round the tile corner between their two sides, half a tile
@@ -241,17 +241,24 @@ for shape, sides in SHAPES.items():
         render3d.icon(image).save(os.path.join(icons, "low-pipe.png"), optimize=True)
 
 
+# The base game's pipe as this camera sees it: 0.81 tiles tall on the
+# screen, its middle 0.08 below the tile's. A lying pipe of this radius, its
+# axis this high, covers the same (its lower part below the ground line, as
+# the base sprite's does).
+NORMAL_RADIUS, NORMAL_AXIS = 0.33, -0.11
+
+
 def riser(facing):
-    """From a low pipe (behind, -u) up to a normal pipe (ahead, +u)."""
+    """From a low pipe (behind, -u) into a normal pipe (ahead, +u), joined by
+    a collar."""
     scene = render3d.Scene(*FACING[facing])
-    arm(scene, -0.5, -0.02)
-    # The ramp: a block from the low pipe's top up to the round pipe.
-    scene.block(-0.08, 0.16, -0.3, 0.3, 0.0, TOP + 0.02, 0.5, PIPE)
-    # The normal pipe, as the base game's: round, at its height, with a
-    # collar where it meets the ramp and a band at the tile's edge.
-    scene.lying_cylinder("u", (0.33, 0, 0.34), 0.17, 0.17, PIPE, sides=20)
-    scene.lying_cylinder("u", (0.17, 0, 0.34), 0.21, 0.035, PIPE_DARK, sides=20)
-    scene.lying_cylinder("u", (0.465, 0, 0.34), 0.19, 0.035, PIPE_DARK, sides=20)
+    arm(scene, -0.5, -0.04)
+    centre = NORMAL_AXIS
+    scene.lying_cylinder("u", (0.27, 0, centre), NORMAL_RADIUS, 0.23, PIPE, sides=24)
+    # The collar, where the flat pipe goes into the round one, and a band at
+    # the tile's edge.
+    scene.lying_cylinder("u", (0.0, 0, centre), NORMAL_RADIUS + 0.05, 0.06, PIPE_DARK, sides=24)
+    scene.lying_cylinder("u", (0.46, 0, centre), NORMAL_RADIUS + 0.02, 0.035, PIPE_DARK, sides=24)
     return scene
 
 
