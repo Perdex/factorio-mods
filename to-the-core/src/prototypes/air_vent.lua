@@ -250,7 +250,7 @@ data:extend({
   },
   machine("ttc-air-pump", "ttc-air-pumping", "ttc-pump-air", "150kW",
     {fluid_box("output", defines.direction.north, {-0.5, -0.5})}, 2),
-  machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "200kW",
+  machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "100kW",
     {fluid_box("input", defines.direction.north, {-0.5, -0.5}),
       fluid_box("output", defines.direction.south, {0.5, 0.5})}, 2),
   discharge,
