@@ -13,6 +13,7 @@ local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
 local transfer = require("runtime.transfer")
 local build_preview = require("runtime.build_preview")
+local low_pipe = require("runtime.low_pipe")
 local tunnel = require("runtime.tunnel")
 local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
@@ -128,6 +129,9 @@ local function on_built(event)
 
   if entity.type == "entity-ghost" then
     transfer.on_ghost_built(entity, event.player_index and game.get_player(event.player_index))
+    if entity.valid then
+      low_pipe.on_built(entity)
+    end
     return
   end
 
@@ -154,6 +158,7 @@ local function on_built(event)
   end
   if entity.valid then
     winnower.on_changed(entity)
+    low_pipe.on_built(entity)
   end
   -- Built from a ghost or blueprint: its settings come with it.
   if entity.valid then
@@ -175,12 +180,15 @@ local function on_removed(event)
     transfer.on_removed(entity, event.buffer)
   end
   winnower.on_changed(entity)
+  -- Its neighbours' looks, once it's gone.
+  low_pipe.later(entity)
 end
 
 local function on_rotated(event)
   local entity = event.entity
   if entity and entity.valid then
     winnower.on_changed(entity)
+    low_pipe.later(entity)
   end
   if entity and entity.valid and bore.handles(entity) then
     bore.on_rotated(entity)
@@ -211,6 +219,7 @@ local function initialize()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
+  low_pipe.rescan()
   for _, layer in ipairs(layer_configs) do
     local surface = game.surfaces[layer.surface_name]
     if surface then
@@ -278,6 +287,10 @@ remote.add_interface("to-the-core", {
   build_preview_refused = function(item, surface_index, position)
     return build_preview.refused(nil, item, game.surfaces[surface_index], position)
   end,
+  -- What's drawn for a low pipe: {sprite, render_layer}.
+  low_pipe_drawing = function(entity)
+    return low_pipe.drawing(entity)
+  end,
   -- A pollution monitor read now: the value it shows and outputs.
   read_pollution_monitor = function(entity)
     return pollution.read_monitor(entity)
@@ -307,10 +320,17 @@ remote.add_interface("to-the-core", {
     if entity.valid and bore.handles(entity) then
       bore.before_move(entity)
     end
+    -- Low pipes: where it was and where it goes, once the move is done.
+    if entity.valid then
+      low_pipe.later(entity)
+    end
   end,
   mobile_platforms_after_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.after_move(entity)
+    end
+    if entity.valid then
+      low_pipe.later(entity)
     end
   end,
   mobile_platforms_carried = function(entities)
@@ -438,4 +458,10 @@ script.on_nth_tick(30, shaft.tick)
 script.on_nth_tick(6, function()
   shaft.check_travel()
   manhole.check_falls()
+  low_pipe.flush()
+end)
+script.on_event(defines.events.on_pre_ghost_deconstructed, function(event)
+  if event.ghost and event.ghost.valid then
+    low_pipe.later(event.ghost)
+  end
 end)

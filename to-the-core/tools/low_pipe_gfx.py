@@ -10,7 +10,6 @@ Usage: python3 tools/low_pipe_gfx.py src/graphics
 Outputs into <graphics>/entities:
   low-pipe-<shape>.png and -shadow.png    128x128 (2x2 tiles, the tile in the
                                           middle), one per pipe picture
-  low-pipe-window-horizontal.png, -vertical.png   the windows' glass
   low-pipe-riser-<direction>.png and -shadow.png  128x128
 and into <graphics>/icons: low-pipe.png, low-pipe-riser.png (64x64).
 """
@@ -18,8 +17,6 @@ import math
 import os
 import sys
 
-import numpy as np
-from PIL import Image
 
 import render3d
 
@@ -29,7 +26,6 @@ entities, icons = os.path.join(root, "entities"), os.path.join(root, "icons")
 PIPE, PIPE_DARK = (122, 117, 108), (88, 84, 78)
 COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
 GLASS = (34, 44, 52)
-HOLE = (255, 0, 255)          # marks the window cut out of the top
 FRAME, GROUND = 2, 1          # 2x2-tile frame, the tile in its middle
 
 TOP, FLAT, ROUND = 0.2, 0.35, 0.1   # height; half the flat top; the sides' radius
@@ -102,9 +98,11 @@ def arm(scene, start, end, caps=(False, False), window=False):
     skip = None
     if window:
         skip = (-WINDOW_ALONG - 0.03, WINDOW_ALONG + 0.03)
+        # Glass, dark: the game draws no fluid in it (it would draw it
+        # among the buildings, over what stands on the pipe).
         scene.quad((-WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002), (WINDOW_ALONG, -WINDOW_ACROSS, TOP + 0.002),
                    (WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002), (-WINDOW_ALONG, WINDOW_ACROSS, TOP + 0.002),
-                   HOLE, glow=True)
+                   GLASS)
     grating(scene, start, end, skip)
 
 
@@ -229,25 +227,8 @@ def low_pipe(sides, window=False):
     return scene
 
 
-def cut_window(image):
-    """The window marked in HOLE goes clear: the glass and the fluid show
-    through it (drawn by the game behind the pipe)."""
-    pixels = np.array(image)
-    r, g, b = pixels[..., 0].astype(int), pixels[..., 1].astype(int), pixels[..., 2].astype(int)
-    # How magenta each pixel is: the hole itself, and its blended edge.
-    tint = np.minimum(r - g, b - g)
-    hole = tint > 120
-    pixels[hole, 3] = 0
-    # The edge, half hole and half pipe: the window's dark frame instead.
-    edge = (tint > 25) & ~hole
-    pixels[edge, 0:3] = PIPE_DARK
-    return Image.fromarray(pixels, "RGBA")
-
-
-def save(scene, name, window=False):
+def save(scene, name):
     image = render3d.render(scene, FRAME, FRAME, GROUND)
-    if window:
-        image = cut_window(image)
     image.save(os.path.join(entities, name + ".png"), optimize=True)
     render3d.shadow(scene, FRAME, FRAME, GROUND).save(os.path.join(entities, name + "-shadow.png"), optimize=True)
     return image
@@ -255,18 +236,9 @@ def save(scene, name, window=False):
 
 for shape, sides in SHAPES.items():
     window = shape.endswith("_window")
-    image = save(low_pipe(sides, window), "low-pipe-" + shape.replace("_", "-"), window)
+    image = save(low_pipe(sides, window), "low-pipe-" + shape.replace("_", "-"))
     if shape == "straight_horizontal":
         render3d.icon(image).save(os.path.join(icons, "low-pipe.png"), optimize=True)
-
-# The windows' glass, behind the cut-out: the same spot on the top.
-for name, facing in (("horizontal", "east"), ("vertical", "north")):
-    scene = render3d.Scene(*FACING[facing])
-    scene.quad((-WINDOW_ALONG - 0.01, -WINDOW_ACROSS - 0.01, TOP), (WINDOW_ALONG + 0.01, -WINDOW_ACROSS - 0.01, TOP),
-               (WINDOW_ALONG + 0.01, WINDOW_ACROSS + 0.01, TOP), (-WINDOW_ALONG - 0.01, WINDOW_ACROSS + 0.01, TOP),
-               GLASS, glow=True)
-    render3d.render(scene, FRAME, FRAME, GROUND).save(os.path.join(entities, f"low-pipe-window-{name}.png"),
-                                                      optimize=True)
 
 
 def riser(facing):

@@ -53,24 +53,32 @@ for _, connection in ipairs(low.fluid_box.pipe_connections) do
   connection.connection_category = {category}
 end
 low.fluid_box.pipe_covers = nil
--- Its own pieces; the window's glass, the fluid in it and the map's lines as
--- a normal pipe's.
+-- It draws nothing of its own: a pipe's picture is drawn among the
+-- buildings, so it would show over what stands on it. The script draws its
+-- shape on the floor layer instead (runtime/low_pipe.lua), from the sprites
+-- below. Only the map's and the cursor's pipe lines stay; no fluid window
+-- (the game would draw it among the buildings too).
+local shape_sprites = {}
 for key in pairs(low.pictures) do
-  if not key:find("visualization") and not key:find("frozen") and not key:find("flow")
-    and key ~= "fluid_background" and not key:find("window_background") then
-    low.pictures[key] = picture("low-pipe-" .. key:gsub("_", "-"))
-  elseif key:find("frozen") then
+  if key:find("frozen") then
     low.pictures[key] = nil
+  elseif not key:find("visualization") then
+    if not key:find("flow") and key ~= "fluid_background" and not key:find("window_background") then
+      shape_sprites[#shape_sprites + 1] = {
+        type = "sprite",
+        name = "ttc-low-pipe-" .. key:gsub("_", "-"),
+        filename = graphics .. "entities/low-pipe-" .. key:gsub("_", "-") .. ".png",
+        priority = "extra-high",
+        width = 128,
+        height = 128,
+        scale = 0.5
+      }
+    end
+    low.pictures[key] = util.empty_sprite()
   end
 end
-low.pictures.horizontal_window_background = {filename = graphics .. "entities/low-pipe-window-horizontal.png",
-  priority = "extra-high", width = 128, height = 128, scale = 0.5}
-low.pictures.vertical_window_background = {filename = graphics .. "entities/low-pipe-window-vertical.png",
-  priority = "extra-high", width = 128, height = 128, scale = 0.5}
--- The window in the middle of the flat top (tools/low_pipe_gfx.py: 0.32 long,
--- 0.2 across, 0.2 up, which the camera puts 0.14 higher on the screen).
-low.horizontal_window_bounding_box = {{-0.16, -0.24}, {0.16, -0.04}}
-low.vertical_window_bounding_box = {{-0.1, -0.3}, {0.1, 0.02}}
+low.draw_window = false
+data:extend(shape_sprites)
 
 -- The riser: a pipe-to-ground's rotation and covers, its normal pipe side
 -- ahead (the way it faces) and its low pipe side behind.

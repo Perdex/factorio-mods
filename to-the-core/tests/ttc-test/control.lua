@@ -2560,7 +2560,8 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     local function place(name, x, direction)
-      return top.create_entity({name = name, position = {x, row}, direction = direction, force = "player"})
+      return top.create_entity({name = name, position = {x, row}, direction = direction, force = "player",
+        raise_built = true})
     end
     local plain_before = place("pipe", 299.5)
     local low_a, low_b = place("ttc-low-pipe", 300.5), place("ttc-low-pipe", 301.5)
@@ -2586,6 +2587,14 @@ script.on_event(defines.events.on_tick, function(event)
     }
     check("a low pipe can be walked on and built on, but not doubled up or laid on rock",
       low_room.walk and low_room.build and not low_room.double and not low_room.rock, low_room)
+    -- Drawn on the floor, under what stands on them, in the shape of what
+    -- they connect to: an end by the normal pipe, a straight run to the riser.
+    local drawn_a = remote.call("to-the-core", "low_pipe_drawing", low_a)
+    local drawn_b = remote.call("to-the-core", "low_pipe_drawing", low_b)
+    check("low pipes are drawn on the floor, in the shape of what they connect to",
+      drawn_a and drawn_a.render_layer == "floor" and drawn_a.sprite == "ttc-low-pipe-ending-right"
+        and drawn_b and drawn_b.render_layer == "floor" and drawn_b.sprite:find("^ttc%-low%-pipe%-straight%-horizontal"),
+      {drawn_a, drawn_b})
     local low_recipe = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-low-pipe"].ingredients) do
       low_recipe[ingredient.name] = ingredient.amount

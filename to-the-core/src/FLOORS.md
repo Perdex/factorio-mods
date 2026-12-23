@@ -47,7 +47,9 @@ The loop on every floor:
   the way. They only connect to each other and to a **low pipe riser**,
   which takes them up to a normal pipe (its low side behind it, its normal
   side the way it faces). Two can't share a tile or cross, so they're no
-  underground pipe; whether building on them stays is up to playtesting. Both ends
+  underground pipe; whether building on them stays is up to playtesting.
+  They're drawn on the floor, under what stands on them (the script draws
+  their shape), so their window shows no fluid. Both ends
   are placed from the upper floor, or with *Build from below* (Alt+K or its
   shortcut) from the lower one, the top end going directly above. To cross something, route the belt or pipe
   through the floor below and bring it back up.
