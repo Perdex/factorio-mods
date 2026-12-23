@@ -18,6 +18,8 @@ Date: ????
     - The core drill's loaders start as inputs, facing the drill.
     - Builder inserters are electric, made from an inserter, and unlock once there's power (electronics
       and steam power).
+    - Mobile Platforms' buildings have their own row at the end of the Logistics tab again, and the power
+      connector sits after the electric poles.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

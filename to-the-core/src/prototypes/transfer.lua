@@ -256,8 +256,9 @@ add({
   name = power.item,
   icon = graphics .. "icons/power-connector.png",
   icon_size = 64,
-  subgroup = "ttc-boring",
-  order = "e[transfer]-c[power-connector]",
+  -- With the electric poles, after the substation.
+  subgroup = "energy-pipe-distribution",
+  order = "a[energy]-e[ttc-power-connector]",
   place_result = power.top,
   stack_size = 20
 })

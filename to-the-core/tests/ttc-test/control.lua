@@ -1262,6 +1262,13 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and next(head_rows, next(head_rows)) == nil
       and prototypes.recipe["ttc-mk1-bore"].subgroup.name == "ttc-boring", head_rows)
+    local platform_row = prototypes.item["ttc-burner-pusher"].subgroup
+    local connector, substation = prototypes.item["ttc-power-connector"], prototypes.item["substation"]
+    check("Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles",
+      platform_row.name == "mobile-platforms" and platform_row.group.name == "logistics"
+      and prototypes.item["ttc-mobile-floor"].subgroup.name == "mobile-platforms"
+      and connector.subgroup.name == substation.subgroup.name and connector.order > substation.order,
+      {platform_row.name, connector.subgroup.name, connector.order})
     check("the electric bore comes with electric machinery", unlocks_recipe("ttc-electric-machinery", "ttc-mk2-bore")
       and not unlocks_recipe("ttc-iron-discovery", "ttc-mk2-bore") and uses("ttc-mk2-bore", "electronic-circuit"))
     check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false

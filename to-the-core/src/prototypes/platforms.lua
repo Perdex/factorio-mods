@@ -45,8 +45,5 @@ for _, layer in ipairs(layers) do
   registry.ground_tiles[layer.surface_name] = layer.tunnel_tile
 end
 add("hook_interfaces", "to-the-core")
-
-for _, name in ipairs({"ttc-burner-pusher", "ttc-electric-pusher", "ttc-rotator", "ttc-builder-inserter",
-  "ttc-deconstructor-inserter", "ttc-mobile-floor", "ttc-laser-ranger"}) do
-  data.raw.item[name].subgroup = "ttc-boring"
-end
+-- Mobile Platforms' buildings keep their own row, at the end of the
+-- Logistics tab.
