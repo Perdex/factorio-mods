@@ -5,6 +5,8 @@ local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local holes = require("runtime.holes")
 local hole_drill = require("runtime.hole_drill")
+local silo = require("runtime.silo")
+local silo_config = require("shared.silo")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
 local pollution = require("runtime.pollution")
@@ -123,8 +125,19 @@ local function on_built(event)
 
   -- Built by a player or robot on the radioactive surface: kept, but what
   -- isn't made for it slowly breaks (runtime/radiation.lua).
-  if event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity then
+  local by_hand = event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity
+  if by_hand then
     radiation.on_built(entity, event.player_index and game.get_player(event.player_index))
+  end
+  -- The silo's stake, however it's built; the shaft it reserves keeps out
+  -- what players and robots build (runtime/silo.lua).
+  if entity.valid and (by_hand or entity.name == silo_config.stake) then
+    if not silo.on_built(entity, event.player_index and game.get_player(event.player_index)) then
+      return
+    end
+  end
+  if not entity.valid then
+    return
   end
 
   if entity.type == "entity-ghost" then
@@ -180,6 +193,8 @@ local function on_removed(event)
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
+  else
+    silo.on_removed(entity)
   end
   winnower.on_changed(entity)
   -- Its neighbours' looks, once it's gone.
@@ -266,6 +281,17 @@ remote.add_interface("to-the-core", {
   -- What loading a save does to its manholes: each becomes a 2x2 hole.
   migrate_manholes = function()
     holes.migrate_manholes()
+  end,
+  -- An entity put through what a player building it meets in a silo's
+  -- reserved shaft: whether it's still there.
+  build_as_player = function(entity)
+    return silo.on_built(entity, nil)
+  end,
+  -- A force's silo: its stake's position, whether it's locked, and each
+  -- story's progress.
+  silo = function(force_index)
+    local record = silo.of_force(game.forces[force_index])
+    return record and {position = record.position, locked = record.locked == true, stories = silo.progress(record)}
   end,
   vein_at = function(surface_index, position)
     local vein = veins.at(game.surfaces[surface_index], position)
@@ -489,6 +515,7 @@ script.on_nth_tick(10, function()
   winnower.tick()
   shaft.feed_back()
 end)
+script.on_nth_tick(119, silo.tick)
 script.on_nth_tick(30, function()
   shaft.tick()
   holes.check_others()

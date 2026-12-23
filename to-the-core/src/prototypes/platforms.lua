@@ -39,6 +39,7 @@ for _, vein_name in ipairs(tunnel.vein_names) do
   add("passive_names", tunnel.vein_name(vein_name))
 end
 add("passive_names", bore.signal_entity)
+add("passive_names", require("shared.silo").stake)
 add("companion_names", bore.loader_entity)
 add("companion_names", bore.fast_loader_entity)
 for _, layer in ipairs(layers) do

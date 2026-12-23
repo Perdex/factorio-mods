@@ -1,0 +1,282 @@
+-- The rocket silo through the floors (SILO.md, shared/silo.lua). So far: the
+-- survey. A stake on the surface marks the shaft; every story (the surface
+-- and floors 1 to the bottom one) gets its outline drawn, and the shaft's 9x9
+-- reserved: players and robots can't build there, except what digs it out
+-- (bores, hole drills and platform pieces); what builder inserters build is
+-- let through. Mining the stake cancels the silo, until the first hole is
+-- broken through in it; then the stake stays.
+local bore_config = require("shared.bore")
+local config = require("shared.silo")
+local holes = require("runtime.holes")
+local layer_configs = require("shared.layers")
+local layers = require("runtime.layers")
+local transfer = require("runtime.transfer")
+local tunnel = require("runtime.tunnel")
+
+local silo = {}
+
+-- What may be built in the reserved 9x9.
+local allowed = {
+  [config.stake] = true,
+  ["ttc-hole-drill"] = true,
+  ["ttc-burner-pusher"] = true,
+  ["ttc-electric-pusher"] = true,
+  ["ttc-rotator"] = true,
+  ["ttc-builder-inserter"] = true,
+  ["ttc-deconstructor-inserter"] = true,
+  ["ttc-laser-ranger"] = true
+}
+for name in pairs(bore_config.tiers) do
+  allowed[name] = true
+end
+
+local outline_colours = {
+  cleared = {r = 0.9, g = 0.7, b = 0.2, a = 0.6},
+  shaft = {r = 0.9, g = 0.25, b = 0.15, a = 0.7}
+}
+
+local function records()
+  storage.ttc.silos = storage.ttc.silos or {}
+  return storage.ttc.silos
+end
+
+function silo.of_force(force)
+  return records()[force.index]
+end
+
+-- The stories, top down: {index (0 for the surface), surface or nil if not
+-- reached yet}.
+local function stories(record)
+  local list = {{index = 0, surface = game.surfaces[record.surface_index]}}
+  for index = 1, config.bottom_floor do
+    local layer = layer_configs[index]
+    list[#list + 1] = {index = index, surface = layer and game.surfaces[layer.surface_name]}
+  end
+  return list
+end
+
+local function story_of(surface)
+  local _, index = layers.of_surface(surface)
+  return index or 0
+end
+
+-- The shaft's 9x9 as a world area.
+local function shaft_area(record)
+  local left_top, right_bottom = config.square(record.position, config.shaft_size)
+  return {left_top = left_top, right_bottom = {x = right_bottom.x + 1, y = right_bottom.y + 1}}
+end
+
+local function overlaps(box, area)
+  local epsilon = 0.01
+  return box.left_top.x < area.right_bottom.x - epsilon and box.right_bottom.x > area.left_top.x + epsilon
+    and box.left_top.y < area.right_bottom.y - epsilon and box.right_bottom.y > area.left_top.y + epsilon
+end
+
+-- The silo whose reserved shaft a building on `surface` with `box` would
+-- stand in, if any.
+local function reserved_by(surface, box)
+  local index = story_of(surface)
+  if index > config.bottom_floor then
+    return nil
+  end
+  for _, record in pairs(records()) do
+    local on_story = index > 0 or surface.index == record.surface_index
+    if on_story and overlaps(box, shaft_area(record)) then
+      return record
+    end
+  end
+end
+
+-- Outlines ------------------------------------------------------------------------
+
+local function draw(record, surface)
+  record.drawn = record.drawn or {}
+  if record.drawn[surface.index] then
+    return
+  end
+  local ids = {}
+  for _, square in ipairs({{size = config.cleared_size, colour = outline_colours.cleared},
+    {size = config.shaft_size, colour = outline_colours.shaft}}) do
+    local left_top, right_bottom = config.square(record.position, square.size)
+    local object = rendering.draw_rectangle({color = square.colour, width = 3, filled = false,
+      left_top = {left_top.x, left_top.y}, right_bottom = {right_bottom.x + 1, right_bottom.y + 1},
+      surface = surface, draw_on_ground = true, forces = {record.force_index}})
+    ids[#ids + 1] = object.id
+  end
+  local label = rendering.draw_text({text = {"ttc.silo-outline"}, surface = surface,
+    target = {record.position.x, record.position.y}, color = outline_colours.shaft, scale = 2,
+    alignment = "center", vertical_alignment = "middle", draw_on_ground = true, forces = {record.force_index}})
+  ids[#ids + 1] = label.id
+  record.drawn[surface.index] = ids
+end
+
+local function erase(record)
+  for _, ids in pairs(record.drawn or {}) do
+    for _, id in ipairs(ids) do
+      local object = rendering.get_object_by_id(id)
+      if object then
+        object.destroy()
+      end
+    end
+  end
+  record.drawn = {}
+end
+
+-- Progress ------------------------------------------------------------------------
+
+-- Each story's progress: tiles dug out of the 13x13 (floors only), holes in
+-- the 9x9 (all but the bottom).
+function silo.progress(record)
+  local result = {}
+  for _, story in ipairs(stories(record)) do
+    local entry = {index = story.index, reached = story.surface ~= nil}
+    local surface = story.surface
+    if story.index > 0 then
+      entry.dug, entry.dug_total = 0, config.cleared_size ^ 2
+      if surface then
+        local left_top, right_bottom = config.square(record.position, config.cleared_size)
+        for x = left_top.x, right_bottom.x do
+          for y = left_top.y, right_bottom.y do
+            if tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
+              entry.dug = entry.dug + 1
+            end
+          end
+        end
+      end
+    end
+    if story.index < config.bottom_floor then
+      entry.holes, entry.holes_total = 0, config.shaft_size ^ 2
+      if surface then
+        local left_top, right_bottom = config.square(record.position, config.shaft_size)
+        for x = left_top.x, right_bottom.x do
+          for y = left_top.y, right_bottom.y do
+            if holes.is_hole(surface, x, y) then
+              entry.holes = entry.holes + 1
+            end
+          end
+        end
+      end
+    end
+    result[#result + 1] = entry
+  end
+  return result
+end
+
+-- Building ------------------------------------------------------------------------
+
+local function refuse(entity, player, reason)
+  local surface, position = entity.surface, entity.position
+  if entity.type == "entity-ghost" then
+    entity.destroy()
+  else
+    local items = entity.prototype.items_to_place_this
+    local name = items and items[1] and items[1].name
+    entity.destroy()
+    if name then
+      transfer.give_back(player, {name = name, count = 1}, surface, position)
+    end
+  end
+  if player then
+    player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
+  end
+end
+
+local function place_stake(entity, player)
+  if layers.of_surface(entity.surface) then
+    refuse(entity, player, "silo-stake-surface-only")
+    return
+  end
+  local force = entity.force
+  if records()[force.index] then
+    refuse(entity, player, "silo-one-at-a-time")
+    return
+  end
+  local position = {x = math.floor(entity.position.x) + 0.5, y = math.floor(entity.position.y) + 0.5}
+  local record = {force_index = force.index, surface_index = entity.surface.index, position = position, stake = entity}
+  records()[force.index] = record
+  for _, story in ipairs(stories(record)) do
+    if story.surface then
+      draw(record, story.surface)
+    end
+  end
+end
+
+-- A building by a player or a robot (not by script: builder inserters and
+-- the like): refused in a reserved shaft. Returns false if it was.
+function silo.on_built(entity, player)
+  local name = entity.type == "entity-ghost" and entity.ghost_name or entity.name
+  if name == config.stake and entity.type ~= "entity-ghost" then
+    place_stake(entity, player)
+    return entity.valid
+  end
+  if allowed[name] then
+    return true
+  end
+  if reserved_by(entity.surface, entity.bounding_box) then
+    refuse(entity, player, "silo-reserved")
+    return false
+  end
+  return true
+end
+
+-- The stake mined or destroyed: the silo is called off, unless it's locked
+-- (a hole broken through), when the stake comes back.
+function silo.on_removed(entity)
+  if entity.name ~= config.stake then
+    return
+  end
+  for force_index, record in pairs(records()) do
+    if record.stake == entity then
+      if record.locked then
+        record.stake = nil
+      else
+        erase(record)
+        records()[force_index] = nil
+      end
+    end
+  end
+end
+
+local function lock(record)
+  record.locked = true
+  local stake = record.stake
+  if stake and stake.valid then
+    stake.minable_flag = false
+    stake.destructible = false
+  end
+end
+
+-- Now and then: outlines for floors reached since, the lock once a hole is
+-- broken through, a stake put back if it was lost after the lock.
+function silo.tick()
+  for force_index, record in pairs(records()) do
+    local surface = game.surfaces[record.surface_index]
+    if not surface then
+      erase(record)
+      records()[force_index] = nil
+    else
+      for _, story in ipairs(stories(record)) do
+        if story.surface then
+          draw(record, story.surface)
+        end
+      end
+      if not record.locked then
+        for _, entry in ipairs(silo.progress(record)) do
+          if (entry.holes or 0) > 0 then
+            lock(record)
+            break
+          end
+        end
+      end
+      if record.locked and not (record.stake and record.stake.valid) then
+        record.stake = surface.create_entity({name = config.stake, position = record.position,
+          force = game.forces[force_index]})
+        if record.stake then
+          lock(record)
+        end
+      end
+    end
+  end
+end
+
+return silo

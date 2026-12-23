@@ -2619,6 +2619,34 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
     floor_1.set_pollution({600, 600}, 10000)
     floor_2.set_pollution({600, 600}, 0)
+    -- A silo survey: a stake on the surface with floor 1's 13x13 dug out; a
+    -- second stake refused; a chest in the reserved shaft (surface and floor
+    -- 1) refused, one in the ring around it and a hole drill in it let be;
+    -- a hole broken through locks it. Another force's stake, mined before
+    -- that, calls its silo off.
+    tunnel.open_area(floor_1, {x = 634, y = 594}, {x = 646, y = 606}, "ttc-floor-1-ground")
+    hole_test.stake = nauvis.create_entity({name = "ttc-silo-stake", position = {640.5, 600.5}, force = "player",
+      raise_built = true})
+    hole_test.second_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {660.5, 600.5}, force = "player",
+      raise_built = true})
+    local function as_player(surface, name, position)
+      local built = surface.create_entity({name = name, position = position, force = "player"})
+      return remote.call("to-the-core", "build_as_player", built) and built.valid
+    end
+    hole_test.reserved = {
+      surface_chest = as_player(nauvis, "iron-chest", {641.5, 601.5}),
+      floor_chest = as_player(floor_1, "iron-chest", {637.5, 597.5}),
+      apron_chest = as_player(floor_1, "iron-chest", {645.5, 600.5}),
+      drill = as_player(floor_1, "ttc-hole-drill", {639.5, 603})
+    }
+    hole_test.progress_before = remote.call("to-the-core", "silo", game.forces.player.index)
+    remote.call("to-the-core", "open_holes", nauvis.index, {{638, 598}})
+    local rival = game.create_force("silo-rival")
+    local rival_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {700.5, 600.5}, force = rival,
+      raise_built = true})
+    hole_test.rival_had = remote.call("to-the-core", "silo", rival.index) ~= nil
+    rival_stake.destroy({raise_destroy = true})
+    hole_test.rival_index = rival.index
     -- Hole drills, powered: one on floor 1 with reinforced heads (80 hits a
     -- tile into floor 2), one on the surface over rock on floor 1.
     for _, surface in ipairs({nauvis, floor_1}) do
@@ -2660,6 +2688,21 @@ script.on_event(defines.events.on_tick, function(event)
       and covered.hidden_tile == "ttc-hole", {covered.name, covered.hidden_tile})
     local up, down = floor_1.get_pollution({600, 600}), floor_2.get_pollution({600, 600})
     check("holes let pollution through to the floor below", up < 10000 and down > 0, {up, down})
+    local before = hole_test.progress_before
+    local floor_1_story = before and before.stories[2]
+    check("a silo stake surveys the silo: one at a time, each story's progress", before
+      and before.position.x == 640.5 and not (hole_test.second_stake and hole_test.second_stake.valid) and #before.stories == 7
+      and floor_1_story.dug == 169 and floor_1_story.holes == 0 and before.stories[7].holes == nil,
+      {before and before.position, hole_test.second_stake ~= nil, floor_1_story})
+    local reserved = hole_test.reserved
+    check("the silo's shaft is reserved on every story, but not the ring around it, nor for drills",
+      reserved.surface_chest == false and reserved.floor_chest == false and reserved.apron_chest == true
+      and reserved.drill == true, reserved)
+    local after = remote.call("to-the-core", "silo", game.forces.player.index)
+    check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes == 1
+      and hole_test.stake.valid and not hole_test.stake.minable_flag, {after.locked, after.stories[1].holes})
+    check("a stake mined before that calls its silo off", hole_test.rival_had
+      and remote.call("to-the-core", "silo", hole_test.rival_index) == nil)
     local drill = hole_test.drill
     local drill_label = drill.custom_status and drill.custom_status.label
     local output = drill.get_output_inventory().get_contents()

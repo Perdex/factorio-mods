@@ -1,6 +1,10 @@
 # The rocket silo: a seven-story construction
 
-Status: **plan**, nothing implemented. The first launch is the win. A
+Status: **being built**. Done: holes, the hole drill, scaffolding, shaft
+pits as holes, the manhole's retirement, and the survey (stake, outlines,
+the reserved shaft, progress per story; no magma check yet). Next: the
+sections and their stages, the silo window, the rocket. The first launch
+is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 
