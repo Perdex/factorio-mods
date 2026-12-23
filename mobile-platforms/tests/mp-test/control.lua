@@ -68,6 +68,15 @@ script.on_event(defines.events.on_tick, function(event)
     check("science unlocks mobile floor, burner pushers and builders", base_tech.research_unit_count == 50
       and unlocks["ttc-mobile-floor"] and unlocks["ttc-burner-pusher"] and unlocks["ttc-builder-inserter"],
       unlocks)
+    local base_inserter = prototypes.entity["inserter"]
+    for _, name in ipairs({"ttc-builder-inserter", "ttc-deconstructor-inserter"}) do
+      local inserter = prototypes.entity[name]
+      check(name .. " is electric, as fast as an inserter, and needs electronics",
+        inserter.electric_energy_source_prototype ~= nil and inserter.burner_prototype == nil
+        and inserter.get_inserter_rotation_speed() == base_inserter.get_inserter_rotation_speed()
+        and inserter.get_inserter_extension_speed() == base_inserter.get_inserter_extension_speed()
+        and prototypes.technology["mobile-platforms"].prerequisites["electronics"] ~= nil)
+    end
     check("the electric pusher and rotator come later",
       prototypes.technology["mobile-platforms-2"].prerequisites["mobile-platforms"] ~= nil)
     -- A burner pusher on a 2x1 platform with a chest.
@@ -149,7 +158,6 @@ script.on_event(defines.events.on_tick, function(event)
     }) do
       local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {0.5, -6.5 + i * 3},
         direction = east, force = "player", raise_built = true})
-      taker.insert({name = "coal", count = 5})
       remote.call("mobile-platforms", "set_deconstructor_options", taker.unit_number, {mark = case.mark})
       local pickup, drop = taker.pickup_position, taker.drop_position
       local building = s.create_entity({name = case.name, position = pickup, force = "player"})

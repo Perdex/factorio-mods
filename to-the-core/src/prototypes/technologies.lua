@@ -102,9 +102,9 @@ local technologies = {
   },
   {
     -- For building out a platform that has got some size to it, and taking
-    -- apart what's in its way.
+    -- apart what's in its way. They're electric: they come with power.
     name = "ttc-builder-inserter",
-    prerequisites = {"automation"},
+    prerequisites = {"automation", "electronics", "steam-power"},
     icon = "__base__/graphics/icons/burner-inserter.png",
     recipes = {"ttc-builder-inserter", "ttc-deconstructor-inserter"},
     trigger = {type = "craft-item", item = "ttc-mobile-floor", count = 10}

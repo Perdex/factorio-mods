@@ -11,8 +11,8 @@ end
 speed_up("burner-inserter", 0.85)
 speed_up("inserter", 1.2)
 
--- Builder and deconstructor inserters work as fast as electric ones (though
--- they need no power, prototypes/platforms.lua).
+-- Builder and deconstructor inserters are electric (Mobile Platforms makes
+-- them from one): as fast as electric ones here too.
 for _, name in ipairs({"ttc-builder-inserter", "ttc-deconstructor-inserter"}) do
   local inserter = data.raw.inserter[name]
   if inserter then

@@ -1,16 +1,16 @@
 -- The builder inserter: picks up only what it can build in front of it and
--- builds it (runtime/builder.lua). The base burner inserter, tinted, dropping
--- into a hidden 1-slot chest on the tile in front.
+-- builds it (runtime/builder.lua). The base (electric) inserter, tinted,
+-- dropping into a hidden 1-slot chest on the tile in front.
 -- And its opposite, the deconstructor inserter: takes apart the building at
 -- its pickup spot, emptying it first (runtime/deconstructor.lua). The base
--- burner inserter tinted red.
+-- inserter tinted red.
 local pusher = require("shared.pusher")
 
 local tint = {r = 0.95, g = 0.75, b = 0.35}
 local deconstructor_tint = {r = 0.95, g = 0.4, b = 0.35}
 
 local function tinted_inserter(name, colour)
-  local inserter = table.deepcopy(data.raw.inserter["burner-inserter"])
+  local inserter = table.deepcopy(data.raw.inserter["inserter"])
   inserter.name = name
   inserter.minable = {mining_time = 0.1, result = name}
   inserter.fast_replaceable_group = nil
@@ -30,8 +30,6 @@ end
 
 local builder = tinted_inserter(pusher.builder, tint)
 local deconstructor = tinted_inserter(pusher.deconstructor, deconstructor_tint)
--- Its fuel is its own: it doesn't help itself to the building it empties.
-deconstructor.allow_burner_leech = false
 
 local function tinted(item_name, colour)
   local item = data.raw.item[item_name]
@@ -72,7 +70,7 @@ local function hidden_chest(name, colour)
   return {
     type = "container",
     name = name,
-    icons = tinted("burner-inserter", colour),
+    icons = tinted("inserter", colour),
     hidden = true,
     flags = {"not-on-map", "not-blueprintable", "not-deconstructable", "placeable-off-grid"},
     selectable_in_game = false,
@@ -85,15 +83,15 @@ end
 
 data:extend({
   builder,
-  item(pusher.builder, "burner-inserter", "b[pusher]-y[builder]"),
-  recipe(pusher.builder, {{"burner-inserter", 1}, {"iron-gear-wheel", 3}, {"stone-brick", 2}}),
+  item(pusher.builder, "inserter", "b[pusher]-y[builder]"),
+  recipe(pusher.builder, {{"inserter", 1}, {"iron-gear-wheel", 3}, {"stone-brick", 2}}),
   deconstructor,
-  item(pusher.deconstructor, "burner-inserter", "b[pusher]-z[deconstructor]", deconstructor_tint),
-  recipe(pusher.deconstructor, {{"burner-inserter", 1}, {"iron-gear-wheel", 3}, {"stone-brick", 2}}),
+  item(pusher.deconstructor, "inserter", "b[pusher]-z[deconstructor]", deconstructor_tint),
+  recipe(pusher.deconstructor, {{"inserter", 1}, {"iron-gear-wheel", 3}, {"stone-brick", 2}}),
   {
     type = "item",
     name = pusher.deconstructor_nothing,
-    icons = tinted("burner-inserter", deconstructor_tint),
+    icons = tinted("inserter", deconstructor_tint),
     hidden = true,
     stack_size = 1
   },

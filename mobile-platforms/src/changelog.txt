@@ -6,6 +6,9 @@ Date: ????
       from and drops what it was made of where it drops. It empties the building first, inputs, outputs,
       fuel and all, and only then takes it apart. Optionally (on by default) the building is marked for
       deconstruction as it starts, which stops it working and lets robots finish the job.
+  Changes:
+    - Builder inserters are electric, made from an inserter; the mobile platforms technology needs
+      electronics too.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.4
 Date: 2026-12-23

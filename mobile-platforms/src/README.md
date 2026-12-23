@@ -41,7 +41,7 @@ Pusher, builder and deconstructor settings live on ghosts and in blueprints (a b
 rotation turns with a turned blueprint) and copy-paste between buildings.
 
 Technologies: mobile floor, burner pushers, builder and deconstructor inserters after
-automation (red science); electric pushers, rotators and laser rangers
+automation and electronics (red science; the inserters are electric); electric pushers, rotators and laser rangers
 after electronics (red and green).
 
 ## For other mods
