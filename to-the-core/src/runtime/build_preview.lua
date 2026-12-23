@@ -1,8 +1,8 @@
 -- The red "can't build here" for buildings that reach another floor. The
 -- game's own placement preview only knows this floor, so while a player holds
--- one (a through-floor piece, a manhole, an air vent) the tiles around them
+-- one (a through-floor piece, an air vent) the tiles around them
 -- that the other floor would refuse are shaded red, for that player only:
--- where it would be refused once placed (runtime/transfer.lua, manhole.lua,
+-- where it would be refused once placed (runtime/transfer.lua,
 -- pollution.lua). Only tiles that could be built on here are shaded.
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
@@ -22,7 +22,7 @@ local moved_enough = 4
 local color = {r = 0.45, g = 0.02, b = 0.02, a = 0.45}
 
 -- Need the floor below dug out under every tile, and nothing more.
-local needs_dug_below = {["ttc-manhole"] = true, ["ttc-air-vent"] = true}
+local needs_dug_below = {["ttc-air-vent"] = true}
 
 local function states()
   storage.ttc.build_preview = storage.ttc.build_preview or {}

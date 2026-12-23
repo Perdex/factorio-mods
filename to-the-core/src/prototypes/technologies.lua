@@ -159,10 +159,11 @@ local technologies = {
   {
     -- Researched halfway down the shaft to floor 4 (`unlocks` in the shaft
     -- config, shared/layers.lua).
+    -- Named for the manhole it once unlocked (saves keep it researched).
     name = "ttc-manhole",
     prerequisites = {"ttc-reach-floor-3"},
     icon = icons .. "manhole.png",
-    recipes = {"ttc-manhole", "ttc-scaffolding", "ttc-slab-drill"}
+    recipes = {"ttc-slab-drill", "ttc-scaffolding"}
   },
   {
     name = "ttc-reach-floor-4",

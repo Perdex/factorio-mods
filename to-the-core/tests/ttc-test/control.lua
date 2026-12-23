@@ -1363,8 +1363,9 @@ script.on_event(defines.events.on_tick, function(event)
     check("faster ends are made from the ends below them", fast_down["ttc-underground-belt-down"] == 1
       and fast_up["ttc-underground-belt-up"] == 1 and not fast_down["ttc-underground-belt-up"],
       serpent.line({fast_down, fast_up}))
-    check("the manhole comes halfway down to floor 4", research_trigger("ttc-manhole").type == "scripted"
-      and not game.forces.player.recipes["ttc-manhole"].enabled)
+    check("slab drills and scaffolding come halfway down to floor 4", research_trigger("ttc-manhole").type == "scripted"
+      and not game.forces.player.recipes["ttc-slab-drill"].enabled
+      and not game.forces.player.recipes["ttc-scaffolding"].enabled)
     check("bore Mk1 has no loaders", #S.find_entities_filtered({name = "ttc-loader", area = {{0, -3}, {12, 3}}}) == 0)
     check("buildings in the pit's way are dropped on the ground", not obstacle.valid
       and #game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8}) > 0)
@@ -1515,12 +1516,12 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     half_bore.insert({name = "ttc-clay-drill-head", count = 2})
     half_bore.insert({name = "coal", count = 5})
-    -- Manholes: one over dug-out ground on floor 1, one over rock.
+    -- Manholes from an older save: one over dug-out ground on floor 1, one
+    -- over rock; loading turns them into holes.
     tunnel.open_area(S, {x = 70, y = 44}, {x = 71, y = 45}, "stone-path")
-    hole = game.surfaces.nauvis.create_entity({name = "ttc-manhole", position = {71, 45}, force = "player",
-      raise_built = true})
-    stray_hole = game.surfaces.nauvis.create_entity({name = "ttc-manhole", position = {81, 45}, force = "player",
-      raise_built = true})
+    game.surfaces.nauvis.create_entity({name = "ttc-manhole", position = {71, 45}, force = "player"})
+    game.surfaces.nauvis.create_entity({name = "ttc-manhole", position = {81, 45}, force = "player"})
+    remote.call("to-the-core", "migrate_manholes")
     -- A bore in a short corridor with a pusher, all on one wire: it takes two
     -- pushes to reach the rock, then the pusher is blocked and sends no pulse.
     tunnel.open_area(S, {x = 58, y = 44}, {x = 63, y = 45}, "stone-path")
@@ -2314,17 +2315,18 @@ script.on_event(defines.events.on_tick, function(event)
     -- (floor 1's clay), so the drops mix.
     check("each tile yields its own drops", (vein_drops.stone or 0) > 0 and (vein_drops["ttc-clay"] or 0) > 0,
       vein_drops)
-    check("a manhole goes over dug-out ground", hole and hole.valid)
-    -- Spilled next to the spot, or further if the map put trees or water
-    -- there.
-    local refunded = 0
-    for _, item in pairs(game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = {81, 45}, radius = 40})) do
-      if item.stack.name == "ttc-manhole" then
-        refunded = refunded + item.stack.count
+    local manhole_holes, stray_holes = 0, 0
+    for _, offset in ipairs({{-1, -1}, {0, -1}, {-1, 0}, {0, 0}}) do
+      if game.surfaces.nauvis.get_tile(71 + offset[1], 45 + offset[2]).name == "ttc-hole" then
+        manhole_holes = manhole_holes + 1
+      end
+      if game.surfaces.nauvis.get_tile(81 + offset[1], 45 + offset[2]).name == "ttc-hole" then
+        stray_holes = stray_holes + 1
       end
     end
-    local left = game.surfaces.nauvis.count_entities_filtered({name = "ttc-manhole", position = {81, 45}, radius = 2})
-    check("a manhole over rock is refunded", left == 0 and refunded == 1, {left = left, refunded = refunded})
+    local left = game.surfaces.nauvis.count_entities_filtered({name = "ttc-manhole"})
+    check("an old save's manholes become 2x2 holes (none over rock)", manhole_holes == 4 and stray_holes == 0
+      and left == 0, {manhole_holes, stray_holes, left})
     check("a pusher with nothing in front moves by itself, up to the rock", lone_pusher.position.x == 60.5
       and lone_pusher.custom_status and lone_pusher.custom_status.label[1] == "mobile-platforms-status.push-floor-rock", lone_pusher.position)
     check("a pusher pushes the bore until the rock", T and T.position.x == 63, T and T.position)
@@ -2629,6 +2631,12 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.rock_slab = nauvis.create_entity({name = "ttc-slab-drill", position = {620.5, 604}, force = "player",
       raise_built = true})
     hole_test.rock_slab.insert({name = "ttc-reinforced-drill-head", count = 1})
+  elseif tick == 21062 then
+    -- Right after its fall (it may wander into floor 1's own holes later).
+    local biter = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "medium-biter", position = {601.5, 600.5},
+      radius = 6})[1]
+    check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
+      biter and biter.health)
   elseif tick == 21340 then
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
@@ -2639,9 +2647,6 @@ script.on_event(defines.events.on_tick, function(event)
       {faller.valid and faller.surface.name, faller.valid and faller.health})
     check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == nauvis,
       hole_test.stander.valid and hole_test.stander.surface.name)
-    local biter = floor_1.find_entities_filtered({name = "medium-biter", position = {601.5, 600.5}, radius = 6})[1]
-    check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
-      biter and biter.health)
     local items = 0
     for _, item in pairs(floor_1.find_entities_filtered({type = "item-entity", position = {603.5, 600.5}, radius = 3})) do
       items = items + item.stack.count
@@ -2906,12 +2911,11 @@ script.on_event(defines.events.on_tick, function(event)
     local rock_tile = {x = rock_spot.x + 0.5, y = rock_spot.y + 0.5}
     local shading = {
       vent_open = refused("ttc-air-vent", open_tile), vent_rock = refused("ttc-air-vent", rock_tile),
-      manhole_rock = refused("ttc-manhole", rock_tile),
       pipe_open = refused("ttc-pipe-down", open_tile), pipe_rock = refused("ttc-pipe-down", rock_tile),
       chest = refused("wooden-chest", rock_tile)
     }
     check("the build preview shades red where the other floor refuses a building", shading.vent_open == false
-      and shading.vent_rock == true and shading.manhole_rock == true and shading.pipe_open == false
+      and shading.vent_rock == true and shading.pipe_open == false
       and shading.pipe_rock == true and shading.chest == nil, shading)
   elseif tick == 21230 then
     local floor_2 = game.surfaces["ttc-floor-2"]

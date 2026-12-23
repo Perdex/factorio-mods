@@ -74,11 +74,9 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
   also take resources.
 - [ ] Landing blocked by the player's builds: the drill waits ("landing
   blocked"); clear or relocate instead?
-- [ ] Holes anywhere with a slab drill, scaffolding over them, fall damage;
-  replaces the manhole (`SILO.md`, Holes).
 - [ ] Consider letting the surface's radiation down through holes (the
   air vent blocks it).
-- [ ] Test the manhole fall and the halfway unlock in a run (the headless
+- [ ] Test the fall through a hole and the halfway unlock in a run (the headless
   test has no player and doesn't reach floor 3).
 - [ ] Belt end art: the belt ends use the base game's underground belt
   sprites.

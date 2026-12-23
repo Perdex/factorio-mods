@@ -85,6 +85,18 @@ function holes.open(surface, positions)
   return #tiles + #hidden
 end
 
+-- Saves from before holes: each manhole becomes the 2x2 hole it stood for
+-- (where the floor below is still dug out), and goes.
+function holes.migrate_manholes()
+  for _, surface in pairs(game.surfaces) do
+    for _, manhole in pairs(surface.find_entities_filtered({name = "ttc-manhole"})) do
+      local x, y = manhole.position.x, manhole.position.y
+      manhole.destroy()
+      holes.open(surface, {{x - 0.5, y - 0.5}, {x + 0.5, y - 0.5}, {x - 0.5, y + 0.5}, {x + 0.5, y + 0.5}})
+    end
+  end
+end
+
 -- Falling ------------------------------------------------------------------------
 
 local function bare_hole(surface, position)

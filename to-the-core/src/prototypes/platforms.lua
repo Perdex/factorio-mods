@@ -1,6 +1,6 @@
 -- Mobile Platforms (a dependency) moves and turns platforms; it's told here
 -- about To the Core's own entities, through its mod-data:
--- - never moving: the core drill, manholes, shaft pits, stairs and the ends
+-- - never moving: the core drill, shaft pits, stairs and the ends
 --   of the links to the floor below;
 -- - neither moving nor in the way: rock walls and vein ore, shaft landings
 --   (only their stairs and the drill are in the way) and the bores' signal
@@ -25,7 +25,6 @@ local function add(list, name)
 end
 
 add("fixed_names", shaft.drill_name)
-add("fixed_names", "ttc-manhole")
 for _, kind in pairs(transfer.kinds) do
   add("fixed_names", kind.top)
   add("fixed_names", kind.bottom)

@@ -64,9 +64,15 @@ The loop on every floor:
   back into your hand. Removing either end removes both. Their ghosts (from
   blueprints, or placed by hand) obey the same rule, and show their other
   end planned on the floor below until they're built.
-- **Manhole** (halfway down the shaft to floor 4): a 2x2 hole over ground
-  that is dug out on the floor below. Step in and you land there; holes
-  over holes drop you several floors at once. Back up is by the stairs.
+- **Holes** (halfway down the shaft to floor 4; SILO.md): a **slab drill**
+  (1x2, electric) breaks through the floor under the tile in front of it,
+  where the floor below is dug out: a twenty-fifth of the shaft from that
+  floor (hits, rock and fluid) a tile. Anything stepping on a hole falls to
+  the floor below, 40 damage a floor (through holes below too); items fall
+  as well. Only **scaffolding** goes over a hole (mined, it's open again),
+  and platforms never move onto a bare one. A shaft's pit is a 5x5 hole once
+  the core drill is through, fenced along its stairs. Back up is by the
+  stairs.
 
 ## Pollution underground
 
@@ -280,7 +286,7 @@ heads, for something to move it:
   buildings, ghosts, players, vehicles and items on the ground. All or nothing: anything
   that can't move, like a bore that hasn't cleared its face, stops the push, so
   bores on one platform stay side by side. Buildings must stand wholly on the
-  tiles; transfer ends, manholes and rails can't be on a platform that moves.
+  tiles; transfer ends and rails can't be on a platform that moves.
 - **Mobile floor** (with automation, floor 2): 4 clay bricks + 2 iron plates a tile.
 - **Builder inserter** (10 mobile floor crafted): picks up only what it can build in front of it,
   and builds it, at a set rotation and, for wide buildings, reaching to a set
@@ -476,8 +482,8 @@ What that means upstream and downstream:
   the pipe up, so fluids can come back up; steel. 10 steel plates crafted
   unlock electric energy distribution 1 with the power connector.
 - **Shaft to floor 4:** 100 000 hits — 834 steel heads (11 700 iron plates' and 2 500 copper plates' worth, about a seventh of an iron vein), about 28 minutes of
-  digging: hardened stone, 5 a second (~8 300). Halfway down: the
-  manhole.
+  digging: hardened stone, 5 a second (~8 300). Halfway down: holes
+  (the slab drill and scaffolding).
 
 ## Floor 4 — sulfur and oil in the walls (hardness 640)
 
@@ -539,7 +545,7 @@ and the script moves its bar as the goal is reached:
   the way. (Otherwise the moment can pass: the iron-rich rock the shaft to
   floor 2 brings up stops once the core drill moves on, and everything after
   iron would stay locked.)
-- **Floor arrivals** and the manhole halfway down to floor 4 stay
+- **Floor arrivals** and holes halfway down to floor 4 stay
   automatic: they come with an event of their own.
 
 Production is read from the force's statistics on every surface, so

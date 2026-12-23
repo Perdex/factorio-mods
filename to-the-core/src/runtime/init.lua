@@ -5,7 +5,6 @@ local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local holes = require("runtime.holes")
 local slab_drill = require("runtime.slab_drill")
-local manhole = require("runtime.manhole")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
 local pollution = require("runtime.pollution")
@@ -144,8 +143,6 @@ local function on_built(event)
     slab_drill.register(entity)
   elseif transfer.handles(entity) then
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
-  elseif manhole.handles(entity) then
-    manhole.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == pollution.vent_name then
     pollution.on_vent_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == pollution.pump_name then
@@ -222,6 +219,7 @@ local function initialize()
   bore.rescan()
   shaft.rescan()
   slab_drill.rescan()
+  holes.migrate_manholes()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
@@ -264,6 +262,10 @@ remote.add_interface("to-the-core", {
   -- opened.
   open_holes = function(surface_index, positions)
     return holes.open(game.surfaces[surface_index], positions)
+  end,
+  -- What loading a save does to its manholes: each becomes a 2x2 hole.
+  migrate_manholes = function()
+    holes.migrate_manholes()
   end,
   vein_at = function(surface_index, position)
     local vein = veins.at(game.surfaces[surface_index], position)
@@ -493,7 +495,6 @@ script.on_nth_tick(30, function()
 end)
 script.on_nth_tick(6, function()
   shaft.check_travel()
-  manhole.check_falls()
   holes.check_players()
   low_pipe.flush()
 end)
