@@ -10,6 +10,7 @@ local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_ch
   wooded_pusher, wooded_tree
 local bystander, bystander_chest, rider, rider_pusher
 local deconstructions = {}
+local tile_builders = {}
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -149,6 +150,23 @@ script.on_event(defines.events.on_tick, function(event)
     check("a builder's settings go through a blueprint", settings and settings.rotation == 3
       and settings.side == "right", settings)
     inventory.destroy()
+    -- Builders with tiles: stone bricks onto grass and onto concrete (a
+    -- placed tile: left alone), landfill onto grass (refused, as by hand) and
+    -- onto water.
+    for i, case in ipairs({
+      {item = "stone-brick", ground = "grass-1", expect = "stone-path", used = 1},
+      {item = "stone-brick", ground = "concrete", expect = "concrete", used = 0},
+      {item = "landfill", ground = "grass-1", expect = "grass-1", used = 0},
+      {item = "landfill", ground = "water", expect = "landfill", used = 1}
+    }) do
+      local placer = s.create_entity({name = "ttc-builder-inserter", position = {36.5, -9.5 + i * 3},
+        direction = east, force = "player", raise_built = true})
+      local source = s.create_entity({name = "iron-chest", position = placer.pickup_position, force = "player"})
+      source.insert({name = case.item, count = 5})
+      local drop = {x = math.floor(placer.drop_position.x), y = math.floor(placer.drop_position.y)}
+      s.set_tiles({{name = case.ground, position = drop}})
+      tile_builders[i] = {source = source, drop = drop, case = case}
+    end
     -- Deconstructors, each with a building at its pickup spot and a chest
     -- where it drops: an iron chest of plates (marked for deconstruction as
     -- it starts), and with marking off, a fuelled stone furnace.
@@ -257,6 +275,13 @@ script.on_event(defines.events.on_tick, function(event)
       {chest_case.marked, chest_case.into.get_item_count("iron-plate")})
     check("with marking off, it empties the building without marking it", not furnace_case.marked
       and furnace_case.into.get_item_count("coal") > 0, {furnace_case.marked, furnace_case.into.get_item_count("coal")})
+    for _, t in ipairs(tile_builders) do
+      local case = t.case
+      local tile = s.get_tile(t.drop.x, t.drop.y).name
+      check("a builder with " .. case.item .. " in front of " .. case.ground .. " leaves " .. case.expect,
+        tile == case.expect and t.source.get_item_count(case.item) == 5 - case.used,
+        {tile, t.source.get_item_count(case.item)})
+    end
   elseif tick == 1400 then
     for _, d in ipairs(deconstructions) do
       local item = d.case.contents[1]

@@ -4,6 +4,7 @@ Date: ????
   Features:
     - Deconstructor inserter: empties the building at its pickup spot, then takes it apart. Can mark it
       for deconstruction as it starts.
+    - Builder inserters lay tiles too, over natural ground.
   Changes:
     - Builder and deconstructor inserters are electric; the mobile platforms technology needs electronics.
 ---------------------------------------------------------------------------------------------------

@@ -17,7 +17,9 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   stands in the way.
 - **Builder inserter**: picks up only what it can build in front of it, and
   builds it, at the rotation (and for wide buildings the side) set in its
-  window: a platform can lay its own belts, pipes and poles behind it.
+  window: a platform can lay its own belts, pipes and poles behind it. Tiles
+  too (stone bricks, concrete, landfill…), the way they're placed by hand,
+  but only over natural ground: never over a tile already placed.
 - **Deconstructor inserter**: the builder's opposite. It takes apart the
   building it picks up from and drops the pieces where it drops (a belt, a
   chest, the ground). It empties the building first, a handful a swing:

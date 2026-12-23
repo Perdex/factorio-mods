@@ -284,7 +284,7 @@ heads, for something to move it:
 - **Builder inserter** (10 mobile floor crafted): picks up only what it can build in front of it,
   and builds it, at a set rotation and, for wide buildings, reaching to a set
   side. Facing backward from a platform, it lays belts, pipes and poles behind.
-  Buildings only, not tiles. A pole it builds takes on the red and green wires
+  Tiles too, over natural ground only. A pole it builds takes on the red and green wires
   of the nearest pole it connects to that has them.
 - **Wires** stay connected when pushed, however far they stretch, so a platform
   keeps power and signals; poles laid behind it are only for show or for tapping
