@@ -154,11 +154,11 @@ end
 
 -- Loaders ------------------------------------------------------------------
 
--- A yellow output loader in the middle of each side of the drill without
--- stairs: across the axis of the shaft that reached its floor (on the
--- starting surface, across the "we" axis), facing away. They empty the drill
--- far faster than inserters could. Off unless "Use loaders" is ticked in the
--- depth panel.
+-- A loader in the middle of each side of the drill without stairs: across
+-- the axis of the shaft that reached its floor (on the starting surface,
+-- across the "we" axis). Inputs at first, feeding the drill its heads and
+-- fuel; a player may turn them to empty it, far faster than inserters could.
+-- Off unless "Use loaders" is ticked in the depth panel.
 -- Red, so the drill's output isn't held up.
 local loader_name = require("shared.bore").fast_loader_entity
 
@@ -172,12 +172,13 @@ local function loader_spots(drill)
     if axis == "ns" then
       spots[#spots + 1] = {
         position = {x = position.x + side * reach, y = position.y},
-        direction = side > 0 and defines.direction.east or defines.direction.west
+        -- Facing the drill: an input loader's belt runs into it.
+        direction = side > 0 and defines.direction.west or defines.direction.east
       }
     else
       spots[#spots + 1] = {
         position = {x = position.x, y = position.y + side * reach},
-        direction = side > 0 and defines.direction.south or defines.direction.north
+        direction = side > 0 and defines.direction.north or defines.direction.south
       }
     end
   end
@@ -208,7 +209,7 @@ local function attach_loaders(state)
       local placed = {name = loader_name, position = spot.position, direction = spot.direction, force = drill.force}
       loader = nil
       if surface.can_place_entity(placed) then
-        placed.type = "output"
+        placed.type = "input"
         loader = surface.create_entity(placed)
         loader.destructible = false
         loader.minable_flag = false

@@ -1385,9 +1385,10 @@ script.on_event(defines.events.on_tick, function(event)
     end
   elseif tick == 10001 then
     local loaders = S.find_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4})
-    check("a core drill loader appears once its spot is dug", #loaders == 1 and loaders[1].loader_type == "output"
+    check("a core drill loader appears once its spot is dug, an input facing the drill", #loaders == 1
+      and loaders[1].loader_type == "input" and loaders[1].direction == defines.direction.west
       and loaders[1].position.x == M.position.x + 3 and loaders[1].position.y == M.position.y,
-      loaders[1] and loaders[1].position)
+      loaders[1] and {loaders[1].position, loaders[1].loader_type, loaders[1].direction})
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = false})
     check("unticked, the core drill's loaders go",
       S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
@@ -1527,7 +1528,7 @@ script.on_event(defines.events.on_tick, function(event)
     turned_builder.destroy({raise_destroy = true})
     copied.destroy({raise_destroy = true})
     print_inventory.destroy()
-    -- And a pusher's and a bore's, with one of the bore's loaders flipped.
+    -- And a pusher's and a bore's, with its right loader flipped to an output.
     tunnel.open_area(S, {x = 200, y = 44}, {x = 222, y = 49}, "stone-path")
     local source_pusher = pusher_at(S, {201.5, 44.5})
     remote.call("mobile-platforms", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
@@ -1535,11 +1536,16 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
       {mine_veins = false, read_hits = true, read_blocked = true})
+    local fresh_types = {}
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
-      if loader.loader_type == "output" then
+      fresh_types[#fresh_types + 1] = loader.loader_type
+      -- Facing east, its right is south.
+      if loader.position.y > source_bore.position.y then
         loader.rotate()
       end
     end
+    check("a bore's loaders are both inputs at first", #fresh_types == 2 and fresh_types[1] == "input"
+      and fresh_types[2] == "input", fresh_types)
     print_inventory = game.create_inventory(1)
     print_inventory.insert({name = "blueprint"})
     print_stack = print_inventory[1]
@@ -1563,7 +1569,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("a pusher's settings go through blueprints and ghosts", pusher_options and pusher_options.read_moved == true,
       pusher_options)
     check("a bore's settings and loaders go through blueprints and ghosts", bore_options
-      and bore_options.mine_veins == false and bore_options.output_loader_type == "input"
+      and bore_options.mine_veins == false and bore_options.output_loader_type == "output"
       and bore_options.input_loader_type == "input", bore_options)
     check("a bore's read hits and cannot move go through blueprints and ghosts", bore_options
       and bore_options.read_hits == true and bore_options.read_blocked == true, bore_options)
@@ -1573,14 +1579,30 @@ script.on_event(defines.events.on_tick, function(event)
     local paste_options = paste_target and remote.call("to-the-core", "get_settings", paste_target)
     check("a bore's read hits and cannot move copy-paste", paste_options and paste_options.read_hits == true
       and paste_options.read_blocked == true, paste_options)
+    -- Each loader switches on its own; "use loaders" (old saves, the remote)
+    -- switches both. On ground of its own, room for both loaders.
+    tunnel.open_area(S, {x = 230, y = 60}, {x = 236, y = 64}, "stone-path")
+    local switched = S.create_entity({name = "ttc-mk2-bore", position = {234, 62}, direction = east,
+      force = "player", raise_built = true})
+    local function loaders_at(entity)
+      return S.find_entities_filtered({name = "ttc-loader", position = entity.position, radius = 3})
+    end
+    local both_at_first = #loaders_at(switched)
+    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_left_loader = false})
+    local right_only = loaders_at(switched)
+    check("switching off a bore's left loader leaves its right one", both_at_first == 2 and #right_only == 1
+      and right_only[1].position.y > switched.position.y, {both_at_first, #right_only})
+    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_loaders = true})
+    check("use loaders switches both of a bore's loaders on", #loaders_at(switched) == 2, #loaders_at(switched))
+    switched.destroy({raise_destroy = true})
     if paste_target and paste_target.valid then
       paste_target.destroy({raise_destroy = true})
     end
     local flipped = 0
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = bore_copy.position, radius = 3})) do
-      flipped = flipped + (loader.loader_type == "input" and 1 or 0)
+      flipped = flipped + (loader.loader_type == "output" and loader.position.y > bore_copy.position.y and 1 or 0)
     end
-    check("a bore built from a blueprint turns its loaders that way", flipped == 2, flipped)
+    check("a bore built from a blueprint turns its loaders that way", flipped == 1, flipped)
     local pasted = S.create_entity({name = "entity-ghost", inner_name = "ttc-burner-pusher", position = {220.5, 44.5},
       force = "player"})
     remote.call("mobile-platforms", "paste_settings", source_pusher, pasted)

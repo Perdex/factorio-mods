@@ -264,7 +264,7 @@ remote.add_interface("to-the-core", {
     return key
   end,
   -- What a bore's wall panel sets: options = {read_hits, read_blocked,
-  -- mine_walls, mine_veins, crush_veins, use_loaders}.
+  -- mine_walls, mine_veins, crush_veins, use_left_loader, use_right_loader, use_loaders (both)}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,
