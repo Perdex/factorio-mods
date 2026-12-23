@@ -98,7 +98,7 @@ in the research screen and unlock by reaching floors, discoveries and
 crafting milestones; there is no science and no lab.
 Underground belts and pipes go through the floor below. A game
 starts with nothing in your pockets but a pistol and 10 rounds, in radiation
-shielding: the surface is radioactive, and little can be built there.
+shielding: the surface is radioactive, and little built there lasts.
 
 Floors, shafts, drops, veins and unlocks are configured in
 `shared/layers.lua`, drill heads and bore tiers in `shared/bore.lua`, the

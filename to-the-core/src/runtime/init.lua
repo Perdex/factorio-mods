@@ -120,11 +120,10 @@ local function on_built(event)
     return
   end
 
-  -- Built by a player or robot on the radioactive surface: only what it
-  -- needs stays.
-  if (event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity)
-    and radiation.refuse(entity, event.player_index and game.get_player(event.player_index)) then
-    return
+  -- Built by a player or robot on the radioactive surface: kept, but what
+  -- isn't made for it slowly breaks (runtime/radiation.lua).
+  if event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity then
+    radiation.on_built(entity, event.player_index and game.get_player(event.player_index))
   end
 
   if entity.type == "entity-ghost" then
@@ -300,9 +299,13 @@ remote.add_interface("to-the-core", {
   run_air_machine = function(entity)
     return pollution.run(entity)
   end,
-  -- As if a player had just built the entity: whether the surface refused it.
-  refuse_on_surface = function(entity)
-    return radiation.refuse(entity, nil)
+  -- As if built by a player: whether it's harmed up there (and now watched).
+  built_on_surface = function(entity)
+    return radiation.on_built(entity, nil)
+  end,
+  -- One interval of radiation damage to the buildings harmed up there.
+  irradiate_buildings = function()
+    radiation.damage_buildings()
   end,
   -- How far a force is towards a milestone technology's goal, in the
   -- goal's count (runtime/progression.lua).

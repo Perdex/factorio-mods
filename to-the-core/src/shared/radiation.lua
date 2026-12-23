@@ -2,13 +2,16 @@
 -- (prototypes/surface.lua, runtime/radiation.lua).
 return {
   -- A surface property: how radioactive a surface is. The surface (nauvis)
-  -- has 1, the floors 0. Most buildings can only go where it's 0 (checked
-  -- as they're built, runtime/radiation.lua).
+  -- has 1, the floors 0. Most buildings are made for where it's 0: built
+  -- up there anyway, they take `building_damage_per_second` until they break
+  -- (runtime/radiation.lua).
   property = "ttc-radiation",
   damage_type = "ttc-radiation",
   -- Health lost a second per unit of radiation (a character has 250), dealt
   -- every `interval` ticks.
   damage_per_second = 2,
+  -- What a building that isn't made for the surface loses a second there.
+  building_damage_per_second = 1,
   interval = 120,
   -- Seconds an armor's shielding lasts while worn on a radioactive surface;
   -- then it falls apart.
@@ -25,8 +28,15 @@ return {
   -- Every player starts in this (nothing on respawn: fish from the lake
   -- heal, and the stairs are near).
   starting_armor = "ttc-radiation-shielding",
-  -- What can still be built on the surface: by type, and by name.
+  -- What stands the surface unharmed: by type, and by name.
   surface_types = {
+    -- Defending the surface: turrets, walls and gates.
+    ["ammo-turret"] = true,
+    ["electric-turret"] = true,
+    ["fluid-turret"] = true,
+    ["artillery-turret"] = true,
+    ["wall"] = true,
+    ["gate"] = true,
     ["transport-belt"] = true,
     ["splitter"] = true,
     ["underground-belt"] = true,

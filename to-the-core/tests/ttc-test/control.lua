@@ -2782,7 +2782,7 @@ script.on_event(defines.events.on_tick, function(event)
     local up_top = game.surfaces.nauvis.create_entity({name = "ttc-pollution-monitor", position = {40.5, -260.5},
       force = "player"})
     check("a pollution monitor can stand on the surface",
-      up_top and not remote.call("to-the-core", "refuse_on_surface", up_top))
+      up_top and not remote.call("to-the-core", "built_on_surface", up_top))
     if up_top and up_top.valid then
       up_top.destroy()
     end
@@ -2945,20 +2945,32 @@ script.on_event(defines.events.on_tick, function(event)
     check("shielding wears out in 360 s on the surface, then falls apart",
       worn and math.abs(worn - (1 - 2 / 360)) < 1e-4 and gone, {worn, gone})
     body.destroy()
-    -- What a player builds there: only what the surface needs stays.
+    -- What a player builds there stays; what isn't made for the surface
+    -- slowly breaks. Turrets, walls and gates are, to defend it.
     local furnace_spot = nauvis.find_non_colliding_position("stone-furnace", {10, -150}, 50, 1)
     local furnace = nauvis.create_entity({name = "stone-furnace", position = furnace_spot, force = "player"})
-    local refused = remote.call("to-the-core", "refuse_on_surface", furnace)
+    local harmed = remote.call("to-the-core", "built_on_surface", furnace)
     local belt_spot = nauvis.find_non_colliding_position("transport-belt", {20, -150}, 50, 1)
     local belt = nauvis.create_entity({name = "transport-belt", position = belt_spot, force = "player"})
-    local kept = not remote.call("to-the-core", "refuse_on_surface", belt) and belt.valid
+    local kept = not remote.call("to-the-core", "built_on_surface", belt) and belt.valid
+    local defences = {}
+    for i, name in ipairs({"gun-turret", "stone-wall", "gate"}) do
+      local spot = nauvis.find_non_colliding_position(name, {30 + i * 5, -150}, 50, 1)
+      local built = nauvis.create_entity({name = name, position = spot, force = "player"})
+      defences[name] = built and not remote.call("to-the-core", "built_on_surface", built)
+    end
+    local belt_health = belt.health
+    local furnace_health = furnace.health
+    remote.call("to-the-core", "irradiate_buildings")
+    -- Dealt every 2 s: 2 health.
+    local furnace_lost = furnace_health - furnace.health
     tunnel.open_area(S, {x = 300, y = 300}, {x = 302, y = 302}, "dirt-7")
     local below = S.create_entity({name = "stone-furnace", position = {301, 301}, force = "player"})
-    local fine_below = not remote.call("to-the-core", "refuse_on_surface", below) and below.valid
+    local fine_below = not remote.call("to-the-core", "built_on_surface", below) and below.valid
     -- A rocket silo: on the surface yes, below no (it needs open sky).
     local silo_spot = nauvis.find_non_colliding_position("rocket-silo", {0, -200}, 80, 1)
     local silo = nauvis.create_entity({name = "rocket-silo", position = silo_spot, force = "player"})
-    local silo_kept = silo and not remote.call("to-the-core", "refuse_on_surface", silo) and silo.valid
+    local silo_kept = silo and not remote.call("to-the-core", "built_on_surface", silo) and silo.valid
     tunnel.open_area(S, {x = 310, y = 300}, {x = 320, y = 310}, "dirt-7")
     -- Taken down as it's built: create_entity gives nil.
     local could = S.can_place_entity({name = "rocket-silo", position = {315.5, 305.5}, force = "player"})
@@ -2967,10 +2979,11 @@ script.on_event(defines.events.on_tick, function(event)
     local given_back = S.count_entities_filtered({type = "item-entity", position = {315.5, 305.5}, radius = 6})
     check("a rocket silo can be built on the surface, not below", silo_kept and could and deep_silos == 0
       and given_back == 1, {silo_kept, could, deep_silos, given_back})
-    check("on the surface a furnace is refused (and given back), a belt is kept; below, anything goes",
-      refused and not furnace.valid and kept and fine_below
-      and nauvis.count_entities_filtered({type = "item-entity", position = furnace_spot, radius = 2}) == 1,
-      {refused, kept, fine_below})
+    check("on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes",
+      harmed and furnace.valid and math.abs(furnace_lost - 2) < 1e-6 and kept and belt.health == belt_health
+      and fine_below, {harmed, furnace_lost, kept, fine_below})
+    check("turrets, walls and gates stand the surface", defences["gun-turret"] and defences["stone-wall"]
+      and defences["gate"], defences)
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched

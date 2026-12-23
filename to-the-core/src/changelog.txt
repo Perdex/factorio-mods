@@ -27,6 +27,8 @@ Date: ????
       them: 50, then 250 (were gun turrets and magazines made).
     - The pollution monitor looks like a display panel showing its chunk's pollution on its face. Its window
       shows the pollution in its chunk and sets the signal it puts it out on (Pollution by default).
+    - Turrets, walls and gates can be built on the surface. Anything else not made for it can now be built
+      there too, with the notice, but loses 1 health a second until it breaks (it used to be refused).
   Bugfixes:
     - The air pump's and air exchanger's recipes no longer show in the crafting menu.
     - The pollution monitor no longer flashes a combinator window when clicked.

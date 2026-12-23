@@ -361,13 +361,13 @@ What that means upstream and downstream:
   each falls apart after 360 s worn on the surface (its health bar shows
   the wear). Nothing on respawn: fish from the lake heal, and the stairs are
   near. Below ground there is none.
-- **Building:** only what the surface is needed for: belts (and belt ends),
-  inserters, chests, pipes, pumps and offshore pumps, power poles (and power
-  connectors), lamps, winnowers, floor pipes, the core drill, and the
-  rocket silo (only up here: it needs open sky, as winnowers do; space may
-  yet be a way out). Anything
-  else a player or robot builds there (or plans) is refused, the item
-  given back (`runtime/radiation.lua`).
+- **Building:** what the surface is needed for stands it: belts (and belt
+  ends), inserters, chests, pipes, pumps and offshore pumps, power poles (and
+  power connectors), lamps, winnowers, floor pipes, the core drill, turrets,
+  walls and gates, and the rocket silo (only up here: it needs open sky, as
+  winnowers do; space may yet be a way out). Anything else can be built
+  there too, with a notice, but loses 1 health a second until it breaks
+  (`runtime/radiation.lua`).
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and resource radars for floors 1
   and 2, and 2 coal
