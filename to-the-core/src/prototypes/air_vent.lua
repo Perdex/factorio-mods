@@ -230,6 +230,7 @@ data:extend({
     categories = {"ttc-air-pumping"},
     enabled = false,
     hidden_in_factoriopedia = true,
+    hide_from_player_crafting = true,
     energy_required = 1,
     ingredients = {},
     results = {{type = "fluid", name = air.fluid, amount = air.flow}}
@@ -244,6 +245,7 @@ data:extend({
     categories = {"ttc-air-exchange"},
     enabled = false,
     hidden_in_factoriopedia = true,
+    hide_from_player_crafting = true,
     energy_required = 1,
     ingredients = {{type = "fluid", name = air.fluid, amount = air.flow}},
     results = {{type = "fluid", name = air.fluid, amount = air.flow}}

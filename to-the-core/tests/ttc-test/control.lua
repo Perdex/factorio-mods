@@ -1225,6 +1225,16 @@ script.on_event(defines.events.on_tick, function(event)
       and builder_proto.get_inserter_extension_speed() == electric.get_inserter_extension_speed(),
       {mechanical.get_inserter_rotation_speed(), electric.get_inserter_rotation_speed(),
         builder_proto.get_inserter_rotation_speed()})
+    -- A machine's fixed recipe (air pump, exchanger, grinders, bores...) is
+    -- only the machine's: not in the player's crafting menu.
+    local shown_fixed = {}
+    for _, entity in pairs(prototypes.get_entity_filtered({{filter = "crafting-machine"}})) do
+      local fixed = entity.fixed_recipe and prototypes.recipe[entity.fixed_recipe]
+      if fixed and not fixed.hidden and not fixed.hidden_from_player_crafting then
+        shown_fixed[#shown_fixed + 1] = fixed.name
+      end
+    end
+    check("machines' fixed recipes stay out of the crafting menu", #shown_fixed == 0, shown_fixed)
     check("10 mobile floor unlock the builder inserter", builder_item == "ttc-mobile-floor" and builder_count == 10,
       {builder_item, builder_count})
     local deconstructor_proto = prototypes.entity["ttc-deconstructor-inserter"]

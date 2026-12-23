@@ -25,6 +25,8 @@ Date: ????
     - Red belts take 200 yellow belts and concrete 200 bricks (were 500 and 1000).
     - Physical projectile damage and weapon shooting speed 1 and 2 take enemies killed while researching
       them: 50, then 250 (were gun turrets and magazines made).
+  Bugfixes:
+    - The air pump's and air exchanger's recipes no longer show in the crafting menu.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23
