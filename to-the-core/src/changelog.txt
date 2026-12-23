@@ -6,6 +6,8 @@ Date: ????
       stub rises toward the ceiling with a window showing what's in it.
     - Low pipes and their risers are shaded like the base game's pipes, in the same iron, rust and grain;
       the riser's pipe is a normal pipe's size.
+    - Low pipes are drawn lower on their tile, lying on the ground rather than floating at a normal pipe's
+      middle.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

@@ -28,7 +28,11 @@ entities, icons = os.path.join(root, "entities"), os.path.join(root, "icons")
 PIPE, PIPE_DARK, _ = pipe_parts.materials()
 COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
 GLASS = (34, 44, 52)
-FRAME, GROUND = 2, 1          # 2x2-tile frame, the tile in its middle
+# 2x2-tile frame, the tile in its middle; drawn LOWER tiles down the screen,
+# so the flat pipe lies as low as a normal pipe's bottom instead of seeming
+# to float at a normal pipe's middle.
+FRAME, LOWER = 2, 0.2
+GROUND = FRAME / 2 + LOWER
 
 TOP, FLAT, ROUND = 0.2, 0.35, 0.1   # height; half the flat top; the sides' radius
 GRATE = FLAT - 0.03                  # half width the grating covers
@@ -261,8 +265,8 @@ for shape, sides in SHAPES.items():
 # The base game's pipe as this camera sees it: 0.81 tiles tall on the
 # screen, its middle 0.08 below the tile's. A lying pipe of this radius, its
 # axis this high, covers the same (its lower part below the ground line, as
-# the base sprite's does).
-NORMAL_RADIUS, NORMAL_AXIS = 0.33, -0.11
+# the base sprite's does). Lifted by LOWER, to stay where the base pipe is.
+NORMAL_RADIUS, NORMAL_AXIS = 0.33, -0.11 + LOWER / render3d.RISE
 
 
 def riser(facing):
