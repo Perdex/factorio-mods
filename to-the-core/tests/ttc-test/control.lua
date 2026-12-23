@@ -280,6 +280,30 @@ script.on_event(defines.events.on_tick, function(event)
       and inlet.linked_belt_type == "input" and inlet.direction == east
       and outlet.linked_belt_neighbour == down_top and inlet.linked_belt_neighbour == up_top,
       {outlet and outlet.direction, inlet and inlet.direction})
+    -- Building from below, the hand holds each piece's twin, which places a
+    -- copy of its bottom end (a down belt's showing as the output it will
+    -- be): placed facing east, the outlet is an output facing west, as above.
+    local twin_down = S.create_entity({name = "ttc-underground-belt-down-from-below", position = {60.5, -59.5},
+      direction = east, force = "player"})
+    local twin_down_top = remote.call("to-the-core", "build_up", twin_down)
+    local twin_outlet = S.find_entity("ttc-underground-belt-down-outlet", {60.5, -59.5})
+    local twin_power = S.create_entity({name = "ttc-power-connector-from-below", position = {62.5, -59.5},
+      force = "player"})
+    local twin_power_top = remote.call("to-the-core", "build_up", twin_power)
+    local twin_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-pipe-down-from-below",
+      position = {64.5, -59.5}, force = "player"})
+    local twin_ghost_top = remote.call("to-the-core", "build_up", twin_ghost)
+    local twin_plan = S.find_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = {64.5, -59.5}})[1]
+    check("a piece's twin, built from below, puts its top end above and its bottom end where it was placed",
+      prototypes.item["ttc-power-connector-from-below"].hidden
+      and prototypes.item["ttc-power-connector-from-below"].place_result.name == "ttc-power-connector-from-below"
+      and twin_down_top and twin_down_top.surface == nauvis and twin_outlet and twin_outlet.linked_belt_type == "output"
+      and twin_outlet.direction == west and twin_outlet.linked_belt_neighbour == twin_down_top and not twin_down.valid
+      and twin_power_top and twin_power_top.name == "ttc-power-connector" and twin_power_top.surface == nauvis
+      and S.find_entity("ttc-power-connector-outlet", {62.5, -59.5}) ~= nil
+      and twin_ghost_top and twin_ghost_top.ghost_name == "ttc-pipe-down" and twin_plan ~= nil,
+      {twin_outlet and twin_outlet.direction, twin_power_top and twin_power_top.name, twin_ghost_top ~= nil,
+        twin_plan ~= nil})
     local blocked = S.create_entity({name = "ttc-power-connector", position = {64.5, -60.5}, force = "player"})
     local refused = remote.call("to-the-core", "build_up", blocked)
     check("a piece built from below where the spot above is taken is refused", refused == nil and not blocked.valid

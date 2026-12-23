@@ -423,10 +423,15 @@ script.on_event(defines.events.on_lua_shortcut, function(event)
 end)
 -- The red "can't build here" for buildings that reach another floor.
 script.on_nth_tick(build_preview.interval, build_preview.tick)
-script.on_event({
-  defines.events.on_player_cursor_stack_changed,
-  defines.events.on_player_changed_surface
-}, build_preview.on_player_event)
+script.on_event(defines.events.on_player_cursor_stack_changed, function(event)
+  -- Building from below, the piece in hand shows as its bottom end.
+  transfer.refresh_cursor(game.get_player(event.player_index))
+  build_preview.on_player_event(event)
+end)
+script.on_event(defines.events.on_player_changed_surface, build_preview.on_player_event)
+script.on_event(defines.events.on_player_main_inventory_changed, function(event)
+  transfer.on_inventory_changed(game.get_player(event.player_index))
+end)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed

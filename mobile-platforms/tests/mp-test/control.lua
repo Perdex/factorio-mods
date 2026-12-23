@@ -213,6 +213,15 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 20 then
     -- A laser ranger on open ground, water 5 tiles east and 3 west.
     s.set_tiles({{name = "water", position = {5, 18}}, {name = "water", position = {-3, 18}}})
+    -- Nothing solid south of it within range, whatever the map: grass all
+    -- the way down.
+    s.request_to_generate_chunks({1, 50}, 3)
+    s.force_generate_chunk_requests()
+    local open = {}
+    for y = 19, 90 do
+      open[#open + 1] = {name = "grass-1", position = {1, y}}
+    end
+    s.set_tiles(open)
     local laser = s.create_entity({name = "ttc-laser-ranger", position = {0.5, 18.5}, direction = east,
       force = "player", raise_built = true})
     local function measured()

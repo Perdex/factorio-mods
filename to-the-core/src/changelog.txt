@@ -20,6 +20,8 @@ Date: ????
       and steam power).
     - Mobile Platforms' buildings have their own row at the end of the Logistics tab again, and the power
       connector sits after the electric poles.
+    - Building from below (Alt+K), the floor pipe, power connector and belt ends show in hand as their bottom
+      end, as it will be built, a belt end going in or coming out the right way.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23

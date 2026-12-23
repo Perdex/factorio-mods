@@ -313,6 +313,56 @@ for _, kind in pairs(transfer.kinds) do
 end
 data:extend(plans)
 
+-- Each piece's twin for building from below (shared/transfer.lua): an item
+-- placing a copy of the bottom end. A down belt's bottom end is an output,
+-- but a belt end in hand is drawn as an input: its copy has the two looks
+-- swapped, so it shows as the output it will be.
+local function from_below(kind)
+  local item = data.raw.item[kind.item]
+  if not item then
+    return
+  end
+  local name = transfer.from_below_name(kind.item)
+  for _, of_type in pairs(data.raw) do
+    local prototype = of_type[kind.bottom]
+    if prototype and prototype.type ~= "item" then
+      local copy = table.deepcopy(prototype)
+      copy.name = name
+      copy.localised_name = {"entity-name." .. kind.bottom}
+      copy.localised_description = nil
+      copy.hidden = true
+      copy.placeable_by = {item = name, count = 1}
+      copy.minable = {mining_time = 0.1, result = kind.item}
+      copy.next_upgrade = nil
+      copy.fast_replaceable_group = nil
+      if kind.belt and not kind.up and copy.structure then
+        local structure = copy.structure
+        structure.direction_in, structure.direction_out = structure.direction_out, structure.direction_in
+        structure.direction_in_side_loading, structure.direction_out_side_loading =
+          structure.direction_out_side_loading, structure.direction_in_side_loading
+      end
+      return {copy, {
+        type = "item",
+        name = name,
+        localised_name = {"item-name." .. kind.item},
+        icons = item.icons or {{icon = item.icon, icon_size = item.icon_size or 64}},
+        hidden = true,
+        subgroup = item.subgroup,
+        order = (item.order or "") .. "-z",
+        stack_size = item.stack_size,
+        place_result = name
+      }}
+    end
+  end
+end
+
+for _, kind in pairs(transfer.kinds) do
+  local made = from_below(kind)
+  if made then
+    data:extend(made)
+  end
+end
+
 -- Building from below (runtime/transfer.lua): a hotkey and a shortcut, each
 -- switching it on and off for the player. Every piece it works for says so.
 for _, kind in pairs(transfer.kinds) do
