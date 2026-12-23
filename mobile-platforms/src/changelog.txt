@@ -1,6 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.5
+Date: ????
+  Features:
+    - Deconstructor inserter: empties the building at its pickup spot, then takes it apart. Can mark it
+      for deconstruction as it starts.
+    - Builder inserters lay tiles too, over natural ground.
+  Changes:
+    - Builder and deconstructor inserters are electric; the mobile platforms technology needs electronics.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.4
-Date: 2026-12-22
+Date: 2026-12-23
   Features:
     - Laser ranger: looks the way it's turned and puts the distance to the nearest solid ground that way
       (rock, water, the map's edge) on the circuit network as signal R. It moves and turns with its

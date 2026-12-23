@@ -3,6 +3,7 @@
 -- if there is one.
 -- A blocked push pauses the pusher until it can go.
 local builder = require("runtime.builder")
+local deconstructor = require("runtime.deconstructor")
 local external = require("runtime.hooks")
 local entity_settings = require("runtime.entity_settings")
 local platform = require("runtime.platform")
@@ -86,6 +87,8 @@ local function after_move(entity)
     end
   elseif builder.handles(entity) then
     builder.after_move(entity)
+  elseif deconstructor.handles(entity) then
+    deconstructor.after_move(entity)
   end
   external.after(entity)
 end

@@ -15,6 +15,13 @@ return {
   push_item = "ttc-push",
   builder = "ttc-builder-inserter",
   builder_chest = "ttc-builder-chest",
+  -- The deconstructor inserter takes apart the building at its pickup spot
+  -- (runtime/deconstructor.lua). Its pickup target is a hidden empty chest on
+  -- that spot, and it's filtered to the hidden item that never exists, so it
+  -- never grabs anything on its own.
+  deconstructor = "ttc-deconstructor-inserter",
+  deconstructor_nothing = "ttc-deconstructor-nothing",
+  deconstructor_chest = "ttc-deconstructor-chest",
   moved_signal = {type = "virtual", name = "signal-check"},
   -- The rotator turns the platform under it a quarter turn per craft of its
   -- fixed recipe (runtime/rotator.lua): when asked by its panel's buttons or

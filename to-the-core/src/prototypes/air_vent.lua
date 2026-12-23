@@ -230,6 +230,7 @@ data:extend({
     categories = {"ttc-air-pumping"},
     enabled = false,
     hidden_in_factoriopedia = true,
+    hide_from_player_crafting = true,
     energy_required = 1,
     ingredients = {},
     results = {{type = "fluid", name = air.fluid, amount = air.flow}}
@@ -244,13 +245,14 @@ data:extend({
     categories = {"ttc-air-exchange"},
     enabled = false,
     hidden_in_factoriopedia = true,
+    hide_from_player_crafting = true,
     energy_required = 1,
     ingredients = {{type = "fluid", name = air.fluid, amount = air.flow}},
     results = {{type = "fluid", name = air.fluid, amount = air.flow}}
   },
   machine("ttc-air-pump", "ttc-air-pumping", "ttc-pump-air", "150kW",
     {fluid_box("output", defines.direction.north, {-0.5, -0.5})}, 2),
-  machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "200kW",
+  machine("ttc-air-exchanger", "ttc-air-exchange", "ttc-exchange-air", "100kW",
     {fluid_box("input", defines.direction.north, {-0.5, -0.5}),
       fluid_box("output", defines.direction.south, {0.5, 0.5})}, 2),
   discharge,

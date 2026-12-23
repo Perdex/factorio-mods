@@ -10,13 +10,21 @@ local transfer_config = require("shared.transfer")
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
 
-local top_kinds, bottom_kinds, plan_names = {}, {}, {}
+-- below_kinds: each piece's twin for building from below (an item, and the
+-- copy of the bottom end it places) by name; item_kinds: by the piece's item.
+local top_kinds, bottom_kinds, plan_names, below_kinds, item_kinds = {}, {}, {}, {}, {}
 for key, kind in pairs(transfer_config.kinds) do
   if prototypes.entity[kind.top] then
     kind.key = key
     top_kinds[kind.top] = kind
     bottom_kinds[kind.bottom] = kind
     plan_names[transfer_config.plan_name(kind.bottom)] = kind
+    item_kinds[kind.item] = kind
+    local twin = transfer_config.from_below_name(kind.item)
+    if prototypes.entity[twin] and prototypes.item[twin] then
+      kind.from_below = twin
+      below_kinds[twin] = kind
+    end
   end
 end
 
@@ -87,14 +95,16 @@ function transfer.migrate()
 end
 
 function transfer.handles(entity)
-  return top_kinds[entity.name] ~= nil or bottom_kinds[entity.name] ~= nil
+  return top_kinds[entity.name] ~= nil or bottom_kinds[entity.name] ~= nil or below_kinds[entity.name] ~= nil
 end
 
 -- Puts the item back in the player's hand (or inventory), else on the ground.
 function transfer.give_back(player, stack, surface, position)
   if player then
     local cursor = player.cursor_stack
-    if cursor and cursor.valid_for_read and cursor.name == stack.name
+    -- Building from below, the hand holds the item's twin.
+    local held = cursor and cursor.valid_for_read and below_kinds[cursor.name]
+    if cursor and cursor.valid_for_read and (cursor.name == stack.name or held and held.item == stack.name)
       and cursor.count < cursor.prototype.stack_size then
       cursor.count = cursor.count + 1
       return
@@ -179,6 +189,82 @@ local function builds_from_below(player)
     and storage.ttc.build_from_below[player.index] == true
 end
 
+-- What's in hand, swapped for its twin while building from below (and back
+-- otherwise): the hand shows the bottom end, as it will be built. A ghost in
+-- hand too.
+local function quality_of(stack)
+  return stack.quality and stack.quality.name or nil
+end
+
+function transfer.refresh_cursor(player)
+  local on = builds_from_below(player)
+  local cursor = player.cursor_stack
+  if cursor and cursor.valid_for_read then
+    local kind = item_kinds[cursor.name]
+    if on and kind and kind.from_below then
+      cursor.set_stack({name = kind.from_below, count = cursor.count, quality = quality_of(cursor)})
+    elseif not on and below_kinds[cursor.name] then
+      cursor.set_stack({name = below_kinds[cursor.name].item, count = cursor.count, quality = quality_of(cursor)})
+    end
+    return
+  end
+  local ghost = player.cursor_ghost
+  local name = ghost and ghost.name
+  if type(name) == "table" then
+    name = name.name
+  end
+  local quality = ghost and ghost.quality
+  quality = type(quality) == "table" and quality.name or quality
+  local kind = name and item_kinds[name]
+  if on and kind and kind.from_below then
+    player.cursor_ghost = {name = kind.from_below, quality = quality}
+  elseif not on and name and below_kinds[name] then
+    player.cursor_ghost = {name = below_kinds[name].item, quality = quality}
+  end
+end
+
+-- The game refills an emptied hand from the same item only: after the last
+-- twin is placed, the hand takes the next stack of the piece's item.
+local function refill(player, kind, quality)
+  local cursor = player.cursor_stack
+  local inventory = player.get_main_inventory()
+  if not (cursor and inventory) or cursor.valid_for_read then
+    return
+  end
+  local have = inventory.get_item_count({name = kind.item, quality = quality})
+  if have == 0 then
+    return
+  end
+  local count = inventory.remove({name = kind.item, quality = quality,
+    count = math.min(have, prototypes.item[kind.item].stack_size)})
+  if count > 0 then
+    cursor.set_stack({name = kind.from_below, count = count, quality = quality})
+  end
+end
+
+-- Twins put away (a hand emptied into the inventory) turn back into the
+-- piece's item.
+function transfer.on_inventory_changed(player)
+  local inventory = player.get_main_inventory()
+  if not inventory then
+    return
+  end
+  for twin, kind in pairs(below_kinds) do
+    if inventory.get_item_count(twin) > 0 then
+      for _, item in pairs(inventory.get_contents()) do
+        if item.name == twin then
+          local count = inventory.remove({name = twin, quality = item.quality, count = item.count})
+          local put = inventory.insert({name = kind.item, quality = item.quality, count = count})
+          if put < count then
+            player.surface.spill_item_stack({position = player.position,
+              stack = {name = kind.item, quality = item.quality, count = count - put}, allow_belts = false})
+          end
+        end
+      end
+    end
+  end
+end
+
 function transfer.toggle_build_from_below(player)
   storage.ttc.build_from_below = storage.ttc.build_from_below or {}
   local on = not builds_from_below(player)
@@ -186,6 +272,7 @@ function transfer.toggle_build_from_below(player)
   player.set_shortcut_toggled(transfer_config.build_from_below, on)
   player.create_local_flying_text({text = {on and "ttc.build-from-below-on" or "ttc.build-from-below-off"},
     create_at_cursor = true})
+  transfer.refresh_cursor(player)
 end
 
 -- Where a bottom end at position needs its top end: the floor above (or the
@@ -207,7 +294,7 @@ end
 -- and whether one placed at position would find room on the other floor
 -- (below, or above for a player building from below), without building.
 function transfer.kind_of_item(item)
-  return top_kinds[item]
+  return item_kinds[item] or below_kinds[item]
 end
 
 function transfer.fits_other_floor(player, kind, surface, position, force)
@@ -264,7 +351,8 @@ end
 -- players): the top end now above, or nil if it was refused.
 function transfer.build_up(entity)
   local ghost = entity.type == "entity-ghost"
-  local kind = top_kinds[ghost and entity.ghost_name or entity.name]
+  local name = ghost and entity.ghost_name or entity.name
+  local kind = top_kinds[name] or below_kinds[name]
   return kind and move_up(entity, kind, nil, ghost)
 end
 
@@ -275,6 +363,13 @@ function transfer.on_ghost_built(ghost, player)
   -- raising nothing), not from a blueprint.
   if plan_names[ghost.ghost_name] then
     ghost.destroy()
+    return
+  end
+  -- A twin's ghost (building from below, shift-placed): its top end's
+  -- ghost goes above.
+  local twin = below_kinds[ghost.ghost_name]
+  if twin then
+    move_up(ghost, twin, player, true)
     return
   end
   local kind = top_kinds[ghost.ghost_name]
@@ -339,6 +434,17 @@ function transfer.on_player_pipette(event)
 end
 
 function transfer.on_built(entity, player)
+  -- A twin, placed building from below: its top end goes above, and the
+  -- hand refills as it would with the piece's own item.
+  local twin = below_kinds[entity.name]
+  if twin then
+    local quality = entity.quality and entity.quality.name
+    move_up(entity, twin, player, false)
+    if player then
+      refill(player, twin, quality)
+    end
+    return
+  end
   local kind = top_kinds[entity.name]
   if not kind then
     -- A bottom end only comes from its top end (e.g. not from a blueprint).

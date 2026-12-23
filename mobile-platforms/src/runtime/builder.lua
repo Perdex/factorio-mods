@@ -1,5 +1,5 @@
 -- Builder inserters: an inserter that only picks up what it can build in front
--- of it. The script sets its filter to the first such item at its pickup spot
+-- of it: buildings, and tiles (on natural ground only). The script sets its filter to the first such item at its pickup spot
 -- (and holds it still if there is none); it drops into a hidden chest on the
 -- tile in front, and the script builds from that. Settings: the rotation to
 -- build at, and which side a wide building reaches to. A pole it builds carries
@@ -141,11 +141,64 @@ local function chest_of(state)
   return chest
 end
 
+-- Where a tile goes: the tile in front, as the item would place it by hand
+-- (its condition and tile condition), but only over natural ground: never in
+-- place of a placed tile (one that can be mined, or mobile floor), so no tile
+-- is lost, and never under a building that would collide with it.
+local function tile_placement(entity, item)
+  local result = item.place_as_tile_result
+  local tile = result.result
+  local vector = drop_vector(entity)
+  local x, y = math.floor(entity.position.x + vector.x), math.floor(entity.position.y + vector.y)
+  local surface = entity.surface
+  local current = surface.get_tile(x, y)
+  if not current.valid or current.name == tile.name or current.name == pusher_config.floor_tile
+    or current.prototype.mineable_properties.minable then
+    return nil
+  end
+  local layers = current.prototype.collision_mask.layers
+  local hits = false
+  for layer in pairs(result.condition.layers) do
+    if layers[layer] then
+      hits = true
+      break
+    end
+  end
+  if hits ~= result.invert then
+    return nil
+  end
+  if result.tile_condition and #result.tile_condition > 0 then
+    local allowed = false
+    for _, prototype in ipairs(result.tile_condition) do
+      if prototype.name == current.name then
+        allowed = true
+        break
+      end
+    end
+    if not allowed then
+      return nil
+    end
+  end
+  local colliding = {}
+  for layer in pairs(tile.collision_mask.layers) do
+    colliding[#colliding + 1] = layer
+  end
+  if #colliding > 0 and surface.count_entities_filtered({area = {{x + 0.01, y + 0.01}, {x + 0.99, y + 0.99}},
+    collision_mask = colliding}) > 0 then
+    return nil
+  end
+  return {tile = tile.name, position = {x, y}}
+end
+
 -- Where a building goes: its near edge on the tile in front, reaching forward
--- and, if wider than a tile, to the chosen side.
+-- and, if wider than a tile, to the chosen side. Or, for an item that places
+-- a tile, where that goes ({tile, position}).
 local function placement(state, name)
   local entity = state.entity
   local item = prototypes.item[name]
+  if item and item.place_as_tile_result then
+    return tile_placement(entity, item)
+  end
   local result = item and item.place_result
   if not result then
     return nil
@@ -223,7 +276,10 @@ local function update(state)
   local inventory = chest.get_inventory(defines.inventory.chest)
   for _, item in ipairs(inventory.get_contents()) do
     local spec = placement(state, item.name)
-    if spec then
+    if spec and spec.tile then
+      entity.surface.set_tiles({{name = spec.tile, position = spec.position}}, true, false, true, true)
+      inventory.remove({name = item.name, count = 1})
+    elseif spec then
       spec.raise_built = true
       local built = entity.surface.create_entity(spec)
       inventory.remove({name = item.name, count = 1})

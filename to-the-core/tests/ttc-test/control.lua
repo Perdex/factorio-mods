@@ -52,6 +52,8 @@ local function research_trigger(name)
     return {type = "build-entity", entity = {name = goal.name}}
   elseif goal.kind == "floor" then
     return {type = "scripted", trigger_description = {"ttc-trigger.reach-floor", tostring(goal.floor)}}
+  elseif goal.kind == "kill" then
+    return {type = "scripted", kill = goal.count}
   end
   return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
 end
@@ -242,6 +244,15 @@ script.on_event(defines.events.on_tick, function(event)
     local lower_pipe = S.find_entity("ttc-pipe-down-outlet", {60.5, -60.5})
     check("a floor pipe built from below has its top end above", raised_pipe and raised_pipe.valid
       and raised_pipe.surface == nauvis and lower_pipe ~= nil and not placed_pipe.valid)
+    -- The top end is a pipe-to-ground: one side connects, no underground
+    -- link of its own, and it turns.
+    local top_connections = raised_pipe.get_fluid_box_pipe_connections(1)
+    local facing = raised_pipe.direction
+    local turned = raised_pipe.rotate()
+    check("a floor pipe's top end is a pipe-to-ground: one side, no underground link, and it turns",
+      raised_pipe.type == "pipe-to-ground" and #top_connections == 1
+        and top_connections[1].connection_type == "normal" and turned and raised_pipe.direction ~= facing,
+      {raised_pipe.type, top_connections, facing, raised_pipe.direction})
     raised_pipe.set_fluid(1, {name = "water", amount = 200})
     from_below_pipe = lower_pipe
     local placed_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-underground-belt-down",
@@ -271,6 +282,30 @@ script.on_event(defines.events.on_tick, function(event)
       and inlet.linked_belt_type == "input" and inlet.direction == east
       and outlet.linked_belt_neighbour == down_top and inlet.linked_belt_neighbour == up_top,
       {outlet and outlet.direction, inlet and inlet.direction})
+    -- Building from below, the hand holds each piece's twin, which places a
+    -- copy of its bottom end (a down belt's showing as the output it will
+    -- be): placed facing east, the outlet is an output facing west, as above.
+    local twin_down = S.create_entity({name = "ttc-underground-belt-down-from-below", position = {60.5, -59.5},
+      direction = east, force = "player"})
+    local twin_down_top = remote.call("to-the-core", "build_up", twin_down)
+    local twin_outlet = S.find_entity("ttc-underground-belt-down-outlet", {60.5, -59.5})
+    local twin_power = S.create_entity({name = "ttc-power-connector-from-below", position = {62.5, -59.5},
+      force = "player"})
+    local twin_power_top = remote.call("to-the-core", "build_up", twin_power)
+    local twin_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-pipe-down-from-below",
+      position = {64.5, -59.5}, force = "player"})
+    local twin_ghost_top = remote.call("to-the-core", "build_up", twin_ghost)
+    local twin_plan = S.find_entities_filtered({ghost_name = "ttc-pipe-down-outlet-plan", position = {64.5, -59.5}})[1]
+    check("a piece's twin, built from below, puts its top end above and its bottom end where it was placed",
+      prototypes.item["ttc-power-connector-from-below"].hidden
+      and prototypes.item["ttc-power-connector-from-below"].place_result.name == "ttc-power-connector-from-below"
+      and twin_down_top and twin_down_top.surface == nauvis and twin_outlet and twin_outlet.linked_belt_type == "output"
+      and twin_outlet.direction == west and twin_outlet.linked_belt_neighbour == twin_down_top and not twin_down.valid
+      and twin_power_top and twin_power_top.name == "ttc-power-connector" and twin_power_top.surface == nauvis
+      and S.find_entity("ttc-power-connector-outlet", {62.5, -59.5}) ~= nil
+      and twin_ghost_top and twin_ghost_top.ghost_name == "ttc-pipe-down" and twin_plan ~= nil,
+      {twin_outlet and twin_outlet.direction, twin_power_top and twin_power_top.name, twin_ghost_top ~= nil,
+        twin_plan ~= nil})
     local blocked = S.create_entity({name = "ttc-power-connector", position = {64.5, -60.5}, force = "player"})
     local refused = remote.call("to-the-core", "build_up", blocked)
     check("a piece built from below where the spot above is taken is refused", refused == nil and not blocked.valid
@@ -859,8 +894,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("what still costs science waits for floors to come", needs("automation-3", "ttc-reach-floor-6")
       and needs("rocket-silo", "ttc-reach-floor-6"))
     check("10 belts unlock logistics", trigger("logistics").type == "craft-item" and trigger("logistics").count == 10)
-    check("500 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
-      and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 500,
+    check("200 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
+      and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 200,
       trigger("logistics-2"))
     local winnower_cost = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-winnower"].ingredients) do
@@ -914,12 +949,12 @@ script.on_event(defines.events.on_tick, function(event)
     check("military waits for floor 4", trigger("military").type == "scripted"
       and not game.forces.player.technologies["military"].researched)
     local turret_prerequisites = game.forces.player.technologies["physical-projectile-damage-1"].prerequisites
-    check("gun turrets come with 20 copper plates, their upgrades with 5 turrets",
+    check("gun turrets come with 20 copper plates, their upgrades with enemies killed: 50, then 250",
       trigger("gun-turret").type == "craft-item" and trigger("gun-turret").item.name == "copper-plate"
       and trigger("gun-turret").count == 20
-      and trigger("physical-projectile-damage-1").item.name == "gun-turret"
-      and trigger("physical-projectile-damage-1").count == 5
-      and trigger("weapon-shooting-speed-1").item.name == "gun-turret"
+      and trigger("physical-projectile-damage-1").kill == 50 and trigger("weapon-shooting-speed-1").kill == 50
+      and trigger("physical-projectile-damage-2").kill == 250 and trigger("weapon-shooting-speed-2").kill == 250
+      and trigger("concrete").count == 200
       and turret_prerequisites["gun-turret"] ~= nil and turret_prerequisites["military"] == nil,
       serpent.line({trigger("gun-turret"), trigger("physical-projectile-damage-1")}))
     local separate = prototypes.recipe["ttc-separate-oil-sand"]
@@ -1158,8 +1193,8 @@ script.on_event(defines.events.on_tick, function(event)
       and reinforced_parts["electronic-circuit"] == 2
       and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001 and not hardened_unlocked,
       {reinforced_parts, prototypes.recipe["ttc-dig-reinforced"].energy})
-    check("furnaces stack to 5", prototypes.item["stone-furnace"].stack_size == 5
-      and prototypes.item["steel-furnace"].stack_size == 5 and prototypes.item["electric-furnace"].stack_size == 5)
+    check("stone furnaces stack to 5, steel and electric ones to 50", prototypes.item["stone-furnace"].stack_size == 5
+      and prototypes.item["steel-furnace"].stack_size == 50 and prototypes.item["electric-furnace"].stack_size == 50)
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
     local tipped_parts = {}
     for _, ingredient in ipairs(prototypes.recipe["ttc-iron-tipped-clay-drill-head"].ingredients) do
@@ -1190,8 +1225,26 @@ script.on_event(defines.events.on_tick, function(event)
       and builder_proto.get_inserter_extension_speed() == electric.get_inserter_extension_speed(),
       {mechanical.get_inserter_rotation_speed(), electric.get_inserter_rotation_speed(),
         builder_proto.get_inserter_rotation_speed()})
+    -- A machine's fixed recipe (air pump, exchanger, grinders, bores...) is
+    -- only the machine's: not in the player's crafting menu.
+    local shown_fixed = {}
+    for _, entity in pairs(prototypes.get_entity_filtered({{filter = "crafting-machine"}})) do
+      local fixed = entity.fixed_recipe and prototypes.recipe[entity.fixed_recipe]
+      if fixed and not fixed.hidden and not fixed.hidden_from_player_crafting then
+        shown_fixed[#shown_fixed + 1] = fixed.name
+      end
+    end
+    check("machines' fixed recipes stay out of the crafting menu", #shown_fixed == 0, shown_fixed)
     check("10 mobile floor unlock the builder inserter", builder_item == "ttc-mobile-floor" and builder_count == 10,
       {builder_item, builder_count})
+    local deconstructor_proto = prototypes.entity["ttc-deconstructor-inserter"]
+    local builder_technology = prototypes.technology["ttc-builder-inserter"]
+    check("builder and deconstructor inserters are electric, come with power, and the deconstructor with the builder",
+      unlocks_recipe("ttc-builder-inserter", "ttc-deconstructor-inserter")
+      and builder_proto.electric_energy_source_prototype ~= nil
+      and deconstructor_proto.electric_energy_source_prototype ~= nil
+      and builder_technology.prerequisites["electronics"] ~= nil and builder_technology.prerequisites["steam-power"] ~= nil
+      and deconstructor_proto.get_inserter_rotation_speed() == electric.get_inserter_rotation_speed())
     local with_automation = {}
     for _, effect in ipairs(prototypes.technology["automation"].effects) do
       with_automation[effect.recipe or ""] = true
@@ -1245,6 +1298,13 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and next(head_rows, next(head_rows)) == nil
       and prototypes.recipe["ttc-mk1-bore"].subgroup.name == "ttc-boring", head_rows)
+    local platform_row = prototypes.item["ttc-burner-pusher"].subgroup
+    local connector, substation = prototypes.item["ttc-power-connector"], prototypes.item["substation"]
+    check("Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles",
+      platform_row.name == "mobile-platforms" and platform_row.group.name == "logistics"
+      and prototypes.item["ttc-mobile-floor"].subgroup.name == "mobile-platforms"
+      and connector.subgroup.name == substation.subgroup.name and connector.order > substation.order,
+      {platform_row.name, connector.subgroup.name, connector.order})
     check("the electric bore comes with electric machinery", unlocks_recipe("ttc-electric-machinery", "ttc-mk2-bore")
       and not unlocks_recipe("ttc-iron-discovery", "ttc-mk2-bore") and uses("ttc-mk2-bore", "electronic-circuit"))
     check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
@@ -1376,9 +1436,10 @@ script.on_event(defines.events.on_tick, function(event)
     end
   elseif tick == 10001 then
     local loaders = S.find_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4})
-    check("a core drill loader appears once its spot is dug", #loaders == 1 and loaders[1].loader_type == "output"
+    check("a core drill loader appears once its spot is dug, an input facing the drill", #loaders == 1
+      and loaders[1].loader_type == "input" and loaders[1].direction == defines.direction.west
       and loaders[1].position.x == M.position.x + 3 and loaders[1].position.y == M.position.y,
-      loaders[1] and loaders[1].position)
+      loaders[1] and {loaders[1].position, loaders[1].loader_type, loaders[1].direction})
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = false})
     check("unticked, the core drill's loaders go",
       S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
@@ -1518,7 +1579,7 @@ script.on_event(defines.events.on_tick, function(event)
     turned_builder.destroy({raise_destroy = true})
     copied.destroy({raise_destroy = true})
     print_inventory.destroy()
-    -- And a pusher's and a bore's, with one of the bore's loaders flipped.
+    -- And a pusher's and a bore's, with its right loader flipped to an output.
     tunnel.open_area(S, {x = 200, y = 44}, {x = 222, y = 49}, "stone-path")
     local source_pusher = pusher_at(S, {201.5, 44.5})
     remote.call("mobile-platforms", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
@@ -1526,11 +1587,16 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
       {mine_veins = false, read_hits = true, read_blocked = true})
+    local fresh_types = {}
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
-      if loader.loader_type == "output" then
+      fresh_types[#fresh_types + 1] = loader.loader_type
+      -- Facing east, its right is south.
+      if loader.position.y > source_bore.position.y then
         loader.rotate()
       end
     end
+    check("a bore's loaders are both inputs at first", #fresh_types == 2 and fresh_types[1] == "input"
+      and fresh_types[2] == "input", fresh_types)
     print_inventory = game.create_inventory(1)
     print_inventory.insert({name = "blueprint"})
     print_stack = print_inventory[1]
@@ -1554,7 +1620,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("a pusher's settings go through blueprints and ghosts", pusher_options and pusher_options.read_moved == true,
       pusher_options)
     check("a bore's settings and loaders go through blueprints and ghosts", bore_options
-      and bore_options.mine_veins == false and bore_options.output_loader_type == "input"
+      and bore_options.mine_veins == false and bore_options.output_loader_type == "output"
       and bore_options.input_loader_type == "input", bore_options)
     check("a bore's read hits and cannot move go through blueprints and ghosts", bore_options
       and bore_options.read_hits == true and bore_options.read_blocked == true, bore_options)
@@ -1564,14 +1630,30 @@ script.on_event(defines.events.on_tick, function(event)
     local paste_options = paste_target and remote.call("to-the-core", "get_settings", paste_target)
     check("a bore's read hits and cannot move copy-paste", paste_options and paste_options.read_hits == true
       and paste_options.read_blocked == true, paste_options)
+    -- Each loader switches on its own; "use loaders" (old saves, the remote)
+    -- switches both. On ground of its own, room for both loaders.
+    tunnel.open_area(S, {x = 230, y = 60}, {x = 236, y = 64}, "stone-path")
+    local switched = S.create_entity({name = "ttc-mk2-bore", position = {234, 62}, direction = east,
+      force = "player", raise_built = true})
+    local function loaders_at(entity)
+      return S.find_entities_filtered({name = "ttc-loader", position = entity.position, radius = 3})
+    end
+    local both_at_first = #loaders_at(switched)
+    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_left_loader = false})
+    local right_only = loaders_at(switched)
+    check("switching off a bore's left loader leaves its right one", both_at_first == 2 and #right_only == 1
+      and right_only[1].position.y > switched.position.y, {both_at_first, #right_only})
+    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_loaders = true})
+    check("use loaders switches both of a bore's loaders on", #loaders_at(switched) == 2, #loaders_at(switched))
+    switched.destroy({raise_destroy = true})
     if paste_target and paste_target.valid then
       paste_target.destroy({raise_destroy = true})
     end
     local flipped = 0
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = bore_copy.position, radius = 3})) do
-      flipped = flipped + (loader.loader_type == "input" and 1 or 0)
+      flipped = flipped + (loader.loader_type == "output" and loader.position.y > bore_copy.position.y and 1 or 0)
     end
-    check("a bore built from a blueprint turns its loaders that way", flipped == 2, flipped)
+    check("a bore built from a blueprint turns its loaders that way", flipped == 1, flipped)
     local pasted = S.create_entity({name = "entity-ghost", inner_name = "ttc-burner-pusher", position = {220.5, 44.5},
       force = "player"})
     remote.call("mobile-platforms", "paste_settings", source_pusher, pasted)
@@ -2533,6 +2615,77 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     check("the mods' machines with a direction can all be flipped", #unflippable == 0, unflippable)
+    -- Low pipes, on open ground up top: a normal pipe, two low pipes, a riser
+    -- facing east (low side west) and a normal pipe after it.
+    local top = game.surfaces.nauvis
+    local row = -450.5
+    -- Plain grass to work on, nothing in the way.
+    local grass = {}
+    for x = 296, 307 do
+      for y = -453, -448 do
+        grass[#grass + 1] = {name = "grass-1", position = {x, y}}
+      end
+    end
+    top.set_tiles(grass)
+    for _, thing in pairs(top.find_entities_filtered({area = {{296, -453}, {308, -447}}})) do
+      if thing.type ~= "character" then
+        thing.destroy()
+      end
+    end
+    local function place(name, x, direction)
+      return top.create_entity({name = name, position = {x, row}, direction = direction, force = "player",
+        raise_built = true})
+    end
+    local plain_before = place("pipe", 299.5)
+    local low_a, low_b = place("ttc-low-pipe", 300.5), place("ttc-low-pipe", 301.5)
+    local riser = place("ttc-low-pipe-riser", 302.5, defines.direction.east)
+    local plain_after = place("pipe", 303.5)
+    local function joined(entity, other)
+      for _, neighbour in pairs(entity and entity.get_fluid_box_neighbours(1) or {}) do
+        if neighbour.entity == other then
+          return true
+        end
+      end
+      return false
+    end
+    check("low pipes join each other and a riser, not a normal pipe; the riser joins a normal pipe",
+      joined(low_a, low_b) and not joined(low_a, plain_before) and joined(low_b, riser)
+        and joined(riser, plain_after) and not joined(riser, plain_before),
+      {joined(low_a, low_b), joined(low_a, plain_before), joined(low_b, riser), joined(riser, plain_after)})
+    local low_room = {
+      walk = top.can_place_entity({name = "character", position = {300.5, row}}),
+      build = top.can_place_entity({name = "wooden-chest", position = {301.5, row}, force = "player"}),
+      double = top.can_place_entity({name = "ttc-low-pipe", position = {300.5, row}, force = "player"}),
+      rock = S.can_place_entity({name = "ttc-low-pipe", position = {900.5, 900.5}, force = "player"})
+    }
+    check("a low pipe can be walked on and built on, but not doubled up or laid on rock",
+      low_room.walk and low_room.build and not low_room.double and not low_room.rock, low_room)
+    -- Drawn on the floor, under what stands on them, in the shape of what
+    -- they connect to: an end by the normal pipe, a straight run to the riser.
+    local drawn_a = remote.call("to-the-core", "low_pipe_drawing", low_a)
+    local drawn_b = remote.call("to-the-core", "low_pipe_drawing", low_b)
+    check("low pipes are drawn on the floor, in the shape of what they connect to",
+      drawn_a and drawn_a.render_layer == "floor" and drawn_a.sprite == "ttc-low-pipe-ending-right"
+        and drawn_b and drawn_b.render_layer == "floor" and drawn_b.sprite:find("^ttc%-low%-pipe%-straight%-horizontal"),
+      {drawn_a, drawn_b})
+    local low_recipe = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-low-pipe"].ingredients) do
+      low_recipe[ingredient.name] = ingredient.amount
+    end
+    local with_floor_3 = false
+    for _, effect in ipairs(prototypes.technology["ttc-reach-floor-3"].effects) do
+      with_floor_3 = with_floor_3 or effect.recipe == "ttc-low-pipe"
+    end
+    check("low pipes take an iron and a copper plate, and come with floor 3", low_recipe["iron-plate"] == 1
+      and low_recipe["copper-plate"] == 1 and with_floor_3, low_recipe)
+    local riser_results = prototypes.recipe["ttc-low-pipe-riser"].products
+    check("the riser recipe makes two risers", #riser_results == 1 and riser_results[1].name == "ttc-low-pipe-riser"
+      and riser_results[1].amount == 2, riser_results)
+    for _, placed in pairs({plain_before, low_a, low_b, riser, plain_after}) do
+      if placed and placed.valid then
+        placed.destroy()
+      end
+    end
     local power = floor_1.create_entity({name = "electric-energy-interface", position = {343, 300}, force = "player"})
     power.electric_buffer_size = 1e9
     power.power_production = 1e7
@@ -2603,10 +2756,33 @@ script.on_event(defines.events.on_tick, function(event)
     check("a pollution monitor outputs only its pollution: nothing set on it like a combinator stays", only,
       monitor_behavior and {monitor_behavior.sections_count, monitor_behavior.get_section(1).filters,
         monitor_behavior.enabled})
+    -- Its window is the script's (the combinator's never opens); the signal
+    -- set there is what it puts out, and goes on through copy-paste and
+    -- blueprints (in its slot).
+    local signal_c = {type = "virtual", name = "signal-C", quality = "normal"}
+    remote.call("to-the-core", "set_pollution_monitor_signal", monitor, signal_c)
+    local chosen = monitor.get_control_behavior().get_section(1).filters[1]
+    local pasted_monitor = floor_1.create_entity({name = "ttc-pollution-monitor", position = {368.5, 297.5},
+      force = "player", raise_built = true})
+    remote.call("to-the-core", "paste_settings", monitor, pasted_monitor)
+    local pasted_filter = pasted_monitor.get_control_behavior().get_section(1).filters[1]
+    local printed = floor_1.create_entity({name = "ttc-pollution-monitor", position = {368.5, 296.5}, force = "player"})
+    printed.get_control_behavior().get_section(1).set_slot(1, {value = signal_c, min = 1})
+    script.raise_script_built({entity = printed})
+    local printed_filter = printed.get_control_behavior().get_section(1).filters[1]
+    check("a pollution monitor has its own window, and puts its value out on the signal set there",
+      not monitor.operable and chosen and chosen.value.name == "signal-C" and chosen.min == 250
+      and pasted_filter and pasted_filter.value.name == "signal-C"
+      and printed_filter and printed_filter.value.name == "signal-C"
+      and prototypes.custom_input["ttc-open-pollution-monitor"].linked_game_control == "open-gui",
+      {monitor.operable, chosen, pasted_filter, printed_filter})
+    remote.call("to-the-core", "set_pollution_monitor_signal", monitor, nil)
+    pasted_monitor.destroy()
+    printed.destroy()
     local up_top = game.surfaces.nauvis.create_entity({name = "ttc-pollution-monitor", position = {40.5, -260.5},
       force = "player"})
     check("a pollution monitor can stand on the surface",
-      up_top and not remote.call("to-the-core", "refuse_on_surface", up_top))
+      up_top and not remote.call("to-the-core", "built_on_surface", up_top))
     if up_top and up_top.valid then
       up_top.destroy()
     end
@@ -2769,20 +2945,32 @@ script.on_event(defines.events.on_tick, function(event)
     check("shielding wears out in 360 s on the surface, then falls apart",
       worn and math.abs(worn - (1 - 2 / 360)) < 1e-4 and gone, {worn, gone})
     body.destroy()
-    -- What a player builds there: only what the surface needs stays.
+    -- What a player builds there stays; what isn't made for the surface
+    -- slowly breaks. Turrets, walls and gates are, to defend it.
     local furnace_spot = nauvis.find_non_colliding_position("stone-furnace", {10, -150}, 50, 1)
     local furnace = nauvis.create_entity({name = "stone-furnace", position = furnace_spot, force = "player"})
-    local refused = remote.call("to-the-core", "refuse_on_surface", furnace)
+    local harmed = remote.call("to-the-core", "built_on_surface", furnace)
     local belt_spot = nauvis.find_non_colliding_position("transport-belt", {20, -150}, 50, 1)
     local belt = nauvis.create_entity({name = "transport-belt", position = belt_spot, force = "player"})
-    local kept = not remote.call("to-the-core", "refuse_on_surface", belt) and belt.valid
+    local kept = not remote.call("to-the-core", "built_on_surface", belt) and belt.valid
+    local defences = {}
+    for i, name in ipairs({"gun-turret", "stone-wall", "gate"}) do
+      local spot = nauvis.find_non_colliding_position(name, {30 + i * 5, -150}, 50, 1)
+      local built = nauvis.create_entity({name = name, position = spot, force = "player"})
+      defences[name] = built and not remote.call("to-the-core", "built_on_surface", built)
+    end
+    local belt_health = belt.health
+    local furnace_health = furnace.health
+    remote.call("to-the-core", "irradiate_buildings")
+    -- Dealt every 2 s: 2 health.
+    local furnace_lost = furnace_health - furnace.health
     tunnel.open_area(S, {x = 300, y = 300}, {x = 302, y = 302}, "dirt-7")
     local below = S.create_entity({name = "stone-furnace", position = {301, 301}, force = "player"})
-    local fine_below = not remote.call("to-the-core", "refuse_on_surface", below) and below.valid
+    local fine_below = not remote.call("to-the-core", "built_on_surface", below) and below.valid
     -- A rocket silo: on the surface yes, below no (it needs open sky).
     local silo_spot = nauvis.find_non_colliding_position("rocket-silo", {0, -200}, 80, 1)
     local silo = nauvis.create_entity({name = "rocket-silo", position = silo_spot, force = "player"})
-    local silo_kept = silo and not remote.call("to-the-core", "refuse_on_surface", silo) and silo.valid
+    local silo_kept = silo and not remote.call("to-the-core", "built_on_surface", silo) and silo.valid
     tunnel.open_area(S, {x = 310, y = 300}, {x = 320, y = 310}, "dirt-7")
     -- Taken down as it's built: create_entity gives nil.
     local could = S.can_place_entity({name = "rocket-silo", position = {315.5, 305.5}, force = "player"})
@@ -2791,13 +2979,36 @@ script.on_event(defines.events.on_tick, function(event)
     local given_back = S.count_entities_filtered({type = "item-entity", position = {315.5, 305.5}, radius = 6})
     check("a rocket silo can be built on the surface, not below", silo_kept and could and deep_silos == 0
       and given_back == 1, {silo_kept, could, deep_silos, given_back})
-    check("on the surface a furnace is refused (and given back), a belt is kept; below, anything goes",
-      refused and not furnace.valid and kept and fine_below
-      and nauvis.count_entities_filtered({type = "item-entity", position = furnace_spot, radius = 2}) == 1,
-      {refused, kept, fine_below})
+    check("on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes",
+      harmed and furnace.valid and math.abs(furnace_lost - 2) < 1e-6 and kept and belt.health == belt_health
+      and fine_below, {harmed, furnace_lost, kept, fine_below})
+    check("turrets, walls and gates stand the surface", defences["gun-turret"] and defences["stone-wall"]
+      and defences["gate"], defences)
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
       and force.recipes["light-armor"].enabled and force.current_research == nil)
+  elseif tick == 21212 then
+    -- A kill goal (50 enemies): its prerequisites done, chosen.
+    local force = game.forces.player
+    local technology = force.technologies["physical-projectile-damage-1"]
+    for _, prerequisite in pairs(technology.prerequisites) do
+      prerequisite.researched = true
+    end
+    force.research_queue = {"physical-projectile-damage-1"}
+  elseif tick == 21245 then
+    -- Biters count; trees don't.
+    local kills = game.forces.player.get_kill_count_statistics(game.surfaces.nauvis)
+    kills.on_flow("small-biter", 30)
+    kills.on_flow("tree-01", 40)
+  elseif tick == 21310 then
+    local force = game.forces.player
+    check("a kill goal counts enemies killed while it's chosen, not trees",
+      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1") == 30
+      and not force.technologies["physical-projectile-damage-1"].researched,
+      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1"))
+    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
+  elseif tick == 21370 then
+    check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
   end
 end)

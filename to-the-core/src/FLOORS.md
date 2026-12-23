@@ -39,7 +39,17 @@ The loop on every floor:
   way; one coming up rises from an inlet directly below. Pipes-to-ground are
   replaced by one *floor pipe* (half the old pair's ingredients, with the
   pipe in steam power), whose lower end opens directly below; fluid flows
-  either way through it, evening out its two ends, up to 1200/s. Both ends
+  either way through it, evening out its two ends, up to 1200/s. Its top end
+  is a pipe-to-ground to look at and use: it connects on one side and turns;
+  the bottom end connects all round.
+- **Low pipes** (floor 3: an iron and a copper plate each): flat pipes on a
+  copper grating, to walk over and build on, since pipes otherwise block
+  the way. They only connect to each other and to a **low pipe riser**,
+  which takes them up to a normal pipe (its low side behind it, its normal
+  side the way it faces). Two can't share a tile or cross, so they're no
+  underground pipe; whether building on them stays is up to playtesting.
+  They're drawn on the floor, under what stands on them (the script draws
+  their shape), so their window shows no fluid. Both ends
   are placed from the upper floor, or with *Build from below* (Alt+K or its
   shortcut) from the lower one, the top end going directly above. To cross something, route the belt or pipe
   through the floor below and bring it back up.
@@ -244,7 +254,7 @@ shaft to floor 3 with clay heads at full rate).
 
 Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
 more thing to want once copper turns up; so do fast splitters, with red belts
-after 500 yellow belts. Copper is scarce in floor 3's
+after 200 yellow belts. Copper is scarce in floor 3's
 walls (under a third of the iron), so the first copper has to be spent with care
 until a copper vein is found.
 
@@ -274,7 +284,7 @@ heads, for something to move it:
 - **Builder inserter** (10 mobile floor crafted): picks up only what it can build in front of it,
   and builds it, at a set rotation and, for wide buildings, reaching to a set
   side. Facing backward from a platform, it lays belts, pipes and poles behind.
-  Buildings only, not tiles. A pole it builds takes on the red and green wires
+  Tiles too, over natural ground only. A pole it builds takes on the red and green wires
   of the nearest pole it connects to that has them.
 - **Wires** stay connected when pushed, however far they stretch, so a platform
   keeps power and signals; poles laid behind it are only for show or for tapping
@@ -351,13 +361,13 @@ What that means upstream and downstream:
   each falls apart after 360 s worn on the surface (its health bar shows
   the wear). Nothing on respawn: fish from the lake heal, and the stairs are
   near. Below ground there is none.
-- **Building:** only what the surface is needed for: belts (and belt ends),
-  inserters, chests, pipes, pumps and offshore pumps, power poles (and power
-  connectors), lamps, winnowers, floor pipes, the core drill, and the
-  rocket silo (only up here: it needs open sky, as winnowers do; space may
-  yet be a way out). Anything
-  else a player or robot builds there (or plans) is refused, the item
-  given back (`runtime/radiation.lua`).
+- **Building:** what the surface is needed for stands it: belts (and belt
+  ends), inserters, chests, pipes, pumps and offshore pumps, power poles (and
+  power connectors), lamps, winnowers, floor pipes, the core drill, turrets,
+  walls and gates, and the rocket silo (only up here: it needs open sky, as
+  winnowers do; space may yet be a way out). Anything else can be built
+  there too, with a notice, but loses 1 health a second until it breaks
+  (`runtime/radiation.lua`).
 - **Has:** trees (wood), rocks (stone), the crash site: the core drill in
   the ship along with 5 wooden drill heads and resource radars for floors 1
   and 2, and 2 coal
@@ -550,11 +560,11 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft steel / engines / plastic | engines, railways, advanced circuits |
 | Reach floor 4 | oil gathering (oil separator), plastics, sulfur, fluid handling (once 10 engines are crafted) |
 | Craft 20 copper plates (floor 3) | gun turrets |
-| Craft 5 gun turrets | damage and shooting speed 1 |
+| Kill 50 enemies (while researching) | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |
 | Reach floor 4 | military 3 (capsules take foul compressed air), flamethrower, energy shields |
 | Separate 100 crude oil (floor 4) | oil processing |
-| Craft 200 magazines (floor 4) | damage and shooting speed 2 |
+| Kill 250 enemies (while researching) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |
 | Craft plastic, heavy oil, lubricant, robot frames | advanced oil, lubricant, electric engines, robotics |
 | Craft processing units / batteries | level-2 modules, lasers |

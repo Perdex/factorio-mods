@@ -101,11 +101,12 @@ local technologies = {
     trigger = {type = "craft-item", item = "copper-plate", count = 100}
   },
   {
-    -- For building out a platform that has got some size to it.
+    -- For building out a platform that has got some size to it, and taking
+    -- apart what's in its way. They're electric: they come with power.
     name = "ttc-builder-inserter",
-    prerequisites = {"automation"},
+    prerequisites = {"automation", "electronics", "steam-power"},
     icon = "__base__/graphics/icons/burner-inserter.png",
-    recipes = {"ttc-builder-inserter"},
+    recipes = {"ttc-builder-inserter", "ttc-deconstructor-inserter"},
     trigger = {type = "craft-item", item = "ttc-mobile-floor", count = 10}
   },
   {
@@ -133,7 +134,8 @@ local technologies = {
     name = "ttc-reach-floor-3",
     prerequisites = {"ttc-reach-floor-2"},
     icon = icons .. "core-drill.png",
-    recipes = {"ttc-copper-plate-from-granules", "ttc-resource-radar-3"}
+    -- Low pipes take copper: they come with it.
+    recipes = {"ttc-copper-plate-from-granules", "ttc-resource-radar-3", "ttc-low-pipe", "ttc-low-pipe-riser"}
   },
   {
     -- Electricity for machines: the first steam engine. Takes over automation

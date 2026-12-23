@@ -1,8 +1,9 @@
--- Mobile Platforms' events: pushers, rotators, builder inserters and laser
--- rangers register
+-- Mobile Platforms' events: pushers, rotators, builder and deconstructor
+-- inserters and laser rangers register
 -- when built and go when removed; their windows' panels; settings on ghosts,
 -- in blueprints and copy-paste (runtime/entity_settings.lua).
 local builder = require("runtime.builder")
+local deconstructor = require("runtime.deconstructor")
 local entity_settings = require("runtime.entity_settings")
 local laser_ranger = require("runtime.laser_ranger")
 local laser_ranger_config = require("shared.laser_ranger")
@@ -22,6 +23,8 @@ local function on_built(event)
     rotator.register(entity)
   elseif builder.handles(entity) then
     builder.register(entity)
+  elseif deconstructor.handles(entity) then
+    deconstructor.register(entity)
   elseif laser_ranger.handles(entity) then
     laser_ranger.register(entity)
   end
@@ -42,6 +45,8 @@ local function on_removed(event)
     rotator.unregister(entity)
   elseif builder.handles(entity) then
     builder.unregister(entity, event.buffer)
+  elseif deconstructor.handles(entity) then
+    deconstructor.unregister(entity, event.buffer)
   elseif laser_ranger.handles(entity) then
     laser_ranger.unregister(entity)
   end
@@ -51,7 +56,8 @@ end
 -- from before this mod (when they were part of To the Core) all of them, with
 -- their settings back to the defaults.
 local function rescan()
-  local names = {pusher_config.builder, pusher_config.rotator.name, laser_ranger_config.name}
+  local names = {pusher_config.builder, pusher_config.deconstructor, pusher_config.rotator.name,
+    laser_ranger_config.name}
   for name in pairs(pusher_config.tiers) do
     names[#names + 1] = name
   end
@@ -63,6 +69,8 @@ local function rescan()
         rotator.adopt(entity)
       elseif builder.handles(entity) then
         builder.adopt(entity)
+      elseif deconstructor.handles(entity) then
+        deconstructor.adopt(entity)
       elseif laser_ranger.handles(entity) then
         laser_ranger.adopt(entity)
       end
@@ -85,6 +93,10 @@ remote.add_interface("mobile-platforms", {
   -- What a builder inserter's panel sets: options = {rotation = 1..4, side}.
   set_builder_options = function(unit_number, options)
     builder.set_options(unit_number, options)
+  end,
+  -- What a deconstructor inserter's panel sets: options = {mark}.
+  set_deconstructor_options = function(unit_number, options)
+    deconstructor.set_options(unit_number, options)
   end,
   -- What a rotator's buttons do: way = "clockwise" or "anticlockwise".
   rotate_platform = function(unit_number, way)
@@ -128,13 +140,17 @@ script.on_event({
 script.on_event(defines.events.on_gui_opened, function(event)
   pusher.on_gui_opened(event)
   builder.on_gui_opened(event)
+  deconstructor.on_gui_opened(event)
   rotator.on_gui_opened(event)
   laser_ranger.on_gui_opened(event)
 end)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed
-}, pusher.on_gui_changed)
+}, function(event)
+  pusher.on_gui_changed(event)
+  deconstructor.on_gui_changed(event)
+end)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
 script.on_event(defines.events.on_gui_click, rotator.on_gui_click)
 script.on_event(defines.events.on_entity_settings_pasted, function(event)
@@ -154,10 +170,12 @@ script.on_event(defines.events.on_tick, function()
   signals.end_pulses()
   entity_settings.tag_undo()
   rotator.on_tick()
+  deconstructor.on_tick()
 end)
 script.on_nth_tick(10, function()
   pusher.tick()
   builder.tick()
+  deconstructor.tick()
   rotator.tick()
   laser_ranger.tick()
 end)

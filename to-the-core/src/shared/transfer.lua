@@ -65,4 +65,12 @@ end
 -- what they place becomes the bottom end, the top end going on the floor above.
 transfer.build_from_below = "ttc-build-from-below"
 
+-- Building from below, the item in hand is swapped for a hidden twin that
+-- places a hidden copy of the bottom end (same name, an item and an entity),
+-- so what the player sees in hand is the bottom end, as it will be built.
+-- Placing it builds the top end above, and so the bottom end where it was.
+function transfer.from_below_name(item)
+  return item .. "-from-below"
+end
+
 return transfer

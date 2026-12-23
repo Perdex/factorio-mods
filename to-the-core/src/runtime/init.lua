@@ -13,6 +13,7 @@ local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
 local transfer = require("runtime.transfer")
 local build_preview = require("runtime.build_preview")
+local low_pipe = require("runtime.low_pipe")
 local tunnel = require("runtime.tunnel")
 local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
@@ -119,15 +120,17 @@ local function on_built(event)
     return
   end
 
-  -- Built by a player or robot on the radioactive surface: only what it
-  -- needs stays.
-  if (event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity)
-    and radiation.refuse(entity, event.player_index and game.get_player(event.player_index)) then
-    return
+  -- Built by a player or robot on the radioactive surface: kept, but what
+  -- isn't made for it slowly breaks (runtime/radiation.lua).
+  if event.name == defines.events.on_built_entity or event.name == defines.events.on_robot_built_entity then
+    radiation.on_built(entity, event.player_index and game.get_player(event.player_index))
   end
 
   if entity.type == "entity-ghost" then
     transfer.on_ghost_built(entity, event.player_index and game.get_player(event.player_index))
+    if entity.valid then
+      low_pipe.on_built(entity)
+    end
     return
   end
 
@@ -154,6 +157,7 @@ local function on_built(event)
   end
   if entity.valid then
     winnower.on_changed(entity)
+    low_pipe.on_built(entity)
   end
   -- Built from a ghost or blueprint: its settings come with it.
   if entity.valid then
@@ -175,12 +179,15 @@ local function on_removed(event)
     transfer.on_removed(entity, event.buffer)
   end
   winnower.on_changed(entity)
+  -- Its neighbours' looks, once it's gone.
+  low_pipe.later(entity)
 end
 
 local function on_rotated(event)
   local entity = event.entity
   if entity and entity.valid then
     winnower.on_changed(entity)
+    low_pipe.later(entity)
   end
   if entity and entity.valid and bore.handles(entity) then
     bore.on_rotated(entity)
@@ -211,6 +218,7 @@ local function initialize()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
+  low_pipe.rescan()
   for _, layer in ipairs(layer_configs) do
     local surface = game.surfaces[layer.surface_name]
     if surface then
@@ -255,7 +263,7 @@ remote.add_interface("to-the-core", {
     return key
   end,
   -- What a bore's wall panel sets: options = {read_hits, read_blocked,
-  -- mine_walls, mine_veins, crush_veins, use_loaders}.
+  -- mine_walls, mine_veins, crush_veins, use_left_loader, use_right_loader, use_loaders (both)}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,
@@ -278,6 +286,10 @@ remote.add_interface("to-the-core", {
   build_preview_refused = function(item, surface_index, position)
     return build_preview.refused(nil, item, game.surfaces[surface_index], position)
   end,
+  -- What's drawn for a low pipe: {sprite, render_layer}.
+  low_pipe_drawing = function(entity)
+    return low_pipe.drawing(entity)
+  end,
   -- A pollution monitor read now: the value it shows and outputs.
   read_pollution_monitor = function(entity)
     return pollution.read_monitor(entity)
@@ -287,9 +299,13 @@ remote.add_interface("to-the-core", {
   run_air_machine = function(entity)
     return pollution.run(entity)
   end,
-  -- As if a player had just built the entity: whether the surface refused it.
-  refuse_on_surface = function(entity)
-    return radiation.refuse(entity, nil)
+  -- As if built by a player: whether it's harmed up there (and now watched).
+  built_on_surface = function(entity)
+    return radiation.on_built(entity, nil)
+  end,
+  -- One interval of radiation damage to the buildings harmed up there.
+  irradiate_buildings = function()
+    radiation.damage_buildings()
   end,
   -- How far a force is towards a milestone technology's goal, in the
   -- goal's count (runtime/progression.lua).
@@ -307,10 +323,17 @@ remote.add_interface("to-the-core", {
     if entity.valid and bore.handles(entity) then
       bore.before_move(entity)
     end
+    -- Low pipes: where it was and where it goes, once the move is done.
+    if entity.valid then
+      low_pipe.later(entity)
+    end
   end,
   mobile_platforms_after_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.after_move(entity)
+    end
+    if entity.valid then
+      low_pipe.later(entity)
     end
   end,
   mobile_platforms_carried = function(entities)
@@ -331,6 +354,12 @@ remote.add_interface("to-the-core", {
   -- What copy-paste does between two of them.
   paste_settings = function(source, destination)
     entity_settings.on_settings_pasted({source = source, destination = destination})
+    pollution.on_settings_pasted({source = source, destination = destination})
+  end,
+  -- What choosing a signal in a pollution monitor's window does (nil: the
+  -- Pollution signal).
+  set_pollution_monitor_signal = function(entity, signal)
+    pollution.set_monitor_signal(entity, signal)
   end,
   -- What setting up a blueprint does: puts their settings in it.
   tag_blueprint = function(blueprint, mapping)
@@ -383,8 +412,11 @@ script.on_nth_tick(pollution.interval, pollution.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
-  pollution.on_gui_opened(event)
 end)
+-- A pollution monitor's window (runtime/pollution.lua).
+script.on_event("ttc-open-pollution-monitor", pollution.on_open_input)
+script.on_event(defines.events.on_gui_closed, pollution.on_gui_closed)
+script.on_event(defines.events.on_gui_click, pollution.on_gui_click)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event(defines.events.on_trigger_created_entity, eggs.on_trigger_created_entity)
@@ -403,16 +435,24 @@ script.on_event(defines.events.on_lua_shortcut, function(event)
 end)
 -- The red "can't build here" for buildings that reach another floor.
 script.on_nth_tick(build_preview.interval, build_preview.tick)
-script.on_event({
-  defines.events.on_player_cursor_stack_changed,
-  defines.events.on_player_changed_surface
-}, build_preview.on_player_event)
+script.on_event(defines.events.on_player_cursor_stack_changed, function(event)
+  -- Building from below, the piece in hand shows as its bottom end.
+  transfer.refresh_cursor(game.get_player(event.player_index))
+  build_preview.on_player_event(event)
+end)
+script.on_event(defines.events.on_player_changed_surface, build_preview.on_player_event)
+script.on_event(defines.events.on_player_main_inventory_changed, function(event)
+  transfer.on_inventory_changed(game.get_player(event.player_index))
+end)
 script.on_event({
   defines.events.on_gui_checked_state_changed,
   defines.events.on_gui_elem_changed
 }, function(event)
   bore.on_gui_changed(event)
   shaft.on_gui_changed(event)
+  if event.name == defines.events.on_gui_elem_changed then
+    pollution.on_gui_elem_changed(event)
+  end
 end)
 script.on_event(defines.events.on_entity_settings_pasted, function(event)
   entity_settings.on_settings_pasted(event)
@@ -438,4 +478,10 @@ script.on_nth_tick(30, shaft.tick)
 script.on_nth_tick(6, function()
   shaft.check_travel()
   manhole.check_falls()
+  low_pipe.flush()
+end)
+script.on_event(defines.events.on_pre_ghost_deconstructed, function(event)
+  if event.ghost and event.ghost.valid then
+    low_pipe.later(event.ghost)
+  end
 end)

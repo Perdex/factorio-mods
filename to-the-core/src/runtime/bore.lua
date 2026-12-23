@@ -80,7 +80,7 @@ local function front_tiles(entity)
   return tiles
 end
 
--- Input loader on the rear left, output loader on the rear right.
+-- The rear left loader's tile, the rear right one's, and the middle's.
 local function rear_tiles(entity)
   local half = (width_of(entity) - 1) / 2
   local back = -reach_of(entity)
@@ -98,22 +98,38 @@ local function set_status(state, status_key, ...)
   } or nil
 end
 
--- Mk2 and Mk3 have loaders at their rear, which can be switched off in the
--- wall panel.
-local function uses_loaders(state)
-  return state.has_loaders and state.use_loaders ~= false
+-- Mk2 and Mk3 have two loaders at their rear, left and right, each
+-- switched on and off in the wall panel. They are kept under their old names:
+-- input_loader is the left one, output_loader the right one; both are
+-- inputs until a player turns them. A bore (or a blueprint) from before they
+-- were separate has one switch for both, use_loaders.
+local LOADER_SWITCH = {input_loader = "use_left_loader", output_loader = "use_right_loader"}
+
+local function uses_loader(state, key)
+  if not state.has_loaders then
+    return false
+  end
+  local own = state[LOADER_SWITCH[key]]
+  if own ~= nil then
+    return own
+  end
+  return state.use_loaders ~= false
 end
 
--- Remembers which way each loader was turned (a player may flip them), so
--- they come back the same.
+-- Remembers which way the loader was turned (a player may flip it), so it
+-- comes back the same.
+local function destroy_loader(state, key)
+  local loader = state[key]
+  if loader and loader.valid then
+    state[key .. "_type"] = loader.loader_type
+    loader.destroy()
+  end
+  state[key] = nil
+end
+
 local function destroy_loaders(state)
-  for _, key in ipairs({"input_loader", "output_loader"}) do
-    local loader = state[key]
-    if loader and loader.valid then
-      state[key .. "_type"] = loader.loader_type
-      loader.destroy()
-    end
-    state[key] = nil
+  for key in pairs(LOADER_SWITCH) do
+    destroy_loader(state, key)
   end
 end
 
@@ -145,26 +161,24 @@ local function create_loader(entity, position, loader_type)
 end
 
 local function attach_loaders(state)
-  if not uses_loaders(state) then
-    destroy_loaders(state)
-    return
-  end
   local entity = state.entity
-  local input_position, output_position, pipe_position = rear_tiles(entity)
+  local left, right = rear_tiles(entity)
+  local positions = {input_loader = left, output_loader = right}
   -- Saves from when bores used another loader (the base game's, or yellow
   -- on a large bore) get the right one.
   local loader_name = loader_name_of(entity)
-  for _, key in ipairs({"input_loader", "output_loader"}) do
+  for key, position in pairs(positions) do
     local loader = state[key]
-    if loader and loader.valid and loader.name ~= loader_name then
-      loader.destroy()
+    if not uses_loader(state, key) then
+      destroy_loader(state, key)
+    else
+      if loader and loader.valid and loader.name ~= loader_name then
+        loader.destroy()
+      end
+      if not (state[key] and state[key].valid) then
+        state[key] = create_loader(entity, position, state[key .. "_type"] or "input")
+      end
     end
-  end
-  if not (state.input_loader and state.input_loader.valid) then
-    state.input_loader = create_loader(entity, input_position, state.input_loader_type or "input")
-  end
-  if not (state.output_loader and state.output_loader.valid) then
-    state.output_loader = create_loader(entity, output_position, state.output_loader_type or "output")
   end
 end
 
@@ -442,6 +456,8 @@ local setting_keys = {
   mine_veins = entity_settings.boolean,
   crush_veins = entity_settings.boolean,
   use_loaders = entity_settings.boolean,
+  use_left_loader = entity_settings.boolean,
+  use_right_loader = entity_settings.boolean,
   read_moved = entity_settings.boolean,
   stop_without_stock = entity_settings.boolean,
   input_loader_type = loader_type,
@@ -516,7 +532,7 @@ local wall_anchor = {
 
 -- The panel stays in the player's GUI between saves: bump this whenever what
 -- it holds changes, so panels built by an older version are built anew.
-local wall_panel_version = 2
+local wall_panel_version = 3
 
 local function wall_panel(player)
   local frame = player.gui.relative[wall_frame]
@@ -547,8 +563,10 @@ local function wall_panel(player)
     stops.add({type = "checkbox", name = "ttc-bore-crush-veins", state = false,
       caption = {"ttc.bore-crush-veins"}, tooltip = {"ttc.bore-crush-veins-tooltip"},
       tags = {setting = "crush_veins"}})
-    stops.add({type = "checkbox", name = "ttc-bore-use-loaders", state = true,
-      caption = {"ttc.bore-use-loaders"}, tags = {setting = "use_loaders"}})
+    stops.add({type = "checkbox", name = "ttc-bore-use-left-loader", state = true,
+      caption = {"ttc.bore-use-left-loader"}, tags = {setting = "use_left_loader"}})
+    stops.add({type = "checkbox", name = "ttc-bore-use-right-loader", state = true,
+      caption = {"ttc.bore-use-right-loader"}, tags = {setting = "use_right_loader"}})
     local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
     circuit.add({type = "line"})
     circuit.add({type = "label", caption = {"ttc.bore-circuit-title"}, style = "caption_label"})
@@ -586,9 +604,13 @@ local function show_wall(player, entity)
     crush.state = settings.crush_veins or false
     crush.enabled = settings.mine_veins ~= false
     crush.visible = can_crush(entity.force)
-    local loaders = frame.stops["ttc-bore-use-loaders"]
-    loaders.visible = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
-    loaders.state = settings.use_loaders ~= false
+    local has_loaders = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
+    for key, switch in pairs(LOADER_SWITCH) do
+      local box = frame.stops["ttc-bore-" .. switch:gsub("_", "-")]
+      box.visible = has_loaders
+      box.state = uses_loader({has_loaders = true, use_loaders = settings.use_loaders,
+        [switch] = settings[switch]}, key)
+    end
     for _, option in ipairs({"hits", "blocked"}) do
       frame.circuit[option]["ttc-bore-read-" .. option].state = settings["read_" .. option] or false
       frame.circuit[option]["ttc-bore-signal-" .. option].elem_value = settings[option .. "_signal"]
@@ -654,13 +676,17 @@ function bore.on_gui_changed(event)
 end
 
 -- What the wall panel sets: read_hits, read_blocked, mine_walls, mine_veins,
--- crush_veins and use_loaders; for a lane bore also read_moved and stop_without_stock, which
--- have no panel. Options left out keep their setting.
+-- crush_veins, use_left_loader and use_right_loader (use_loaders sets both);
+-- for a lane bore also read_moved and stop_without_stock, which have no panel.
+-- Options left out keep their setting.
 function bore.set_options(unit_number, options)
   local state = bores()[unit_number]
   if state then
+    if options.use_loaders ~= nil then
+      state.use_left_loader, state.use_right_loader = nil, nil
+    end
     for _, key in ipairs({"read_hits", "read_blocked", "mine_walls", "mine_veins", "crush_veins", "use_loaders",
-      "read_moved", "stop_without_stock"}) do
+      "use_left_loader", "use_right_loader", "read_moved", "stop_without_stock"}) do
       if options[key] ~= nil then
         state[key] = options[key]
       end

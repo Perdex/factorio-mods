@@ -184,10 +184,9 @@ make_recipe("ttc-hardened-drill-head", false, 5,
 make_recipe("ttc-carbide-drill-head", false, 8,
   {{"steel-plate", 5}, {"sulfur", 5}, {"advanced-circuit", 1}}, {{"ttc-carbide-drill-head", 1}})
 
--- Furnaces are bulky: 5 to a stack.
-for _, name in ipairs({"stone-furnace", "steel-furnace", "electric-furnace"}) do
-  data.raw.item[name].stack_size = 5
-end
+-- The stone furnace is bulky: 5 to a stack. Steel and electric furnaces stack
+-- to 50, as in the base game.
+data.raw.item["stone-furnace"].stack_size = 5
 
 -- Pipes have windows: everything that moves fluids needs glass. So do lamps.
 -- No fuel underground to spare: the burner inserter becomes a mechanical

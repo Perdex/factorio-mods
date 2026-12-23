@@ -1,24 +1,13 @@
 -- Links to the floor below (shared/transfer.lua): underground belts that go
--- down or come up, the pipe between floors, and power connectors. Pipe sprites
--- are rendered by tools/transfer_gfx.py; belts use the base game's.
+-- down or come up, the pipe between floors, and power connectors. Belts and
+-- the floor pipe use the base game's art; the power connector's is rendered
+-- by tools/transfer_gfx.py.
 local transfer = require("shared.transfer")
 
 local graphics = "__to-the-core__/graphics/"
 local flags = {"placeable-neutral", "placeable-player", "player-creation"}
-
--- 2x2-tile frames centred on the tile, with a shadow layer (render3d.py).
-local function sprite(name)
-  local function layer(suffix, shadow)
-    return {
-      filename = graphics .. "entities/" .. name .. suffix .. ".png",
-      width = 128,
-      height = 128,
-      scale = 0.5,
-      draw_as_shadow = shadow
-    }
-  end
-  return {layers = {layer("", nil), layer("-shadow", true)}}
-end
+-- The base game's pipe: the floor pipe's bottom end is made of its pieces.
+local base_pipe = data.raw.pipe["pipe"]
 
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds;
 -- the pipe, which goes both ways, gets both.
@@ -65,7 +54,19 @@ local function pipe_stubs()
   }
 end
 
-local function storage_tank(name, item, picture, icons)
+-- A base pipe picture moved up the screen by `up` tiles.
+local function raised(picture, up)
+  local moved = table.deepcopy(picture)
+  moved.shift = {0, -up}
+  return moved
+end
+
+-- The floor pipe's bottom end, on the floor below: the base game's pipe all
+-- through. Its pipes to the sides are halves of base pipes (pipe_stubs), and
+-- from the tile's middle a stub of base pipe rises toward the ceiling,
+-- its window showing what's in it (the base pipe's window, glass and fluid),
+-- filled to its level as a storage tank's.
+local function storage_tank(name, item, icons)
   return {
     type = "storage-tank",
     name = name,
@@ -85,11 +86,47 @@ local function storage_tank(name, item, picture, icons)
       secondary_draw_order = -1
     },
     two_direction_only = false,
-    window_bounding_box = {{0, 0}, {0, 0}},
-    flow_length_in_ticks = 1,
-    pictures = {picture = sprite(picture)},
+    -- The rising pipe's window: the base pipe's, half a tile up.
+    window_bounding_box = {
+      {base_pipe.vertical_window_bounding_box[1][1], base_pipe.vertical_window_bounding_box[1][2] - 0.5},
+      {base_pipe.vertical_window_bounding_box[2][1], base_pipe.vertical_window_bounding_box[2][2] - 0.5}
+    },
+    flow_length_in_ticks = 360,
+    pictures = {
+      -- A stub of pipe from the middle up toward the ceiling, its window on it.
+      picture = raised(base_pipe.pictures.straight_vertical_window, 0.5),
+      window_background = raised(base_pipe.pictures.vertical_window_background, 0.5),
+      fluid_background = base_pipe.pictures.fluid_background,
+      flow_sprite = base_pipe.pictures.low_temperature_flow,
+      gas_flow = base_pipe.pictures.gas_flow
+    },
     impact_category = "metal"
   }
+end
+
+-- The floor pipe's top end: the base game's pipe-to-ground, in looks and
+-- in use (one side connects, it turns), but with no underground connection
+-- of its own: the script links it to its bottom end on the floor below. Holds
+-- as much as the bottom end, so the two even out half and half.
+local function pipe_top(name, item, icons, volume)
+  local pipe = table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
+  pipe.name = name
+  pipe.icon = nil
+  pipe.icons = icons
+  pipe.hidden = nil
+  pipe.minable = {mining_time = pipe.minable and pipe.minable.mining_time or 0.1, result = item}
+  pipe.placeable_by = {item = item, count = 1}
+  pipe.next_upgrade = nil
+  pipe.fast_replaceable_group = nil
+  local connections = {}
+  for _, connection in ipairs(pipe.fluid_box.pipe_connections) do
+    if connection.connection_type ~= "underground" then
+      connections[#connections + 1] = connection
+    end
+  end
+  pipe.fluid_box.pipe_connections = connections
+  pipe.fluid_box.volume = volume
+  return pipe
 end
 
 -- A linked belt with an underground belt's speed and looks.
@@ -145,8 +182,9 @@ for key, kind in pairs(transfer.kinds) do
       add(linked_belt(underground, kind.top, kind.item, icons))
       add(linked_belt(underground, kind.bottom, kind.item, icons))
     else
-      add(storage_tank(kind.top, kind.item, "downpipe-top", icons))
-      add(storage_tank(kind.bottom, kind.item, "downpipe-bottom", icons))
+      local bottom = storage_tank(kind.bottom, kind.item, icons)
+      add(pipe_top(kind.top, kind.item, icons, bottom.fluid_box.volume))
+      add(bottom)
     end
   end
 end
@@ -218,8 +256,9 @@ add({
   name = power.item,
   icon = graphics .. "icons/power-connector.png",
   icon_size = 64,
-  subgroup = "ttc-boring",
-  order = "e[transfer]-c[power-connector]",
+  -- With the electric poles, after the substation.
+  subgroup = "energy-pipe-distribution",
+  order = "a[energy]-e[ttc-power-connector]",
   place_result = power.top,
   stack_size = 20
 })
@@ -273,6 +312,56 @@ for _, kind in pairs(transfer.kinds) do
   end
 end
 data:extend(plans)
+
+-- Each piece's twin for building from below (shared/transfer.lua): an item
+-- placing a copy of the bottom end. A down belt's bottom end is an output,
+-- but a belt end in hand is drawn as an input: its copy has the two looks
+-- swapped, so it shows as the output it will be.
+local function from_below(kind)
+  local item = data.raw.item[kind.item]
+  if not item then
+    return
+  end
+  local name = transfer.from_below_name(kind.item)
+  for _, of_type in pairs(data.raw) do
+    local prototype = of_type[kind.bottom]
+    if prototype and prototype.type ~= "item" then
+      local copy = table.deepcopy(prototype)
+      copy.name = name
+      copy.localised_name = {"entity-name." .. kind.bottom}
+      copy.localised_description = nil
+      copy.hidden = true
+      copy.placeable_by = {item = name, count = 1}
+      copy.minable = {mining_time = 0.1, result = kind.item}
+      copy.next_upgrade = nil
+      copy.fast_replaceable_group = nil
+      if kind.belt and not kind.up and copy.structure then
+        local structure = copy.structure
+        structure.direction_in, structure.direction_out = structure.direction_out, structure.direction_in
+        structure.direction_in_side_loading, structure.direction_out_side_loading =
+          structure.direction_out_side_loading, structure.direction_in_side_loading
+      end
+      return {copy, {
+        type = "item",
+        name = name,
+        localised_name = {"item-name." .. kind.item},
+        icons = item.icons or {{icon = item.icon, icon_size = item.icon_size or 64}},
+        hidden = true,
+        subgroup = item.subgroup,
+        order = (item.order or "") .. "-z",
+        stack_size = item.stack_size,
+        place_result = name
+      }}
+    end
+  end
+end
+
+for _, kind in pairs(transfer.kinds) do
+  local made = from_below(kind)
+  if made then
+    data:extend(made)
+  end
+end
 
 -- Building from below (runtime/transfer.lua): a hotkey and a shortcut, each
 -- switching it on and off for the player. Every piece it works for says so.

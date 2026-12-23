@@ -1,8 +1,7 @@
-"""Render the transfer entities between floors (1x1 tile each).
+"""Render the transfer entities between floors (1x1 tile each). The floor
+pipe is the base game's pipe art (prototypes/transfer.lua), not rendered here.
 
 Outputs into <out>:
-  downpipe-top.png / downpipe-bottom.png            128x128, and -shadow.png
-                                                    (the floor pipe's ends)
   power-connector-top.png / -bottom.png             128x384 (2x6 tiles; tile
                                                     centre 2.5 tiles below
                                                     the frame's), the arrow on
@@ -12,114 +11,24 @@ Outputs into <out>:
                                                     centre 1 tile below the
                                                     frame's)
   power-connector-icon.png                          64x64
-The pipe ends are modelled with render3d.py, in the tunnel bores' brass and
-copper, on a 2-tile frame centred on their tile. Each stands on an iron block
-as high as the base game's pipes, which run into its sides (the stubs are
-the base pipe sprites, cropped in prototypes/transfer.lua).
-The pipe down's top end sits on the upper floor and swallows fluid; its
-bottom end hangs out of the ceiling of the floor below. The pipe from below
-uses the same shapes with the arrows turned around. Belt ends use the base
-game's underground belt sprites. The power connector is modelled the same
-way; its wire points are printed for prototypes/transfer.lua.
+Belt ends use the base game's underground belt sprites. The power connector
+is modelled with render3d.py; its wire points are printed for
+prototypes/transfer.lua.
 
 Usage: python3 transfer_gfx.py <output-dir>
 """
-import math
 import sys
-
-from PIL import Image, ImageDraw
 
 import render3d
 
 out = sys.argv[1]
-SS = 4
-C = 96 * SS          # canvas
-T = 64 * SS          # one tile
-O = (C - T) / 2      # tile origin inside the canvas
 
 
-def p(x, y):
-    """Tile-local fractions (0..1) to supersampled canvas pixels."""
-    return (O + x * T, O + y * T)
-
-
-def box(x0, y0, x1, y1):
-    return [p(x0, y0), p(x1, y1)]
-
-
-def finish(img, size=96):
-    return img.resize((size, size), Image.LANCZOS)
-
-
-# --- pipe ends, modelled with render3d.py --------------------------------------
+# --- colours ------------------------------------------------------------------
 
 IRON, IRON_DARK, IRON_PLATE = (62, 60, 58), (46, 44, 42), (96, 94, 92)
-COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
+COPPER = (186, 112, 58)
 BRASS, BRASS_DARK = (206, 166, 72), (150, 116, 46)
-COOLANT_GLOW = (110, 200, 235)
-PIPE_FRAME = 2  # tiles: the tile and half a tile round it, room to rise
-
-
-def arrow(scene, z, size=1.0):
-    """A brass plate lying flat at height z: a double-headed arrow, north and
-    south, as fluid goes both ways through the floor pipe."""
-    half, stem = 0.11 * size, 0.04 * size
-    for sign in (-1, 1):
-        tip, base = 0.22 * sign * size, 0.07 * sign * size
-        scene.quad((-half, base, z), (half, base, z), (0, tip, z), (0, tip, z), BRASS)
-    scene.quad((-stem, -0.07 * size, z), (stem, -0.07 * size, z), (stem, 0.07 * size, z), (-stem, 0.07 * size, z), BRASS)
-
-
-# The junction block every pipe end is built on: as high as the base game's
-# pipes, so that their stubs (prototypes/transfer.lua crops them from the
-# base pipe sprites, drawn behind the block) run into its sides.
-BLOCK = 0.36   # half its width, tiles
-BLOCK_TOP = 0.42
-
-
-def block(scene):
-    """A riveted iron block, brass bolts at its top corners."""
-    scene.box(-BLOCK, BLOCK, -BLOCK, BLOCK, 0, BLOCK_TOP, IRON_PLATE)
-    scene.box(-BLOCK - 0.005, BLOCK + 0.005, -BLOCK - 0.005, BLOCK + 0.005, 0.3, 0.34, IRON_DARK)
-    for u in (-0.28, 0.28):
-        for v in (-0.28, 0.28):
-            scene.cylinder(u, v, 0.035, BLOCK_TOP, BLOCK_TOP + 0.03, BRASS, sides=8)
-
-
-def downpipe_top():
-    """The top end, on the upper floor: a copper collar round a sight glass,
-    the fluid glowing in it, and an arrow plate."""
-    scene = render3d.Scene()
-    block(scene)
-    scene.ring(0, 0, 0.22, 0.15, BLOCK_TOP, 0.5, COPPER, sides=20)
-    scene.cylinder(0, 0, 0.15, BLOCK_TOP, 0.46, COOLANT_GLOW, sides=20, glow=True)
-    arrow(scene, 0.465, size=0.6)
-    return scene
-
-
-def downpipe_bottom():
-    """The bottom end, on the floor below: a copper pipe out of the ceiling
-    (above the frame) into a valve body on the block, with a sight tube."""
-    scene = render3d.Scene()
-    block(scene)
-    top = BLOCK_TOP + 0.2
-    scene.cylinder(0, 0, 0.2, BLOCK_TOP, top, COPPER, sides=20, top=IRON_DARK)
-    scene.ring(0, 0, 0.22, 0.2, BLOCK_TOP + 0.08, BLOCK_TOP + 0.12, BRASS, sides=20)
-    # The pipe from the ceiling, with a collar and a glowing sight tube.
-    scene.cylinder(0, 0, 0.09, top, 1.8, COPPER, sides=14)
-    scene.ring(0, 0, 0.12, 0.09, top + 0.13, top + 0.18, BRASS, sides=14)
-    scene.box(-0.03, 0.03, 0.08, 0.1, top + 0.23, top + 0.53, COOLANT_GLOW, glow=True)
-    arrow(scene, top + 0.005, size=0.8)
-    return scene
-
-
-def save_pipe(name, scene):
-    render3d.render(scene, PIPE_FRAME, PIPE_FRAME, PIPE_FRAME / 2).save(f"{out}/{name}.png", optimize=True)
-    render3d.shadow(scene, PIPE_FRAME, PIPE_FRAME, PIPE_FRAME / 2).save(f"{out}/{name}-shadow.png", optimize=True)
-
-
-save_pipe("downpipe-top", downpipe_top())
-save_pipe("downpipe-bottom", downpipe_bottom())
 
 
 # --- power connector, modelled with render3d.py ----------------------------

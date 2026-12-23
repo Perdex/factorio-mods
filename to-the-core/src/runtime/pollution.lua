@@ -173,7 +173,7 @@ end
 
 function pollution.register(entity)
   if entity.name == pollution.monitor_name then
-    pollution.monitors()[entity.unit_number] = {entity = entity}
+    pollution.monitors()[entity.unit_number] = nil
     pollution.read_monitor(entity)
     return
   end
@@ -181,23 +181,80 @@ function pollution.register(entity)
 end
 
 -- Pollution monitors ------------------------------------------------------------
--- A constant combinator kept set to its chunk's pollution (rounded down), as
--- the "Pollution" signal, with the value shown above it. Only that: it has no
--- window, and anything else put on it (a pasted combinator's signals, its
--- switch turned off) is undone.
+-- A constant combinator dressed as a display panel, kept set to its chunk's
+-- pollution (rounded down) as one signal, the value shown on its face. Its
+-- window is the script's: the pollution in its chunk and the signal to put
+-- it out on. The combinator's own never opens (not operable), and anything
+-- else put on it (a pasted combinator's signals, its switch turned off) is
+-- undone. Its signal is kept in its own slot, so blueprints and copy-paste
+-- carry it.
 
 pollution.monitor_name = "ttc-pollution-monitor"
 pollution.monitor_signal = {type = "virtual", name = "ttc-pollution", quality = "normal"}
+local monitor_frame = "ttc-pollution-monitor"
+-- Where a display panel shows its icon, from the entity's position.
+local face_offset = {0.015625, -0.25}
+-- Labels drawn before the value moved onto the face are drawn again.
+local label_version = 2
 
 function pollution.monitors()
   storage.ttc.pollution_monitors = storage.ttc.pollution_monitors or {}
   return storage.ttc.pollution_monitors
 end
 
--- Updates a monitor: its signal and its label. Returns the value.
+local function signal_id(signal)
+  return {type = signal.type or "item", name = signal.name, quality = signal.quality or "normal"}
+end
+
+-- The signal in the monitor's first slot, if any: what a blueprint or a
+-- paste brought.
+local function slot_signal(entity)
+  local behavior = entity.get_control_behavior()
+  local section = behavior and behavior.sections_count > 0 and behavior.get_section(1)
+  local filter = section and section.filters[1]
+  return filter and filter.value and filter.value.name and signal_id(filter.value) or nil
+end
+
+local function monitor_record(entity)
+  local monitors = pollution.monitors()
+  local record = monitors[entity.unit_number]
+  if not record then
+    record = {entity = entity, signal = slot_signal(entity)}
+    monitors[entity.unit_number] = record
+  end
+  return record
+end
+
+local function draw_label(record, entity)
+  local label = record.label
+  if label and label.valid and record.label_version == label_version then
+    return label
+  end
+  if label and label.valid then
+    label.destroy()
+  end
+  label = rendering.draw_text({
+    text = "",
+    surface = entity.surface,
+    target = {entity = entity, offset = face_offset},
+    color = {r = 0.95, g = 0.85, b = 0.55},
+    scale = 0.75,
+    font = "default-bold",
+    alignment = "center",
+    vertical_alignment = "middle"
+  })
+  record.label, record.label_version = label, label_version
+  return label
+end
+
+-- Updates a monitor: its signal and its face. Returns the value.
 function pollution.read_monitor(entity)
-  local record = pollution.monitors()[entity.unit_number]
+  local record = monitor_record(entity)
   local value = math.floor(entity.surface.get_pollution(entity.position))
+  record.value = value
+  if entity.operable then
+    entity.operable = false
+  end
   local behavior = entity.get_control_behavior()
   if behavior then
     behavior.enabled = true
@@ -209,43 +266,132 @@ function pollution.read_monitor(entity)
       section.group = ""
     end
     section.active = true
-    section.filters = {{value = pollution.monitor_signal, min = value}}
+    section.filters = {{value = record.signal or pollution.monitor_signal, min = value}}
   end
-  if record then
-    local label = record.label
-    if not (label and label.valid) then
-      label = rendering.draw_text({
-        text = "",
-        surface = entity.surface,
-        target = {entity = entity, offset = {0, -0.9}},
-        color = {r = 0.9, g = 0.8, b = 0.55},
-        scale = 1.1,
-        alignment = "center",
-        vertical_alignment = "middle",
-        use_rich_text = true
-      })
-      record.label = label
-    end
-    label.text = "[virtual-signal=ttc-pollution] " .. value
-  end
+  draw_label(record, entity).text = tostring(value)
   return value
 end
 
--- No window: it isn't a combinator to set.
-function pollution.on_gui_opened(event)
-  local entity = event.entity
-  if entity and entity.valid and entity.name == pollution.monitor_name then
-    local player = game.get_player(event.player_index)
-    if player and player.opened == entity then
-      player.opened = nil
+-- Its window ----------------------------------------------------------------------
+
+local function close_window(player)
+  local frame = player.gui.screen[monitor_frame]
+  if frame then
+    frame.destroy()
+  end
+  storage.ttc.monitor_windows = storage.ttc.monitor_windows or {}
+  storage.ttc.monitor_windows[player.index] = nil
+end
+
+local function fill_window(frame, record)
+  frame.body.reading.caption = {"ttc.pollution-monitor-value", tostring(record.value or 0)}
+  frame.body.signal_row.signal.elem_value = record.signal or pollution.monitor_signal
+end
+
+local function open_window(player, entity)
+  close_window(player)
+  local record = monitor_record(entity)
+  pollution.read_monitor(entity)
+  local frame = player.gui.screen.add({type = "frame", name = monitor_frame, direction = "vertical"})
+  local title = frame.add({type = "flow", name = "title", direction = "horizontal"})
+  title.drag_target = frame
+  title.add({type = "label", caption = {"entity-name." .. pollution.monitor_name}, style = "frame_title",
+    ignored_by_interaction = true})
+  local filler = title.add({type = "empty-widget", style = "draggable_space_header", ignored_by_interaction = true})
+  filler.style.horizontally_stretchable = true
+  filler.style.height = 24
+  title.add({type = "sprite-button", name = "ttc-pollution-monitor-close", style = "frame_action_button",
+    sprite = "utility/close"})
+  local body = frame.add({type = "frame", name = "body", direction = "vertical", style = "inside_shallow_frame_with_padding"})
+  body.add({type = "label", name = "reading", style = "heading_2_label"})
+  local row = body.add({type = "flow", name = "signal_row", direction = "horizontal"})
+  row.style.vertical_align = "center"
+  row.style.top_margin = 8
+  row.add({type = "label", caption = {"ttc.pollution-monitor-signal"}})
+  row.add({type = "choose-elem-button", name = "signal", elem_type = "signal",
+    tags = {ttc_pollution_monitor = true}})
+  fill_window(frame, record)
+  frame.force_auto_center()
+  player.opened = frame
+  storage.ttc.monitor_windows = storage.ttc.monitor_windows or {}
+  storage.ttc.monitor_windows[player.index] = entity.unit_number
+end
+
+-- The game's "open" on a monitor: the script's window, if in reach.
+function pollution.on_open_input(event)
+  local player = game.get_player(event.player_index)
+  local entity = player and player.selected
+  if entity and entity.valid and entity.name == pollution.monitor_name and player.can_reach_entity(entity) then
+    open_window(player, entity)
+  end
+end
+
+function pollution.on_gui_closed(event)
+  local element = event.element
+  if element and element.valid and element.name == monitor_frame then
+    close_window(game.get_player(event.player_index))
+  end
+end
+
+function pollution.on_gui_click(event)
+  local element = event.element
+  if element and element.valid and element.name == "ttc-pollution-monitor-close" then
+    close_window(game.get_player(event.player_index))
+  end
+end
+
+-- What choosing a signal in its window does (nil: the Pollution signal).
+function pollution.set_monitor_signal(entity, signal)
+  local record = monitor_record(entity)
+  record.signal = signal and signal.name and signal_id(signal) or nil
+  pollution.read_monitor(entity)
+end
+
+-- The signal chosen in the window: emptied, back to the Pollution signal.
+function pollution.on_gui_elem_changed(event)
+  local element = event.element
+  if not (element and element.valid and element.tags and element.tags.ttc_pollution_monitor) then
+    return
+  end
+  local player = game.get_player(event.player_index)
+  local number = storage.ttc.monitor_windows and storage.ttc.monitor_windows[player.index]
+  local record = number and pollution.monitors()[number]
+  if not (record and record.entity.valid) then
+    close_window(player)
+    return
+  end
+  record.signal = element.elem_value and signal_id(element.elem_value) or nil
+  pollution.read_monitor(record.entity)
+  fill_window(player.gui.screen[monitor_frame], record)
+end
+
+-- Open windows follow their monitor's value, and close with it.
+local function refresh_windows()
+  for index, number in pairs(storage.ttc.monitor_windows or {}) do
+    local player = game.get_player(index)
+    local frame = player and player.gui.screen[monitor_frame]
+    local record = pollution.monitors()[number]
+    if not (frame and record and record.entity.valid) then
+      if player then
+        close_window(player)
+      else
+        storage.ttc.monitor_windows[index] = nil
+      end
+    else
+      frame.body.reading.caption = {"ttc.pollution-monitor-value", tostring(record.value or 0)}
     end
   end
 end
 
--- A combinator's settings pasted onto it: undone at once.
+-- Settings pasted onto it: a monitor's signal comes along; a combinator's
+-- signals are undone at once.
 function pollution.on_settings_pasted(event)
-  local destination = event.destination
+  local source, destination = event.source, event.destination
   if destination and destination.valid and destination.name == pollution.monitor_name then
+    local record = monitor_record(destination)
+    if source and source.valid and source.name == pollution.monitor_name then
+      record.signal = monitor_record(source).signal
+    end
     pollution.read_monitor(destination)
   end
 end
@@ -255,9 +401,13 @@ local function read_monitors()
     if record.entity.valid then
       pollution.read_monitor(record.entity)
     else
+      if record.label and record.label.valid then
+        record.label.destroy()
+      end
       pollution.monitors()[number] = nil
     end
   end
+  refresh_windows()
 end
 
 -- A machine's fluid box `index` as {amount, temperature}; nothing if empty.
