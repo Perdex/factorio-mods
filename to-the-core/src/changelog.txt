@@ -8,6 +8,8 @@ Date: ????
       the riser's pipe is a normal pipe's size.
     - Low pipes are drawn lower on their tile, lying on the ground rather than floating at a normal pipe's
       middle.
+  Changes:
+    - Steel and electric furnaces stack to 50 again, as in the base game; stone furnaces still stack to 5.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.19
 Date: 2026-12-23
