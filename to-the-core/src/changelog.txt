@@ -14,6 +14,8 @@ Date: 2026-12-22
     - Copper-rich rock can no longer be sorted by hand: only a grinder gets the copper out.
     - Tunnel bores have two output slots for stone, which stacks only to 20.
     - Biter eggs are small biter eggs, and no longer burn.
+    - The floor pipe's top end looks and works like a pipe-to-ground: it connects on one side only and
+      turns. Its bottom end on the floor below still connects all round.
     - Air handling runs on compressed air, whose temperature is how polluted the air was where it was
       drawn (up to 500 °C): an air pump draws 200 a second as hot as its surface chunk is polluted, an
       air exchanger swaps 200 a second for its chunk's air (2% of it), taking out the difference, and a

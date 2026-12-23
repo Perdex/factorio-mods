@@ -92,6 +92,31 @@ local function storage_tank(name, item, picture, icons)
   }
 end
 
+-- The floor pipe's top end: the base game's pipe-to-ground, in looks and
+-- in use (one side connects, it turns), but with no underground connection
+-- of its own: the script links it to its bottom end on the floor below. Holds
+-- as much as the bottom end, so the two even out half and half.
+local function pipe_top(name, item, icons, volume)
+  local pipe = table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
+  pipe.name = name
+  pipe.icon = nil
+  pipe.icons = icons
+  pipe.hidden = nil
+  pipe.minable = {mining_time = pipe.minable and pipe.minable.mining_time or 0.1, result = item}
+  pipe.placeable_by = {item = item, count = 1}
+  pipe.next_upgrade = nil
+  pipe.fast_replaceable_group = nil
+  local connections = {}
+  for _, connection in ipairs(pipe.fluid_box.pipe_connections) do
+    if connection.connection_type ~= "underground" then
+      connections[#connections + 1] = connection
+    end
+  end
+  pipe.fluid_box.pipe_connections = connections
+  pipe.fluid_box.volume = volume
+  return pipe
+end
+
 -- A linked belt with an underground belt's speed and looks.
 local function linked_belt(underground, name, item, icons)
   local belt = table.deepcopy(underground)
@@ -145,8 +170,9 @@ for key, kind in pairs(transfer.kinds) do
       add(linked_belt(underground, kind.top, kind.item, icons))
       add(linked_belt(underground, kind.bottom, kind.item, icons))
     else
-      add(storage_tank(kind.top, kind.item, "downpipe-top", icons))
-      add(storage_tank(kind.bottom, kind.item, "downpipe-bottom", icons))
+      local bottom = storage_tank(kind.bottom, kind.item, "downpipe-bottom", icons)
+      add(pipe_top(kind.top, kind.item, icons, bottom.fluid_box.volume))
+      add(bottom)
     end
   end
 end

@@ -39,7 +39,9 @@ The loop on every floor:
   way; one coming up rises from an inlet directly below. Pipes-to-ground are
   replaced by one *floor pipe* (half the old pair's ingredients, with the
   pipe in steam power), whose lower end opens directly below; fluid flows
-  either way through it, evening out its two ends, up to 1200/s. Both ends
+  either way through it, evening out its two ends, up to 1200/s. Its top end
+  is a pipe-to-ground to look at and use: it connects on one side and turns;
+  the bottom end connects all round. Both ends
   are placed from the upper floor, or with *Build from below* (Alt+K or its
   shortcut) from the lower one, the top end going directly above. To cross something, route the belt or pipe
   through the floor below and bring it back up.

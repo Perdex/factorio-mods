@@ -242,6 +242,15 @@ script.on_event(defines.events.on_tick, function(event)
     local lower_pipe = S.find_entity("ttc-pipe-down-outlet", {60.5, -60.5})
     check("a floor pipe built from below has its top end above", raised_pipe and raised_pipe.valid
       and raised_pipe.surface == nauvis and lower_pipe ~= nil and not placed_pipe.valid)
+    -- The top end is a pipe-to-ground: one side connects, no underground
+    -- link of its own, and it turns.
+    local top_connections = raised_pipe.get_fluid_box_pipe_connections(1)
+    local facing = raised_pipe.direction
+    local turned = raised_pipe.rotate()
+    check("a floor pipe's top end is a pipe-to-ground: one side, no underground link, and it turns",
+      raised_pipe.type == "pipe-to-ground" and #top_connections == 1
+        and top_connections[1].connection_type == "normal" and turned and raised_pipe.direction ~= facing,
+      {raised_pipe.type, top_connections, facing, raised_pipe.direction})
     raised_pipe.set_fluid(1, {name = "water", amount = 200})
     from_below_pipe = lower_pipe
     local placed_ghost = S.create_entity({name = "entity-ghost", inner_name = "ttc-underground-belt-down",

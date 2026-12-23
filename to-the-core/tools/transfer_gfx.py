@@ -1,8 +1,10 @@
 """Render the transfer entities between floors (1x1 tile each).
 
 Outputs into <out>:
-  downpipe-top.png / downpipe-bottom.png            128x128, and -shadow.png
-                                                    (the floor pipe's ends)
+  downpipe-bottom.png                               128x128, and -shadow.png
+                                                    (the floor pipe's bottom
+                                                    end; its top end is the
+                                                    base game's pipe-to-ground)
   power-connector-top.png / -bottom.png             128x384 (2x6 tiles; tile
                                                     centre 2.5 tiles below
                                                     the frame's), the arrow on
@@ -86,17 +88,6 @@ def block(scene):
             scene.cylinder(u, v, 0.035, BLOCK_TOP, BLOCK_TOP + 0.03, BRASS, sides=8)
 
 
-def downpipe_top():
-    """The top end, on the upper floor: a copper collar round a sight glass,
-    the fluid glowing in it, and an arrow plate."""
-    scene = render3d.Scene()
-    block(scene)
-    scene.ring(0, 0, 0.22, 0.15, BLOCK_TOP, 0.5, COPPER, sides=20)
-    scene.cylinder(0, 0, 0.15, BLOCK_TOP, 0.46, COOLANT_GLOW, sides=20, glow=True)
-    arrow(scene, 0.465, size=0.6)
-    return scene
-
-
 def downpipe_bottom():
     """The bottom end, on the floor below: a copper pipe out of the ceiling
     (above the frame) into a valve body on the block, with a sight tube."""
@@ -118,7 +109,6 @@ def save_pipe(name, scene):
     render3d.shadow(scene, PIPE_FRAME, PIPE_FRAME, PIPE_FRAME / 2).save(f"{out}/{name}-shadow.png", optimize=True)
 
 
-save_pipe("downpipe-top", downpipe_top())
 save_pipe("downpipe-bottom", downpipe_bottom())
 
 
