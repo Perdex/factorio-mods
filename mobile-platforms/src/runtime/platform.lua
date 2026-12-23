@@ -41,6 +41,23 @@ for _, name in ipairs(registered.companion_names or {}) do
   passive_names[name] = true
 end
 
+-- Tiles a platform never moves onto, besides those players can't walk on.
+local blocked_tiles = {}
+for _, name in ipairs(registered.blocked_tiles or {}) do
+  blocked_tiles[name] = true
+end
+
+-- Whether a platform can't move onto a tile: rock, water, the unknown, or a
+-- blocked tile.
+local function solid(surface, x, y)
+  local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
+  if not surface.is_chunk_generated(chunk) then
+    return true
+  end
+  local tile = surface.get_tile(x, y)
+  return tile.collides_with("player") or blocked_tiles[tile.name] == true
+end
+
 -- The ground mobile floor leaves where it moves off, if it hid none.
 local function ground_tile(surface)
   return (registered.ground_tiles or {})[surface.name] or "landfill"
@@ -169,7 +186,7 @@ end
 --   "cant-move"     an entity on the platform that never moves
 --   "partly-on"     an entity only partly on the platform
 --   "floor-blocked" an entity in the way of the platform
---   "floor-rock"    rock (or the unknown) in the way of the platform
+--   "floor-rock"    rock (or the unknown, or a blocked tile) in the way of the platform
 --   "foreign"       an entity of another force `force` may not move (a
 --                   setting, for PvP)
 function platform.can_move(surface, squares, entities, vector, carried, force)
@@ -196,8 +213,7 @@ function platform.can_move(surface, squares, entities, vector, carried, force)
   for _, square in pairs(squares) do
     local x, y = square[1] + vector.x, square[2] + vector.y
     if not squares[key(x, y)] then
-      local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
-      if not surface.is_chunk_generated(chunk) or surface.get_tile(x, y).collides_with("player") then
+      if solid(surface, x, y) then
         return false, "floor-rock"
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do
@@ -423,8 +439,7 @@ function platform.turn(surface, centre, clockwise, hooks, force)
   for name, square in pairs(turned) do
     if not squares[name] then
       local x, y = square[1], square[2]
-      local chunk = {x = math.floor(x / 32), y = math.floor(y / 32)}
-      if not surface.is_chunk_generated(chunk) or surface.get_tile(x, y).collides_with("player") then
+      if solid(surface, x, y) then
         return false, "floor-rock"
       end
       for _, entity in pairs(surface.find_entities_filtered({area = {{x + 0.1, y + 0.1}, {x + 0.9, y + 0.9}}})) do

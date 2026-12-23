@@ -9,6 +9,8 @@
 --                  as listed by mobile_platforms_carried
 --   ground_tiles   surface name -> the tile left where mobile floor moves
 --                  off, when the floor has no hidden tile under it
+--   blocked_tiles  tiles a platform never moves onto, though players can
+--                  walk on them (e.g. a hole)
 --   hook_interfaces remote interfaces called round every move, each with any
 --                  of: mobile_platforms_before_move(entity),
 --                  mobile_platforms_after_move(entity),
@@ -39,6 +41,6 @@ data:extend({
   {
     type = "mod-data",
     name = config.mod_data,
-    data = {fixed_names = {}, passive_names = {}, companion_names = {}, ground_tiles = {}, hook_interfaces = {}}
+    data = {fixed_names = {}, passive_names = {}, companion_names = {}, ground_tiles = {}, blocked_tiles = {}, hook_interfaces = {}}
   }
 })

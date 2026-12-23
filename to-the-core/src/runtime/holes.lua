@@ -1,0 +1,197 @@
+-- Holes through a floor (SILO.md, shared/holes.lua). Made by script only (slab
+-- drills, shafts), over ground dug out on the floor below; kept in storage,
+-- per surface and chunk, so falling and venting never search for them.
+--   Falling: whatever stands on a bare hole (no scaffolding, no mobile floor
+--   over it) drops to the floor below, at the same spot or the closest free
+--   one, and on through any bare hole it lands on. Characters and units take
+--   `fall_damage` a floor; items on the ground none.
+--   Venting: each hole tile, bare or covered, passes `vent_share` a second of
+--   its chunk's pollution to the same chunk below and back.
+local config = require("shared.holes")
+local layers = require("runtime.layers")
+local tunnel = require("runtime.tunnel")
+
+local holes = {}
+
+local function registry()
+  storage.ttc.holes = storage.ttc.holes or {}
+  return storage.ttc.holes
+end
+
+local function key(x, y)
+  return x .. "," .. y
+end
+
+local function surface_holes(surface, create)
+  local all = registry()
+  local record = all[surface.index]
+  if not record and create then
+    record = {tiles = {}, chunks = {}}
+    all[surface.index] = record
+  end
+  return record
+end
+
+local function surface_below(surface)
+  local layer = layers.below(surface)
+  return layer and layers.surface(layer)
+end
+
+-- Whether there's a hole at the tile (bare or covered).
+function holes.is_hole(surface, x, y)
+  local record = surface_holes(surface)
+  return record ~= nil and record.tiles[key(math.floor(x), math.floor(y))] == true
+end
+
+-- Whether a hole can be opened at the tile: a floor below, dug out there, and
+-- no hole here already.
+function holes.can_open(surface, x, y)
+  x, y = math.floor(x), math.floor(y)
+  local below = surface_below(surface)
+  return below ~= nil and not holes.is_hole(surface, x, y) and tunnel.is_open(below, {x = x + 0.5, y = y + 0.5})
+end
+
+-- Opens holes at the tiles that can take one: under mobile floor or
+-- scaffolding (a placed tile) the hole is the tile hidden under it, showing
+-- once that's gone. Returns how many opened.
+function holes.open(surface, positions)
+  local record = surface_holes(surface, true)
+  local tiles, hidden = {}, {}
+  for _, position in ipairs(positions) do
+    local x, y = math.floor(position.x or position[1]), math.floor(position.y or position[2])
+    if holes.can_open(surface, x, y) then
+      local current = surface.get_tile(x, y)
+      if current.prototype.mineable_properties.minable or current.name == "ttc-mobile-floor" then
+        hidden[#hidden + 1] = {x = x, y = y}
+      else
+        tiles[#tiles + 1] = {name = config.tile, position = {x, y}}
+      end
+      record.tiles[key(x, y)] = true
+      local cx, cy = math.floor(x / 32), math.floor(y / 32)
+      local chunk = record.chunks[key(cx, cy)]
+      if not chunk then
+        chunk = {x = cx, y = cy, count = 0}
+        record.chunks[key(cx, cy)] = chunk
+      end
+      chunk.count = chunk.count + 1
+    end
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles, true, false, true, true)
+  end
+  for _, position in ipairs(hidden) do
+    surface.set_hidden_tile(position, config.tile)
+  end
+  return #tiles + #hidden
+end
+
+-- Falling ------------------------------------------------------------------------
+
+local function bare_hole(surface, position)
+  return surface.get_tile(position.x, position.y).name == config.tile
+end
+
+-- Where something falling from `surface` at `position` lands: the first floor
+-- down without a bare hole there, and how many floors that is.
+local function landing(surface, position)
+  local target, floors = surface, 0
+  repeat
+    local below = surface_below(target)
+    if not below then
+      break
+    end
+    target, floors = below, floors + 1
+  until not bare_hole(target, position)
+  return target, floors
+end
+
+local function hurt(entity, floors)
+  if entity.valid and floors > 0 then
+    entity.damage(config.fall_damage * floors, "neutral", "physical")
+  end
+end
+
+-- Drops an entity on a bare hole to where it lands. Returns the floor it
+-- landed on.
+function holes.fall(entity)
+  local surface, position = entity.surface, entity.position
+  local target, floors = landing(surface, position)
+  if floors == 0 then
+    return nil
+  end
+  if entity.type == "character" then
+    local spot = target.find_non_colliding_position(entity.name, position, 10, 0.1) or position
+    local player = entity.player
+    if player then
+      player.teleport(spot, target)
+    else
+      entity.teleport(spot, target)
+    end
+    hurt(entity, floors)
+  elseif entity.type == "unit" then
+    local spot = target.find_non_colliding_position(entity.name, position, 10, 0.1) or position
+    local landed = target.create_entity({name = entity.name, position = spot, force = entity.force})
+    if landed then
+      landed.health = entity.health
+    end
+    entity.destroy()
+    hurt(landed, floors)
+  elseif entity.type == "item-entity" then
+    target.spill_item_stack({position = position, stack = entity.stack, allow_belts = false})
+    entity.destroy()
+  end
+  return target
+end
+
+-- Players fall as soon as they step on one (often, but cheap: one tile each).
+function holes.check_players()
+  for _, player in pairs(game.connected_players) do
+    local character = player.character
+    if character and not player.vehicle and bare_hole(character.surface, character.position) then
+      holes.fall(character)
+    end
+  end
+end
+
+-- Everything else on a hole, now and then: units and items on the ground in
+-- the chunks that have holes.
+function holes.check_others()
+  for surface_index, record in pairs(registry()) do
+    local surface = game.surfaces[surface_index]
+    if surface then
+      for _, chunk in pairs(record.chunks) do
+        local area = {{chunk.x * 32, chunk.y * 32}, {chunk.x * 32 + 32, chunk.y * 32 + 32}}
+        for _, entity in pairs(surface.find_entities_filtered({area = area,
+          type = {"unit", "item-entity", "character"}})) do
+          if entity.valid and not (entity.type == "character" and entity.player)
+            and bare_hole(surface, entity.position) then
+            holes.fall(entity)
+          end
+        end
+      end
+    else
+      registry()[surface_index] = nil
+    end
+  end
+end
+
+-- Venting ------------------------------------------------------------------------
+
+function holes.vent(seconds)
+  for surface_index, record in pairs(registry()) do
+    local surface = game.surfaces[surface_index]
+    local below = surface and surface_below(surface)
+    if below then
+      for _, chunk in pairs(record.chunks) do
+        local share = math.min(config.vent_cap, config.vent_share * chunk.count) * seconds
+        local position = {chunk.x * 32 + 16, chunk.y * 32 + 16}
+        local up, down = surface.get_pollution(position), below.get_pollution(position)
+        local moved = share * (up - down)
+        surface.set_pollution(position, up - moved)
+        below.set_pollution(position, down + moved)
+      end
+    end
+  end
+end
+
+return holes

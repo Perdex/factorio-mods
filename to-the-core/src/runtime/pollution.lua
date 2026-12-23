@@ -7,6 +7,7 @@
 -- where only their own rock and ground take it in. Pollution moves only a
 -- chunk at a time, about once a second, so it never gets further.
 local layers = require("runtime.layers")
+local holes = require("runtime.holes")
 local tunnel = require("runtime.tunnel")
 
 local pollution = {}
@@ -707,6 +708,7 @@ function pollution.tick()
   local seconds = pollution.interval / 60
   exchange(pollution.vent_share * seconds)
   stairs(pollution.stairs_share * seconds)
+  holes.vent(seconds)
   run_air_machines()
   read_monitors()
   hurt()

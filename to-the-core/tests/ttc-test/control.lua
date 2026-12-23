@@ -61,6 +61,7 @@ end
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
 local mud_mk3
+local hole_test
 local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, air_pump, drill_reader,
   pocket_egg_spot, chest_egg_spot
 local vein_drops = {}
@@ -2572,6 +2573,66 @@ script.on_event(defines.events.on_tick, function(event)
       and not force.technologies["ttc-firearms"].researched,
       remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+  elseif tick == 21020 then
+    -- Holes (runtime/holes.lua): on the surface over floor 1, one on floor 1
+    -- under it over floor 2, and one over rock (refused); scaffolding over
+    -- one; a character, a medium biter and items on the ground on the bare
+    -- ones; a platform pushed at a hole; a hole under mobile floor; and the
+    -- floor's pollution going down through them.
+    local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
+    local ground = {}
+    for x = 596, 624 do
+      for y = 596, 612 do
+        ground[#ground + 1] = {name = "grass-1", position = {x, y}}
+      end
+    end
+    nauvis.set_tiles(ground)
+    for _, entity in pairs(nauvis.find_entities_filtered({area = {{596, 596}, {625, 613}},
+      type = {"tree", "simple-entity", "cliff", "resource", "unit", "unit-spawner", "turret"}})) do
+      entity.destroy()
+    end
+    tunnel.open_area(floor_1, {x = 598, y = 598}, {x = 612, y = 606}, "ttc-floor-1-ground")
+    tunnel.open_area(floor_2, {x = 598, y = 598}, {x = 612, y = 606}, "ttc-floor-2-ground")
+    hole_test = {}
+    hole_test.surface_opened = remote.call("to-the-core", "open_holes", nauvis.index,
+      {{600, 600}, {601, 600}, {602, 600}, {603, 600}, {620, 600}})
+    floor_1.set_tiles({{name = "ttc-mobile-floor", position = {606, 602}}, {name = "ttc-mobile-floor", position = {607, 602}},
+      {name = "ttc-mobile-floor", position = {610, 604}}})
+    hole_test.floor_opened = remote.call("to-the-core", "open_holes", floor_1.index, {{600, 600}, {608, 602}, {610, 604}})
+    nauvis.set_tiles({{name = "ttc-scaffolding", position = {602, 600}}})
+    hole_test.faller = nauvis.create_entity({name = "character", position = {600.5, 600.5}, force = "player"})
+    hole_test.stander = nauvis.create_entity({name = "character", position = {602.5, 600.5}, force = "player"})
+    nauvis.create_entity({name = "medium-biter", position = {601.5, 600.5}, force = "enemy"})
+    nauvis.create_entity({name = "item-on-ground", position = {603.5, 600.5}, stack = {name = "iron-plate", count = 5}})
+    hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
+    floor_1.set_pollution({600, 600}, 10000)
+    floor_2.set_pollution({600, 600}, 0)
+  elseif tick == 21340 then
+    local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
+    check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
+      and hole_test.floor_opened == 3, {hole_test.surface_opened, hole_test.floor_opened})
+    local faller = hole_test.faller
+    check("a character on a hole falls through every hole below, 40 damage a floor", faller.valid
+      and faller.surface == floor_2 and faller.health <= 170 and faller.health > 100,
+      {faller.valid and faller.surface.name, faller.valid and faller.health})
+    check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == nauvis,
+      hole_test.stander.valid and hole_test.stander.surface.name)
+    local biter = floor_1.find_entities_filtered({name = "medium-biter", position = {601.5, 600.5}, radius = 6})[1]
+    check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
+      biter and biter.health)
+    local items = 0
+    for _, item in pairs(floor_1.find_entities_filtered({type = "item-entity", position = {603.5, 600.5}, radius = 3})) do
+      items = items + item.stack.count
+    end
+    check("items on the ground fall", items == 5, items)
+    local label = hole_test.pusher.custom_status and hole_test.pusher.custom_status.label
+    check("a platform doesn't move onto a hole", hole_test.pusher.position.x == 606.5
+      and label and label[1] == "mobile-platforms-status.push-floor-rock", {hole_test.pusher.position, label})
+    local covered = floor_1.get_tile(610, 604)
+    check("a hole under mobile floor waits as its hidden tile", covered.name == "ttc-mobile-floor"
+      and covered.hidden_tile == "ttc-hole", {covered.name, covered.hidden_tile})
+    local up, down = floor_1.get_pollution({600, 600}), floor_2.get_pollution({600, 600})
+    check("holes let pollution through to the floor below", up < 10000 and down > 0, {up, down})
   elseif tick == 20500 then
     -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua):
     -- in the tunnel the first bore dug, away from the shaft's stairs.

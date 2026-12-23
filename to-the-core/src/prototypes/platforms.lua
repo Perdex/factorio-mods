@@ -7,7 +7,8 @@
 --   combinators;
 -- - companions: the bores' loaders, which their bores take along themselves
 --   (runtime/init.lua answers the hooks);
--- - each floor's ground, left where mobile floor moves off.
+-- - each floor's ground, left where mobile floor moves off;
+-- - holes, which platforms never move onto.
 -- Its builder inserter is a burner inserter's copy: mechanical here, as the
 -- burner inserter is (prototypes/items.lua). Its buildings sort into this
 -- mod's row, and its science technologies give way to the floors' unlocks
@@ -45,5 +46,8 @@ for _, layer in ipairs(layers) do
   registry.ground_tiles[layer.surface_name] = layer.tunnel_tile
 end
 add("hook_interfaces", "to-the-core")
+-- Holes: walkable, but no platform goes over one (scaffolding first).
+registry.blocked_tiles = registry.blocked_tiles or {}
+add("blocked_tiles", require("shared.holes").tile)
 -- Mobile Platforms' buildings keep their own row, at the end of the
 -- Logistics tab.

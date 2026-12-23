@@ -6,6 +6,8 @@ Date: ????
     - Pollution monitor rebuilt: a display panel showing the value, with its own window to set the signal.
     - Building from below (Alt+K) shows the bottom end in hand.
     - Bores have separate switches for their left and right loaders.
+    - Holes through a floor: anything on one falls to the floor below (40 damage a floor); they vent.
+      Scaffolding goes over them (with the manhole).
   Changes:
     - Recipes: low pipe riser (makes 2).
     - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and
