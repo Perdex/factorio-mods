@@ -1,27 +1,27 @@
--- Slab drills (shared/slab_drill.lua): each breaks through the floor under
+-- Hole drills (shared/hole_drill.lua): each breaks through the floor under
 -- the tile in front of its body, a twenty-fifth of the shaft dug from that
 -- floor (its hits, drops and fluid per hit), and opens a hole there
 -- (runtime/holes.lua). Then it waits, burning no heads, until it's moved
 -- over solid floor again; moved halfway through a tile, that tile's hits are
 -- lost.
 local bore_config = require("shared.bore")
-local config = require("shared.slab_drill")
+local config = require("shared.hole_drill")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
 local wear = require("runtime.wear")
 
-local slab = {}
+local hole_drill = {}
 
 local function drills()
-  storage.ttc.slab_drills = storage.ttc.slab_drills or {}
-  return storage.ttc.slab_drills
+  storage.ttc.hole_drills = storage.ttc.hole_drills or {}
+  return storage.ttc.hole_drills
 end
 
-function slab.handles(entity)
+function hole_drill.handles(entity)
   return entity.name == config.name
 end
 
-function slab.register(entity)
+function hole_drill.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
   state.hits = 0
@@ -29,11 +29,11 @@ function slab.register(entity)
   return state
 end
 
-function slab.unregister(entity)
+function hole_drill.unregister(entity)
   drills()[entity.unit_number] = nil
 end
 
-function slab.rescan()
+function hole_drill.rescan()
   local known = drills()
   for unit_number, state in pairs(known) do
     if not (state.entity and state.entity.valid) then
@@ -43,7 +43,7 @@ function slab.rescan()
   for _, surface in pairs(game.surfaces) do
     for _, entity in pairs(surface.find_entities_filtered({name = config.name})) do
       if not known[entity.unit_number] then
-        slab.register(entity)
+        hole_drill.register(entity)
       end
     end
   end
@@ -57,7 +57,7 @@ local vectors = {
 }
 
 -- The tile under the bit: the front half of the body.
-function slab.bit_tile(entity)
+function hole_drill.bit_tile(entity)
   local vector = vectors[entity.direction] or vectors[defines.direction.north]
   return {x = math.floor(entity.position.x + vector.x * 0.5), y = math.floor(entity.position.y + vector.y * 0.5)}
 end
@@ -91,7 +91,7 @@ local function update(state)
     return
   end
   local _, floor = layers.of_surface(surface)
-  local tile = slab.bit_tile(drill)
+  local tile = hole_drill.bit_tile(drill)
   local tile_key = tile.x .. "," .. tile.y
   if state.tile_key ~= tile_key then
     -- Moved (or new): a fresh tile.
@@ -102,9 +102,9 @@ local function update(state)
   local dealt, whole = wear.update(state, drill, config.recipe_heads, floor or 0)
   if not holes.can_open(surface, tile.x, tile.y) then
     if holes.is_hole(surface, tile.x, tile.y) then
-      set_status(drill, "slab-through", defines.entity_status_diode.red)
+      set_status(drill, "hole-through", defines.entity_status_diode.red)
     else
-      set_status(drill, "slab-rock-below", defines.entity_status_diode.red)
+      set_status(drill, "hole-rock-below", defines.entity_status_diode.red)
     end
     return
   end
@@ -126,21 +126,21 @@ local function update(state)
   if state.hits + 0.001 >= needed then
     holes.open(surface, {tile})
     state.hits = 0
-    set_status(drill, "slab-through", defines.entity_status_diode.red)
+    set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
   end
   local head = config.recipe_heads[wear.recipe_name(drill) or ""]
   if head and bore_config.too_soft(head, floor) then
     set_status(drill, "head-too-soft", defines.entity_status_diode.yellow,
-      {"ttc-status.slab-progress", math.floor(state.hits), needed})
+      {"ttc-status.hole-progress", math.floor(state.hits), needed})
   elseif drill.get_recipe() then
-    set_status(drill, "slab-progress", defines.entity_status_diode.green, math.floor(state.hits), needed)
+    set_status(drill, "hole-progress", defines.entity_status_diode.green, math.floor(state.hits), needed)
   else
     set_status(drill, nil)
   end
 end
 
-function slab.tick()
+function hole_drill.tick()
   for unit_number, state in pairs(drills()) do
     if state.entity.valid then
       update(state)
@@ -150,4 +150,4 @@ function slab.tick()
   end
 end
 
-return slab
+return hole_drill

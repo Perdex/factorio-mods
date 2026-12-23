@@ -73,7 +73,7 @@ and drill heads.
    either way, and the other end opens directly below on the next floor,
    which must already be dug out. To cross something, route the belt or
    pipe through the floor below and bring it back up. Halfway down the shaft to
-   floor 4 come holes: a slab drill breaks through the floor a tile at a
+   floor 4 come holes: a hole drill breaks through the floor a tile at a
    time, and anything on a hole falls to the floor below. Once steel is made (floor 3), power connectors join the floors' power networks into one. Water comes down from the
    surface's lakes; pipes need glass.
    See `FLOORS.md` for the plan of floors 1-5.

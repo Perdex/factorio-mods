@@ -7,8 +7,8 @@ Date: ????
     - Building from below (Alt+K) shows the bottom end in hand.
     - Bores have separate switches for their left and right loaders.
     - Holes through a floor: anything on one falls to the floor below (40 damage a floor); they vent.
-      Scaffolding goes over them; the slab drill makes them, one tile at a time.
-    - Technologies: holes (in place of the manhole: slab drill, scaffolding). Old manholes become holes,
+      Scaffolding goes over them; the hole drill makes them, one tile at a time.
+    - Technologies: holes (in place of the manhole: hole drill, scaffolding). Old manholes become holes,
       their items scaffolding.
     - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs; it vents 2.5%.
   Changes:

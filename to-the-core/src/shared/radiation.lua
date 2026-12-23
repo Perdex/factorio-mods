@@ -56,8 +56,8 @@ return {
   },
   surface_names = {
     ["ttc-core-drill"] = true,
-    -- Holes from the surface down (the silo's slab).
-    ["ttc-slab-drill"] = true,
+    -- Holes from the surface down (the silo's shaft).
+    ["ttc-hole-drill"] = true,
     ["ttc-winnower"] = true,
     -- Lets the floors' pollution out.
     ["ttc-air-vent"] = true,

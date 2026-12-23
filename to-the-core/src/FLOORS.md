@@ -64,7 +64,7 @@ The loop on every floor:
   back into your hand. Removing either end removes both. Their ghosts (from
   blueprints, or placed by hand) obey the same rule, and show their other
   end planned on the floor below until they're built.
-- **Holes** (halfway down the shaft to floor 4; SILO.md): a **slab drill**
+- **Holes** (halfway down the shaft to floor 4; SILO.md): a **hole drill**
   (1x2, electric) breaks through the floor under the tile in front of it,
   where the floor below is dug out: a twenty-fifth of the shaft from that
   floor (hits, rock and fluid) a tile. Anything stepping on a hole falls to
@@ -483,7 +483,7 @@ What that means upstream and downstream:
   unlock electric energy distribution 1 with the power connector.
 - **Shaft to floor 4:** 100 000 hits — 834 steel heads (11 700 iron plates' and 2 500 copper plates' worth, about a seventh of an iron vein), about 28 minutes of
   digging: hardened stone, 5 a second (~8 300). Halfway down: holes
-  (the slab drill and scaffolding).
+  (the hole drill and scaffolding).
 
 ## Floor 4 — sulfur and oil in the walls (hardness 640)
 

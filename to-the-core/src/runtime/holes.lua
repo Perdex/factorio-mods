@@ -1,4 +1,4 @@
--- Holes through a floor (SILO.md, shared/holes.lua). Made by script only (slab
+-- Holes through a floor (SILO.md, shared/holes.lua). Made by script only (hole
 -- drills, shafts), over ground dug out on the floor below; kept in storage,
 -- per surface and chunk, so falling and venting never search for them.
 --   Falling: whatever stands on a bare hole (no scaffolding, no mobile floor

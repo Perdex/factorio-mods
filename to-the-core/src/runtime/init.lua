@@ -4,7 +4,7 @@ local eggs = require("runtime.eggs")
 local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
 local holes = require("runtime.holes")
-local slab_drill = require("runtime.slab_drill")
+local hole_drill = require("runtime.hole_drill")
 local progression = require("runtime.progression")
 local radar = require("runtime.radar")
 local pollution = require("runtime.pollution")
@@ -139,8 +139,8 @@ local function on_built(event)
     shaft.register(entity)
   elseif bore.handles(entity) then
     bore.register(entity)
-  elseif slab_drill.handles(entity) then
-    slab_drill.register(entity)
+  elseif hole_drill.handles(entity) then
+    hole_drill.register(entity)
   elseif transfer.handles(entity) then
     transfer.on_built(entity, event.player_index and game.get_player(event.player_index))
   elseif entity.name == pollution.vent_name then
@@ -176,8 +176,8 @@ local function on_removed(event)
     shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
-  elseif slab_drill.handles(entity) then
-    slab_drill.unregister(entity)
+  elseif hole_drill.handles(entity) then
+    hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
   end
@@ -218,7 +218,7 @@ local function initialize()
   hand_over_platforms()
   bore.rescan()
   shaft.rescan()
-  slab_drill.rescan()
+  hole_drill.rescan()
   holes.migrate_manholes()
   transfer.migrate()
   radiation.initialize()
@@ -258,7 +258,7 @@ remote.add_interface("to-the-core", {
   build_up = function(entity)
     return transfer.build_up(entity)
   end,
-  -- Opens holes at positions on a surface, as a slab drill would: the count
+  -- Opens holes at positions on a surface, as a hole drill would: the count
   -- opened.
   open_holes = function(surface_index, positions)
     return holes.open(game.surfaces[surface_index], positions)
@@ -484,7 +484,7 @@ script.on_event(defines.events.on_tick, function()
 end)
 script.on_nth_tick(10, function()
   bore.tick()
-  slab_drill.tick()
+  hole_drill.tick()
   transfer.tick()
   winnower.tick()
   shaft.feed_back()

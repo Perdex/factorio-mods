@@ -1,10 +1,10 @@
--- The slab drill (runtime/slab_drill.lua, shared/slab_drill.lua): a 1x2
+-- The hole drill (runtime/hole_drill.lua, shared/hole_drill.lua): a 1x2
 -- electric furnace whose bit is its front tile. Like the core drill, any
 -- drill head picks its dig recipe (one craft is one head's life), and the
 -- floor's drops come out per hit; the fluid the shaft took is piped in at
 -- its back. For now it wears the pump's look, tinted.
 local layers = require("shared.layers")
-local slab = require("shared.slab_drill")
+local drill_config = require("shared.hole_drill")
 
 local tint = {r = 0.85, g = 0.65, b = 0.45}
 
@@ -47,25 +47,25 @@ end
 data:extend({
   {
     type = "recipe-category",
-    name = slab.recipe_category
+    name = drill_config.recipe_category
   },
   {
     type = "furnace",
-    name = slab.name,
+    name = drill_config.name,
     icons = {{icon = pump.icon, icon_size = pump.icon_size or 64, tint = tint}},
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
-    minable = {mining_time = 0.5, result = slab.name},
+    minable = {mining_time = 0.5, result = drill_config.name},
     max_health = 300,
     corpse = "pump-remnants",
     dying_explosion = "pump-explosion",
     collision_box = {{-0.35, -0.9}, {0.35, 0.9}},
     selection_box = {{-0.5, -1}, {0.5, 1}},
-    crafting_categories = {slab.recipe_category},
+    crafting_categories = {drill_config.recipe_category},
     source_inventory_size = 1,
     result_inventory_size = #output_slots,
     cant_insert_at_source_message_key = "ttc.core-drill-needs-drill-head",
-    crafting_speed = slab.crafting_speed,
-    energy_usage = slab.energy,
+    crafting_speed = drill_config.crafting_speed,
+    energy_usage = drill_config.energy,
     energy_source = {
       type = "electric",
       usage_priority = "secondary-input",
@@ -89,16 +89,16 @@ data:extend({
   },
   {
     type = "item",
-    name = slab.name,
+    name = drill_config.name,
     icons = {{icon = pump.icon, icon_size = pump.icon_size or 64, tint = tint}},
     subgroup = "ttc-boring",
-    order = "e[transfer]-d[slab-drill]",
-    place_result = slab.name,
+    order = "e[transfer]-d[drill_config-drill]",
+    place_result = drill_config.name,
     stack_size = 20
   },
   {
     type = "recipe",
-    name = slab.name,
+    name = drill_config.name,
     categories = {"crafting"},
     enabled = false,
     energy_required = 5,
@@ -108,23 +108,23 @@ data:extend({
       {type = "item", name = "electronic-circuit", amount = 5},
       {type = "item", name = "pipe", amount = 2}
     },
-    results = {{type = "item", name = slab.name, amount = 1}}
+    results = {{type = "item", name = drill_config.name, amount = 1}}
   }
 })
 
 for head_name in pairs(require("shared.bore").heads) do
-  local head = slab.recipe_heads[slab.recipe_name(head_name)]
+  local head = drill_config.recipe_heads[drill_config.recipe_name(head_name)]
   local item = data.raw.item[head.item]
   data:extend({
     {
       type = "recipe",
-      name = slab.recipe_name(head_name),
-      localised_name = {"ttc.slab-recipe-name", {"item-name." .. head.item}},
+      name = drill_config.recipe_name(head_name),
+      localised_name = {"ttc.hole-recipe-name", {"item-name." .. head.item}},
       localised_description = {"ttc.shaft-recipe-description", tostring(head.durability)},
       icons = item.icons or {{icon = item.icon, icon_size = item.icon_size or 64}},
       subgroup = "ttc-boring",
-      order = "d[slab]-" .. head.durability,
-      categories = {slab.recipe_category},
+      order = "d[hole-drill]-" .. head.durability,
+      categories = {drill_config.recipe_category},
       enabled = true,
       hide_from_player_crafting = true,
       allow_decomposition = false,
