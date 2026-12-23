@@ -157,11 +157,11 @@ the player's puzzle; there are many ways.
     biter, 15 health, dies from one floor's fall).
   - **Items on the ground**, spilled or dropped there: no damage.
 - **Venting.** Every hole tile, bare or under scaffolding (it's a grating),
-  passes **0.2%** a second of its chunk's pollution to the same chunk below
+  passes **0.1%** a second of its chunk's pollution to the same chunk below
   and back, worked tile by tile (a hole across a chunk border just splits).
-  That's the air vent's rate per tile (0.8% for its 2x2). The silo's 81
-  tiles are 16.2% a second: all seven stories even out within a minute or
-  so, and the surface at the top absorbs it. It keeps venting once the
+  Half the air vent's rate per tile (0.8% for its 2x2), so a shaft doesn't
+  vent too much. The silo's 81 tiles are 8.1% a second: all seven stories
+  even out within a couple of minutes, and the surface at the top absorbs it. It keeps venting once the
   walls are up and after the silo is finished: the shaft is the base's
   biggest chimney. Capped at some share a chunk (50%?) for huge fields of
   holes.
@@ -181,7 +181,7 @@ the player's puzzle; there are many ways.
   walking down the stairs doesn't end in it. The other two sides are open:
   anyone can jump in there, biters too. On the surface (stairs on the
   north and south rims) that's the west and east sides.
-- Venting: the 25 hole tiles pass 5% a second, the hole rule, instead of
+- Venting: the 25 hole tiles pass 2.5% a second, the hole rule, instead of
   the stairs' 1.6% now. A balance change: rerun
   `tests/pollution_estimate.sh`.
 - Saves: every existing shaft top gets its hole tiles and fences.
@@ -246,7 +246,7 @@ pipes and power running up and down the shaft.
   launch can start, and uses it all up.
 - **Exhaust:** the launch dumps a huge amount of pollution into floor 6's
   shaft chunks (some on every story as it climbs). The shaft vents it over
-  all seven stories within the minute, well past the 100 where it starts
+  all seven stories within a couple of minutes, well past the 100 where it starts
   to hurt: be on the surface, or have the air handling to get it out.
   Amount to be set (a first guess: ~100 000, ~14 000 a story once evened
   out).
