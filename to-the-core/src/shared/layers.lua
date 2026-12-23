@@ -30,11 +30,20 @@
 --   `name` names the vein; `sprite` is the base resource whose ore sprite
 --   marks it in the wall (default `name`), with an optional `tint`.
 --   `resource`: breaking into the vein leaves that resource entity (once per
---   vein), e.g. crude oil for pumpjacks.
+--   vein), e.g. a gas fissure for gas extractors.
+--   `icon`: the sprite shown for the vein (on its rock, in a bore's wall
+--   panel, by the radar), when it isn't the item named `name`.
+--   Special veins, opened all at once by the first tile broken into them
+--   (runtime/deep.lua): a `cavern` is hollow, and full of biter nests; a
+--   `magma` pocket fills with magma, which nothing can cross, and heats a
+--   magma tap built on it.
 -- tunnel_tile: the ground a tunnel opens onto: a copy of the base game's
 --   `tunnel_look` that absorbs no pollution (prototypes/underground.lua):
---   underground, nothing does.
+--   underground, nothing does. Named as `tunnel_look`, or `tunnel_name`.
 -- needs_coolant: too hot for tunnel bores without coolant (Mk3).
+-- evolution: the enemies' evolution on the floor when it's first reached,
+--   which decides what its caverns' nests send out (and from 0.9, what
+--   grows there: behemoths).
 --
 -- Coal: a bore burns the same per hit whatever its tier, by head: 450 kJ
 -- (wooden), 150 kJ (clay), 50 kJ (iron); coal holds 4 MJ. Floors 1 and 2 are
@@ -45,6 +54,13 @@
 -- veins, which give none (about one vein hit for every four plain ones).
 -- Floor 2's gives nothing to burn: floor 1's biomass feeds it until coal
 -- veins turn up.
+-- Caverns on floors 5 and 6: hollow, nests and all, found as darker rock.
+local function cavern(cell, chance, radius)
+  return {name = "ttc-cavern", sprite = "stone", tint = {r = 0.42, g = 0.36, b = 0.36}, icon = "entity/biter-spawner",
+    cavern = true, cell = cell, chance = chance, radius = radius, hardness = 1,
+    drops = {{name = "stone", chance = 0.03, minimum = 1, maximum = 1}}}
+end
+
 local layers = {
   {
     name = "floor_1",
@@ -195,15 +211,17 @@ local layers = {
     reached_unlocks = {"ttc-reach-floor-4"},
     hits_per_tile = 640,
     -- Per step: ~26 iron-rich, ~26 copper-rich and ~26 oily rock, ~10
-    -- sulfur, ~100 stone and ~1 biter egg.
+    -- sulfur, ~100 stone, ~1 small biter egg and now and then a medium one.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-oily-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1},
       {name = "stone", chance = 0.068, minimum = 1, maximum = 1},
-      -- About one every other tile.
-      {name = "ttc-biter-egg", chance = 0.0008, minimum = 1, maximum = 1}
+      -- Small ones about every other tile; medium ones every ~10 tiles, as
+      -- often as floor 3's small ones.
+      {name = "ttc-biter-egg", chance = 0.0008, minimum = 1, maximum = 1},
+      {name = "ttc-medium-biter-egg", chance = 0.00015, minimum = 1, maximum = 1}
     },
     veins = {}
   },
@@ -214,7 +232,9 @@ local layers = {
     tunnel_tile = "ttc-floor-5-ground",
     tunnel_look = "red-desert-0",
     needs_coolant = true,
-    -- 1000 reinforced heads; hardened stone at three times the rate, 15 a
+    -- Medium biters and spitters, a big one now and then.
+    evolution = 0.55,
+    -- 1667 reinforced heads; hardened stone at three times the rate, 15 a
     -- second (~41 700 in all).
     shaft = {
       hits = 500000,
@@ -235,11 +255,63 @@ local layers = {
       {name = "stone", chance = 0.032, minimum = 1, maximum = 1}
     },
     veins = {
+      -- Nests in the hollows: open one only when ready to fight.
+      cavern(64, 0.3, {6, 11}),
       {name = "uranium-ore", cell = 29, chance = 0.6, radius = {0.89, 2.24}, hardness = 40,
         drops = {{name = "uranium-ore", chance = 0.5, minimum = 1, maximum = 1}}},
       {name = "iron-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}},
       {name = "copper-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
+        drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}}
+    }
+  },
+  -- The deepest floor, for now: hotter still. Gas seeping from fissures,
+  -- magma pockets to draw heat from, and caverns of fully grown biters.
+  {
+    name = "floor_6",
+    surface_name = "ttc-floor-6",
+    tunnel_tile = "ttc-floor-6-ground",
+    tunnel_look = "nuclear-ground",
+    -- Named for what it is down here, not after a blast.
+    tunnel_name = "ttc-scorched-rock",
+    needs_coolant = true,
+    -- Big biters and spitters; behemoths once evolution reaches 0.9.
+    evolution = 0.85,
+    -- ~670 depleted uranium heads. Hardened stone at floor 5's shaft rate,
+    -- 15 a second (~55 600 in all).
+    shaft = {
+      hits = 2000000,
+      drops = {
+        {name = "ttc-hardened-stone", chance = 1 / 36, minimum = 1, maximum = 1}
+      },
+      -- Lubricant: 50 000 in all.
+      fluid = {name = "lubricant", per_hit = 0.025}
+    },
+    reached_unlocks = {"ttc-reach-floor-6"},
+    hits_per_tile = 10240,
+    -- Per step: ~102 iron-rich and ~102 copper-rich rock (~20 plates of
+    -- each), ~20 sulfur, ~225 stone.
+    drops = {
+      {name = "ttc-iron-rich-rock", chance = 0.005, minimum = 1, maximum = 1},
+      {name = "ttc-copper-rich-rock", chance = 0.005, minimum = 1, maximum = 1},
+      {name = "sulfur", chance = 0.001, minimum = 1, maximum = 1},
+      {name = "stone", chance = 0.011, minimum = 1, maximum = 1}
+    },
+    veins = {
+      cavern(64, 0.35, {8, 14}),
+      -- Magma pockets: break into one and it floods with magma.
+      {name = "ttc-magma", sprite = "stone", tint = {r = 1, g = 0.45, b = 0.2}, icon = "tile/ttc-magma", magma = true,
+        cell = 40, chance = 0.5, radius = {2.5, 5}, hardness = 1,
+        drops = {{name = "stone", chance = 0.02, minimum = 1, maximum = 1}}},
+      -- Gas fissures: breaking in leaves a fissure seeping petroleum gas
+      -- (and pollution) until a gas extractor caps it.
+      {name = "ttc-gas", sprite = "stone", tint = {r = 0.85, g = 0.85, b = 0.55}, icon = "fluid/petroleum-gas",
+        resource = {name = "ttc-gas-fissure", amount = 900000}, cell = 36, chance = 0.5, radius = {0.8, 1.6},
+        hardness = 1, drops = {{name = "sulfur", chance = 0.004, minimum = 1, maximum = 1},
+          {name = "stone", chance = 0.016, minimum = 1, maximum = 1}}},
+      {name = "iron-ore", cell = 36, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
+        drops = {{name = "iron-ore", chance = 0.5, minimum = 1, maximum = 1}}},
+      {name = "copper-ore", cell = 36, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "copper-ore", chance = 0.5, minimum = 1, maximum = 1}}}
     }
   }

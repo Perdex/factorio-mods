@@ -7,6 +7,7 @@
 -- lane bore moves on by itself, laying its own belt lanes (see step()).
 local layers = require("shared.layers")
 local bore_config = require("shared.bore")
+local deep = require("runtime.deep")
 local entity_settings = require("runtime.entity_settings")
 local signals = require("runtime.signals")
 local tunnel = require("runtime.tunnel")
@@ -309,35 +310,48 @@ local function hit_effect(entity)
   end
 end
 
--- Opens the rock at positions. Breaking into a vein that holds a resource (an
--- oil pocket) leaves it there, once per vein.
+-- Opens the rock at positions. Breaking into a vein that holds a resource (a
+-- gas fissure) leaves it there, once per vein; breaking into a cavern or a
+-- magma pocket opens all of it (runtime/deep.lua).
 local function break_rock(surface, positions, layer)
   local dealt = tile_hits(surface)
   for _, position in ipairs(positions) do
     dealt[tile_key(position)] = nil
   end
-  local springs = {}
+  local springs, breaches, plain = {}, {}, {}
   for _, position in ipairs(positions) do
+    local vein, key, center, radius
+    tunnel.ensure_generated(surface, position)
     if tunnel.is_void(surface, position) then
-      local vein, key = veins.at(surface, position)
+      vein, key, center, radius = veins.at(surface, position)
+    end
+    if deep.is_special(vein) then
+      breaches[#breaches + 1] = {vein = vein, key = key, center = center, radius = radius, position = position}
+    else
+      plain[#plain + 1] = position
       if vein and vein.resource then
         springs[#springs + 1] = {vein = vein, key = key, position = position}
       end
     end
   end
-  tunnel.open(surface, positions, layer.tunnel_tile)
+  tunnel.open(surface, plain, layer.tunnel_tile)
   storage.ttc.vein_resources = storage.ttc.vein_resources or {}
   for _, spring in ipairs(springs) do
     if not storage.ttc.vein_resources[spring.key] then
       storage.ttc.vein_resources[spring.key] = true
-      surface.create_entity({
+      deep.add_fissure(surface.create_entity({
         name = spring.vein.resource.name,
         position = {x = math.floor(spring.position.x) + 0.5, y = math.floor(spring.position.y) + 0.5},
         amount = spring.vein.resource.amount
-      })
+      }))
     end
   end
+  for _, breach in ipairs(breaches) do
+    deep.breach(surface, layer, breach.vein, breach.key, breach.center, breach.radius, breach.position)
+  end
 end
+
+bore.break_rock = break_rock
 
 function bore.register(entity)
   local state = wear.new_state(entity)

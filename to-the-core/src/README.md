@@ -76,7 +76,7 @@ and drill heads.
    floor 4 come holes: a hole drill breaks through the floor a tile at a
    time, and anything on a hole falls to the floor below. Once steel is made (floor 3), power connectors join the floors' power networks into one. Water comes down from the
    surface's lakes; pipes need glass.
-   See `FLOORS.md` for the plan of floors 1-5.
+   See `FLOORS.md` for the plan of floors 1-6.
 
 Digging leaves far more stone than anything needs. From floor 2, grinders
 crush it to gravel, sand and dust (electric ones, twice as fast, once there
@@ -90,12 +90,14 @@ headless engine test.
 
 ## Current scope
 
-Five floors: clay; stone with iron; copper and coal, and biter eggs; no veins, but sulfur, oily rock and more eggs in the walls; and hot
-rock that only the coolant-cooled large tunnel bore can dig. Three bores (burner,
-electric and large) and six
-kinds of drill head. Red, green, military and blue technologies are chosen
-in the research screen and unlock by reaching floors, discoveries and
-crafting milestones; there is no science and no lab.
+Six floors: clay; stone with iron; copper and coal, and biter eggs; no veins, but sulfur, oily rock and more eggs in the walls; hot
+rock that only the coolant-cooled large tunnel bore can dig, with uranium and
+caverns of biter nests; and the deepest, with magma to draw heat from, gas
+fissures and fully grown biters. Three bores (burner, electric and large) and
+seven kinds of drill head. The whole tech tree is chosen in the research
+screen and unlocks by reaching floors, discoveries, crafting milestones and
+enemies killed, up to the rocket silo on floor 6; there is no science and no
+lab.
 Underground belts and pipes go through the floor below. A game
 starts with nothing in your pockets but a pistol and 10 rounds, in radiation
 shielding: the surface is radioactive, and little built there lasts.

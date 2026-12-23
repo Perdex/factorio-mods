@@ -11,7 +11,8 @@ Simulates progression floor by floor (the starting surface is floor 0) from a
   enabled recipe whose ingredients can be had and that something can craft.
 - When technologies unlock: on reaching a floor, a discovery (the item dug
   up, from its floor's walls or the shaft dug into it), halfway down a shaft, or the game's own craft, build and
-  mine triggers. Technologies that still cost science never unlock.
+  mine triggers. Technologies that still cost science never unlock, and are
+  reported: by the deepest floor, every technology shown is to be had.
 
 A recipe unlocked on a floor where its ingredients can't all be had yet is
 reported, with the floor where the missing ones turn up (if any). So is a
@@ -37,8 +38,9 @@ with open(options.config, encoding="utf-8") as f:
     config = json.load(f)
 layers = config["layers"]
 
-# What the game hands out at the start, and what the surface itself offers.
-START = {"ttc-core-drill", "ttc-wooden-drill-head", "coal", "wood", "stone"}
+# What the game hands out at the start, and what the surface itself offers
+# (fish in its lakes, too).
+START = {"ttc-core-drill", "ttc-wooden-drill-head", "coal", "wood", "stone", "raw-fish"}
 # Dig recipes only list their drops for the output slots; drops are modelled
 # from the floors instead.
 SKIPPED_CATEGORIES = {"ttc-dig", "ttc-shaft"}
@@ -201,10 +203,25 @@ for floor in range(0, len(layers) + 1):
         new = set(dug)
         if "offshore-pump" in have:
             new.add("water")
+        # Vein resources (crude oil, gas fissures), once a drill that mines
+        # their category can be built.
         for resource in resources:
-            if resource == "crude-oil" and can_place("pumpjack"):
-                new.add("crude-oil")
-                mined.add("crude-oil")
+            prototype = raw["resource"].get(resource, {})
+            category = prototype.get("category", "basic-solid")
+            if any(category in drill.get("resource_categories", []) and can_place(drill_name)
+                   for drill_name, drill in raw.get("mining-drill", {}).items()):
+                new |= set(names(prototype.get("minable", {}).get("results")))
+                mined.add(resource)
+        # Steam from water, in a boiler or a heat exchanger.
+        if "water" in have and (can_place("boiler") or can_place("heat-exchanger")):
+            new.add("steam")
+        # What fuel leaves once burnt (spent fuel cells), once a reactor
+        # burns it.
+        if can_place("nuclear-reactor"):
+            for item in list(have):
+                burnt = raw.get("item", {}).get(item, {}).get("burnt_result")
+                if burnt:
+                    new.add(burnt)
         for name in enabled:
             recipe = recipes.get(name)
             if recipe and craftable(recipe):
@@ -243,6 +260,10 @@ for name, floor in sorted(available_on.items()):
         continue
     fires = f"floor {researched_on[name]}" if name in researched_on else "never"
     problems.append(f"{name}: shows as available on floor {floor}, can only be researched on {fires}")
+
+# The whole tree unlocks by the deepest floor.
+for name in sorted(set(technologies) - researched):
+    problems.append(f"{name}: never researched")
 
 for line in problems:
     print(line)

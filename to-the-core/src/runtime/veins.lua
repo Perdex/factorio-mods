@@ -71,8 +71,8 @@ function veins.make_plain(surface, positions)
   end
 end
 
--- The vein (its config) the rock at `position` belongs to, if any, and a key
--- naming that one vein.
+-- The vein (its config) the rock at `position` belongs to, if any, a key
+-- naming that one vein, and its centre and radius.
 function veins.at(surface, position)
   local index = index_by_surface_name[surface.name]
   local list = index and layer_configs[index].veins
@@ -95,7 +95,7 @@ function veins.at(surface, position)
           local edge = radius * (0.8 + 0.4 * hash(x, y, salt + 4))
           local dx, dy = x + 0.5 - center_x, y + 0.5 - center_y
           if dx * dx + dy * dy <= edge * edge then
-            return vein, vein_key(index, vein_index, cx, cy)
+            return vein, vein_key(index, vein_index, cx, cy), {x = center_x, y = center_y}, radius
           end
         end
       end
@@ -140,8 +140,30 @@ function veins.nearby(surface, position, range, wanted)
   return found
 end
 
--- The sprite of what a vein holds: its ore, or the fluid of a pocket.
+-- The tile centres that belong to one vein (its key, centre and radius, as
+-- veins.at or veins.nearby give them), rock or open, within its bounding box:
+-- a vein's ragged edge reaches 1.2 times its radius.
+function veins.tiles(surface, key, center, radius)
+  local reach = math.ceil(radius * 1.2) + 1
+  local x0, y0 = math.floor(center.x), math.floor(center.y)
+  local tiles = {}
+  for x = x0 - reach, x0 + reach do
+    for y = y0 - reach, y0 + reach do
+      local position = {x = x + 0.5, y = y + 0.5}
+      local _, tile_key = veins.at(surface, position)
+      if tile_key == key then
+        tiles[#tiles + 1] = position
+      end
+    end
+  end
+  return tiles
+end
+
+-- The sprite of what a vein holds: its ore, or its own icon.
 function veins.sprite(vein)
+  if vein.icon then
+    return vein.icon
+  end
   if prototypes.item[vein.name] then
     return "item/" .. vein.name
   end

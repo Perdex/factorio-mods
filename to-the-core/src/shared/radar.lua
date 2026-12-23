@@ -6,7 +6,8 @@ local radars = {
   {floor = 1, item = "ttc-resource-radar"},
   {floor = 2, item = "ttc-resource-radar-2"},
   {floor = 3, item = "ttc-resource-radar-3"},
-  {floor = 5, item = "ttc-resource-radar-5"}
+  {floor = 5, item = "ttc-resource-radar-5"},
+  {floor = 6, item = "ttc-resource-radar-6"}
 }
 
 local floor_of_item = {}

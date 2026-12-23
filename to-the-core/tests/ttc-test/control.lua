@@ -77,6 +77,7 @@ local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore, from_below
 local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
+local deep_test
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
@@ -582,7 +583,7 @@ script.on_event(defines.events.on_tick, function(event)
         and unlocked_by("ttc-clay-drill-head")["ttc-unfired-clay-drill-head"], serpent.line(clay_trigger))
       check("drill heads unlock floor by floor", head_floors["ttc-clay-drill-head"] == nil
         and unlocked_by("electronics")["ttc-iron-drill-head"] and head_floors["ttc-reinforced-drill-head"] == 4
-        and head_floors["ttc-hardened-drill-head"] == nil and head_floors["ttc-carbide-drill-head"] == 6
+        and unlocked_by("uranium-processing")["ttc-depleted-uranium-drill-head"]
         and not unlocked_by("ttc-iron-discovery")["ttc-iron-drill-head"]
         and prototypes.technology["ttc-reinforced-drill-head"] == nil, serpent.line(head_floors))
     end
@@ -902,8 +903,11 @@ script.on_event(defines.events.on_tick, function(event)
       end
       return true
     end)())
-    check("what still costs science waits for floors to come", needs("automation-3", "ttc-reach-floor-6")
-      and needs("rocket-silo", "ttc-reach-floor-6"))
+    check("production and utility tiers on floors 5 and 6, the rocket silo on 6, endless levels out",
+      needs("logistics-3", "ttc-reach-floor-5") and needs("military-4", "ttc-reach-floor-5")
+      and needs("rocket-silo", "ttc-reach-floor-6") and needs("logistic-system", "ttc-reach-floor-6")
+      and prototypes.technology["mining-productivity-4"].hidden
+      and prototypes.technology["physical-projectile-damage-7"].hidden)
     check("10 belts unlock logistics", trigger("logistics").type == "craft-item" and trigger("logistics").count == 10)
     check("200 yellow belts unlock red belts", trigger("logistics-2").type == "craft-item"
       and trigger("logistics-2").item.name == "transport-belt" and trigger("logistics-2").count == 200,
@@ -982,8 +986,9 @@ script.on_event(defines.events.on_tick, function(event)
       and separated["crude-oil"] == 25 and separated["ttc-sand"] == 1
       and oil_effects["ttc-oil-separator"] and not oil_effects["pumpjack"]
       and trigger("oil-processing").type == "craft-fluid", serpent.line({separated, oil_effects}))
-    check("biter eggs hatch", prototypes.item["ttc-biter-egg"].get_spoil_ticks() > 0)
-    check("landfill waits for floor 9", serpent.line(trigger("landfill").trigger_description):find('"9"') ~= nil,
+    check("biter eggs hatch", prototypes.item["ttc-biter-egg"].get_spoil_ticks() > 0
+      and prototypes.item["ttc-medium-biter-egg"].get_spoil_ticks() > 0)
+    check("landfill waits for floor 6", serpent.line(trigger("landfill").trigger_description):find('"6"') ~= nil,
       serpent.line(trigger("landfill").trigger_description))
     check("uranium processing waits for the first uranium dug up", trigger("uranium-processing").type == "scripted"
       and trigger("uranium-processing").trigger_description[1] == "ttc-trigger.discover")
@@ -1092,18 +1097,18 @@ script.on_event(defines.events.on_tick, function(event)
       and floor_2.stone * 4.5 == floor_2["ttc-iron-rich-rock"] and not floor_2["iron-ore"], floor_2)
     local half_stone = true
     -- Floor 3's copper was cut afterwards, leaving it a little stonier.
-    for index = 4, 5 do
+    for index = 4, #layer_configs do
       local stone, useful = 0, 0
       for _, drop in ipairs(layer_configs[index].drops) do
         if drop.name == "stone" then
           stone = stone + drop.chance
-        elseif drop.name ~= "ttc-biter-egg" then
+        elseif not drop.name:find("biter%-egg") then
           useful = useful + drop.chance
         end
       end
       half_stone = half_stone and math.abs(stone - useful) < 1e-9
     end
-    check("on floors 4 and 5, half of what walls give is stone", half_stone)
+    check("from floor 4 down, half of what walls give is stone", half_stone)
     local floor_2_veins = {}
     for _, vein in ipairs(layer_configs[2].veins) do
       floor_2_veins[vein.name] = true
@@ -1193,17 +1198,20 @@ script.on_event(defines.events.on_tick, function(event)
     for _, ingredient in ipairs(prototypes.recipe["ttc-reinforced-drill-head"].ingredients) do
       reinforced_parts[ingredient.name] = ingredient.amount
     end
-    local hardened_unlocked = false
-    for _, technology in pairs(prototypes.technology) do
-      for _, effect in ipairs(technology.effects) do
-        hardened_unlocked = hardened_unlocked or effect.recipe == "ttc-hardened-drill-head"
-      end
+    local uranium_parts = {}
+    for _, ingredient in ipairs(prototypes.recipe["ttc-depleted-uranium-drill-head"].ingredients) do
+      uranium_parts[ingredient.name] = ingredient.amount
     end
-    check("reinforced heads: floor 4's plastic and sulfur, 300 hits; hardened heads don't unlock",
-      reinforced_parts["steel-plate"] == 6 and reinforced_parts["plastic-bar"] == 4 and reinforced_parts["sulfur"] == 4
-      and reinforced_parts["electronic-circuit"] == 2
-      and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001 and not hardened_unlocked,
+    check("reinforced heads: steel, floor 4's sulfur and advanced circuits, 300 hits",
+      reinforced_parts["steel-plate"] == 6 and reinforced_parts["sulfur"] == 4 and reinforced_parts["advanced-circuit"] == 3
+      and reinforced_parts["plastic-bar"] == nil and reinforced_parts["electronic-circuit"] == nil
+      and math.abs(prototypes.recipe["ttc-dig-reinforced"].energy - 300 / 9) < 0.001,
       {reinforced_parts, prototypes.recipe["ttc-dig-reinforced"].energy})
+    check("depleted uranium heads: steel and floor 5's uranium-238, 3000 hits at 27 a second",
+      uranium_parts["steel-plate"] == 5 and uranium_parts["uranium-238"] == 2 and uranium_parts["advanced-circuit"] == 1
+      and math.abs(prototypes.recipe["ttc-dig-depleted_uranium"].energy - 3000 / 27) < 0.001
+      and prototypes.item["ttc-hardened-drill-head"] == nil and prototypes.item["ttc-carbide-drill-head"] == nil,
+      {uranium_parts, prototypes.recipe["ttc-dig-depleted_uranium"].energy})
     check("stone furnaces stack to 5, steel and electric ones to 50", prototypes.item["stone-furnace"].stack_size == 5
       and prototypes.item["steel-furnace"].stack_size == 50 and prototypes.item["electric-furnace"].stack_size == 50)
     local tipped_dig = prototypes.recipe["ttc-dig-iron_tipped_clay"]
@@ -1304,7 +1312,7 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.entity["ttc-mk3-bore"].electric_energy_source_prototype ~= nil)
     local head_rows = {}
     for _, name in ipairs({"ttc-wooden-drill-head", "ttc-clay-drill-head", "ttc-iron-drill-head",
-      "ttc-carbide-drill-head"}) do
+      "ttc-depleted-uranium-drill-head"}) do
       head_rows[prototypes.recipe[name].subgroup.name] = true
     end
     check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and next(head_rows, next(head_rows)) == nil
@@ -1482,7 +1490,7 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(S, {x = lane_x - 3, y = 84}, {x = lane_x, y = 85}, "stone-path")
     lane_bore = S.create_entity({name = "ttc-lane-bore", position = {lane_x, 85}, direction = east, force = "player",
       raise_built = true})
-    lane_bore.insert({name = "ttc-carbide-drill-head", count = 2})
+    lane_bore.insert({name = "ttc-depleted-uranium-drill-head", count = 2})
     lane_bore.insert({name = "coal", count = 20})
     -- A bore on the same plain rock, set not to mine walls.
     tunnel.open_area(S, {x = lane_x - 1, y = 88}, {x = lane_x, y = 89}, "stone-path")
@@ -1938,17 +1946,17 @@ script.on_event(defines.events.on_tick, function(event)
     local hot = game.create_surface("ttc-floor-5", {width = 1, height = 1})
     tunnel.open_area(hot, {x = -6, y = -3}, {x = 6, y = 3}, "red-desert-0")
     hot_mk2 = hot.create_entity({name = "ttc-mk2-bore", position = {6, -1}, direction = east, force = "player", raise_built = true})
-    hot_mk2.insert({name = "ttc-carbide-drill-head", count = 1})
+    hot_mk2.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk2.insert({name = "coal", count = 10})
     hot_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, -0.5}, direction = defines.direction.west, force = "player", raise_built = true})
-    hot_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
+    hot_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
     hot_mk3.set_fluid(1, {name = "ttc-coolant", amount = 200})
     -- One beside it on drilling mud: half speed.
     tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
     mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
       force = "player", raise_built = true})
-    mud_mk3.insert({name = "ttc-carbide-drill-head", count = 1})
+    mud_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     mud_mk3.insert({name = "coal", count = 10})
     mud_mk3.set_fluid(1, {name = "ttc-drilling-mud", amount = 200})
     -- Uranium is only in its veins: a Mk3 facing one.
@@ -1965,7 +1973,7 @@ script.on_event(defines.events.on_tick, function(event)
         "red-desert-0")
       uranium_bore = hot.create_entity({name = "ttc-mk3-bore", position = {uranium_tile.x - 1.5, uranium_tile.y + 0.5},
         direction = east, force = "player", raise_built = true})
-      uranium_bore.insert({name = "ttc-carbide-drill-head", count = 1})
+      uranium_bore.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
       uranium_bore.insert({name = "coal", count = 10})
     end
     -- Floor 4: all in the walls, no veins.
@@ -2002,7 +2010,7 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     soft_bore.insert({name = "ttc-clay-drill-head", count = 2})
   elseif tick > 10101 and tick < 11000 and tick % 10 == 0 then
-    -- Keep the Mk3 cooled: with carbide heads it uses ~400 coolant a second.
+    -- Keep the Mk3 cooled: with depleted uranium heads it uses ~135 coolant a second.
     for _, cooled in ipairs({hot_mk3, mud_mk3}) do
       if cooled and cooled.valid then
         cooled.set_fluid(1, {name = cooled == mud_mk3 and "ttc-drilling-mud" or "ttc-coolant", amount = 200})
@@ -2614,7 +2622,16 @@ script.on_event(defines.events.on_tick, function(event)
     nauvis.set_tiles({{name = "ttc-scaffolding", position = {602, 600}}})
     hole_test.faller = nauvis.create_entity({name = "character", position = {600.5, 600.5}, force = "player"})
     hole_test.stander = nauvis.create_entity({name = "character", position = {602.5, 600.5}, force = "player"})
-    nauvis.create_entity({name = "medium-biter", position = {601.5, 600.5}, force = "enemy"})
+    -- The biter in the middle of a patch of holes, so it can't wander off
+    -- one before it falls.
+    local patch = {}
+    for x = 604, 608 do
+      for y = 598, 600 do
+        patch[#patch + 1] = {x, y}
+      end
+    end
+    remote.call("to-the-core", "open_holes", nauvis.index, patch)
+    nauvis.create_entity({name = "medium-biter", position = {606.5, 599.5}, force = "enemy"})
     nauvis.create_entity({name = "item-on-ground", position = {603.5, 600.5}, stack = {name = "iron-plate", count = 5}})
     hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
     floor_1.set_pollution({600, 600}, 10000)
@@ -2660,8 +2677,14 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     hole_test.rock_drill.insert({name = "ttc-reinforced-drill-head", count = 1})
   elseif tick == 21062 then
-    -- Right after its fall (it may wander into floor 1's own holes later).
-    local biter = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "medium-biter", position = {601.5, 600.5},
+    -- Right after the falls (the biter may wander into floor 1's own holes
+    -- later, and floor 2's air turns foul).
+    local floor_2 = game.surfaces["ttc-floor-2"]
+    local faller = hole_test.faller
+    check("a character on a hole falls through every hole below, 40 damage a floor", faller.valid
+      and faller.surface == floor_2 and faller.health <= 170 and faller.health > 100,
+      {faller.valid and faller.surface.name, faller.valid and faller.health})
+    local biter = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "medium-biter", position = {606.5, 599.5},
       radius = 6})[1]
     check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
       biter and biter.health)
@@ -2669,10 +2692,6 @@ script.on_event(defines.events.on_tick, function(event)
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
       and hole_test.floor_opened == 3, {hole_test.surface_opened, hole_test.floor_opened})
-    local faller = hole_test.faller
-    check("a character on a hole falls through every hole below, 40 damage a floor", faller.valid
-      and faller.surface == floor_2 and faller.health <= 170 and faller.health > 100,
-      {faller.valid and faller.surface.name, faller.valid and faller.health})
     check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == nauvis,
       hole_test.stander.valid and hole_test.stander.surface.name)
     local items = 0
@@ -3148,5 +3167,89 @@ script.on_event(defines.events.on_tick, function(event)
     force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
   elseif tick == 21370 then
     check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
+  elseif tick == 21380 then
+    -- Floor 6: caverns, magma and gas; and each deep floor's evolution.
+    local enemy = game.forces.enemy
+    local deep_6 = game.surfaces[remote.call("to-the-core", "floor_surface", 6)]
+    local deep_5 = game.surfaces[remote.call("to-the-core", "floor_surface", 5)]
+    check("floors 5 and 6 start at evolution 0.55 and 0.85",
+      math.abs(enemy.get_evolution_factor(deep_5) - 0.55) < 0.01
+      and math.abs(enemy.get_evolution_factor(deep_6) - 0.85) < 0.01
+      and enemy.get_evolution_factor(game.surfaces.nauvis) < 0.5,
+      {enemy.get_evolution_factor(deep_5), enemy.get_evolution_factor(deep_6)})
+    local found = {}
+    for x = -300, 300, 2 do
+      for y = -300, 300, 2 do
+        local name = remote.call("to-the-core", "vein_at", deep_6.index, {x = x + 0.5, y = y + 0.5})
+        if name and not found[name] then
+          found[name] = {x = x + 0.5, y = y + 0.5}
+        end
+      end
+    end
+    deep_test = {surface = deep_6, found = found}
+    check("floor 6 hides caverns, magma pockets and gas fissures", found["ttc-cavern"] and found["ttc-magma"]
+      and found["ttc-gas"] and found["iron-ore"], found)
+    if found["ttc-cavern"] then
+      remote.call("to-the-core", "break_rock", deep_6.index, {found["ttc-cavern"]})
+      local around = {{found["ttc-cavern"].x - 20, found["ttc-cavern"].y - 20},
+        {found["ttc-cavern"].x + 20, found["ttc-cavern"].y + 20}}
+      local open = deep_6.count_tiles_filtered({area = around, name = "ttc-floor-6-ground"})
+      local nests = deep_6.count_entities_filtered({area = around, type = "unit-spawner", force = "enemy"})
+      local worms = deep_6.count_entities_filtered({area = around, name = "big-worm-turret", force = "enemy"})
+      check("breaking into a cavern opens all of it, nests and big worms waking", open > 30 and nests > 0
+        and worms > 0, {open = open, nests = nests, worms = worms})
+    end
+    if found["ttc-magma"] then
+      local spot = found["ttc-magma"]
+      remote.call("to-the-core", "break_rock", deep_6.index, {spot})
+      local magma = deep_6.find_tiles_filtered({area = {{spot.x - 12, spot.y - 12}, {spot.x + 12, spot.y + 12}},
+        name = "ttc-magma"})
+      local tap_at
+      for _, tile in ipairs(magma) do
+        local center = {x = tile.position.x + 0.5, y = tile.position.y + 0.5}
+        if not tap_at and deep_6.can_place_entity({name = "ttc-magma-tap", position = center, force = "player"}) then
+          tap_at = center
+        end
+      end
+      -- Some dug-out ground away from the pocket, to try the tap on.
+      local ground = {x = spot.x + 40, y = spot.y}
+      tunnel.open_area(deep_6, {x = ground.x - 2, y = ground.y - 2}, {x = ground.x + 2, y = ground.y + 2},
+        "ttc-floor-6-ground")
+      check("a magma pocket fills with magma, which only a magma tap stands on", #magma > 4 and tap_at ~= nil
+        and not deep_6.can_place_entity({name = "ttc-magma-tap", force = "player", position = ground})
+        and not deep_6.can_place_entity({name = "ttc-mk2-bore", force = "player", position = magma[1].position}),
+        {magma = #magma, tap = tap_at})
+      if tap_at then
+        deep_test.tap = deep_6.create_entity({name = "ttc-magma-tap", position = tap_at, force = "player"})
+      end
+    end
+    if found["ttc-gas"] then
+      remote.call("to-the-core", "break_rock", deep_6.index, {found["ttc-gas"]})
+      deep_test.fissure = deep_6.find_entities_filtered({name = "ttc-gas-fissure",
+        area = {{found["ttc-gas"].x - 1, found["ttc-gas"].y - 1}, {found["ttc-gas"].x + 1, found["ttc-gas"].y + 1}}})[1]
+      check("breaking into a gas vein leaves a gas fissure", deep_test.fissure ~= nil)
+      if deep_test.fissure then
+        deep_test.pollution = deep_6.get_pollution(deep_test.fissure.position)
+      end
+    end
+  elseif tick == 21419 and deep_test and deep_test.fissure then
+    local surface, fissure = deep_test.surface, deep_test.fissure
+    local now = surface.get_pollution(fissure.position)
+    check("an uncapped gas fissure seeps pollution", now > deep_test.pollution + 1, {deep_test.pollution, now})
+    deep_test.extractor = surface.create_entity({name = "ttc-gas-extractor", position = fissure.position,
+      force = "player"})
+    deep_test.pollution = surface.get_pollution(fissure.position)
+  elseif tick == 21490 and deep_test then
+    if deep_test.fissure then
+      local now = deep_test.surface.get_pollution(deep_test.fissure.position)
+      check("a gas extractor caps the fissure: no more pollution, petroleum gas instead",
+        deep_test.extractor and deep_test.extractor.valid and now <= deep_test.pollution + 0.01
+        and deep_test.extractor.mining_target == deep_test.fissure
+        and deep_test.fissure.prototype.mineable_properties.products[1].name == "petroleum-gas",
+        {deep_test.pollution, now})
+    end
+    -- 20 MW into the 10 MJ a degree a nuclear reactor holds: 2 °C a second.
+    check("a magma tap heats up for nothing", deep_test.tap and deep_test.tap.valid and deep_test.tap.temperature > 16,
+      deep_test.tap and deep_test.tap.valid and deep_test.tap.temperature)
   end
 end)

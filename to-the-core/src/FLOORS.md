@@ -1,11 +1,13 @@
-# Floor plan: surface to floor 5
+# Floor plan: surface to floor 6
 
-Status: the surface and floors 1–5 are implemented (floors 3–5 still need
-playtesting and balance). All numbers live in `shared/layers.lua`,
-`shared/bore.lua`, `shared/progression.lua` and `prototypes/items.lua`.
+Status: the surface and floors 1–6 are implemented (floors 3–6 still need
+playtesting and balance). Floor 6 is the deepest, for now. All numbers live
+in `shared/layers.lua`, `shared/bore.lua`, `shared/progression.lua` and
+`prototypes/items.lua`.
 
-Floors 1–5 cover about **half the tech tree**, up to roughly the chemical
-(blue) science tier. Floors 6+ are for the rest.
+Floors 1–5 cover about **half the tech tree**, up to the chemical (blue)
+science tier, and the start of the production (purple) and utility (yellow)
+tiers; floor 6 the rest, the rocket silo with it. A launch wins the game.
 
 **Pacing target:** 20–40 hours for the whole game; 5–10 hours to reach
 floor 5 (1–2 hours for a speedrunner). The game should demand careful
@@ -133,8 +135,9 @@ digging is, and only leaves through air vents.
   ~3 vents), ~118 000 on floor 4 (~650 a minute: ~18 vents, or ~15 air
   exchangers at the haze level fed 40 °C air, fewer where it's fouler). Smelting (steel for drill heads) and grinding waste rock make
   most of it; digging itself little. Floor 4's walls only pay back their oil
-  dug with steel heads: reinforced heads' plastic and sulfur, or the large
-  bore's coolant, cost more petroleum than a tile's oily rock gives.
+  dug with steel heads: reinforced heads' advanced circuits (plastic) and
+  sulfur, or the large bore's coolant, cost more petroleum than a tile's oily
+  rock gives. Floor 6's gas fissures add 2 a second each until capped.
 
 ## Getting rid of rock
 
@@ -196,8 +199,9 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | 1 | 10 | 3 clay, 1.5 stone, 2.2 biomass, 0.5 sand | stone 400, 600 stone (an obstacle); clay 200, 300 clay |
 | 2 | 40 | 22.5 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 36 iron-rich rock, 10.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
-| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 biter eggs | none: everything is in the walls |
-| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore |
+| 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 small and 0.1 medium biter eggs | none: everything is in the walls |
+| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore; caverns |
+| 6 | 10 240 | 51 iron-rich rock, 51 copper-rich rock, 10 sulfur, 113 stone | iron and copper 409 600, 204 800 ore; caverns, magma pockets and gas fissures (plain rock's hardness) |
 
 How often veins turn up and how much they hold. "Found within" is the
 average straight 2-wide tunnel before one shows on its walls, and the time
@@ -215,6 +219,11 @@ leans on:
 | 3 | coal | ~168 tiles (~2.5 h) | ~20 tiles | ~65 000 coal |
 | 5 | uranium | ~197 tiles (~3.1 h) | ~8 tiles | ~420 000 ore |
 | 5 | iron, copper | ~200 tiles (~3.3 h) | ~13 tiles | ~670 000 ore each |
+| 5 | cavern | one in every ~13 600 tiles of rock | ~250 tiles | nests |
+| 6 | cavern | one in every ~11 700 tiles of rock | ~400 tiles | nests |
+| 6 | magma pocket | one in every ~3 200 tiles | ~45 tiles | heat |
+| 6 | gas fissure | one in every ~2 600 tiles | ~5 tiles | one fissure |
+| 6 | iron, copper | one in every ~2 200 tiles each | ~13 tiles | ~2.7 million ore each |
 
 ## Drill heads
 
@@ -228,9 +237,8 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Clay | 25 | 1 | 5 clay, shaped, then fired | first burner bore crafted (floor 1) |
 | Iron-tipped clay | 25 | 3 | 1 clay head, 2 gears (4 iron plates, 0.16 a hit) | first iron plate (floor 2) |
 | Steel | 120 | 3 | 2 steel, 4 iron sticks, 2 electronic circuits (14 iron plates, 3 copper: 0.12 and 0.025 a hit) | electronics (floor 3) |
-| Reinforced | 300 | 9 | 6 steel, 4 plastic, 4 sulfur, 2 electronic circuits | floor 4 |
-| Hardened | 3000 | 27 | 5 steel, 2 plastic | not for now |
-| Carbide | 15 000 | 81 | 5 steel, 5 sulfur, 1 advanced circuit | floor 6 (not yet) |
+| Reinforced | 300 | 9 | 6 steel, 4 sulfur, 3 advanced circuits | floor 4 |
+| Depleted uranium | 3000 | 27 | 5 steel, 2 uranium-238, 1 advanced circuit | uranium processing (floor 5) |
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
@@ -332,6 +340,7 @@ each side; two always face the stairs, two can be reached.
 | 2 → 3 | water, piped down from the surface | 0.2 | 6 000 |
 | 3 → 4 | drilling mud (100 water + 10 dust → 100, assembling machine 2, electric machinery; a large bore can run on it too, at half speed) | 0.5 | 50 000 (5 000 dust) |
 | 4 → 5 | bore coolant (the large bore's) | 0.2 | 100 000 (20 000 petroleum gas) |
+| 5 → 6 | lubricant | 0.025 | 50 000 |
 
 | Shaft | Hits | Heads | Head materials | Fuel | Time | Brings up |
 |---|---|---|---|---|---|---|
@@ -339,7 +348,8 @@ each side; two always face the stairs, two can be reached.
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~75 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 834 steel | 1 668 steel, 3 336 iron sticks, 1 668 electronic circuits (11 700 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
-| 4 → 5 | 500 000 | 1 667 reinforced | 10 000 steel, 6 667 plastic, 6 667 sulfur, 3 333 electronic circuits (53 300 iron plates, 5 000 copper) | ~210 coal | 46 min | ~41 700 hardened stone |
+| 4 → 5 | 500 000 | 1 667 reinforced | 10 000 steel, 6 667 sulfur, 5 000 advanced circuits | ~210 coal | 46 min | ~41 700 hardened stone |
+| 5 → 6 | 2 000 000 | 667 depleted uranium | 3 335 steel, 1 334 uranium-238 (~13 400 uranium ore), 667 advanced circuits | ~280 coal | 62 min | ~55 600 hardened stone |
 
 What that means upstream and downstream:
 
@@ -388,7 +398,8 @@ What that means upstream and downstream:
   of 12 electronic circuits, 25 copper cable and 20 steel (each with
   reaching its floor); floor 4 has no veins and no radar; floor 5's is 10
   processing units, 20 advanced circuits and 50 steel (once 10 of them are
-  crafted there).
+  crafted there); floor 6's 20 processing units, 10 low density structures
+  and 50 steel. From floor 5 they find caverns too.
   Lakes for water.
 - **Make:** wooden drill heads, stone furnaces.
 - **Shaft to floor 1:** 100 hits (10 wooden heads), 4 hits in 5 bringing up
@@ -490,8 +501,9 @@ What that means upstream and downstream:
 - **No veins:** everything is in the walls, so this is the floor for
   digging out on a large scale. Coal comes down from floor 3.
 - **Walls give per step:** ~26 iron-rich, ~26 copper-rich and ~26 oily rock
-  (~5 plates of each), ~10 sulfur, ~87 stone and about one biter egg, five
-  times as often as on floor 3.
+  (~5 plates of each), ~10 sulfur, ~87 stone and about one small biter egg,
+  five times as often as on floor 3, and now and then (every ~10 tiles) a
+  medium one, which hatches a medium biter.
 - **Oil:** oily rock grinds to gravel and oil sand (80%); the **oil
   separator** (electric, 3x3, oil gathering) splits each oil sand into a sand
   and 25 crude oil in 2 s, ~500 crude oil a step. No wells and no pumpjacks;
@@ -504,7 +516,7 @@ What that means upstream and downstream:
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
   large bore uses 100 a second while digging, so the oil industry and the rock
   disposal both feed it.
-- **Shaft to floor 5:** 500 000 hits — 1 667 reinforced heads (10 000 steel, 6 667 plastic and sulfur, 3 333 circuits: a head factory to run in parallel), about 46
+- **Shaft to floor 5:** 500 000 hits — 1 667 reinforced heads (10 000 steel, 6 667 sulfur, 5 000 advanced circuits: a head factory to run in parallel), about 46
   minutes: hardened stone at three times the rate, 15 a second (~41 700).
 
 ## Floor 5 — hot rock (hardness 2560)
@@ -515,10 +527,60 @@ What that means upstream and downstream:
   plates of each), ~10 sulfur, ~164 stone; uranium, iron and copper veins. Uranium is
   only in its veins.
 - **Arrival unlocks:** the blue tier (with blue crafting milestones along
-  the way). Hardened drill heads don't unlock for now: floor 5 is dug with
-  reinforced ones.
-- **Shaft to floor 6:** not yet — floor 5 is the deepest. Floor 6 is to
-  bring carbide drill heads.
+  the way), and the start of the production and utility tiers (below).
+  Floor 5 is dug with reinforced heads; the first uranium ore dug brings
+  uranium processing, and with it **depleted uranium drill heads**, tipped
+  with its uranium-238, for floor 6.
+- **Caverns:** hollows in the rock, full of biter nests and worms (see
+  Caverns). The floor's enemies start at evolution 0.55: medium biters and
+  spitters, a big one now and then.
+- **Shaft to floor 6:** 2 000 000 hits — 667 depleted uranium heads (3 335
+  steel, 1 334 uranium-238, 667 advanced circuits), and 50 000 lubricant,
+  about an hour: hardened stone at floor 5's shaft rate, 15 a second (~55 600).
+
+## Floor 6 — magma and gas (hardness 10 240), the deepest for now
+
+- **Hazard — heat:** as on floor 5, only the coolant-cooled large tunnel
+  bore digs here, with depleted uranium heads: a 3-wide step is 30 720
+  hits, ~4 minutes.
+- **Walls give per step:** ~102 iron-rich and ~102 copper-rich rock (~20
+  plates of each), ~20 sulfur, ~225 stone; iron and copper veins, four
+  times floor 5's.
+- **Caverns:** bigger than floor 5's, at evolution 0.85: big biters and
+  spitters and big worms; behemoths once evolution reaches 0.9, which
+  pollution (mostly), time and killed nests bring, at a seventh of the
+  usual pace by then: ~8 hours at floor 4's pollution.
+- **Magma pockets:** breaking into one floods the whole pocket with
+  **magma**, which nothing walks, builds or moves a platform onto. A
+  **magma tap** (3x3, 50 steel, 10 heat pipes, 50 concrete, 10 processing
+  units) stands only on magma and gives 20 MW of heat for nothing, up to
+  1000 °C, like a nuclear reactor without fuel (no neighbour bonus). Heat
+  pipes take it to heat exchangers and steam turbines; no heat pipe goes
+  through a floor, so the room around a pocket, and water piped down six
+  floors (1200 a second a floor pipe column, ~115 MW of heat exchangers),
+  are the limits. Power connectors take the power up.
+- **Gas fissures:** breaking into one leaves a fissure (crude oil's look,
+  yellower) that seeps 2 pollution a second until a **gas extractor** (a
+  pumpjack: 10 steel, 10 gears, 5 advanced circuits, 10 pipes) caps it,
+  drawing petroleum gas: ~30 a second, never running dry.
+- **Arrival unlocks:** magma taps, heat pipes, heat exchangers and steam
+  turbines; the gas extractor; floor 6's radar; and the rest of the
+  production and utility tiers, the rocket silo with them (below).
+- **Shaft to floor 7:** none: floor 6 is the deepest, for now.
+
+## Caverns (floors 5 and 6)
+
+Hollows hidden in the rock like veins (`cavern` in `shared/layers.lua`),
+showing as darker rock with a nest's icon once a tunnel reaches them. They
+stay sealed until a bore breaks into one: then the whole cavern opens at
+once (`runtime/deep.lua`), and nests (one for every ~70 of its tiles,
+biters and spitters in turn) and worms (one for every ~45, sized by the
+floor's evolution) wake in it, away from the breach. Room for free, at the
+price of a fight: open one when ready. Sealed, they hold no enemies and take
+no pollution in; once open, the nests soak up pollution and send attacks
+down the tunnels like any. Each floor has its own evolution (enemy
+evolution is kept per surface): 0.55 on floor 5, 0.85 on floor 6, set when
+the floor is first reached.
 
 ## Tech tree
 
@@ -577,13 +639,23 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft processing units / batteries | level-2 modules, lasers |
 | Reach floor 5 | batteries, modules, power armour, laser weapons, tank |
 | Dig up uranium ore (floor 5) | uranium processing |
-| Reach floor 9 (none yet) | landfill |
+| Craft 50 speed modules / 500 fast belts (floor 5) | assembling machine 3, express belts |
+| Craft 40 U-235 / 100 and 50 uranium fuel cells (floor 5) | Kovarex, reprocessing, portable fission reactor |
+| Craft heavy oil (10 000, floor 5) | coal liquefaction |
+| Craft bulk inserters, locomotives, logistic robots (floor 5) | inserter capacity 4, braking force 3–4, robot storage 2, robot speed 3–4 |
+| Kill 1 000–1 500 enemies (floor 5) | military 4, damage, shooting speed and laser upgrades 5–6 |
+| Craft distractors / destroyers / U-238 / cluster grenades | destroyer, follower count 4, uranium ammo, stronger explosives 4 |
+| Reach floor 6 | rocket silo, spidertron, logistic system, power armour Mk2, personal roboport Mk2, beacons, artillery, landfill, the rest of the inserter, braking, robot and mining upgrades |
+| Craft 100 level-2 modules (floor 6) | level-3 modules |
+| Craft 500 U-235 (floor 6) | atomic bomb |
+| Kill 2 500–5 000 enemies (floor 6) | the last damage and shooting speed upgrades |
 
-Production, utility and space science technologies keep their costs and wait
-behind reaching floor 6, until deeper floors exist.
+The space science pack's endless levels have no floor to come with: they
+are out of the game (prototypes/progression.lua), for now.
 
 ## Open questions
 
-- **Enemies:** biter eggs in the walls from floor 3 (more on floor 4) are
-  the only enemies so far. Bigger eggs deeper down? Anything on the
-  surface?
+- **Enemies:** biter eggs in the walls from floor 3 (medium ones on floor
+  4), and caverns of nests on floors 5 and 6. Anything on the surface?
+- **Floor 7 and the core:** the silo plan (SILO.md, on its own branch) wants
+  seven floors; the endless levels could come back with launches.

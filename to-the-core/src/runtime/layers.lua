@@ -1,6 +1,7 @@
 -- Underground layer surfaces: lookup by surface and on-demand creation.
 -- Every surface that is not a layer counts as the starting surface, above layer 1.
 local layer_configs = require("shared.layers")
+local deep = require("runtime.deep")
 local tunnel = require("runtime.tunnel")
 
 local layers = {}
@@ -43,6 +44,11 @@ end
 function layers.allow_enemies(surface)
   surface.no_enemies_mode = false
   surface.peaceful_mode = false
+  -- And they start as evolved as the floor says (shared/layers.lua).
+  local layer = layers.of_surface(surface)
+  if layer then
+    deep.set_evolution(surface, layer)
+  end
 end
 
 function layers.surface(layer)

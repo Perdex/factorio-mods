@@ -65,9 +65,9 @@ local function drop_floor(item)
   end
 end
 
--- Floors past the last one wait with it: there is nothing below yet.
 local function floor_technology(floor)
-  return "ttc-reach-floor-" .. math.min(floor, #layers + 1)
+  assert(floor <= #layers, "no floor " .. floor)
+  return "ttc-reach-floor-" .. floor
 end
 
 local function tree_prerequisites(name, technology, trigger)
@@ -86,16 +86,21 @@ local function tree_prerequisites(name, technology, trigger)
   for _, prerequisite in ipairs(trigger.after or {}) do
     kept[prerequisite] = true
   end
-  -- Still costs science: out of reach until deeper floors exist.
-  if technology.unit and not progression.triggers[name] and not removed[name] then
-    kept[floor_technology(#layers + 1)] = true
-  end
   local sorted = {}
   for prerequisite in pairs(kept) do
     sorted[#sorted + 1] = prerequisite
   end
   table.sort(sorted)
   return sorted
+end
+
+-- What would still cost science (the space science pack's endless levels)
+-- has no floor to come with: out of the game.
+for name, technology in pairs(data.raw.technology) do
+  if technology.unit and not progression.triggers[name] and not removed[name] and name:sub(1, 4) ~= "ttc-" then
+    technology.hidden = true
+    technology.enabled = false
+  end
 end
 
 for name, technology in pairs(data.raw.technology) do

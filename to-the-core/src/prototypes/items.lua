@@ -59,8 +59,7 @@ make_item("ttc-iron-tipped-clay-drill-head", "iron-tipped-clay-drill-head", "ttc
 -- The steel drill head keeps its old name, the iron drill head, inside.
 make_item("ttc-iron-drill-head", "steel-drill-head", "ttc-drill-head-c", 100, heads_subgroup)
 make_item("ttc-reinforced-drill-head", "reinforced-drill-head", "ttc-drill-head-d", 100, heads_subgroup)
-make_item("ttc-hardened-drill-head", "hardened-drill-head", "ttc-drill-head-e", 50, heads_subgroup)
-make_item("ttc-carbide-drill-head", "carbide-drill-head", "ttc-drill-head-f", 50, heads_subgroup)
+make_item("ttc-depleted-uranium-drill-head", "depleted-uranium-drill-head", "ttc-drill-head-e", 50, heads_subgroup)
 
 -- Shaft spoils and what they turn into.
 make_item("ttc-sand", "sand", "z[ttc]-sand", 50, "raw-resource")
@@ -132,34 +131,45 @@ end
 make_item("ttc-oily-rock", "oily-rock", "z[ttc]-rich-rock-3", 50, "raw-resource")
 make_item("ttc-oil-sand", "oil-sand", "z[ttc]-granules-3", 100, "raw-resource")
 
--- Biter eggs, now and then in the walls from floor 3 on. They hatch after a
--- while wherever they are (a bore's output, a belt, a chest, a pocket): a
--- small biter, hostile. They can't be burnt: deal with what hatches.
--- Hatchlings get to work on what's around them (runtime/eggs.lua).
-make_item("ttc-biter-egg", "biter-egg", "z[ttc]-biter-egg", 10, "raw-resource")
-local egg = data.raw.item["ttc-biter-egg"]
-egg.spoil_ticks = 3 * 60 * 60
-egg.spoil_to_trigger_result = {
-  items_per_trigger = 1,
-  trigger = {
-    type = "direct",
-    action_delivery = {
-      type = "instant",
-      source_effects = {
-        {
-          type = "create-entity",
-          entity_name = "small-biter",
-          affects_target = true,
-          show_in_tooltip = true,
-          as_enemy = true,
-          find_non_colliding_position = true,
-          offset_deviation = {{-1, -1}, {1, 1}},
-          trigger_created_entity = true
+-- Biter eggs, now and then in the walls from floor 3 on (medium ones from
+-- floor 4). They hatch after a while wherever they are (a bore's output, a
+-- belt, a chest, a pocket): a biter of their size, hostile. They can't be
+-- burnt: deal with what hatches. Hatchlings get to work on what's around
+-- them (runtime/eggs.lua).
+for _, egg_kind in ipairs({
+  {name = "ttc-biter-egg", biter = "small-biter", order = "a"},
+  -- The small egg's icon, darker and redder.
+  {name = "ttc-medium-biter-egg", biter = "medium-biter", order = "b", tint = {r = 0.85, g = 0.55, b = 0.5}}
+}) do
+  make_item(egg_kind.name, "biter-egg", "z[ttc]-biter-egg-" .. egg_kind.order, 10, "raw-resource")
+  local egg = data.raw.item[egg_kind.name]
+  if egg_kind.tint then
+    egg.icons = {{icon = egg.icon, icon_size = 64, tint = egg_kind.tint}}
+    egg.icon = nil
+  end
+  egg.spoil_ticks = 3 * 60 * 60
+  egg.spoil_to_trigger_result = {
+    items_per_trigger = 1,
+    trigger = {
+      type = "direct",
+      action_delivery = {
+        type = "instant",
+        source_effects = {
+          {
+            type = "create-entity",
+            entity_name = egg_kind.biter,
+            affects_target = true,
+            show_in_tooltip = true,
+            as_enemy = true,
+            find_non_colliding_position = true,
+            offset_deviation = {{-1, -1}, {1, 1}},
+            trigger_created_entity = true
+          }
         }
       }
     }
   }
-}
+end
 
 make_recipe("ttc-wooden-drill-head", true, 1,
   {{"wood", 2}, {"stone", 1}}, {{"ttc-wooden-drill-head", 1}})
@@ -176,13 +186,13 @@ make_recipe("ttc-iron-tipped-clay-drill-head", false, 1,
   {{"ttc-clay-drill-head", 1}, {"iron-gear-wheel", 2}}, {{"ttc-iron-tipped-clay-drill-head", 1}})
 make_recipe("ttc-iron-drill-head", false, 2,
   {{"steel-plate", 2}, {"iron-stick", 4}, {"electronic-circuit", 2}}, {{"ttc-iron-drill-head", 1}})
--- Reinforced heads take floor 4's plastic and sulfur on top of steel.
+-- Reinforced heads take floor 4's sulfur, and advanced circuits made with its
+-- plastic, on top of steel.
 make_recipe("ttc-reinforced-drill-head", false, 4,
-  {{"steel-plate", 6}, {"plastic-bar", 4}, {"sulfur", 4}, {"electronic-circuit", 2}}, {{"ttc-reinforced-drill-head", 1}})
-make_recipe("ttc-hardened-drill-head", false, 5,
-  {{"steel-plate", 5}, {"plastic-bar", 2}}, {{"ttc-hardened-drill-head", 1}})
-make_recipe("ttc-carbide-drill-head", false, 8,
-  {{"steel-plate", 5}, {"sulfur", 5}, {"advanced-circuit", 1}}, {{"ttc-carbide-drill-head", 1}})
+  {{"steel-plate", 6}, {"sulfur", 4}, {"advanced-circuit", 3}}, {{"ttc-reinforced-drill-head", 1}})
+-- Depleted uranium heads use floor 5's uranium-238 (uranium processing).
+make_recipe("ttc-depleted-uranium-drill-head", false, 5,
+  {{"steel-plate", 5}, {"uranium-238", 2}, {"advanced-circuit", 1}}, {{"ttc-depleted-uranium-drill-head", 1}})
 
 -- The stone furnace is bulky: 5 to a stack. Steel and electric furnaces stack
 -- to 50, as in the base game.

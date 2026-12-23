@@ -76,9 +76,9 @@ local bore = {
     -- Short-lived for their pace: deep digging needs head factories running
     -- in parallel.
     reinforced = {item = "ttc-reinforced-drill-head", durability = 300, hit_time = 1 / 9},
-    -- Its recipe never unlocks, for now (prototypes/technologies.lua).
-    hardened = {item = "ttc-hardened-drill-head", durability = 3000, hit_time = 1 / 27},
-    carbide = {item = "ttc-carbide-drill-head", durability = 15000, hit_time = 1 / 81}
+    -- Tipped with floor 5's uranium-238, the leftover of uranium
+    -- processing: dense and hard, it digs floor 6 and the shaft to it.
+    depleted_uranium = {item = "ttc-depleted-uranium-drill-head", durability = 3000, hit_time = 1 / 27}
   }
 }
 

@@ -1,5 +1,6 @@
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
+local deep = require("runtime.deep")
 local eggs = require("runtime.eggs")
 local entity_settings = require("runtime.entity_settings")
 local layers = require("runtime.layers")
@@ -297,6 +298,18 @@ remote.add_interface("to-the-core", {
     local vein = veins.at(game.surfaces[surface_index], position)
     return vein and vein.name
   end,
+  -- A floor's surface, made as a shaft breaking through would make it
+  -- (enemies allowed, at the floor's evolution).
+  floor_surface = function(floor)
+    local surface = layers.surface(layer_configs[floor])
+    layers.allow_enemies(surface)
+    return surface.index
+  end,
+  -- Breaks the rock at positions as a bore's last hit on them would.
+  break_rock = function(surface_index, positions)
+    local surface = game.surfaces[surface_index]
+    bore.break_rock(surface, positions, layers.of_surface(surface))
+  end,
   -- Which single vein the rock at position belongs to.
   vein_key_at = function(surface_index, position)
     local _, key = veins.at(game.surfaces[surface_index], position)
@@ -449,6 +462,7 @@ script.on_event({
 script.on_nth_tick(progression.interval, progression.tick)
 script.on_nth_tick(require("shared.radiation").interval, radiation.tick)
 script.on_nth_tick(pollution.interval, pollution.tick)
+script.on_nth_tick(deep.interval, deep.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)

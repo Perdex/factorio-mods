@@ -6,7 +6,7 @@
 #
 # Usage: tests/run.sh [ticks]   (FACTORIO_BIN overrides the game binary)
 set -euo pipefail
-ticks="${1:-21420}"
+ticks="${1:-21500}"
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 v1="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
