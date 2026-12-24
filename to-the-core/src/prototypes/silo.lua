@@ -49,3 +49,118 @@ data:extend({
     results = {{type = "item", name = silo.stake, amount = 1}}
   }
 })
+
+-- The sections: for each story and stage a 9x9 machine with one fixed
+-- recipe (runtime/silo.lua swaps them as stages finish). It stands over the
+-- shaft's holes (nothing but `player` in its mask: it keeps characters and
+-- biters out of the hole, and buildings off it). Placeholder look: an
+-- assembling machine 3 scaled up, tinted by stage.
+local stage_tints = {
+  walls = {r = 0.7, g = 0.7, b = 0.7},
+  ["fit-out"] = {r = 0.9, g = 0.75, b = 0.5},
+  segment = {r = 1, g = 0.95, b = 0.85}
+}
+
+local function scaled(node, factor, tint)
+  if type(node) ~= "table" then
+    return
+  end
+  if node.filename or node.filenames or node.stripes then
+    node.scale = (node.scale or 1) * factor
+    if node.shift then
+      node.shift = {node.shift[1] * factor, node.shift[2] * factor}
+    end
+    if not node.draw_as_shadow then
+      node.tint = tint
+    end
+  end
+  for _, child in pairs(node) do
+    scaled(child, factor, tint)
+  end
+end
+
+local machine = data.raw["assembling-machine"]["assembling-machine-3"]
+local half = silo.shaft_size / 2
+
+data:extend({
+  {type = "recipe-category", name = "ttc-silo"},
+  {
+    -- What a finished walls or fit-out stage makes: never seen, the script
+    -- swaps the machine for the next stage first.
+    type = "item",
+    name = "ttc-silo-stage-done",
+    icon = "__base__/graphics/icons/rocket-silo.png",
+    icon_size = 64,
+    hidden = true,
+    stack_size = 1
+  }
+})
+
+for story, config in pairs(silo.stories) do
+  local role = {"ttc-silo-role." .. config.role}
+  data:extend({
+    {
+      type = "item",
+      name = silo.segment_item(story),
+      localised_name = {"item-name.ttc-rocket-segment", role},
+      localised_description = {"item-description.ttc-rocket-segment"},
+      icons = {{icon = "__base__/graphics/icons/rocket-part.png", icon_size = 64,
+        tint = {r = 1 - story * 0.06, g = 0.9, b = 0.7 + story * 0.04}}},
+      subgroup = "ttc-boring",
+      order = "f[silo]-b[segment]-" .. story,
+      stack_size = 1
+    }
+  })
+  for _, stage in ipairs(silo.stages) do
+    local name = silo.section_name(stage, story)
+    local ingredients = {}
+    for _, entry in ipairs(config[stage == "fit-out" and "fit_out" or stage]) do
+      assert(data.raw.item[entry[1]], "silo ingredient " .. entry[1] .. " doesn't exist")
+      ingredients[#ingredients + 1] = {type = "item", name = entry[1], amount = entry[2]}
+    end
+    local result = stage == "segment" and silo.segment_item(story) or "ttc-silo-stage-done"
+    local graphics = table.deepcopy(machine.graphics_set.animation)
+    scaled(graphics, silo.shaft_size / 3, stage_tints[stage])
+    data:extend({
+      {
+        type = "recipe",
+        name = name,
+        localised_name = {"ttc.silo-stage-recipe", {"ttc-silo-stage." .. stage}, role},
+        icons = {{icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64, tint = stage_tints[stage]}},
+        subgroup = "ttc-boring",
+        order = "f[silo]-c[" .. story .. "]-" .. stage,
+        categories = {"ttc-silo"},
+        enabled = true,
+        hidden = true,
+        hide_from_player_crafting = true,
+        allow_decomposition = false,
+        allow_productivity = false,
+        energy_required = silo.stage_time[stage],
+        ingredients = ingredients,
+        results = {{type = "item", name = result, amount = 1}}
+      },
+      {
+        type = "assembling-machine",
+        name = name,
+        localised_name = {"entity-name.ttc-silo-section", {"ttc-silo-stage." .. stage}, role},
+        icons = {{icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64, tint = stage_tints[stage]}},
+        hidden = true,
+        flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable", "not-rotatable"},
+        max_health = 5000,
+        collision_box = {{-half + 0.1, -half + 0.1}, {half - 0.1, half - 0.1}},
+        collision_mask = {layers = {player = true}},
+        selection_box = {{-half, -half}, {half, half}},
+        crafting_categories = {"ttc-silo"},
+        fixed_recipe = name,
+        crafting_speed = 1,
+        energy_usage = stage == "segment" and "2MW" or "1kW",
+        energy_source = stage == "segment" and {type = "electric", usage_priority = "secondary-input"}
+          or {type = "void"},
+        graphics_set = {animation = graphics},
+        module_slots = 0,
+        allowed_effects = {},
+        impact_category = "metal"
+      }
+    })
+  end
+end

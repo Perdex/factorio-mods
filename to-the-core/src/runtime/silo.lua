@@ -9,6 +9,7 @@
 local bore_config = require("shared.bore")
 local config = require("shared.silo")
 local holes = require("runtime.holes")
+local holes_config = require("shared.holes")
 local layer_configs = require("shared.layers")
 local layers = require("runtime.layers")
 local transfer = require("runtime.transfer")
@@ -184,6 +185,13 @@ function silo.progress(record)
   local result = {}
   for _, story in ipairs(stories(record)) do
     local entry = {index = story.index, reached = story.surface ~= nil}
+    local section = (record.sections or {})[story.index]
+    if section and section.entity and section.entity.valid then
+      entry.stage = section.stage
+      entry.crafting = section.entity.crafting_progress
+      entry.ready = section.stage == "segment"
+        and section.entity.get_inventory(defines.inventory.crafter_output).get_item_count() > 0
+    end
     local surface = story.surface
     if story.index > 0 then
       entry.dug, entry.dug_total = 0, config.cleared_size ^ 2
@@ -214,6 +222,106 @@ function silo.progress(record)
     result[#result + 1] = entry
   end
   return result
+end
+
+-- Sections ------------------------------------------------------------------------
+-- Once a story's shaft is open (its 9x9 all bare holes, nothing standing in
+-- it; floor 6: its 13x13 dug out), its section appears: walls, then fit-out,
+-- then making its rocket segment, each a fixed-recipe machine swapped for the
+-- next as its recipe finishes. Each story goes ahead on its own.
+
+local section_names = {}
+for story in pairs(config.stories) do
+  for _, stage in ipairs(config.stages) do
+    section_names[#section_names + 1] = config.section_name(stage, story)
+  end
+end
+silo.section_names = section_names
+
+local function next_stage(stage)
+  for index, name in ipairs(config.stages) do
+    if name == stage then
+      return config.stages[index + 1]
+    end
+  end
+end
+
+-- What doesn't keep a section out: it moves, or falls, or is nothing much.
+local passing = {character = true, unit = true, ["item-entity"] = true, fish = true, corpse = true,
+  ["character-corpse"] = true, ["entity-ghost"] = true, ["tile-ghost"] = true}
+
+-- Whether a story's shaft is ready for its section.
+local function shaft_open(record, story, surface)
+  local left_top, right_bottom = config.square(record.position, config.shaft_size)
+  if story < config.bottom_floor then
+    for x = left_top.x, right_bottom.x do
+      for y = left_top.y, right_bottom.y do
+        if not holes.is_hole(surface, x, y) or surface.get_tile(x, y).name ~= holes_config.tile then
+          return false
+        end
+      end
+    end
+  else
+    local cleared_left_top, cleared_right_bottom = config.square(record.position, config.cleared_size)
+    for x = cleared_left_top.x, cleared_right_bottom.x do
+      for y = cleared_left_top.y, cleared_right_bottom.y do
+        if not tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
+          return false
+        end
+      end
+    end
+  end
+  for _, entity in pairs(surface.find_entities_filtered({area = {left_top, {right_bottom.x + 1, right_bottom.y + 1}}})) do
+    if entity.name ~= config.stake and not passing[entity.type] and next(entity.prototype.collision_mask.layers) then
+      return false
+    end
+  end
+  return true
+end
+
+local function place_section(record, story, stage, surface)
+  local entity = surface.create_entity({name = config.section_name(stage, story), position = record.position,
+    force = game.forces[record.force_index]})
+  if entity then
+    entity.destructible = false
+    record.sections[story] = {stage = stage, entity = entity}
+  end
+  return entity
+end
+
+-- Leftover ingredients of a finished stage go on the ground beside it.
+local function spill_leftovers(entity)
+  local beside = {x = entity.position.x + config.shaft_size / 2 + 1, y = entity.position.y}
+  local inventory = entity.get_inventory(defines.inventory.crafter_input)
+  for _, item in ipairs(inventory and inventory.get_contents() or {}) do
+    entity.surface.spill_item_stack({position = beside, stack = item, allow_belts = false})
+  end
+end
+
+local function tend_sections(record)
+  record.sections = record.sections or {}
+  for _, story in ipairs(stories(record)) do
+    local surface = story.surface
+    local section = record.sections[story.index]
+    if section then
+      local entity = section.entity
+      if not (entity and entity.valid) then
+        if surface then
+          place_section(record, story.index, section.stage, surface)
+        end
+      elseif section.stage ~= "segment" and entity.products_finished >= 1 then
+        spill_leftovers(entity)
+        entity.destroy()
+        place_section(record, story.index, next_stage(section.stage), surface)
+      end
+    elseif surface and shaft_open(record, story.index, surface) then
+      if story.index == 0 and record.stake and record.stake.valid then
+        record.stake.destroy()
+        record.stake = nil
+      end
+      place_section(record, story.index, "walls", surface)
+    end
+  end
 end
 
 -- Building ------------------------------------------------------------------------
@@ -326,12 +434,105 @@ function silo.tick()
           end
         end
       end
-      if record.locked and not (record.stake and record.stake.valid) then
+      tend_sections(record)
+      if record.locked and not (record.stake and record.stake.valid) and not (record.sections or {})[0] then
         record.stake = surface.create_entity({name = config.stake, position = record.position,
           force = game.forces[force_index]})
         if record.stake then
           lock(record)
         end
+      end
+    end
+  end
+end
+
+-- The silo window -------------------------------------------------------------
+-- Beside any section's window, on any story: every story's stage and
+-- progress, top down.
+
+local window_name = "ttc-silo-window"
+local is_section = {}
+for _, name in ipairs(section_names) do
+  is_section[name] = true
+end
+
+local function story_name(index)
+  if index == 0 then
+    return {"ttc.silo-story-surface"}
+  end
+  local layer = layer_configs[index]
+  return layer and {"ttc-layer-name." .. layer.name} or {"ttc.silo-story-floor", tostring(index)}
+end
+
+local function percent(value)
+  return tostring(math.floor((value or 0) * 100 + 0.5))
+end
+
+-- What a story's row says.
+function silo.row_text(entry)
+  if not entry.reached then
+    return {"ttc.silo-row-not-reached"}
+  end
+  if entry.stage then
+    if entry.stage == "segment" then
+      return entry.ready and {"ttc.silo-row-segment-ready"} or {"ttc.silo-row-stage", {"ttc-silo-stage.segment"},
+        percent(entry.crafting)}
+    end
+    return {"ttc.silo-row-stage", {"ttc-silo-stage." .. entry.stage}, percent(entry.crafting)}
+  end
+  if entry.dug and entry.dug < entry.dug_total then
+    return {"ttc.silo-row-dig", tostring(entry.dug), tostring(entry.dug_total)}
+  end
+  if entry.holes and entry.holes < entry.holes_total then
+    return {"ttc.silo-row-break", tostring(entry.holes), tostring(entry.holes_total)}
+  end
+  return {"ttc.silo-row-clear"}
+end
+
+local function fill_window(frame, record)
+  local rows = frame.rows
+  rows.clear()
+  for _, entry in ipairs(silo.progress(record)) do
+    rows.add({type = "label", caption = story_name(entry.index)}).style.font = "default-semibold"
+    rows.add({type = "label", caption = silo.row_text(entry)})
+  end
+end
+
+local function show_window(player, record)
+  local frame = player.gui.relative[window_name]
+  if not frame then
+    frame = player.gui.relative.add({
+      type = "frame",
+      name = window_name,
+      caption = {"ttc.silo-window-title"},
+      direction = "vertical",
+      anchor = {gui = defines.relative_gui_type.assembling_machine_gui, position = defines.relative_gui_position.right,
+        names = section_names}
+    })
+    frame.add({type = "table", name = "rows", column_count = 2}).style.horizontal_spacing = 16
+  end
+  fill_window(frame, record)
+end
+
+function silo.on_gui_opened(event)
+  local entity = event.entity
+  if entity and entity.valid and is_section[entity.name] then
+    local record = records()[entity.force.index]
+    if record then
+      show_window(game.get_player(event.player_index), record)
+    end
+  end
+end
+
+-- While open, the window keeps up.
+function silo.refresh_windows()
+  for _, player in pairs(game.connected_players) do
+    local opened = player.opened
+    if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and is_section[opened.name] then
+      local record = records()[opened.force.index]
+      local frame = player.gui.relative[window_name]
+      if record and frame then
+        fill_window(frame, record)
       end
     end
   end

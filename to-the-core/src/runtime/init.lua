@@ -279,6 +279,12 @@ remote.add_interface("to-the-core", {
   open_holes = function(surface_index, positions)
     return holes.open(game.surfaces[surface_index], positions)
   end,
+  -- Drops an entity standing on a hole through it now, without waiting for
+  -- the next look: the surface it landed on.
+  fall = function(entity)
+    local target = holes.fall(entity)
+    return target and target.name
+  end,
   -- What loading a save does to its manholes: each becomes a 2x2 hole.
   migrate_manholes = function()
     holes.migrate_manholes()
@@ -291,6 +297,15 @@ remote.add_interface("to-the-core", {
   -- reserved shaft: whether it's still there.
   build_as_player = function(entity)
     return silo.on_built(entity, nil)
+  end,
+  -- What the silo window says for each story of a force's silo.
+  silo_rows = function(force_index)
+    local record = silo.of_force(game.forces[force_index])
+    local rows = {}
+    for _, entry in ipairs(record and silo.progress(record) or {}) do
+      rows[#rows + 1] = silo.row_text(entry)
+    end
+    return rows
   end,
   -- A force's silo: its stake's position, whether it's locked, and each
   -- story's progress.
@@ -470,6 +485,7 @@ script.on_nth_tick(deep.interval, deep.tick)
 script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
+  silo.on_gui_opened(event)
 end)
 -- A pollution monitor's window (runtime/pollution.lua).
 script.on_event("ttc-open-pollution-monitor", pollution.on_open_input)
@@ -534,6 +550,7 @@ script.on_nth_tick(10, function()
   shaft.feed_back()
 end)
 script.on_nth_tick(119, silo.tick)
+script.on_nth_tick(37, silo.refresh_windows)
 script.on_nth_tick(30, function()
   shaft.tick()
   holes.check_others()

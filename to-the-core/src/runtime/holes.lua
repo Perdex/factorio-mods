@@ -60,6 +60,9 @@ function holes.open(surface, positions)
   for _, position in ipairs(positions) do
     local x, y = math.floor(position.x or position[1]), math.floor(position.y or position[2])
     if holes.can_open(surface, x, y) then
+      -- Generated first: the map's own generation would lay its ground over
+      -- the hole later.
+      tunnel.ensure_generated(surface, {x = x + 0.5, y = y + 0.5})
       local current = surface.get_tile(x, y)
       if current.prototype.mineable_properties.minable or current.name == "ttc-mobile-floor" then
         hidden[#hidden + 1] = {x = x, y = y}
@@ -117,9 +120,15 @@ local function landing(surface, position)
   return target, floors
 end
 
+-- Units take at most `unit_fall_cap` of their health, however far they fall
+-- (before resistances).
 local function hurt(entity, floors)
-  if entity.valid and floors > 0 then
-    entity.damage(config.fall_damage * floors, "neutral", "physical")
+  if entity and entity.valid and floors > 0 then
+    local damage = config.fall_damage * floors
+    if entity.type == "unit" then
+      damage = math.min(damage, config.unit_fall_cap * entity.max_health)
+    end
+    entity.damage(damage, "neutral", "physical")
   end
 end
 

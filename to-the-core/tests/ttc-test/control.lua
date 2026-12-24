@@ -2632,6 +2632,9 @@ script.on_event(defines.events.on_tick, function(event)
     end
     remote.call("to-the-core", "open_holes", nauvis.index, patch)
     nauvis.create_entity({name = "medium-biter", position = {606.5, 599.5}, force = "enemy"})
+    -- (A small biter, dropped at once: it's quick to walk off a hole.)
+    local small = nauvis.create_entity({name = "small-biter", position = {605.5, 598.5}, force = "enemy"})
+    hole_test.small_landed = remote.call("to-the-core", "fall", small)
     nauvis.create_entity({name = "item-on-ground", position = {603.5, 600.5}, stack = {name = "iron-plate", count = 5}})
     hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
     floor_1.set_pollution({600, 600}, 10000)
@@ -2684,8 +2687,10 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.progress_before = remote.call("to-the-core", "silo", game.forces.player.index)
     remote.call("to-the-core", "open_holes", nauvis.index, {{638, 598}})
     local rival = game.create_force("silo-rival")
+    remote.call("to-the-core", "set_veins", false)
     local rival_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {700.5, 600.5}, force = rival,
       raise_built = true})
+    remote.call("to-the-core", "set_veins", true)
     hole_test.rival_had = remote.call("to-the-core", "silo", rival.index) ~= nil
     rival_stake.destroy({raise_destroy = true})
     hole_test.rival_index = rival.index
@@ -2701,6 +2706,36 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.rock_drill = nauvis.create_entity({name = "ttc-hole-drill", position = {620.5, 604}, force = "player",
       raise_built = true})
     hole_test.rock_drill.insert({name = "ttc-reinforced-drill-head", count = 1})
+  elseif tick == 21065 then
+    -- The silo's surface shaft broken through whole (the stake is locked by
+    -- now): its section appears.
+    local nauvis = game.surfaces.nauvis
+    local shaft = {}
+    for x = 636, 644 do
+      for y = 596, 604 do
+        shaft[#shaft + 1] = {x, y}
+      end
+    end
+    hole_test.stake_minable = hole_test.stake.valid and hole_test.stake.minable_flag
+    remote.call("to-the-core", "open_holes", nauvis.index, shaft)
+    -- (After: opening the holes generates the map there, trees and all.)
+    for _, entity in pairs(nauvis.find_entities_filtered({area = {{630, 590}, {651, 611}}})) do
+      if entity.name ~= "ttc-silo-stake" and entity.type ~= "character" then
+        entity.destroy()
+      end
+    end
+  elseif tick == 21190 then
+    local section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
+    hole_test.walls = section ~= nil
+    if section then
+      section.insert({name = "concrete", count = 400})
+      section.insert({name = "steel-plate", count = 120})
+    end
+  elseif tick == 21200 then
+    local section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
+    if section and section.is_crafting() then
+      section.crafting_progress = 0.99
+    end
   elseif tick == 21062 then
     -- Right after the falls (the biter may wander into floor 1's own holes
     -- later, and floor 2's air turns foul).
@@ -2713,6 +2748,11 @@ script.on_event(defines.events.on_tick, function(event)
       radius = 6})[1]
     check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
       biter and biter.health)
+    local small = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "small-biter", position = {605.5, 598.5},
+      radius = 6})[1]
+    check("a biter takes at most half its health falling: a small one survives", small ~= nil
+      and hole_test.small_landed == "ttc-floor-1" and small.health > 7 and small.health < 8.5,
+      {hole_test.small_landed, small and small.health})
   elseif tick == 21340 then
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
@@ -2743,13 +2783,20 @@ script.on_event(defines.events.on_tick, function(event)
       reserved.surface_chest == false and reserved.floor_chest == false and reserved.apron_chest == true
       and reserved.drill == true, reserved)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
-    check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes == 1
-      and hole_test.stake.valid and not hole_test.stake.minable_flag, {after.locked, after.stories[1].holes})
+    check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes >= 1
+      and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})
     local survey = prototypes.technology["ttc-silo-survey"]
     local survey_trigger = research_trigger("ttc-silo-survey")
     check("the silo survey comes partway through floor 4, before the silo", survey.prerequisites["ttc-reach-floor-4"] ~= nil
       and survey_trigger.type == "craft-item" and survey.effects[1].recipe == "ttc-silo-stake",
       survey_trigger)
+    local nauvis_section = nauvis.find_entity("ttc-silo-fit-out-0", {640.5, 600.5})
+    local rows = remote.call("to-the-core", "silo_rows", game.forces.player.index)
+    check("a story's open shaft gets its section; walls done, it's fitted out next", hole_test.walls
+      and nauvis_section ~= nil and not hole_test.stake.valid
+      and rows[1][1] == "ttc.silo-row-stage" and rows[1][2][1] == "ttc-silo-stage.fit-out"
+      and rows[2][1] == "ttc.silo-row-break" and rows[7][1] == "ttc.silo-row-not-reached",
+      {hole_test.walls, nauvis_section ~= nil, rows[1], rows[2], rows[7]})
     local magma = hole_test.magma
     check("a stake over floor 6's magma is refused, and shows red while held", magma and not magma.placed
       and not magma.silo and magma.shaded == true, magma)

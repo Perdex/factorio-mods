@@ -1,10 +1,12 @@
 # The rocket silo: a seven-story construction
 
 Status: **being built**. Done: holes, the hole drill, scaffolding, shaft
-pits as holes, the manhole's retirement, and the survey (stake, outlines,
-the reserved shaft, progress per story, no magma in the 13x13). Next: the
-sections and their stages, the silo window, the rocket. The first launch
-is the win. A
+pits as holes, the manhole's retirement, the survey (stake, outlines, the
+reserved shaft, progress per story, no magma in the 13x13), the sections
+(walls, fit-out, then making segments, each story on its own; placeholder
+costs in `shared/silo.lua` and a placeholder look) and the silo window.
+Next: the rocket (segments into the surface silo, the launch, exhaust,
+deluge, the win). The first launch is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 
@@ -165,8 +167,8 @@ the player's puzzle; there are many ways.
     usual): a one-floor drop is 40, the surface to floor 6 is 240, just
     under a character's 250 health. The manhole's landing
     (`runtime/manhole.lua`) is reused.
-  - **Biters** and other units: the same, by their own health (a small
-    biter, 15 health, dies from one floor's fall).
+  - **Biters** and other units: the same, but never more than half their
+    health, however far: a small biter survives.
   - **Items on the ground**, spilled or dropped there: no damage.
 - **Venting.** Every hole tile, bare or under scaffolding (it's a grating),
   passes **0.1%** a second of its chunk's pollution to the same chunk below
@@ -325,5 +327,4 @@ shows the story's own inventory.
 - All the numbers: stage recipes, segment costs, the deluge, the exhaust.
 - Does a launch's exhaust also heat up floor 6, or stir the magma (a later
   hazard)?
-- Small biters die from any fall: wanted, or should units take less?
 - The second goal after the first launch.

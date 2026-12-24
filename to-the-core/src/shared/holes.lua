@@ -9,6 +9,9 @@ local holes = {
   scaffolding = "ttc-scaffolding",
   -- Damage a floor fallen (physical), for characters and units alike.
   fall_damage = 40,
+  -- Biters and other units take at most this share of their health, so a
+  -- small biter survives a fall.
+  unit_fall_cap = 0.5,
   -- Pollution each hole tile passes a second between its chunk and the same
   -- chunk below (both ways), and the most a chunk's holes pass together.
   vent_share = 0.001,
