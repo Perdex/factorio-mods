@@ -315,20 +315,15 @@ end
 
 -- A pit's 5x5 becomes holes onto the landing below (runtime/holes.lua), with
 -- a fence along each side the stairs run on: those sides lead down the
--- stairs, the other two straight into the hole.
+-- stairs. On the surface the other two lead straight into the hole; on a
+-- floor they're where the stairs up from the landing arrive, so they're
+-- fenced too.
 local fence_colour = {r = 0.55, g = 0.45, b = 0.3}
+local pit_reach = 2
 
-local function open_pit(surface, position, axis)
-  local reach = 2
-  local tiles = {}
-  for dx = -reach, reach do
-    for dy = -reach, reach do
-      tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
-    end
-  end
-  holes.open(surface, tiles)
+local function fence_pit(surface, position, axis)
   local name = shaft_config.fence_name(axis)
-  local edge = reach + 0.5
+  local edge = pit_reach + 0.5
   for _, side in ipairs({-1, 1}) do
     local spot = axis == "ns" and {x = position.x, y = position.y + side * edge}
       or {x = position.x + side * edge, y = position.y}
@@ -344,6 +339,20 @@ local function open_pit(surface, position, axis)
           target = {entity = fence, offset = offset}, surface = surface})
       end
     end
+  end
+end
+
+local function open_pit(surface, position, axis)
+  local tiles = {}
+  for dx = -pit_reach, pit_reach do
+    for dy = -pit_reach, pit_reach do
+      tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
+    end
+  end
+  holes.open(surface, tiles)
+  fence_pit(surface, position, axis)
+  if layers.of_surface(surface) then
+    fence_pit(surface, position, axis == "ns" and "we" or "ns")
   end
 end
 
@@ -395,12 +404,14 @@ local function open_tiles(surface, position, offsets, tile)
   tunnel.open(surface, positions, tile)
 end
 
--- Saves from before pits were holes get their holes and fences once.
+-- Saves from before pits were holes get their holes and fences once, and
+-- from before floors' pits were fenced all round, their fences.
 local function ensure_pit_holes()
-  if storage.ttc.pit_holes then
+  if storage.ttc.pit_holes and storage.ttc.pit_fenced_round then
     return
   end
   storage.ttc.pit_holes = true
+  storage.ttc.pit_fenced_round = true
   for _, axis in ipairs(shaft_config.axes) do
     for _, surface in pairs(game.surfaces) do
       for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do

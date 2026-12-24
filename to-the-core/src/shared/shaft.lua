@@ -51,7 +51,8 @@ function shaft.stair_blocker_name(axis)
 end
 
 -- Fences along a pit's hole where the stairs run, so the stairs don't lead
--- into it; the other two sides are open (runtime/shaft.lua).
+-- into it; on the surface the other two sides are open, on a floor fenced
+-- too (runtime/shaft.lua).
 function shaft.fence_name(axis)
   return "ttc-shaft-fence-" .. axis
 end

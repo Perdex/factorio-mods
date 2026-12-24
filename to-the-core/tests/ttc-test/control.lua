@@ -2559,6 +2559,9 @@ script.on_event(defines.events.on_tick, function(event)
     local down = travel(3, 2, defines.direction.south)
     check("floor 1 stairs still lead up to the surface", up and up.surface_index == game.surfaces.nauvis.index, serpent.line(up))
     check("floor 1 pit stairs lead down to floor 2", down and floor_2 and down.surface_index == floor_2.index, serpent.line(down))
+    local floor_fences = S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we"},
+      position = drill_position, radius = 3})
+    check("a floor's pit is fenced all round: no falling from the stairs up", floor_fences == 4, floor_fences)
   elseif tick == 21002 then
     -- Milestone research (runtime/progression.lua).
     local force = game.forces.player

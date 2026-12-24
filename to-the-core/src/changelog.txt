@@ -24,7 +24,7 @@ Date: ????
       pollution on floor 6. The base game's rocket silo can't be crafted.
     - Technologies: holes (in place of the manhole: hole drill, scaffolding). Old manholes become holes,
       their items scaffolding.
-    - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs; it vents 2.5%.
+    - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs (all round on floors); it vents 2.5%.
   Changes:
     - Recipes: low pipe riser (makes 2), reinforced drill head (6 steel, 4 sulfur, 3 advanced circuits).
     - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and
