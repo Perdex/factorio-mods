@@ -1,12 +1,13 @@
 -- Links to the floor below (shared/transfer.lua): underground belts that go
 -- down or come up, the pipe between floors, and power connectors. Belts and
--- the floor pipe use the base game's art; the power connector's is rendered
--- by tools/transfer_gfx.py.
+-- the floor pipe's top end use the base game's art; the floor pipe's bottom
+-- end is rendered by tools/blender/floor_pipe.py, the power connector by
+-- tools/transfer_gfx.py.
 local transfer = require("shared.transfer")
 
 local graphics = "__to-the-core__/graphics/"
 local flags = {"placeable-neutral", "placeable-player", "player-creation"}
--- The base game's pipe: the floor pipe's bottom end is made of its pieces.
+-- The base game's pipe: the floor pipe's bottom end uses its fluid art.
 local base_pipe = data.raw.pipe["pipe"]
 
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds;
@@ -33,7 +34,7 @@ end
 
 -- Pipe stubs from the tile's middle out to a connected neighbour: halves of
 -- the base game's straight pipes, so they meet the neighbour's flange. Drawn
--- behind the pipe end's block (transfer_gfx.py), which hides the cut. Each is
+-- under the bottom end's junction (lower-object), which hides the cut. Each is
 -- placed relative to the neighbour's tile, where the engine draws it.
 local function pipe_stubs()
   local base = "__base__/graphics/entity/pipe/pipe-straight-"
@@ -54,18 +55,37 @@ local function pipe_stubs()
   }
 end
 
--- A base pipe picture moved up the screen by `up` tiles.
-local function raised(picture, up)
-  local moved = table.deepcopy(picture)
-  moved.shift = {0, -up}
-  return moved
+-- The floor pipe's bottom end, on the floor below. Its pipes to the sides are
+-- halves of base pipes (pipe_stubs); they run into a junction on the floor,
+-- and from it a pipe rises to the ceiling, its window showing what's in it,
+-- filled to its level as a storage tank's. The junction and riser are
+-- rendered in Blender (tools/blender/floor_pipe.py) in the base pipe's look.
+-- The window: where the riser's glass is on the screen, printed by the
+-- render. The engine draws the window background centred on it, then the
+-- fluid, then the picture, whose glass lets the fluid show through.
+local window = {{-0.2561, -1.0889}, {0.0404, -0.4100}}
+
+local function bottom_sprite(file, width, height, shift, extra)
+  local sprite = {
+    filename = graphics .. "entities/" .. file,
+    priority = "extra-high",
+    width = width, height = height,
+    scale = 0.5,
+    shift = shift
+  }
+  for key, value in pairs(extra or {}) do
+    sprite[key] = value
+  end
+  return sprite
 end
 
--- The floor pipe's bottom end, on the floor below: the base game's pipe all
--- through. Its pipes to the sides are halves of base pipes (pipe_stubs), and
--- from the tile's middle a stub of base pipe rises toward the ceiling,
--- its window showing what's in it (the base pipe's window, glass and fluid),
--- filled to its level as a storage tank's.
+local bottom_picture = {
+  layers = {
+    -- 2 x 3.5 tiles, the tile's middle 2.75 down; the shadow 5 x 2, 1 down.
+    bottom_sprite("floor-pipe-bottom.png", 128, 224, {0, -1}),
+    bottom_sprite("floor-pipe-bottom-shadow.png", 320, 128, {0, 0}, {draw_as_shadow = true})
+  }
+}
 local function storage_tank(name, item, icons)
   return {
     type = "storage-tank",
@@ -83,19 +103,15 @@ local function storage_tank(name, item, icons)
       hide_connection_info = false,
       pipe_picture = pipe_stubs(),
       draw_only_when_connected = true,
-      secondary_draw_order = -1
+      -- Under the junction, which stands in the object layer.
+      render_layer = "lower-object"
     },
     two_direction_only = false,
-    -- The rising pipe's window: the base pipe's, half a tile up.
-    window_bounding_box = {
-      {base_pipe.vertical_window_bounding_box[1][1], base_pipe.vertical_window_bounding_box[1][2] - 0.5},
-      {base_pipe.vertical_window_bounding_box[2][1], base_pipe.vertical_window_bounding_box[2][2] - 0.5}
-    },
+    window_bounding_box = window,
     flow_length_in_ticks = 360,
     pictures = {
-      -- A stub of pipe from the middle up toward the ceiling, its window on it.
-      picture = raised(base_pipe.pictures.straight_vertical_window, 0.5),
-      window_background = raised(base_pipe.pictures.vertical_window_background, 0.5),
+      picture = bottom_picture,
+      window_background = bottom_sprite("floor-pipe-bottom-window.png", 32, 56),
       fluid_background = base_pipe.pictures.fluid_background,
       flow_sprite = base_pipe.pictures.low_temperature_flow,
       gas_flow = base_pipe.pictures.gas_flow

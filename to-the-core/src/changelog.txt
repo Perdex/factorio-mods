@@ -40,7 +40,7 @@ Date: ????
       take 1 damage a second.
     - Mobile Platforms items in their own Logistics row; power connector next to the electric poles.
   Graphics:
-    - Floor pipe bottom end uses the base pipe, with a window.
+    - Floor pipe bottom end: a junction with a windowed pipe rising to the ceiling, in the base pipe's look.
     - Low pipes and risers match the base pipe, and sit lower.
   Bugfixes:
     - Air pump and air exchanger recipes hidden from the crafting menu.

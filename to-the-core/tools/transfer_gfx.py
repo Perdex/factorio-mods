@@ -1,5 +1,6 @@
 """Render the transfer entities between floors (1x1 tile each). The floor
-pipe is the base game's pipe art (prototypes/transfer.lua), not rendered here.
+pipe's top end is the base game's pipe-to-ground and its bottom end is
+rendered in Blender (tools/blender/floor_pipe.py), not here.
 
 Outputs into <out>:
   power-connector-top.png / -bottom.png             128x384 (2x6 tiles; tile
