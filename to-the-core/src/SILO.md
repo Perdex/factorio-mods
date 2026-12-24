@@ -1,6 +1,6 @@
 # The rocket silo: a seven-story construction
 
-Status: **being built**. Done: holes, the hole drill, scaffolding, shaft
+Status: **playable, being balanced** (merged to master). Done: holes, the hole drill, scaffolding, shaft
 pits as holes, the manhole's retirement, the survey (stake, outlines, the
 reserved shaft, progress per story, no magma in the 13x13), the sections
 (walls, fit-out, then making segments, each story on its own; placeholder
@@ -8,14 +8,14 @@ costs in `shared/silo.lua`), the silo window, the rocket (the surface
 story ends in a real rocket silo; segments carried up; the launch's
 exhaust; the base game's silo can't be crafted), and the art (sections and
 the hole drill, tools/silo_gfx.py). Next: playtesting and balancing the
-numbers. The first launch is the win. A
+numbers (every cost in `shared/silo.lua` is a placeholder), and what each
+story's fit-out really is. The first launch is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 
 The silo is the first big late-game milestone: one building through seven
 stories, from the surface (S) down to floor 6, the bottom. It needs floor 6
-first (FLOORS.md; a first version is being made separately); floor 6 has
-**magma**, which the silo has to avoid. The suggestions below say what the
+(FLOORS.md); floor 6 has **magma**, which the silo has to avoid. The suggestions below say what the
 silo would like floor 6 to have.
 
 Not built on the Rocket-Silo Construction mod: it does one surface only,
@@ -60,8 +60,9 @@ they are.
    drawn and the 9x9 **reserved**: no other building can be placed there
    (refused and given back, as the surface refuses buildings, rather than
    by collision), except what digs it out: tunnel bores, hole drills,
-   pushers, rotators, builder inserters and mobile floor, with whatever a
-   platform carries through, and scaffolding. Otherwise placing a stake
+   pushers, rotators, builder and deconstructor inserters, laser rangers
+   and mobile floor, with whatever a platform carries through, and
+   scaffolding. Otherwise placing a stake
    checks nothing below: it's a plan. One silo at a time. Mining the stake
    cancels the whole silo, until the first hole in it is broken; from then
    on the stake can't be removed.
@@ -80,10 +81,10 @@ they are.
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    floor 6). Once a story's section stands, nobody can walk into its hole.
 6. **Fit out.** Each story's own machinery (roles below). When this is done
-   the story starts making its **rocket segment**.
-7. **Ready.** With all seven stories fitted out, the surface section turns
-   into the real rocket silo (the base game's entity, kept because it does
-   the launch).
+   a floor's section starts making its **rocket segment**, and the surface
+   section turns into the real rocket silo (the base game's entity, kept
+   because it does the launch). A rocket needs every floor's segment, so
+   the first launch waits for all seven stories.
 
 ## Holes, hole drills and scaffolding
 
@@ -121,7 +122,7 @@ Holes are a general mechanic, anywhere, not just for the silo. They
 | 2 → 3 | 1 200 | 97 200 | 19 440 water | clay heads |
 | 3 → 4 | 4 000 | 324 000 | 162 000 drilling mud | steel heads |
 | 4 → 5 | 20 000 | 1 620 000 | 324 000 coolant | reinforced heads (5 400 of them) |
-| 5 → 6 | from floor 6's shaft | | | |
+| 5 → 6 | 80 000 | 6 480 000 | 162 000 lubricant | depleted uranium heads (2 160 of them) |
 
 A platform of 9 drills hits 45 times as fast as one burner bore with the
 same heads: 3 → 4 in ~40 min with steel heads (the shaft took 28),
@@ -166,10 +167,10 @@ the player's puzzle; there are many ways.
 - **Falling.** Whatever is on a bare hole falls to the floor below, landing
   at the same spot or, if that's taken (a building, the core drill), the
   **closest open tile**; landing on another bare hole, it falls on.
-  - **Characters:** 40 physical damage a floor fallen (armor resists as
-    usual): a one-floor drop is 40, the surface to floor 6 is 240, just
-    under a character's 250 health. The manhole's landing
-    (`runtime/manhole.lua`) is reused.
+  - **Characters:** 80 physical damage a floor fallen (armor resists as
+    usual): a one-floor drop is 80, three floors (240) is nearly all of a
+    character's 250 health without armor, and the surface to floor 6 (480)
+    needs good armor to survive.
   - **Biters** and other units: the same, but never more than half their
     health, however far: a small biter survives.
   - **Items on the ground**, spilled or dropped there: no damage.
@@ -178,10 +179,10 @@ the player's puzzle; there are many ways.
   and back, worked tile by tile (a hole across a chunk border just splits).
   Half the air vent's rate per tile (0.8% for its 2x2), so a shaft doesn't
   vent too much. The silo's 81 tiles are 8.1% a second: all seven stories
-  even out within a couple of minutes, and the surface at the top absorbs it. It keeps venting once the
-  walls are up and after the silo is finished: the shaft is the base's
-  biggest chimney. Capped at some share a chunk (50%?) for huge fields of
-  holes.
+  even out within a couple of minutes, and the surface at the top absorbs
+  it. It keeps venting once the walls are up and after the silo is
+  finished: the shaft is the base's biggest chimney. Capped at 50% a chunk
+  a second for huge fields of holes.
 - Holes don't let the surface's radiation down (a TODO to reconsider).
 - **Air vents stay:** they're the early game's way to vent, long before
   hole drills.
@@ -195,12 +196,13 @@ the player's puzzle; there are many ways.
   holes line up: a fall from the surface can go all the way down the
   finished shafts.
 - **Fences** run along the two sides of the hole where the stairs are, so
-  walking down the stairs doesn't end in it. The other two sides are open:
-  anyone can jump in there, biters too. On the surface (stairs on the
-  north and south rims) that's the west and east sides.
-- Venting: the 25 hole tiles pass 2.5% a second, the hole rule, instead of
-  the stairs' 1.6% now. A balance change: rerun
-  `tests/pollution_estimate.sh`.
+  walking down the stairs doesn't end in it. On the surface the other two
+  sides are open: anyone can jump in there, biters too (the stairs on the
+  north and south rims, so the west and east sides). On a floor those
+  sides are where the stairs up from the landing arrive, so a floor's pit
+  is fenced all round.
+- Venting: the 25 hole tiles pass 2.5% a second, the hole rule, replacing
+  the stairs' old 1.6%.
 - Saves: every existing shaft top gets its hole tiles and fences.
 
 ### Scaffolding
@@ -239,8 +241,8 @@ one only holds up the launch, not the others.
   fairing's low density structure, put in there directly).
 - **Rough cost:** a whole rocket about what the base game's is (50 parts:
   500 low density structure, 500 rocket fuel, 500 processing units), split
-  over the stories by role, plus what each story's role adds. Numbers
-  once floor 6 exists.
+  over the stories by role, plus what each story's role adds. The numbers
+  in `shared/silo.lua` are placeholders until playtested.
 
 ### Story roles (suggestions)
 
@@ -272,21 +274,21 @@ pipes and power running up and down the shaft.
 
 ## The silo window
 
-Click any section (or the stake, or the finished silo) on any story and the
-same window shows all seven, one row each, top to bottom:
+Open any section (or the finished rocket silo) on any story and the same
+window shows all seven, one row each, top to bottom: the story's name and
+where it's at:
 
-- the story's name and its stage (survey, clear, break through, walls, fit-out,
-  ready);
-- that stage's progress (tiles dug out of 169, tiles broken through out of
-  81, the stage recipe's progress bar), and what it's waiting for
-  ("needs floor 4 cleared", "scaffolding left in the shaft", "no
-  coolant");
-- once fitted out: its segment's progress and whether one is waiting.
+- not reached yet;
+- digging out (tiles dug out of 169), breaking through (holes out of 81),
+  or clearing the shaft (no scaffolding, nothing standing in it);
+- a stage (walls, fit-out, segment) and its recipe's progress;
+- once fitted out: its segment's progress and whether one is waiting; for
+  the surface, the rocket's progress and whether it's ready to launch.
 
-A row's button shows that story in remote view. Built as a relative GUI
-attached to the section's machine window (the base game's recipe and
-inputs window stays as it is), so the base window still takes items and
-shows the story's own inventory.
+Built as a relative GUI attached to the section's machine window (and the
+rocket silo's), so the base window still takes items and shows the story's
+own inventory. Later: a button per row to see that story in remote view,
+and what a stage is waiting for.
 
 ## How it's built (notes)
 
@@ -300,7 +302,8 @@ shows the story's own inventory.
   generation (its seeded lookup) about the 13x13.
 - **Sections:** one entity per story per stage, replaced as each stage's
   recipe completes (watched like the core drill's progress, on an
-  nth-tick handler). Graphics per stage, for the 9x9.
+  nth-tick handler). One picture for every stage and story (steel walls
+  round the opening), another for floor 6's, from `tools/silo_gfx.py`.
 - **Hole drill:** the core drill's hit, drop and fluid code
   (`runtime/shaft.lua`, `runtime/wear.lua`), with the shaft's `hits` / 25
   and its drops and fluid (`shared/layers.lua`); a 1x2 furnace with its bit
@@ -310,23 +313,23 @@ shows the story's own inventory.
   or items on the ground. Falling: characters checked per player (a tick
   handler, like radiation's); units and item entities found on the stored
   hole tiles every second or so. Scaffolding: a tile placeable only on
-  holes (`on_built_tile` refusal, given back otherwise). Mobile floor gets
-  refused there the same way, and `mobile-platforms` learns tiles to
-  refuse moving onto, and its builder inserter learns to build tiles.
+  holes (the item's `tile_condition`). Mobile floor can't go over a hole
+  (the hole tile collides with it), `mobile-platforms` refuses moving
+  onto its `blocked_tiles`, and its builder inserter builds tiles.
 - **Shafts:** `break_through` in `runtime/shaft.lua` lays the hole tiles and
   the fences; the shaft top's collision mask loses `player`.
 - **Venting:** `runtime/pollution.lua`'s air-vent exchange, counting hole
   tiles per chunk (kept in storage as they're made and filled, not
   searched for).
-- **State:** `storage.ttc.silo`: stake position, each story's stage and
-  progress, the tiles broken through, the segments waiting.
+- **State:** `storage.ttc.silos[force index]`: the stake and its position,
+  each story's section and stage; progress is worked out from the tiles
+  (and the holes registry, `storage.ttc.holes`) when asked.
 
 ## Open questions
 
-- Floor 6 (a first version is being made separately): what it gives, how
-  its magma is placed (the survey's check needs it from the seed), and
-  what the silo's roles want from it; its shaft sets the cost of breaking
-  through floor 5.
+- What the silo's roles want from floor 6.
+- What each story's fit-out is beyond a recipe: the inter-floor logistics
+  that make it a puzzle.
 - All the numbers: stage recipes, segment costs, the exhaust.
 - Does a launch's exhaust also heat up floor 6, or stir the magma (a later
   hazard)?

@@ -8,7 +8,7 @@ local holes = {
   -- The only tile that goes over a hole; mined, the hole is open again.
   scaffolding = "ttc-scaffolding",
   -- Damage a floor fallen (physical), for characters and units alike.
-  fall_damage = 40,
+  fall_damage = 80,
   -- Biters and other units take at most this share of their health, so a
   -- small biter survives a fall.
   unit_fall_cap = 0.5,

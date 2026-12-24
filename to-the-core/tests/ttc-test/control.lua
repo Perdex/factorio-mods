@@ -2775,8 +2775,8 @@ script.on_event(defines.events.on_tick, function(event)
       hole_test.stander.valid and hole_test.stander.surface.name)
     local floor_2 = game.surfaces["ttc-floor-2"]
     local faller = hole_test.faller
-    check("a character on a hole falls through every hole below, 40 damage a floor", faller.valid
-      and faller.surface == floor_2 and faller.health <= 170 and faller.health > 100,
+    check("a character on a hole falls through every hole below, 80 damage a floor", faller.valid
+      and faller.surface == floor_2 and faller.health <= 90 and faller.health > 20,
       {faller.valid and faller.surface.name, faller.valid and faller.health})
     local biter = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "medium-biter", position = {606.5, 599.5},
       radius = 6})[1]

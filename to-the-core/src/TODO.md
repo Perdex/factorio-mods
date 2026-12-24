@@ -62,7 +62,7 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 2. Floors
 
-- [ ] Floor 7 and below (the silo plan wants seven floors), and the core.
+- [ ] Floor 7 and below (floor 6 is the silo's bottom for now), and the core.
 - [ ] A warning before a bore breaks into a cavern (beyond its darker rock),
   and loot in them?
 - [ ] Rare finds (geodes, artifacts).
@@ -96,9 +96,10 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## 4. Progression and tech tree
 
-- [ ] The rocket silo as a seven-story construction, surface to floor 6,
-  fed on every floor to build a rocket; the first launch wins. Planned in
-  `SILO.md`. For now it can only be built on the surface.
+- [~] The rocket silo as a seven-story construction, surface to floor 6,
+  fed on every floor to build a rocket; the first launch wins (`SILO.md`).
+  Playable; the costs are placeholders, the stories' fit-outs only
+  recipes, and a full launch and the art not yet seen in a game.
 
 - [ ] The space science pack's endless levels (mining productivity 4,
   damage 7, robot speed 6...) are out of the game: back with rocket

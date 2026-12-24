@@ -70,11 +70,12 @@ The loop on every floor:
   (1x2, electric) breaks through the floor under the tile in front of it,
   where the floor below is dug out: a twenty-fifth of the shaft from that
   floor (hits, rock and fluid) a tile. Anything stepping on a hole falls to
-  the floor below, 40 damage a floor (through holes below too; biters at
+  the floor below, 80 damage a floor (through holes below too; biters at
   most half their health); items fall
   as well. Only **scaffolding** goes over a hole (mined, it's open again),
   and platforms never move onto a bare one. A shaft's pit is a 5x5 hole once
-  the core drill is through, fenced along its stairs. Back up is by the
+  the core drill is through, fenced along its stairs (on a floor, all round:
+  only the surface's can be jumped into). Back up is by the
   stairs.
 
 ## Pollution underground
