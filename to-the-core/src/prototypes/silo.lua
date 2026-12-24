@@ -98,7 +98,7 @@ data:extend({
 
 for story, config in pairs(silo.stories) do
   local role = {"ttc-silo-role." .. config.role}
-  data:extend({
+  if story > 0 then data:extend({
     {
       type = "item",
       name = silo.segment_item(story),
@@ -110,8 +110,11 @@ for story, config in pairs(silo.stories) do
       order = "f[silo]-b[segment]-" .. story,
       stack_size = 1
     }
-  })
+  }) end
   for _, stage in ipairs(silo.stages) do
+    if stage == "segment" and story == 0 then
+      goto next_stage
+    end
     local name = silo.section_name(stage, story)
     local ingredients = {}
     for _, entry in ipairs(config[stage == "fit-out" and "fit_out" or stage]) do
@@ -162,5 +165,50 @@ for story, config in pairs(silo.stories) do
         impact_category = "metal"
       }
     })
+    ::next_stage::
   end
 end
+
+-- The rocket silo, the surface story's last stage: the base game's, over the
+-- shaft's holes, building one rocket from the six floors' segments and the
+-- surface's own.
+local rocket_ingredients = {}
+for story = 1, silo.bottom_floor do
+  rocket_ingredients[#rocket_ingredients + 1] = {type = "item", name = silo.segment_item(story), amount = 1}
+end
+for _, entry in ipairs(silo.stories[0].segment) do
+  rocket_ingredients[#rocket_ingredients + 1] = {type = "item", name = entry[1], amount = entry[2]}
+end
+local rocket_silo = table.deepcopy(data.raw["rocket-silo"]["rocket-silo"])
+rocket_silo.name = silo.rocket_silo
+rocket_silo.localised_name = {"entity-name.rocket-silo"}
+rocket_silo.localised_description = {"entity-description.ttc-rocket-silo"}
+rocket_silo.hidden = true
+rocket_silo.minable = nil
+rocket_silo.flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable"}
+rocket_silo.fast_replaceable_group = nil
+rocket_silo.next_upgrade = nil
+rocket_silo.collision_mask = {layers = {player = true}}
+rocket_silo.crafting_categories = {"ttc-rocket"}
+rocket_silo.fixed_recipe = silo.rocket_recipe
+rocket_silo.rocket_parts_required = 1
+data:extend({
+  {type = "recipe-category", name = "ttc-rocket"},
+  rocket_silo,
+  {
+    type = "recipe",
+    name = silo.rocket_recipe,
+    localised_name = {"recipe-name.ttc-rocket"},
+    icon = "__base__/graphics/icons/rocket-part.png",
+    icon_size = 64,
+    categories = {"ttc-rocket"},
+    enabled = true,
+    hidden = true,
+    hide_from_player_crafting = true,
+    allow_decomposition = false,
+    allow_productivity = false,
+    energy_required = 30,
+    ingredients = rocket_ingredients,
+    results = {{type = "item", name = "rocket-part", amount = 1}}
+  }
+})

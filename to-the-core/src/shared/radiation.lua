@@ -61,7 +61,6 @@ return {
     ["ttc-hole-drill"] = true,
     ["ttc-silo-walls-0"] = true,
     ["ttc-silo-fit-out-0"] = true,
-    ["ttc-silo-segment-0"] = true,
     ["ttc-winnower"] = true,
     -- Lets the floors' pollution out.
     ["ttc-air-vent"] = true,

@@ -178,7 +178,8 @@ local technologies = {
     prerequisites = {"ttc-reach-floor-4", "ttc-manhole"},
     icon = "__base__/graphics/icons/rocket-silo.png",
     recipes = {"ttc-silo-stake"},
-    trigger = {type = "craft-item", item = "ttc-reinforced-drill-head", count = 100}
+    -- Surveying is measuring: a laser ranger for each corner of the shaft.
+    trigger = {type = "craft-item", item = "ttc-laser-ranger", count = 4}
   },
   {
     name = "ttc-reach-floor-5",

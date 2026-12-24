@@ -189,8 +189,12 @@ function silo.progress(record)
     if section and section.entity and section.entity.valid then
       entry.stage = section.stage
       entry.crafting = section.entity.crafting_progress
-      entry.ready = section.stage == "segment"
-        and section.entity.get_inventory(defines.inventory.crafter_output).get_item_count() > 0
+      if section.entity.type == "rocket-silo" then
+        entry.ready = section.entity.rocket_silo_status == defines.rocket_silo_status.rocket_ready
+      else
+        entry.ready = section.stage == "segment"
+          and section.entity.get_inventory(defines.inventory.crafter_output).get_item_count() > 0
+      end
     end
     local surface = story.surface
     if story.index > 0 then
@@ -237,6 +241,8 @@ for story in pairs(config.stories) do
   end
 end
 silo.section_names = section_names
+
+local carry_up
 
 local function next_stage(stage)
   for index, name in ipairs(config.stages) do
@@ -298,6 +304,22 @@ local function spill_leftovers(entity)
   end
 end
 
+-- A floor's finished segment goes up to the rocket silo, one at a time
+-- (each story keeps one more waiting in its own output).
+carry_up = function(record, story, entity)
+  local top = (record.sections or {})[0]
+  local rocket_silo = top and top.stage == "segment" and top.entity
+  if not (rocket_silo and rocket_silo.valid) then
+    return
+  end
+  local item = config.segment_item(story)
+  local output = entity.get_inventory(defines.inventory.crafter_output)
+  local input = rocket_silo.get_inventory(defines.inventory.crafter_input)
+  if output.get_item_count(item) > 0 and input.get_item_count(item) == 0 and input.insert({name = item, count = 1}) > 0 then
+    output.remove({name = item, count = 1})
+  end
+end
+
 local function tend_sections(record)
   record.sections = record.sections or {}
   for _, story in ipairs(stories(record)) do
@@ -309,6 +331,8 @@ local function tend_sections(record)
         if surface then
           place_section(record, story.index, section.stage, surface)
         end
+      elseif section.stage == "segment" and story.index > 0 then
+        carry_up(record, story.index, entity)
       elseif section.stage ~= "segment" and entity.products_finished >= 1 then
         spill_leftovers(entity)
         entity.destroy()
@@ -322,6 +346,22 @@ local function tend_sections(record)
       place_section(record, story.index, "walls", surface)
     end
   end
+end
+
+-- For the engine test (stages take minutes): puts a story's section at a
+-- stage now, and runs the sections' upkeep once.
+function silo.set_stage(record, story, stage)
+  record.sections = record.sections or {}
+  local section = record.sections[story]
+  if section and section.entity and section.entity.valid then
+    section.entity.destroy()
+  end
+  local surface = stories(record)[story + 1].surface
+  return surface and place_section(record, story, stage, surface) ~= nil
+end
+
+function silo.tend(record)
+  tend_sections(record)
 end
 
 -- Building ------------------------------------------------------------------------
@@ -452,9 +492,20 @@ end
 
 local window_name = "ttc-silo-window"
 local is_section = {}
+local machine_names = {}
 for _, name in ipairs(section_names) do
   is_section[name] = true
+  if name ~= config.rocket_silo then
+    machine_names[#machine_names + 1] = name
+  end
 end
+-- Each frame and the window it goes beside.
+local anchors = {
+  [window_name] = {gui = defines.relative_gui_type.assembling_machine_gui, position = defines.relative_gui_position.right,
+    names = machine_names},
+  [window_name .. "-rocket"] = {gui = defines.relative_gui_type.rocket_silo_gui,
+    position = defines.relative_gui_position.right, name = config.rocket_silo}
+}
 
 local function story_name(index)
   if index == 0 then
@@ -474,6 +525,9 @@ function silo.row_text(entry)
     return {"ttc.silo-row-not-reached"}
   end
   if entry.stage then
+    if entry.stage == "segment" and entry.index == 0 then
+      return entry.ready and {"ttc.silo-row-rocket-ready"} or {"ttc.silo-row-rocket", percent(entry.crafting)}
+    end
     if entry.stage == "segment" then
       return entry.ready and {"ttc.silo-row-segment-ready"} or {"ttc.silo-row-stage", {"ttc-silo-stage.segment"},
         percent(entry.crafting)}
@@ -499,19 +553,15 @@ local function fill_window(frame, record)
 end
 
 local function show_window(player, record)
-  local frame = player.gui.relative[window_name]
-  if not frame then
-    frame = player.gui.relative.add({
-      type = "frame",
-      name = window_name,
-      caption = {"ttc.silo-window-title"},
-      direction = "vertical",
-      anchor = {gui = defines.relative_gui_type.assembling_machine_gui, position = defines.relative_gui_position.right,
-        names = section_names}
-    })
-    frame.add({type = "table", name = "rows", column_count = 2}).style.horizontal_spacing = 16
+  for name, anchor in pairs(anchors) do
+    local frame = player.gui.relative[name]
+    if not frame then
+      frame = player.gui.relative.add({type = "frame", name = name, caption = {"ttc.silo-window-title"},
+        direction = "vertical", anchor = anchor})
+      frame.add({type = "table", name = "rows", column_count = 2}).style.horizontal_spacing = 16
+    end
+    fill_window(frame, record)
   end
-  fill_window(frame, record)
 end
 
 function silo.on_gui_opened(event)
@@ -530,11 +580,28 @@ function silo.refresh_windows()
     local opened = player.opened
     if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and is_section[opened.name] then
       local record = records()[opened.force.index]
-      local frame = player.gui.relative[window_name]
-      if record and frame then
-        fill_window(frame, record)
+      for name in pairs(anchors) do
+        local frame = player.gui.relative[name]
+        if record and frame then
+          fill_window(frame, record)
+        end
       end
     end
+  end
+end
+
+-- A launch from the silo: its exhaust goes down the shaft to the bottom floor
+-- (and from there up through every story's holes). The win itself is the
+-- game's own, as in vanilla.
+function silo.on_rocket_launched(event)
+  local rocket_silo = event.rocket_silo
+  if not (rocket_silo and rocket_silo.valid and rocket_silo.name == config.rocket_silo) then
+    return
+  end
+  local bottom = layer_configs[config.bottom_floor]
+  local surface = bottom and game.surfaces[bottom.surface_name]
+  if surface then
+    surface.pollute(rocket_silo.position, config.launch_pollution)
   end
 end
 

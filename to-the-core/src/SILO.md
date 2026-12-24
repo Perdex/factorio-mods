@@ -4,9 +4,10 @@ Status: **being built**. Done: holes, the hole drill, scaffolding, shaft
 pits as holes, the manhole's retirement, the survey (stake, outlines, the
 reserved shaft, progress per story, no magma in the 13x13), the sections
 (walls, fit-out, then making segments, each story on its own; placeholder
-costs in `shared/silo.lua` and a placeholder look) and the silo window.
-Next: the rocket (segments into the surface silo, the launch, exhaust,
-deluge, the win). The first launch is the win. A
+costs in `shared/silo.lua` and a placeholder look), the silo window, and
+the rocket (the surface story ends in a real rocket silo; segments carried
+up; the launch's exhaust). Next: balancing the numbers, and art. The first
+launch is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 
@@ -43,8 +44,9 @@ allow: a story's walls and fit-out can go in as soon as its own shaft is
 open, while the floors below are still being dug. The only link between
 stories is that a hole needs the floor below dug out under it.
 
-The stake comes partway through floor 4 (the silo survey technology: 100
-reinforced drill heads crafted, after reaching floor 4 and holes), long
+The stake comes partway through floor 4 (the silo survey technology: 4
+laser rangers crafted, one for each corner, after reaching floor 4 and
+holes; surveying is measuring), long
 before the silo can be finished: it's the target for floors 5 and 6, which
 are dug with its shaft in mind, and the upper stories can be built while
 they are.
@@ -228,9 +230,12 @@ keeps one finished one waiting; a rocket goes up once every story has one,
 which takes one from each. So every story has to be supplied, but a slow
 one only holds up the launch, not the others.
 
-- Each section is a fixed-recipe machine making its segment; the surface
-  silo's rocket-part recipe takes the seven segments, moved into it by
-  script once all seven are ready.
+- Each floor's section is a fixed-recipe machine making its segment, and
+  keeps one waiting; the script carries one at a time up into the rocket
+  silo. The surface story's last stage is the rocket silo itself (the base
+  game's, so the launch and the win are vanilla's): its one rocket part is
+  the rocket, taking the six floors' segments and the surface's own (the
+  fairing's low density structure, put in there directly).
 - **Rough cost:** a whole rocket about what the base game's is (50 parts:
   500 low density structure, 500 rocket fuel, 500 processing units), split
   over the stories by role, plus what each story's role adds. Numbers
@@ -251,21 +256,18 @@ pipes and power running up and down the shaft.
 | 3 | Interstage and separation | explosives, steel | sulfur from floor 4 below |
 | 4 | Main fuel tank | rocket fuel, or light oil piped in | the oil floor |
 | 5 | Oxidizer tank, kept cold | bore coolant, all the time | hot rock: without coolant the tank boils off and the segment spoils |
-| 6 | Engines, thrust structure, flame trench | engine units, refined concrete (or floor 6's material), plus the deluge water at launch | the bottom, on the magma floor: the exhaust goes here |
+| 6 | Engines, thrust structure, flame trench | engine units, refined concrete (or floor 6's material) | the bottom, on the magma floor: the exhaust goes here |
 
 ### Launch
 
-- **Deluge:** the flame trench on floor 6 needs a large tank of water
-  piped in (from the surface lakes, six floors of floor pipe) before a
-  launch can start, and uses it all up.
-- **Exhaust:** the launch dumps a huge amount of pollution into floor 6's
-  shaft chunks (some on every story as it climbs). The shaft vents it over
-  all seven stories within a couple of minutes, well past the 100 where it starts
-  to hurt: be on the surface, or have the air handling to get it out.
-  Amount to be set (a first guess: ~100 000, ~14 000 a story once evened
-  out).
-- The first launch shows the win screen. Check what 2.1's freeplay already
-  does on a launch, and set the win info ourselves if it doesn't.
+- **Exhaust:** the launch dumps 20 000 pollution on floor 6, at the shaft.
+  The shaft vents it over all seven stories within a couple of minutes,
+  even while its stories are being built (sections don't stop the holes
+  venting), well past the 100 where it starts to hurt: be on the surface,
+  or have the air handling to get it out.
+- The first launch shows the win screen, as in vanilla: freeplay sets the
+  victory screen up, and the game shows it on a launch from any rocket
+  silo.
 
 ## The silo window
 
@@ -324,7 +326,7 @@ shows the story's own inventory.
   its magma is placed (the survey's check needs it from the seed), and
   what the silo's roles want from it; its shaft sets the cost of breaking
   through floor 5.
-- All the numbers: stage recipes, segment costs, the deluge, the exhaust.
+- All the numbers: stage recipes, segment costs, the exhaust.
 - Does a launch's exhaust also heat up floor 6, or stir the magma (a later
   hazard)?
 - The second goal after the first launch.

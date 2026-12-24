@@ -298,6 +298,18 @@ remote.add_interface("to-the-core", {
   build_as_player = function(entity)
     return silo.on_built(entity, nil)
   end,
+  -- For the engine test: a story's section put at a stage, and the
+  -- sections' upkeep run once.
+  silo_set_stage = function(force_index, story, stage)
+    return silo.set_stage(silo.of_force(game.forces[force_index]), story, stage)
+  end,
+  -- What a launch from a silo does (the exhaust), without the launch.
+  silo_launched = function(rocket_silo)
+    silo.on_rocket_launched({rocket_silo = rocket_silo})
+  end,
+  silo_tend = function(force_index)
+    silo.tend(silo.of_force(game.forces[force_index]))
+  end,
   -- What the silo window says for each story of a force's silo.
   silo_rows = function(force_index)
     local record = silo.of_force(game.forces[force_index])
@@ -551,6 +563,7 @@ script.on_nth_tick(10, function()
 end)
 script.on_nth_tick(119, silo.tick)
 script.on_nth_tick(37, silo.refresh_windows)
+script.on_event(defines.events.on_rocket_launched, silo.on_rocket_launched)
 script.on_nth_tick(30, function()
   shaft.tick()
   holes.check_others()

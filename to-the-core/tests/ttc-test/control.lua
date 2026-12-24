@@ -2736,9 +2736,40 @@ script.on_event(defines.events.on_tick, function(event)
     if section and section.is_crafting() then
       section.crafting_progress = 0.99
     end
+  elseif tick == 21345 then
+    -- The surface story done: the real rocket silo; floor 1's segment, once
+    -- made, is carried up into it.
+    local force = game.forces.player.index
+    local placed = remote.call("to-the-core", "silo_set_stage", force, 0, "segment")
+      and remote.call("to-the-core", "silo_set_stage", force, 1, "segment")
+    local maker = game.surfaces["ttc-floor-1"].find_entity("ttc-silo-segment-1", {640.5, 600.5})
+    if maker then
+      maker.get_inventory(defines.inventory.crafter_output).insert({name = "ttc-rocket-segment-1", count = 1})
+    end
+    remote.call("to-the-core", "silo_tend", force)
+    local rocket_silo = game.surfaces.nauvis.find_entity("ttc-rocket-silo", {640.5, 600.5})
+    local carried = rocket_silo and rocket_silo.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-rocket-segment-1")
+    local left = maker and maker.get_inventory(defines.inventory.crafter_output).get_item_count()
+    local rows = remote.call("to-the-core", "silo_rows", force)
+    -- A launch's exhaust goes to the bottom floor.
+    local floor_6 = game.surfaces["ttc-floor-6"] or game.create_surface("ttc-floor-6")
+    local exhaust
+    if floor_6 and rocket_silo then
+      floor_6.request_to_generate_chunks({640, 600}, 0)
+      floor_6.force_generate_chunk_requests()
+      local before_launch = floor_6.get_pollution({640, 600})
+      remote.call("to-the-core", "silo_launched", rocket_silo)
+      exhaust = floor_6.get_pollution({640, 600}) - before_launch
+    end
+    check("a launch dumps its exhaust on floor 6", exhaust and exhaust >= 19999, exhaust)
+    check("the surface story ends in the rocket silo, and floors' segments go up into it", placed and rocket_silo
+      and rocket_silo.type == "rocket-silo" and carried == 1 and left == 0 and rows[1][1] == "ttc.silo-row-rocket",
+      {placed, rocket_silo ~= nil, carried, left, rows[1]})
   elseif tick == 21062 then
     -- Right after the falls (the biter may wander into floor 1's own holes
     -- later, and floor 2's air turns foul).
+    check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == game.surfaces.nauvis,
+      hole_test.stander.valid and hole_test.stander.surface.name)
     local floor_2 = game.surfaces["ttc-floor-2"]
     local faller = hole_test.faller
     check("a character on a hole falls through every hole below, 40 damage a floor", faller.valid
@@ -2757,8 +2788,6 @@ script.on_event(defines.events.on_tick, function(event)
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
       and hole_test.floor_opened == 3, {hole_test.surface_opened, hole_test.floor_opened})
-    check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == nauvis,
-      hole_test.stander.valid and hole_test.stander.surface.name)
     local items = 0
     for _, item in pairs(floor_1.find_entities_filtered({type = "item-entity", position = {603.5, 600.5}, radius = 3})) do
       items = items + item.stack.count
@@ -2788,7 +2817,8 @@ script.on_event(defines.events.on_tick, function(event)
     local survey = prototypes.technology["ttc-silo-survey"]
     local survey_trigger = research_trigger("ttc-silo-survey")
     check("the silo survey comes partway through floor 4, before the silo", survey.prerequisites["ttc-reach-floor-4"] ~= nil
-      and survey_trigger.type == "craft-item" and survey.effects[1].recipe == "ttc-silo-stake",
+      and survey_trigger.type == "craft-item" and survey_trigger.item.name == "ttc-laser-ranger"
+      and survey.effects[1].recipe == "ttc-silo-stake",
       survey_trigger)
     local nauvis_section = nauvis.find_entity("ttc-silo-fit-out-0", {640.5, 600.5})
     local rows = remote.call("to-the-core", "silo_rows", game.forces.player.index)

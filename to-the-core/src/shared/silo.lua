@@ -18,7 +18,20 @@ silo.cleared_size = silo.shaft_size + 2 * silo.apron
 -- segment, one waiting at a time.
 silo.stages = {"walls", "fit-out", "segment"}
 
+-- The surface story's last stage is the rocket silo itself (the base
+-- game's kind, so a launch wins as in vanilla): its rocket takes one segment
+-- from each floor, carried up by script, plus the surface's own (its
+-- `segment` ingredients, put in directly).
+silo.rocket_silo = "ttc-rocket-silo"
+silo.rocket_recipe = "ttc-rocket"
+-- Pollution a launch dumps on the bottom floor, in the shaft: the shaft
+-- vents it over every story soon enough.
+silo.launch_pollution = 20000
+
 function silo.section_name(stage, story)
+  if stage == "segment" and story == 0 then
+    return silo.rocket_silo
+  end
   return "ttc-silo-" .. stage .. "-" .. story
 end
 
