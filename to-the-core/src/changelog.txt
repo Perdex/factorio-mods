@@ -21,7 +21,7 @@ Date: ????
       every floor down to floor 6, reserved for it; never over floor 6's magma (shown red while held).
       Each story's open shaft gets a section: walls, fit-out, then a rocket segment; one window shows all.
       The surface's becomes the rocket silo, taking every floor's segment; a launch dumps 20 000
-      pollution on floor 6.
+      pollution on floor 6. The base game's rocket silo can't be crafted.
     - Technologies: holes (in place of the manhole: hole drill, scaffolding). Old manholes become holes,
       their items scaffolding.
     - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs; it vents 2.5%.

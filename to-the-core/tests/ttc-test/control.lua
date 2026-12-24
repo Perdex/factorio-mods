@@ -2827,6 +2827,14 @@ script.on_event(defines.events.on_tick, function(event)
       and rows[1][1] == "ttc.silo-row-stage" and rows[1][2][1] == "ttc-silo-stage.fit-out"
       and rows[2][1] == "ttc.silo-row-break" and rows[7][1] == "ttc.silo-row-not-reached",
       {hole_test.walls, nauvis_section ~= nil, rows[1], rows[2], rows[7]})
+    local plain_unlocked = false
+    for _, technology in pairs(prototypes.technology) do
+      for _, effect in ipairs(technology.effects) do
+        plain_unlocked = plain_unlocked or (effect.type == "unlock-recipe" and effect.recipe == "rocket-silo")
+      end
+    end
+    check("the base game's rocket silo can't be crafted: the way out is the silo through the floors",
+      not plain_unlocked and prototypes.recipe["rocket-silo"].hidden)
     local magma = hole_test.magma
     check("a stake over floor 6's magma is refused, and shows red while held", magma and not magma.placed
       and not magma.silo and magma.shaded == true, magma)

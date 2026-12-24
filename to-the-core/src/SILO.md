@@ -4,10 +4,11 @@ Status: **being built**. Done: holes, the hole drill, scaffolding, shaft
 pits as holes, the manhole's retirement, the survey (stake, outlines, the
 reserved shaft, progress per story, no magma in the 13x13), the sections
 (walls, fit-out, then making segments, each story on its own; placeholder
-costs in `shared/silo.lua` and a placeholder look), the silo window, and
-the rocket (the surface story ends in a real rocket silo; segments carried
-up; the launch's exhaust). Next: balancing the numbers, and art. The first
-launch is the win. A
+costs in `shared/silo.lua`), the silo window, the rocket (the surface
+story ends in a real rocket silo; segments carried up; the launch's
+exhaust; the base game's silo can't be crafted), and the art (sections and
+the hole drill, tools/silo_gfx.py). Next: playtesting and balancing the
+numbers. The first launch is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 

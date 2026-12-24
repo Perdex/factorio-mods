@@ -2,29 +2,24 @@
 -- electric furnace whose bit is its front tile. Like the core drill, any
 -- drill head picks its dig recipe (one craft is one head's life), and the
 -- floor's drops come out per hit; the fluid the shaft took is piped in at
--- its back. For now it wears the pump's look, tinted.
+-- its back.
 local layers = require("shared.layers")
 local drill_config = require("shared.hole_drill")
 
-local tint = {r = 0.85, g = 0.65, b = 0.45}
+local graphics = "__to-the-core__/graphics/"
+local icon = {{icon = graphics .. "icons/hole-drill.png", icon_size = 64}}
 
-local function tinted(animation)
-  local copy = table.deepcopy(animation)
-  local function paint(node)
-    if type(node) ~= "table" then
-      return
-    end
-    if node.filename or node.filenames or node.stripes then
-      if not node.draw_as_shadow then
-        node.tint = tint
-      end
-    end
-    for _, child in pairs(node) do
-      paint(child)
-    end
-  end
-  paint(copy)
-  return copy
+-- Rendered by tools/silo_gfx.py: 8 frames of 4x4 tiles, centred on the body,
+-- the auger turning; a shadow per direction.
+local function sheet(direction)
+  return {
+    layers = {
+      {filename = graphics .. "entities/hole-drill-" .. direction .. ".png", width = 256, height = 256,
+        frame_count = 8, line_length = 8, animation_speed = 0.5, scale = 0.5},
+      {filename = graphics .. "entities/hole-drill-" .. direction .. "-shadow.png", width = 256, height = 256,
+        frame_count = 1, repeat_count = 8, scale = 0.5, draw_as_shadow = true}
+    }
+  }
 end
 
 local pump = data.raw.pump["pump"]
@@ -52,7 +47,7 @@ data:extend({
   {
     type = "furnace",
     name = drill_config.name,
-    icons = {{icon = pump.icon, icon_size = pump.icon_size or 64, tint = tint}},
+    icons = icon,
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
     minable = {mining_time = 0.5, result = drill_config.name},
     max_health = 300,
@@ -71,7 +66,8 @@ data:extend({
       usage_priority = "secondary-input",
       emissions_per_minute = {pollution = 4}
     },
-    graphics_set = {animation = tinted(pump.animations)},
+    graphics_set = {animation = {north = sheet("north"), east = sheet("east"), south = sheet("south"),
+      west = sheet("west")}},
     -- The shaft's fluid, drawn by the script per hit, piped in at the back.
     fluid_boxes = {
       {
@@ -90,7 +86,7 @@ data:extend({
   {
     type = "item",
     name = drill_config.name,
-    icons = {{icon = pump.icon, icon_size = pump.icon_size or 64, tint = tint}},
+    icons = icon,
     subgroup = "ttc-boring",
     order = "e[transfer]-d[drill_config-drill]",
     place_result = drill_config.name,

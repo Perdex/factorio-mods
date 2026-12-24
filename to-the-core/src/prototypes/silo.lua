@@ -53,33 +53,23 @@ data:extend({
 -- The sections: for each story and stage a 9x9 machine with one fixed
 -- recipe (runtime/silo.lua swaps them as stages finish). It stands over the
 -- shaft's holes (nothing but `player` in its mask: it keeps characters and
--- biters out of the hole, and buildings off it). Placeholder look: an
--- assembling machine 3 scaled up, tinted by stage.
-local stage_tints = {
-  walls = {r = 0.7, g = 0.7, b = 0.7},
-  ["fit-out"] = {r = 0.9, g = 0.75, b = 0.5},
-  segment = {r = 1, g = 0.95, b = 0.85}
-}
+-- biters out of the hole, and buildings off it). One look for every
+-- section, the same on every story (tools/silo_gfx.py): steel walls round
+-- the shaft's opening, or on the bottom story round its floor.
+local graphics = "__to-the-core__/graphics/"
+local section_icon = {{icon = graphics .. "icons/silo-section.png", icon_size = 64}}
 
-local function scaled(node, factor, tint)
-  if type(node) ~= "table" then
-    return
-  end
-  if node.filename or node.filenames or node.stripes then
-    node.scale = (node.scale or 1) * factor
-    if node.shift then
-      node.shift = {node.shift[1] * factor, node.shift[2] * factor}
-    end
-    if not node.draw_as_shadow then
-      node.tint = tint
-    end
-  end
-  for _, child in pairs(node) do
-    scaled(child, factor, tint)
-  end
+local function section_picture(story)
+  local name = story == silo.bottom_floor and "silo-section-bottom" or "silo-section"
+  return {
+    layers = {
+      {filename = graphics .. "entities/" .. name .. ".png", width = 704, height = 704, scale = 0.5},
+      {filename = graphics .. "entities/silo-section-shadow.png", width = 704, height = 704, scale = 0.5,
+        draw_as_shadow = true}
+    }
+  }
 end
 
-local machine = data.raw["assembling-machine"]["assembling-machine-3"]
 local half = silo.shaft_size / 2
 
 data:extend({
@@ -122,14 +112,12 @@ for story, config in pairs(silo.stories) do
       ingredients[#ingredients + 1] = {type = "item", name = entry[1], amount = entry[2]}
     end
     local result = stage == "segment" and silo.segment_item(story) or "ttc-silo-stage-done"
-    local graphics = table.deepcopy(machine.graphics_set.animation)
-    scaled(graphics, silo.shaft_size / 3, stage_tints[stage])
     data:extend({
       {
         type = "recipe",
         name = name,
         localised_name = {"ttc.silo-stage-recipe", {"ttc-silo-stage." .. stage}, role},
-        icons = {{icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64, tint = stage_tints[stage]}},
+        icons = section_icon,
         subgroup = "ttc-boring",
         order = "f[silo]-c[" .. story .. "]-" .. stage,
         categories = {"ttc-silo"},
@@ -146,7 +134,7 @@ for story, config in pairs(silo.stories) do
         type = "assembling-machine",
         name = name,
         localised_name = {"entity-name.ttc-silo-section", {"ttc-silo-stage." .. stage}, role},
-        icons = {{icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64, tint = stage_tints[stage]}},
+        icons = section_icon,
         hidden = true,
         flags = {"placeable-neutral", "player-creation", "not-blueprintable", "not-deconstructable", "not-rotatable"},
         max_health = 5000,
@@ -159,7 +147,7 @@ for story, config in pairs(silo.stories) do
         energy_usage = stage == "segment" and "2MW" or "1kW",
         energy_source = stage == "segment" and {type = "electric", usage_priority = "secondary-input"}
           or {type = "void"},
-        graphics_set = {animation = graphics},
+        graphics_set = {animation = section_picture(story)},
         module_slots = 0,
         allowed_effects = {},
         impact_category = "metal"
@@ -212,3 +200,19 @@ data:extend({
     results = {{type = "item", name = "rocket-part", amount = 1}}
   }
 })
+
+-- The only way to space is the silo built down through the floors: the base
+-- game's silo can't be crafted (its technology, on floor 6, keeps the rest).
+local plain = data.raw.recipe["rocket-silo"]
+if plain then
+  plain.hidden = true
+  plain.enabled = false
+end
+for _, technology in pairs(data.raw.technology) do
+  for index = #(technology.effects or {}), 1, -1 do
+    local effect = technology.effects[index]
+    if effect.type == "unlock-recipe" and effect.recipe == "rocket-silo" then
+      table.remove(technology.effects, index)
+    end
+  end
+end
