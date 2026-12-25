@@ -126,9 +126,36 @@ data:extend({
     order = "a[core-drill]",
     place_result = shaft.drill_name,
     stack_size = 1
+  },
+  {
+    -- Should the crashed ship's drill be lost, its plans recovered from the
+    -- wreckage make another (the core drill plans technology, floor 2).
+    type = "recipe",
+    name = shaft.drill_name,
+    categories = {"crafting"},
+    enabled = false,
+    energy_required = 30,
+    ingredients = {
+      {type = "item", name = "iron-gear-wheel", amount = 100},
+      {type = "item", name = "iron-plate", amount = 200},
+      {type = "item", name = "stone-brick", amount = 100},
+      {type = "item", name = "ttc-glass", amount = 100}
+    },
+    results = {{type = "item", name = shaft.drill_name, amount = 1}}
   }
-  -- No recipe for now: the crashed ship's drill is the only one.
 })
+
+-- On the deepest floor the drill becomes this twin (runtime/shaft.lua):
+-- the same machine, but Mobile Platforms may push it (prototypes/
+-- platforms.lua lists only the digging one as fixed).
+local idle = table.deepcopy(data.raw.furnace[shaft.drill_name])
+idle.name = shaft.idle_drill_name
+idle.localised_name = {"entity-name." .. shaft.drill_name}
+idle.localised_description = {"entity-description." .. shaft.drill_name}
+idle.hidden = true
+idle.flags = {"placeable-neutral", "player-creation", "not-blueprintable"}
+idle.placeable_by = {item = shaft.drill_name, count = 1}
+data:extend({idle})
 
 for _, axis in ipairs(shaft.axes) do
   data:extend({
@@ -176,11 +203,16 @@ end
 -- characters and units (both collide on `player`). The long ones (5), on
 -- the surface, run along the stairs' inner side and the corners: posts and
 -- rails like the stairs' handrail (tools/core_drill_gfx.py), drawn only at
--- the corners. The short ones (3) fence a floor's 3x3 all round, unseen.
+-- the corners; they can be taken down (nothing to keep). The short ones (3)
+-- fence a floor's 3x3 all round, unseen behind the handrails. Each goes with
+-- the stairs it stands behind (runtime/stairs.lua).
 for _, fence in ipairs({{name = shaft.fence_name, long = 2.5, file = "shaft-fence-"},
   {name = shaft.short_fence_name, long = 1.5}}) do
 for _, axis in ipairs(shaft.axes) do
   local long, short = fence.long, 0.1
+  local seen = fence.file ~= nil
+  -- Picked out a little either side of the rail; the stairs come first.
+  local reach = 0.25
   data:extend({
     {
       type = "simple-entity",
@@ -189,9 +221,14 @@ for _, axis in ipairs(shaft.axes) do
       icon = icon,
       icon_size = 64,
       hidden = true,
-      flags = {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
-        "not-flammable"},
-      selectable_in_game = false,
+      flags = seen and {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-flammable"}
+        or {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
+          "not-flammable"},
+      selectable_in_game = seen,
+      minable = seen and {mining_time = 0.5} or nil,
+      selection_box = seen and (axis == "ns" and {{-long, -reach}, {long, reach}} or {{-reach, -long}, {reach, long}})
+        or nil,
+      selection_priority = seen and 30 or nil,
       collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
       collision_mask = {layers = {player = true}},
       render_layer = "object",
@@ -237,6 +274,7 @@ for _, name in ipairs(drop_names) do
   end
 end
 data.raw.furnace[shaft.drill_name].result_inventory_size = #output_slots
+data.raw.furnace[shaft.idle_drill_name].result_inventory_size = #output_slots
 
 for head_name in pairs(require("shared.bore").heads) do
   local head = shaft.recipe_heads[shaft.recipe_name(head_name)]

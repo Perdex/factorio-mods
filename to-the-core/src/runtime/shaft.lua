@@ -7,7 +7,10 @@
 -- with everything in it, ready to dig the next, harder shaft.
 --
 -- The stairs are pairs of stairs entities (runtime/stairs.lua), down on the
--- pit's floor and up on the landing's, that can't be picked up.
+-- pit's floor and up on the landing's, which can be picked up and built
+-- elsewhere like any. On the deepest floor, with nothing left to dig, the
+-- drill turns into its idle twin, which platforms can push aside. Neither can
+-- be picked up: lost, it's rebuilt from the core drill plans technology.
 local shaft_config = require("shared.shaft")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
@@ -21,6 +24,7 @@ local hole_tile = require("shared.holes").tile
 local entity_settings = require("runtime.entity_settings")
 
 local drill_name = shaft_config.drill_name
+local idle_name = shaft_config.idle_drill_name
 local half = shaft_config.size / 2
 local shaft = {}
 
@@ -107,6 +111,13 @@ end
 -- Red, so the drill's output isn't held up.
 local loader_name = require("shared.bore").fast_loader_entity
 
+-- Either kind of core drill: digging, or idle on the deepest floor.
+local drill_names = {[drill_name] = true, [idle_name] = true}
+
+function shaft.handles(entity)
+  return drill_names[entity.name] == true
+end
+
 local function loader_spots(drill)
   local _, index = layers.of_surface(drill.surface)
   local axis = shaft_config.axis(index or 0)
@@ -135,7 +146,8 @@ end
 local destroy_loaders
 
 local function attach_loaders(state)
-  if not state.use_loaders then
+  -- None on the idle drill: they'd stay behind when it's pushed.
+  if not state.use_loaders or state.entity.name == idle_name then
     if state.loaders and next(state.loaders) then
       destroy_loaders(state)
     end
@@ -218,15 +230,28 @@ for _, axis in ipairs(shaft_config.axes) do
   shaft_entity_names[shaft_config.top_name(axis)] = true
   shaft_entity_names[shaft_config.bottom_name(axis)] = true
 end
+shaft_entity_names[shaft_config.stairs_name] = true
 shaft_entity_names[shaft_config.stairs_up_name] = true
 for _, art in pairs(shaft_config.stairs_art_names) do
   shaft_entity_names[art] = true
 end
+-- The rocket silo's sections, which a shaft may break through under (or
+-- into) once the silo is built over it.
+local silo_config = require("shared.silo")
+for story in pairs(silo_config.stories) do
+  for _, stage in ipairs(silo_config.stages) do
+    shaft_entity_names[silo_config.section_name(stage, story)] = true
+  end
+end
+for _, rim in ipairs(silo_config.rim_names) do
+  shaft_entity_names[rim] = true
+end
+shaft_entity_names[silo_config.stake] = true
 
--- What clearing a shaft's site leaves standing: the shafts, the landing's
--- stairs up, and the shaft's own stairs down (which can't be picked up).
+-- What clearing a shaft's site leaves standing: the shafts, stairs and the
+-- silo.
 local function stays(entity)
-  return shaft_entity_names[entity.name] or (entity.name == shaft_config.stairs_name and not entity.minable_flag)
+  return shaft_entity_names[entity.name]
 end
 
 -- How far the pit reaches from its centre tile (below).
@@ -342,7 +367,7 @@ local function make_stairs(upper, lower, position, axis, force)
       x = position.x + (stair.high.x + stair.low.x) / 2,
       y = position.y + (stair.high.y + stair.low.y) / 2
     }
-    stairs.make_fixed(upper, lower, middle, middle, stairs.direction(stair.high, stair.low), force)
+    stairs.make_pair(upper, lower, middle, middle, stairs.direction(stair.high, stair.low), force)
   end
 end
 
@@ -445,7 +470,8 @@ local function ensure_inner_stairs()
         local position = top.position
         for _, old in pairs(surface.find_entities_filtered({name = shaft_config.stairs_name, area = {
           {position.x - 3.6, position.y - 3.6}, {position.x + 3.6, position.y + 3.6}}})) do
-          if not old.minable_flag then
+          -- The shaft's (made unminable back then), not players' own.
+          if not old.minable_flag or storage.ttc.stairs_mineable then
             stairs.remove_pair(old)
           end
         end
@@ -632,10 +658,59 @@ local function draw_fluid(state, drill, fluid, dealt)
   return state.fluid_owed == nil
 end
 
+-- Swaps the drill for its other kind (idle on the deepest floor, digging
+-- elsewhere), with all it holds and its settings. Returns the new state.
+local function swap(state, name)
+  local drill = state.entity
+  local surface, position, direction, force = drill.surface, drill.position, drill.direction, drill.force
+  local contents = {}
+  for _, inventory in ipairs({defines.inventory.crafter_input, defines.inventory.fuel,
+    defines.inventory.crafter_output}) do
+    contents[inventory] = drill.get_inventory(inventory).get_contents()
+  end
+  local burning, remaining = drill.burner.currently_burning, drill.burner.remaining_burning_fuel
+  local health = drill.health
+  local pending, waiting = state.pending, state.waiting_heads
+  -- Kept for the new one, not spilled.
+  state.waiting_heads = nil
+  destroy_loaders(state, pending)
+  shaft.unregister(drill)
+  drill.destroy()
+  local swapped = surface.create_entity({name = name, position = position, direction = direction, force = force})
+  swapped.health = health
+  for inventory, items in pairs(contents) do
+    for _, item in ipairs(items) do
+      local inserted = swapped.get_inventory(inventory).insert(item)
+      if inserted < item.count then
+        surface.spill_item_stack({position = position, stack = {name = item.name, count = item.count - inserted,
+          quality = item.quality}, allow_belts = false})
+      end
+    end
+  end
+  if burning then
+    swapped.burner.currently_burning = burning
+    swapped.burner.remaining_burning_fuel = remaining
+  end
+  local swapped_state = shaft.register(swapped)
+  swapped_state.pending = pending
+  swapped_state.waiting_heads = waiting
+  swapped_state.use_loaders = state.use_loaders
+  for _, key in ipairs(shaft.circuit_options) do
+    swapped_state[key] = state[key]
+  end
+  attach_loaders(swapped_state)
+  return swapped_state
+end
+
 local function update(state)
+  local below, below_index = layers.below(state.entity.surface)
+  -- Idle on the deepest floor; digging anywhere else.
+  local kind = below and drill_name or idle_name
+  if state.entity.name ~= kind then
+    state = swap(state, kind)
+  end
   local drill = state.entity
   attach_loaders(state)
-  local below, below_index = layers.below(drill.surface)
   if not below then
     set_status(drill, "deepest-layer", defines.entity_status_diode.red)
     return
@@ -813,7 +888,7 @@ end
 
 -- Settings live on in copy-paste and blueprints (runtime/entity_settings.lua).
 entity_settings.register("ttc_core_drill", {
-  names = {drill_name},
+  names = {drill_name, idle_name},
   keys = {
     use_loaders = entity_settings.boolean,
     read_inputs = entity_settings.boolean,
@@ -886,6 +961,7 @@ function shaft.tick()
   ensure_pit_holes()
   ensure_fence_pictures()
   ensure_inner_stairs()
+  stairs.ensure_mineable()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
   local states = {}
@@ -932,7 +1008,7 @@ function shaft.rescan()
     end
   end
   for _, surface in pairs(game.surfaces) do
-    for _, entity in pairs(surface.find_entities_filtered({name = drill_name})) do
+    for _, entity in pairs(surface.find_entities_filtered({name = {drill_name, idle_name}})) do
       if not known[entity.unit_number] then
         shaft.register(entity)
       end
@@ -950,6 +1026,14 @@ end
 
 shaft.travel_target = stairs.travel_target
 shaft.check_travel = stairs.check_travel
+
+-- A platform pushed the idle drill: its circuit combinator follows.
+function shaft.after_move(entity)
+  local state = drills()[entity.unit_number]
+  if state then
+    signals.follow(state)
+  end
+end
 
 shaft.drill_name = drill_name
 

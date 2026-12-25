@@ -3,8 +3,10 @@
 local silo = {
   -- The survey stake marks the shaft's middle tile on the surface.
   stake = "ttc-silo-stake",
-  -- The shaft, the same spot on every story, and the ring around it that has
-  -- to be dug out but stays buildable.
+  -- The shaft, the same spot on every story: round, 9 tiles across (the
+  -- tiles whose middles are within 4.5 of the middle tile's), and the ring
+  -- around it, 2 tiles wide, that may be dug out and stays buildable.
+  -- `shaft_size` is the square it fits in.
   shaft_size = 9,
   apron = 2,
   -- The deepest story: it keeps its floor.
@@ -12,6 +14,52 @@ local silo = {
 }
 
 silo.cleared_size = silo.shaft_size + 2 * silo.apron
+silo.shaft_radius = silo.shaft_size / 2
+silo.cleared_radius = silo.cleared_size / 2
+
+-- Tile offsets from the middle tile within `radius`: the round shaft (69
+-- tiles) or, with the apron, the round 13 across.
+function silo.disc(radius)
+  local offsets = {}
+  local reach = math.floor(radius)
+  for dy = -reach, reach do
+    for dx = -reach, reach do
+      if dx * dx + dy * dy <= radius * radius then
+        offsets[#offsets + 1] = {x = dx, y = dy}
+      end
+    end
+  end
+  return offsets
+end
+
+-- Whether the tile `dx`, `dy` from the middle one is in the round shaft.
+function silo.in_shaft(dx, dy)
+  return dx * dx + dy * dy <= silo.shaft_radius * silo.shaft_radius
+end
+
+-- The tiles of the round shaft around the tile at `position`, as tile
+-- coordinates (their left top corners).
+function silo.shaft_tiles(position)
+  local x, y = math.floor(position.x), math.floor(position.y)
+  local tiles = {}
+  for _, offset in ipairs(silo.disc(silo.shaft_radius)) do
+    tiles[#tiles + 1] = {x = x + offset.x, y = y + offset.y}
+  end
+  return tiles
+end
+
+-- A section is a square machine, so it stands on the 7x7 in the middle of
+-- the shaft; four hidden rims, 5x1, cover the rest of it (to the 9 across)
+-- the same way: together exactly the round shaft. Each rim: its name, and
+-- where it stands from the middle.
+silo.section_half = 3.5
+silo.rims = {
+  {name = "ttc-silo-rim-ns", offset = {x = 0, y = -4}},
+  {name = "ttc-silo-rim-ns", offset = {x = 0, y = 4}},
+  {name = "ttc-silo-rim-we", offset = {x = -4, y = 0}},
+  {name = "ttc-silo-rim-we", offset = {x = 4, y = 0}}
+}
+silo.rim_names = {"ttc-silo-rim-ns", "ttc-silo-rim-we"}
 
 -- Each story's section goes through these, one fixed-recipe machine each
 -- (runtime/silo.lua): its walls, its fit-out, and then making its rocket

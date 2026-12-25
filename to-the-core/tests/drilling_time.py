@@ -29,9 +29,9 @@ are the net rates. A stage's time is the longest of:
   and their pushers (against what the whole stage digs, though the first
   are built before the rest dig: a little short); on floor 6 the silo
   (every story's stages and the rocket, the holes through floors S-5 and the
-  9x9 dug out on floors 1-6);
+  round shaft dug out on floors 1-6);
 - on floor 6, the silo's own digging: its holes, one platform of HOLE_DRILLS
-  hole drills going down the stories, and each floor's 9x9, dug by that
+  hole drills going down the stories, and each floor's shaft, dug by that
   floor's bores.
 
 A material the operation uses faster than it digs never catches up: the
@@ -434,9 +434,9 @@ class Model:
 
     def silo_needs(self, floor, groups):
         """Everything the silo takes once, by part (each story's stages, the
-        rocket, the holes through each floor, the 9x9 dug out on each floor),
+        rocket, the holes through each floor, the shaft dug out on each floor),
         and the seconds its own digging needs (holes by one hole drill
-        platform, each floor's 9x9 by that floor's bores)."""
+        platform, each floor's shaft by that floor's bores)."""
         parts = {}
         for name, recipe in sorted(self.data.recipes.items()):
             if name.startswith(("ttc-silo-walls-", "ttc-silo-fit-out-", "ttc-silo-segment-")):
@@ -448,11 +448,11 @@ class Model:
         parts["the rocket"] = self.raw_all({i["name"]: i["amount"] * count
                                             for i in self.data.recipes["ttc-rocket"]["ingredients"]
                                             if not i["name"].startswith("ttc-rocket-segment-")}, floor)
-        holes = self.silo["shaft_size"] ** 2
+        holes = self.silo["shaft_tiles"]
         hole_hits = 0
         hole_seconds = 0
         # What the silo's digging brings up: the holes' tiles drop what the
-        # shaft into that floor does, the 9x9s what the floor's walls do.
+        # shaft into that floor does, the shafts what the floor's walls do.
         drops = defaultdict(float)
         for story in range(0, self.silo["bottom_floor"]):
             layer = self.data.layer(story + 1)
@@ -468,9 +468,9 @@ class Model:
             if fluid:
                 add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
             parts[f"holes {story} -> {story + 1}"] = needs
-        # Only the bottom story has to be dug out, but players dig the 9x9
+        # Only the bottom story has to be dug out, but players dig the shaft
         # out on the floors above too (the apron is optional).
-        cleared = self.silo["shaft_size"] ** 2
+        cleared = self.silo["shaft_tiles"]
         clear_seconds = 0
         clear_hits = 0
         for dug_floor in range(1, self.silo["bottom_floor"] + 1):

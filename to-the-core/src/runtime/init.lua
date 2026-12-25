@@ -193,7 +193,7 @@ local function on_removed(event)
     return
   end
 
-  if entity.name == shaft.drill_name then
+  if shaft.handles(entity) then
     shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
@@ -201,7 +201,7 @@ local function on_removed(event)
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
-  elseif entity.name == stairs.names[1] then
+  elseif entity.name == stairs.names[1] or entity.name == stairs.names[2] then
     stairs.on_removed(entity)
   else
     silo.on_removed(entity)
@@ -432,6 +432,8 @@ remote.add_interface("to-the-core", {
   mobile_platforms_after_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.after_move(entity)
+    elseif entity.valid and shaft.handles(entity) then
+      shaft.after_move(entity)
     end
     if entity.valid then
       low_pipe.later(entity)

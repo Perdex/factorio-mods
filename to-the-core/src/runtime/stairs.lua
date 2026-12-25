@@ -3,7 +3,8 @@
 -- flight down, from the stairs item, over three holes in a row; the holes
 -- under stairs become stairwell (below). Its partner appears with it and
 -- goes with it. The core drill's shafts get pairs of their own, on the ends
--- of the pit, which can't be picked up (runtime/shaft.lua).
+-- of the pit (runtime/shaft.lua), just the same: picked up, or destroyed
+-- (biters go for either end), a pair goes, and the pit's fence behind it.
 --
 -- Players travel by walking along them: down past the middle of a flight
 -- down, or up past the middle of a flight up, to the middle of its partner,
@@ -184,8 +185,6 @@ local function make_partner(lower, position, direction, force)
   end
   partner = lower.create_entity({name = up_name, position = position, direction = direction, force = force})
   if partner then
-    partner.minable_flag = false
-    partner.destructible = false
     add_art(partner)
     stairs.cover(partner)
   end
@@ -194,16 +193,14 @@ end
 
 -- A pair for a core drill's shaft: the flight down on `upper` at
 -- `position`, the partner on `lower` at `partner_position`, made whatever is
--- there (the shaft cleared both), neither one minable.
-function stairs.make_fixed(upper, lower, position, partner_position, direction, force)
+-- there (the shaft cleared both).
+function stairs.make_pair(upper, lower, position, partner_position, direction, force)
   local down = upper.find_entity(down_name, position)
     or upper.create_entity({name = down_name, position = position, direction = direction, force = force})
   local up = lower.find_entity(up_name, partner_position)
     or lower.create_entity({name = up_name, position = partner_position, direction = direction, force = force})
   for _, entity in ipairs({down, up}) do
     if entity then
-      entity.minable_flag = false
-      entity.destructible = false
       add_art(entity)
       stairs.cover(entity)
     end
@@ -280,18 +277,48 @@ function stairs.ensure_up_cover()
   end
 end
 
--- A flight down mined or destroyed: its partner goes too.
-function stairs.on_removed(entity)
-  if entity.name ~= down_name then
+-- Saves from when the shafts' stairs couldn't be picked up or destroyed:
+-- now they can, as any.
+function stairs.ensure_mineable()
+  if storage.ttc.stairs_mineable then
     return
   end
-  remove_art(entity)
-  uncover(entity)
+  storage.ttc.stairs_mineable = true
+  for _, surface in pairs(game.surfaces) do
+    for _, entity in pairs(surface.find_entities_filtered({name = stairs.names})) do
+      entity.minable_flag = entity.name == down_name
+      entity.destructible = true
+    end
+  end
+end
+
+-- The pit's fence along stairs' handrail (their right going down), if
+-- they're a shaft's: half a tile from their middle that way.
+local function remove_fence(entity)
+  local u = down_step(entity)
+  local spot = {x = entity.position.x - u.y * 0.5, y = entity.position.y + u.x * 0.5}
+  for _, fence in pairs(entity.surface.find_entities_filtered({name = shaft_config.fence_names, position = spot,
+    radius = 0.1})) do
+    fence.destroy()
+  end
+end
+
+-- Either end of stairs mined or destroyed: the other end goes too, and the
+-- pit's fence behind each (with the stairs gone it guards nothing).
+function stairs.on_removed(entity)
+  if entity.name ~= down_name and entity.name ~= up_name then
+    return
+  end
   local partner = other_end(entity)
-  if partner then
-    remove_art(partner)
-    uncover(partner)
-    partner.destroy()
+  for _, each in ipairs({entity, partner}) do
+    if each and each.valid then
+      remove_art(each)
+      uncover(each)
+      remove_fence(each)
+      if each ~= entity then
+        each.destroy()
+      end
+    end
   end
 end
 

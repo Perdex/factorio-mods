@@ -1,6 +1,10 @@
 -- Core drill and shaft constants shared by the data and control stages.
 local shaft = {
   drill_name = "ttc-core-drill",
+  -- The same drill on the deepest floor, where it has nothing left to dig:
+  -- not fixed in place, so a platform can push it aside (out of the rocket
+  -- silo's way, say). It's still too heavy to pick up (runtime/shaft.lua).
+  idle_drill_name = "ttc-core-drill-idle",
   recipe_category = "ttc-shaft",
   -- Each shaft leaves a top (a pit with stairs going down along two opposite
   -- rims) on the layer it was dug from and a bottom (a landing where the same
@@ -71,6 +75,14 @@ end
 
 function shaft.short_fence_name(axis)
   return "ttc-shaft-fence-short-" .. axis
+end
+
+-- Every fence, of both kinds and axes: each one goes with the stairs it
+-- stands behind (runtime/stairs.lua).
+shaft.fence_names = {}
+for _, axis in ipairs(shaft.axes) do
+  shaft.fence_names[#shaft.fence_names + 1] = shaft.fence_name(axis)
+  shaft.fence_names[#shaft.fence_names + 1] = shaft.short_fence_name(axis)
 end
 
 function shaft.recipe_name(head_name)

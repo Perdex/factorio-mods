@@ -1,11 +1,11 @@
 """Render the rocket silo's sections and the hole drill with the shared 3D
 renderer (render3d.py).
 
-Silo section (9x9, the same on every story but the bottom): a ring of
-steel walls, panelled and bolted, with a lit strip and hazard edging round
-the opening, about a 7x7 hole that shows the shaft's far wall going down
-into the dark. The bottom story (floor 6) has the same walls round a steel
-floor with a flame trench instead of the hole.
+Silo section (the round shaft, 9 tiles across, the same on every story but
+the bottom): a round steel wall, panelled and bolted, with a lit strip and
+hazard edging round the opening, a round hole about 7 across that shows the
+shaft's far wall going down into the dark. The bottom story (floor 6) has
+the same wall round a steel floor with a flame trench instead of the hole.
 
 Hole drill (1x2): a small riveted body on tracks, like the tunnel bores, with
 a miniature core drill rig over its front tile, the auger turning down into
@@ -46,89 +46,84 @@ TREAD_DARK, TREAD_LIGHT = (40, 40, 42), (72, 72, 76)
 # --- silo section -----------------------------------------------------------
 
 SECTION_FRAME = 11
-OUTER = 4.45   # the walls' outer edge
-INNER = 3.5    # the opening's half width
-RIM = 0.55     # the walls' height
+OUTER = 5.15   # the wall's outer edge: over the corners of the round shaft's
+               # outermost tiles (the tiles within 4.5 of the middle one)
+INNER = 3.6    # the opening's radius
+RIM = 0.55     # the wall's height
 DEPTH = 4.0    # how far the shaft's far wall shows going down
+SIDES = 72
 
 
 def walls(scene):
-    """The ring of steel walls: panels with seams and bolts on top, a raised
-    lip with a lit strip round the opening, hazard stripes along its edge,
-    and a squat block at each corner."""
-    sides = ((-OUTER, OUTER, -OUTER, -INNER), (-OUTER, OUTER, INNER, OUTER),
-             (-OUTER, -INNER, -INNER, INNER), (INNER, OUTER, -INNER, INNER))
-    for u0, u1, v0, v1 in sides:
-        scene.box(u0, u1, v0, v1, 0, RIM, STEEL_DARK)
-    # Panels on top, a seam every tile.
+    """The round steel wall: panels with seams and bolts on top, a raised lip
+    with a lit strip round the opening, hazard stripes along its edge, and a
+    squat lamp block at each diagonal."""
+    seam = (40, 44, 50)
+    scene.ring(0, 0, OUTER, INNER, 0, RIM, STEEL_DARK, sides=SIDES,
+               top=lambda i: seam if i % 6 == 0 else STEEL)
     top = RIM + 0.002
-    for k in range(-4, 5):
-        t = k + 0.5 if k < 4 else None
-        if t is None:
-            continue
-        for u0, u1, v0, v1 in ((t - 0.02, t + 0.02, -OUTER, -INNER), (t - 0.02, t + 0.02, INNER, OUTER),
-                               (-OUTER, -INNER, t - 0.02, t + 0.02), (INNER, OUTER, t - 0.02, t + 0.02)):
-            scene.box(u0, u1, v0, v1, RIM, top, (40, 44, 50))
-    for u0, u1, v0, v1 in sides:
-        scene.box(u0 + 0.08, u1 - 0.08, v0 + 0.08, v1 - 0.08, top, top + 0.02, STEEL)
     # Bolts along the outer edge.
-    for k in range(17):
-        t = -4.2 + k * 0.525
-        for u, v in ((t, -4.3), (t, 4.3), (-4.3, t), (4.3, t)):
-            scene.box(u - 0.035, u + 0.035, v - 0.035, v + 0.035, top + 0.02, top + 0.04, STEEL_LIGHT)
+    for k in range(48):
+        a = 2 * math.pi * (k + 0.5) / 48
+        u, v = (OUTER - 0.15) * math.cos(a), (OUTER - 0.15) * math.sin(a)
+        scene.box(u - 0.035, u + 0.035, v - 0.035, v + 0.035, top, top + 0.04, STEEL_LIGHT)
     # The lip round the opening: hazard stripes, and a lit strip inside them.
     lip = RIM + 0.08
-    stripe = 0.35
-    edge = INNER + 0.22
-    count = int(2 * edge / stripe)
-    for k in range(count):
-        a, b = -edge + k * stripe, -edge + (k + 1) * stripe
-        colour = HAZARD_YELLOW if k % 2 == 0 else HAZARD_BLACK
-        for u0, u1, v0, v1 in ((a, b, -edge, -INNER), (a, b, INNER, edge), (-edge, -INNER, a, b), (INNER, edge, a, b)):
-            scene.box(u0, u1, v0, v1, RIM, lip, colour)
-    for u0, u1, v0, v1 in ((-INNER, INNER, -INNER - 0.06, -INNER), (-INNER, INNER, INNER, INNER + 0.06),
-                           (-INNER - 0.06, -INNER, -INNER, INNER), (INNER, INNER + 0.06, -INNER, INNER)):
-        scene.box(u0, u1, v0, v1, lip - 0.03, lip + 0.01, GLOW, glow=True)
-    # Corner blocks with a lamp each.
-    for cu, cv in ((-3.95, -3.95), (3.95, -3.95), (3.95, 3.95), (-3.95, 3.95)):
-        scene.box(cu - 0.45, cu + 0.45, cv - 0.45, cv + 0.45, RIM, RIM + 0.35, STEEL)
-        scene.box(cu - 0.4, cu + 0.4, cv - 0.4, cv + 0.4, RIM + 0.35, RIM + 0.38, STEEL_LIGHT)
-        scene.cylinder(cu, cv, 0.12, RIM + 0.38, RIM + 0.5, GLOW, sides=12, glow=True)
+    scene.ring(0, 0, INNER + 0.22, INNER, RIM, lip, HAZARD_BLACK, sides=SIDES,
+               top=lambda i: HAZARD_YELLOW if i % 2 == 0 else HAZARD_BLACK)
+    scene.ring(0, 0, INNER + 0.06, INNER, lip - 0.03, lip + 0.01, GLOW, sides=SIDES, glow=True)
+    # Lamp blocks on the diagonals.
+    reach = (OUTER + INNER + 0.22) / 2 / math.sqrt(2)
+    for cu, cv in ((-reach, -reach), (reach, -reach), (reach, reach), (-reach, reach)):
+        scene.cylinder(cu, cv, 0.42, RIM, RIM + 0.35, STEEL, sides=16, top=STEEL_LIGHT)
+        scene.cylinder(cu, cv, 0.12, RIM + 0.35, RIM + 0.47, GLOW, sides=12, glow=True)
 
 
 def shaft_wall():
-    """The far (north) wall of the shaft below the opening: steel ribs and
-    panels, a lamp now and then, darkening with depth."""
+    """The far (north) half of the shaft's round wall below the opening:
+    steel bands and ribs, a lamp now and then, darkening with depth."""
     scene = render3d.Scene()
     bands = 10
     for b in range(bands):
         z0, z1 = -DEPTH * b / bands, -DEPTH * (b + 1) / bands
         shade = (1 - (b + 0.5) / bands) ** 1.6
         colour = tuple(c * shade for c in (STEEL if b % 2 else STEEL_DARK))
-        scene.quad((-INNER, -INNER, z0), (INNER, -INNER, z0), (INNER, -INNER, z1), (-INNER, -INNER, z1), colour)
-    for u in (-2.6, -0.9, 0.9, 2.6):
-        scene.strut((u, -INNER + 0.06, 0), (u, -INNER + 0.06, -DEPTH), 0.06, (70, 76, 84))
+        for i in range(SIDES // 2 + 2):
+            a0 = math.pi - 2 * math.pi / SIDES + 2 * math.pi * i / SIDES
+            a1 = a0 + 2 * math.pi / SIDES
+            p0 = (INNER * math.cos(a0), INNER * math.sin(a0))
+            p1 = (INNER * math.cos(a1), INNER * math.sin(a1))
+            scene.quad((*p0, z0), (*p1, z0), (*p1, z1), (*p0, z1), colour)
+    for a in (1.25 * math.pi, 1.42 * math.pi, 1.58 * math.pi, 1.75 * math.pi):
+        u, v = (INNER - 0.06) * math.cos(a), (INNER - 0.06) * math.sin(a)
+        scene.strut((u, v, 0), (u, v, -DEPTH), 0.06, (70, 76, 84))
     for b, z in enumerate((-0.6, -1.6, -2.6)):
         shade = 1 - b * 0.3
-        for u in (-1.75, 0, 1.75):
-            scene.box(u - 0.12, u + 0.12, -INNER + 0.02, -INNER + 0.1, z - 0.05, z + 0.05,
+        for a in (1.33 * math.pi, 1.5 * math.pi, 1.67 * math.pi):
+            u, v = (INNER - 0.06) * math.cos(a), (INNER - 0.06) * math.sin(a)
+            scene.box(u - 0.12, u + 0.12, v - 0.04, v + 0.04, z - 0.05, z + 0.05,
                       tuple(c * shade for c in GLOW), glow=True)
     return scene
 
 
 def bottom_floor(scene):
     """The bottom story's floor: steel plates round a flame trench, its
-    deflector scorched."""
-    for i in range(7):
-        for j in range(7):
-            u0, v0 = -INNER + i, -INNER + j
+    deflector scorched, all inside the wall."""
+    scene.cylinder(0, 0, INNER, 0, 0.02, STEEL_DARK, sides=SIDES)
+    for i in range(8):
+        for j in range(8):
+            u0, v0 = -4 + i, -4 + j
+            corners = [(u0 + du, v0 + dv) for du in (0.02, 0.98) for dv in (0.02, 0.98)]
+            if any(math.hypot(u, v) > INNER for u, v in corners):
+                continue
             shade = 0.9 + 0.1 * ((i * 5 + j * 3) % 3) / 2
             scene.box(u0 + 0.02, u0 + 0.98, v0 + 0.02, v0 + 0.98, 0, 0.03, tuple(c * shade for c in STEEL))
-    scene.box(-INNER, INNER, -0.9, 0.9, 0.0, 0.035, (30, 28, 26))
-    for k in range(14):
-        u = -INNER + 0.25 + k * 0.5
+    trench = INNER - 0.4
+    scene.box(-trench, trench, -0.9, 0.9, 0.0, 0.035, (30, 28, 26))
+    for k in range(13):
+        u = -trench + 0.25 + k * 0.5
         scene.box(u - 0.04, u + 0.04, -0.9, 0.9, 0.035, 0.05, (70, 60, 52))
-    scene.box(-INNER, INNER, -0.08, 0.08, 0.035, 0.2, (90, 70, 56))
+    scene.box(-trench, trench, -0.08, 0.08, 0.035, 0.2, (90, 70, 56))
 
 
 def section(bottom):
@@ -139,11 +134,11 @@ def section(bottom):
     if bottom:
         bottom_floor(ring)
         return render3d.render(ring, SECTION_FRAME, SECTION_FRAME, SECTION_FRAME / 2)
-    # The opening on screen: the walls' top, raised up the screen.
+    # The opening on screen: the wall's top, raised up the screen.
     lift = RIM * render3d.RISE * TILE
     hole = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(hole).rectangle([middle - INNER * TILE, middle - INNER * TILE - lift, middle + INNER * TILE,
-                                    middle + INNER * TILE - lift], fill=255)
+    ImageDraw.Draw(hole).ellipse([middle - INNER * TILE, middle - INNER * TILE - lift, middle + INNER * TILE,
+                                  middle + INNER * TILE - lift], fill=255)
     image = Image.new("RGBA", (size, size), (6, 6, 8, 255))
     image.putalpha(hole)
     inside = render3d.render(shaft_wall(), SECTION_FRAME, SECTION_FRAME, SECTION_FRAME / 2)

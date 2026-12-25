@@ -1,7 +1,8 @@
 -- Stairs (runtime/stairs.lua): 3x1, turned to point the way down, built over
 -- three holes in a row (the handrail on their right going down). Each pair is a flight
--- down on the floor above and its hidden partner up on the floor below; the
--- core drill's shafts get pairs of their own that can't be picked up.
+-- down on the floor above and its hidden partner up on the floor below. The
+-- core drill's shafts get pairs of the same: they can be picked up and built
+-- elsewhere, and biters go for them as for any building.
 local shaft = require("shared.shaft")
 
 local graphics = "__to-the-core__/graphics/"
@@ -41,7 +42,8 @@ local function stairs(name, kind, extra)
     -- their art (below); this is the same picture, and the one held to
     -- build them.
     render_layer = "lower-object",
-    is_military_target = false,
+    -- Biters attack them, at either end: losing one end loses the pair.
+    is_military_target = true,
     picture = picture(kind),
     map_color = {r = 0.55, g = 0.5, b = 0.42}
   }

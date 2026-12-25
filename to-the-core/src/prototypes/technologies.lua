@@ -62,6 +62,16 @@ local technologies = {
     trigger = {type = "craft-item", item = "iron-plate", count = 20}
   },
   {
+    -- In case biters (or anything else) take the core drill: a new one, for
+    -- any floor. In practice floor 3's iron pays for it, but it's there on
+    -- floor 2 already.
+    name = "ttc-core-drill-plans",
+    prerequisites = {"ttc-first-iron"},
+    icon = icons .. "core-drill.png",
+    recipes = {"ttc-core-drill"},
+    trigger = {type = "craft-item", item = "iron-plate", count = 2000}
+  },
+  {
     -- Dust only piles up once there's more than one grinder at work.
     name = "ttc-winnower",
     prerequisites = {"ttc-reach-floor-2"},

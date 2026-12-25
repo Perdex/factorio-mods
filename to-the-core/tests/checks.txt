@@ -52,6 +52,8 @@ a clay head on floor 4 hits a quarter as fast, wearing as fast
 a clay pot holds more than a wooden chest, less than an iron one
 a core drill loader appears once its spot is dug, an input facing the drill
 a core drill loader turned to input feeds the drill's output
+a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock
+a core drill on the deepest floor turns idle, keeps what it holds, and platforms can push it
 a core drill uses no loaders until told to
 a core drill without its shaft's fluid stops and says what it needs
 a counted goal finishes once met
@@ -83,6 +85,7 @@ a magma tap heats up for nothing
 a new floor's landing opens with no vein showing
 a piece built from below where the spot above is taken is refused
 a piece's twin, built from below, puts its top end above and its bottom end where it was placed
+a pit's fence goes with the stairs it stands behind; the surface's can be taken down by itself
 a placed Mk1 can be turned
 a planned end can't be placed on its own
 a platform doesn't move onto a hole
@@ -112,6 +115,7 @@ a rotator turns the platform and what's on it
 a rotator won't turn onto rock, and says so
 a rotator won't turn with someone on its platform, and says so
 a shaft's pit, holes onto the landing, lets air through
+a shaft's stairs are ordinary stairs: picked up or destroyed (biters go for them), the pair goes
 a silo stake surveys the silo: one at a time, each story's progress
 a single tick's signal turns a charged rotator, once
 a stake mined before that calls its silo off
@@ -257,6 +261,8 @@ the bore keeps at the vein
 the bore outputs that it can't move
 the bore outputs the hits remaining
 the build preview shades red where the other floor refuses a building
+the core drill can't be mined, idle or not; only its plans make another
+the core drill plans rebuild a lost core drill, from floor 2's iron
 the core drill's and the large bore's loaders are red: a fast belt's speed
 the core drill's loaders wait for their spots to be dug
 the core drill's output has 16 slots for hardened stone, 4 for stone, 1 for each other drop
@@ -271,7 +277,6 @@ the ground under their partner up turns stairwell
 the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell
 the mods' machines with a direction can all be flipped
-the one core drill can't be mined or crafted
 the other counted goal counts what's made while it's chosen
 the pit is a plus, its stairs over stairwell at two ends, fenced inside the stairs and corners
 the player starts with a pistol and 10 rounds
@@ -279,10 +284,11 @@ the radar finds a vein through the rock
 the radar looks past a vein a tunnel has reached
 the radar says which way the vein is
 the resource radar does nothing above ground
-the shaft's stairs are a pair of stairs, 3 long, that can't be picked up
+the shaft's stairs are a pair of stairs, 3 long, the flight down picked up as any
 the shaft's stairs show among buildings from their top edge
 the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
+the silo's section stands on the round shaft: its 7x7 and four rims
 the silo's shaft is reserved on every story, but not the ring around it, nor for drills
 the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
