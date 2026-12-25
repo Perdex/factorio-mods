@@ -873,6 +873,7 @@ end
 function shaft.tick()
   ensure_stairs()
   stairs.ensure_art()
+  stairs.ensure_up_cover()
   ensure_pit_holes()
   ensure_fence_pictures()
   ensure_inner_stairs()

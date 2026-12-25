@@ -102,31 +102,60 @@ local function outward(direction)
   return {x = u.y, y = -u.x}
 end
 
--- Stairs over holes stand on stairwell: solid to walk on, so nothing falls
--- through, and the ground round the hole's edge, so the hole's stone face
--- shows in front of them; still holes for the air.
-local function set_cover(entity, from, to)
+-- Stairs stand on stairwell. Over holes it's solid to walk on, so nothing
+-- falls through, and the ground round the hole's edge, so the hole's stone
+-- face shows in front of them; still holes for the air. A flight up on
+-- plain ground paves it the same, the ground kept hidden under it; floors
+-- laid there (concrete, mobile floor: minable tiles) stay as they are.
+local function natural_ground(tile)
+  return tile.name ~= holes_config.stairwell and not tile.prototype.mineable_properties.minable
+    and tile.name ~= "ttc-mobile-floor" and not tunnel.is_void(tile.surface, tile.position)
+end
+
+function stairs.cover(entity)
   if not (entity and entity.valid) then
     return
   end
   local surface = entity.surface
-  local tiles = {}
-  for _, tile in ipairs(stairs.hole_tiles(entity.position, entity.direction)) do
-    if holes.is_hole(surface, tile.x, tile.y) and surface.get_tile(tile.x, tile.y).name == from then
-      tiles[#tiles + 1] = {name = to, position = tile}
+  local tiles, grounds = {}, {}
+  for _, position in ipairs(stairs.hole_tiles(entity.position, entity.direction)) do
+    local tile = surface.get_tile(position.x, position.y)
+    if holes.is_hole(surface, position.x, position.y) then
+      if tile.name == holes_config.tile then
+        tiles[#tiles + 1] = {name = holes_config.stairwell, position = position}
+      end
+    elseif entity.name == up_name and natural_ground(tile) then
+      tiles[#tiles + 1] = {name = holes_config.stairwell, position = position}
+      grounds[#grounds + 1] = {position = position, name = tile.name}
     end
   end
   if #tiles > 0 then
     surface.set_tiles(tiles, true, false, true, true)
   end
+  for _, ground in ipairs(grounds) do
+    surface.set_hidden_tile(ground.position, ground.name)
+  end
 end
 
-function stairs.cover(entity)
-  set_cover(entity, holes_config.tile, holes_config.stairwell)
-end
-
+-- Back to the hole, or the ground hidden under the stairwell.
 local function uncover(entity)
-  set_cover(entity, holes_config.stairwell, holes_config.tile)
+  if not (entity and entity.valid) then
+    return
+  end
+  local surface = entity.surface
+  local tiles = {}
+  for _, position in ipairs(stairs.hole_tiles(entity.position, entity.direction)) do
+    if surface.get_tile(position.x, position.y).name == holes_config.stairwell then
+      local ground = holes.is_hole(surface, position.x, position.y) and holes_config.tile
+        or surface.get_hidden_tile(position)
+      if ground and ground ~= holes_config.stairwell then
+        tiles[#tiles + 1] = {name = ground, position = position}
+      end
+    end
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles, true, false, true, true)
+  end
 end
 
 -- Covers the holes under every stairs in an area (a shaft's pit just opened
@@ -234,6 +263,19 @@ local function other_end(entity)
     if upper then
       return upper.find_entity(down_name, entity.position)
         or upper.find_entity(down_name, {x = entity.position.x - step.x, y = entity.position.y - step.y})
+    end
+  end
+end
+
+-- Saves from before flights up paved their ground get it once.
+function stairs.ensure_up_cover()
+  if storage.ttc.stairs_up_cover then
+    return
+  end
+  storage.ttc.stairs_up_cover = true
+  for _, surface in pairs(game.surfaces) do
+    for _, entity in pairs(surface.find_entities_filtered({name = up_name})) do
+      stairs.cover(entity)
     end
   end
 end

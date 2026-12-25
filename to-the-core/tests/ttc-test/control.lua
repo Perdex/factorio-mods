@@ -717,6 +717,8 @@ script.on_event(defines.events.on_tick, function(event)
     local fences = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns", position = drill_position, radius = 3})
     local corner = nauvis.get_tile(drill_position.x + 2, drill_position.y + 2).name
     local under_stairs = nauvis.get_tile(drill_position.x - 1, drill_position.y - 2).name
+    local under_up = game.surfaces["ttc-floor-1"].get_tile(drill_position.x - 1, drill_position.y - 2).name
+    check("the stairs up beside the core drill below stand on stairwell", under_up == "ttc-stairwell", under_up)
     check("the pit is a plus, its stairs over stairwell at two ends, fenced inside the stairs and corners",
       pit_holes == 15 and under_stairs == "ttc-stairwell" and corner ~= "ttc-hole" and corner ~= "ttc-stairwell"
       and fences == 2 and nauvis.count_entities_filtered({name = {"ttc-shaft-fence-short-ns", "ttc-shaft-fence-short-we"},
@@ -814,8 +816,12 @@ script.on_event(defines.events.on_tick, function(event)
     -- Landing: the shaft's 5x5 (the drill and the stairs up) plus, on the
     -- stair sides only, two rows beyond, as wide.
     local reach = 5.5
-    local open = count_tiles({x = drill_position.x - reach, y = drill_position.y - reach}, {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}, "ttc-floor-1-ground")
-    check("landing is the shaft's 5x5 and two rows beyond each stairs", open == 25 + 2 * 2 * 5, open)
+    local left_top = {x = drill_position.x - reach, y = drill_position.y - reach}
+    local right_bottom = {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}
+    local open = count_tiles(left_top, right_bottom, "ttc-floor-1-ground")
+    local paved = count_tiles(left_top, right_bottom, "ttc-stairwell")
+    check("landing is the shaft's 5x5 and two rows beyond each stairs, stairwell under the stairs up",
+      open + paved == 25 + 2 * 2 * 5 and paved == 6, {open, paved})
     local function rock(dx, dy)
       return S.get_tile(drill_position.x + dx, drill_position.y + dy).name == "out-of-map"
     end
@@ -2688,6 +2694,7 @@ script.on_event(defines.events.on_tick, function(event)
     -- them doesn't fall.
     tunnel.open_area(floor_1, {x = 613, y = 601}, {x = 618, y = 606}, "ttc-floor-1-ground")
     remote.call("to-the-core", "open_holes", nauvis.index, {{614, 603}, {615, 603}, {616, 603}})
+    hole_test.ground_below_stairs = floor_1.get_tile(615, 603).name
     local built_stairs = nauvis.create_entity({name = "ttc-stairs", position = {615.5, 603.5},
       direction = defines.direction.east, force = "player", raise_built = true})
     local partner = floor_1.find_entity("ttc-stairs-up", {615.5, 603.5})
@@ -2695,6 +2702,9 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.on_stairs = nauvis.create_entity({name = "character", position = {615.5, 603.5}, force = "player"})
     check("the holes under stairs turn stairwell", nauvis.get_tile(614, 603).name == "ttc-stairwell"
       and nauvis.get_tile(616, 603).name == "ttc-stairwell", nauvis.get_tile(615, 603).name)
+    check("the ground under their partner up turns stairwell", floor_1.get_tile(614, 603).name == "ttc-stairwell"
+      and floor_1.get_tile(616, 603).name == "ttc-stairwell", {hole_test.ground_below_stairs,
+        floor_1.get_tile(615, 603).name})
     check("stairs over three holes lead down, their partner up below", built_stairs and built_stairs.valid
       and built_stairs.minable_flag and partner and partner.direction == defines.direction.east
       and not partner.minable_flag, {built_stairs and built_stairs.valid, partner ~= nil})
@@ -2887,7 +2897,9 @@ script.on_event(defines.events.on_tick, function(event)
     local art, partner_art = hole_test.stairs_art[1], hole_test.stairs_art[2]
     check("stairs removed take their partner with them, and their pictures, and leave their holes",
       not game.surfaces["ttc-floor-1"].find_entity("ttc-stairs-up", {615.5, 603.5}) and not (art and art.valid)
-      and not (partner_art and partner_art.valid) and game.surfaces.nauvis.get_tile(615, 603).name == "ttc-hole")
+      and not (partner_art and partner_art.valid) and game.surfaces.nauvis.get_tile(615, 603).name == "ttc-hole"
+      and game.surfaces["ttc-floor-1"].get_tile(615, 603).name == hole_test.ground_below_stairs,
+      game.surfaces["ttc-floor-1"].get_tile(615, 603).name)
     -- Right after the falls (the biter may wander into floor 1's own holes
     -- later, and floor 2's air turns foul).
     check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == game.surfaces.nauvis,

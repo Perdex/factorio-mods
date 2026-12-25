@@ -81,7 +81,7 @@ The loop on every floor:
   (3x1; 10 rock, 5 iron) are built over three holes in a row: the holes
   under them turn to stairwell, solid to walk on, the hole's stone face
   showing in front; their way back up appears at the same spot on the
-  floor below. The core drill's are the same stairs, but can't be picked
+  floor below, on stairwell too. The core drill's are the same stairs, but can't be picked
   up.
 
 ## Pollution underground
