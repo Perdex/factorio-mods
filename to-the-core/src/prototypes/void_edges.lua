@@ -5,9 +5,9 @@
 -- tunnels instead. On the surface the void is only past a finite map's edge.
 -- So out-of-map gets no edges, and holes (prototypes/holes.lua) get edges of
 -- their own instead: the ground's transition to the void goes to holes, drawn
--- from tools/hole_edge_gfx.py's sheet: a thin lip of the ground, and a short
--- stone face under its north edge, so even a lone hole or a one-wide one stays
--- open enough to jump into.
+-- from tools/hole_edge_gfx.py's sheet: the base game's edge, its lips pulled
+-- in and its cliff shortened, and lone holes and ends made of its sides, so
+-- even a lone hole or a one-wide one stays open enough to jump into.
 local hole = require("shared.holes").tile
 local layouts = require("__base__/prototypes/tile/tile-graphics").tile_spritesheet_layout
 local group = out_of_map_transition_group_id or 2
