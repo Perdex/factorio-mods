@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1
-Date: ????
+Date: 2026-12-25
   Features:
     - Hole drill: works over rock too, digging the tile out below.
     - Stranded: fallen with no stairs up to reach, a player takes 10 damage a second after 10 s; bodies below keep their items.
