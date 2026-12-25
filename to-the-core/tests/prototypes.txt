@@ -43,7 +43,6 @@ electric-pole ttc-power-connector-from-below: health 100
 electric-pole ttc-power-connector-outlet: health 100
 electric-pole ttc-power-connector-outlet-plan: health 100
 furnace ttc-core-drill: energy burner 300kW; crafts ttc-shaft; speed 20; health 1000
-furnace ttc-core-drill-idle: energy burner 300kW; crafts ttc-shaft; speed 20; health 1000
 furnace ttc-electric-duster: energy electric 300kW; crafts ttc-winnowing; speed 10; health 250
 furnace ttc-electric-grinder: energy electric 150kW; crafts ttc-grinding; speed 2; health 250
 furnace ttc-grinder: energy burner 90kW; crafts ttc-grinding; speed 1; health 250

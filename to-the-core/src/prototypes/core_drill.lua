@@ -55,8 +55,8 @@ data:extend({
     icon = icon,
     icon_size = 64,
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
-    -- Once placed it stays: the one from the crashed ship is the only one, so
-    -- it can't be picked up to start shafts all over the surface.
+    -- Too heavy to pick up once placed (a new one takes the core drill
+    -- plans technology); platforms can push it, on any floor.
     max_health = 1000,
     corpse = "big-remnants",
     dying_explosion = "big-explosion",
@@ -144,18 +144,6 @@ data:extend({
     results = {{type = "item", name = shaft.drill_name, amount = 1}}
   }
 })
-
--- On the deepest floor the drill becomes this twin (runtime/shaft.lua):
--- the same machine, but Mobile Platforms may push it (prototypes/
--- platforms.lua lists only the digging one as fixed).
-local idle = table.deepcopy(data.raw.furnace[shaft.drill_name])
-idle.name = shaft.idle_drill_name
-idle.localised_name = {"entity-name." .. shaft.drill_name}
-idle.localised_description = {"entity-description." .. shaft.drill_name}
-idle.hidden = true
-idle.flags = {"placeable-neutral", "player-creation", "not-blueprintable"}
-idle.placeable_by = {item = shaft.drill_name, count = 1}
-data:extend({idle})
 
 for _, axis in ipairs(shaft.axes) do
   data:extend({
@@ -274,7 +262,6 @@ for _, name in ipairs(drop_names) do
   end
 end
 data.raw.furnace[shaft.drill_name].result_inventory_size = #output_slots
-data.raw.furnace[shaft.idle_drill_name].result_inventory_size = #output_slots
 
 for head_name in pairs(require("shared.bore").heads) do
   local head = shaft.recipe_heads[shaft.recipe_name(head_name)]

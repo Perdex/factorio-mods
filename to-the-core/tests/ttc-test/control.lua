@@ -3142,22 +3142,23 @@ script.on_event(defines.events.on_tick, function(event)
     if placed.valid then
       placed.destroy({raise_destroy = true})
     end
-    -- A core drill on the deepest floor turns idle, with what it holds, and
-    -- a platform can push it aside: on mobile floor, a pusher behind it.
-    local deep_6 = game.surfaces[remote.call("to-the-core", "floor_surface", 6)]
+    -- A platform can push a core drill, on any floor (here floor 5, with
+    -- floors below), its loaders coming along: on mobile floor, a pusher
+    -- behind it.
+    local deep_5 = game.surfaces[remote.call("to-the-core", "floor_surface", 5)]
     local spot = {x = 300.5, y = -400.5}
-    tunnel.open_area(deep_6, {x = 297, y = -405}, {x = 303, y = -394}, "ttc-floor-6-ground")
+    tunnel.open_area(deep_5, {x = 297, y = -405}, {x = 303, y = -394}, "ttc-floor-5-ground")
     local platform = {}
     for x = 299, 301 do
       for y = -404, -399 do
         platform[#platform + 1] = {name = "ttc-mobile-floor", position = {x, y}}
       end
     end
-    deep_6.set_tiles(platform)
-    pit_test.deep_drill = deep_6.create_entity({name = "ttc-core-drill", position = spot, force = "player",
+    deep_5.set_tiles(platform)
+    pit_test.deep_drill = deep_5.create_entity({name = "ttc-core-drill", position = spot, force = "player",
       raise_built = true})
-    pit_test.deep_drill.insert({name = "coal", count = 7})
-    pit_test.deep_surface, pit_test.deep_spot = deep_6, spot
+    remote.call("to-the-core", "set_core_drill_options", pit_test.deep_drill.unit_number, {use_loaders = true})
+    pit_test.deep_surface, pit_test.deep_spot = deep_5, spot
     -- A stake over holes already there (as a core drill's pit) doesn't lock
     -- its silo: another force, on another spot.
     local pit_force = game.create_force("silo-pit-test")
@@ -3169,8 +3170,8 @@ script.on_event(defines.events.on_tick, function(event)
     remote.call("to-the-core", "set_veins", true)
     pit_test.pit_force = pit_force.index
   elseif tick == 21560 and pit_test then
-    local idle = pit_test.deep_surface.find_entity("ttc-core-drill-idle", pit_test.deep_spot)
-    pit_test.idle = idle ~= nil and not pit_test.deep_drill.valid and idle.get_fuel_inventory().get_item_count("coal") == 7
+    pit_test.loaders_before = pit_test.deep_surface.count_entities_filtered({name = "ttc-fast-loader",
+      position = pit_test.deep_spot, radius = 3.5})
     pit_test.pusher = pusher_at(pit_test.deep_surface, {300.5, -403.5}, defines.direction.south)
   elseif tick == 21900 and pit_test then
     check("a shaft's stairs are ordinary stairs: picked up or destroyed (biters go for them), the pair goes",
@@ -3188,11 +3189,14 @@ script.on_event(defines.events.on_tick, function(event)
       plans.prerequisites["ttc-first-iron"] ~= nil and plans_trigger.type == "craft-item"
       and plans_trigger.item.name == "iron-plate" and plans.effects[1].recipe == "ttc-core-drill"
       and not prototypes.entity["ttc-core-drill"].mineable_properties.minable, plans_trigger)
-    local idle = pit_test.deep_surface.find_entities_filtered({name = "ttc-core-drill-idle"})[1]
-    check("a core drill on the deepest floor turns idle, keeps what it holds, and platforms can push it",
-      pit_test.idle and idle and idle.position.y > pit_test.deep_spot.y + 0.5
-      and not prototypes.entity["ttc-core-drill-idle"].mineable_properties.minable,
-      {pit_test.idle, idle and idle.position, pit_test.pusher.valid and pit_test.pusher.custom_status})
+    local pushed = pit_test.deep_drill
+    local loaders_after = pushed.valid and pit_test.deep_surface.count_entities_filtered({name = "ttc-fast-loader",
+      position = pushed.position, radius = 3.5})
+    check("platforms can push a core drill on any floor, its loaders coming along",
+      pushed.valid and pushed.position.y > pit_test.deep_spot.y + 0.5 and pit_test.loaders_before == 2
+      and loaders_after == 2,
+      {pushed.valid and pushed.position, pit_test.loaders_before, loaders_after,
+        pit_test.pusher.valid and pit_test.pusher.custom_status})
     local pit_silo = remote.call("to-the-core", "silo", pit_test.pit_force)
     check("a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock",
       pit_test.drill_in_silo == true and pit_silo and not pit_silo.locked and pit_silo.stories[1].holes == 3

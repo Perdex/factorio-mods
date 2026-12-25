@@ -53,7 +53,6 @@ a clay pot holds more than a wooden chest, less than an iron one
 a core drill loader appears once its spot is dug, an input facing the drill
 a core drill loader turned to input feeds the drill's output
 a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock
-a core drill on the deepest floor turns idle, keeps what it holds, and platforms can push it
 a core drill uses no loaders until told to
 a core drill without its shaft's fluid stops and says what it needs
 a counted goal finishes once met
@@ -231,6 +230,7 @@ ore and coal only come from veins: no floor's walls or shaft give any
 origin platform survives generation
 origin platform walled
 plain rock beside a vein breaks first
+platforms can push a core drill on any floor, its loaders coming along
 players can still walk the stairs
 pollution hurts from 100 up, 2 health a second per 100: 4 at 300
 pollution's damage lands every 9 intervals, before health would regenerate
@@ -261,7 +261,7 @@ the bore keeps at the vein
 the bore outputs that it can't move
 the bore outputs the hits remaining
 the build preview shades red where the other floor refuses a building
-the core drill can't be mined, idle or not; only its plans make another
+the core drill can't be mined; only its plans make another
 the core drill plans rebuild a lost core drill, from floor 2's iron
 the core drill's and the large bore's loaders are red: a fast belt's speed
 the core drill's loaders wait for their spots to be dug

@@ -423,6 +423,8 @@ remote.add_interface("to-the-core", {
   mobile_platforms_before_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.before_move(entity)
+    elseif entity.valid and shaft.handles(entity) then
+      shaft.before_move(entity)
     end
     -- Low pipes: where it was and where it goes, once the move is done.
     if entity.valid then
@@ -444,6 +446,10 @@ remote.add_interface("to-the-core", {
     for _, moving in ipairs(entities) do
       if moving.valid and bore.handles(moving) then
         for _, loader in ipairs(bore.loaders(moving)) do
+          carried[#carried + 1] = loader
+        end
+      elseif moving.valid and shaft.handles(moving) then
+        for _, loader in ipairs(shaft.loaders(moving)) do
           carried[#carried + 1] = loader
         end
       end

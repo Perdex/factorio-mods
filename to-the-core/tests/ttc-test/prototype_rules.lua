@@ -344,9 +344,8 @@ return function(check, research_trigger)
     and builder.get_inserter_extension_speed() == electric_inserter.get_inserter_extension_speed(),
     {mechanical.get_inserter_rotation_speed(), electric_inserter.get_inserter_rotation_speed(),
       builder.get_inserter_rotation_speed()})
-  check("the core drill can't be mined, idle or not; only its plans make another",
+  check("the core drill can't be mined; only its plans make another",
     prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
-    and prototypes.entity["ttc-core-drill-idle"].mineable_properties.minable == false
     and prototypes.recipe["ttc-core-drill"] ~= nil and not prototypes.recipe["ttc-core-drill"].enabled)
 
   -- Modules: each bore tier its slots, the core drill, the electric grinder

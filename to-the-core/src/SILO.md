@@ -229,9 +229,9 @@ the player's puzzle; there are many ways.
   A stake put over a pit isn't locked by the pit's holes.
 - **Lost drill:** the core drill can't be picked up. If biters destroy it,
   the core drill plans technology (floor 2, 2000 iron plates made) gives a
-  recipe for a new one, for any floor. On the deepest floor it has nothing
-  left to dig and becomes an idle twin that platforms can push, out of the
-  silo's way on floor 6.
+  recipe for a new one, for any floor. Platforms can push it on any floor
+  (its loaders come along; its shaft breaks through wherever it stands
+  then): out of the silo's way on floor 6, or to dig a shaft elsewhere.
 
 ### Scaffolding
 

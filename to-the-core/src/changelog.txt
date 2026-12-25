@@ -8,7 +8,7 @@ Date: 2026-12-25
     - Radar: stands the surface's radiation unharmed.
     - Shaft stairs: can be picked up and rebuilt, and biters attack them; either end lost, the pair goes.
     - Shaft fences: go with the stairs they stand behind; the surface's can be mined.
-    - Core drill: on the deepest floor platforms can push it; still can't be picked up.
+    - Core drill: platforms can push it, on any floor; still can't be picked up.
     - Rocket silo: a round shaft (69 tiles); core drills may dig it, and holes there before the survey don't lock it.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1
