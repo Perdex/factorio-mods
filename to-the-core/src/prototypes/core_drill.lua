@@ -8,33 +8,36 @@ local icon = graphics .. "icons/core-drill.png"
 -- Both are rendered by tools/core_drill_gfx.py.
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
 
--- Frames are 6x8 tiles with the 5x5 footprint low in them, so the rig and
--- its auger can rise above the ground; the shadow slants east.
-local drill_animation = {
-  layers = {
-    {
-      filename = graphics .. "entities/core-drill.png",
-      width = 384,
-      height = 512,
-      frame_count = 8,
-      line_length = 8,
-      animation_speed = 0.3,
-      scale = 0.5,
-      shift = {0, -1}
-    },
-    {
-      filename = graphics .. "entities/core-drill-shadow.png",
-      width = 576,
-      height = 512,
-      frame_count = 1,
-      repeat_count = 8,
-      scale = 0.5,
-      -- 9x8 tiles, the footprint centred across, as render3d.py lays it out.
-      shift = {0, -1},
-      draw_as_shadow = true
+-- Frames are 7x9 tiles with the 5x3 footprint low in them, so the rig and
+-- its auger can rise above the ground; the shadow slants east. One sheet
+-- facing north-south, one east-west.
+local function drill_animation(facing)
+  return {
+    layers = {
+      {
+        filename = graphics .. "entities/core-drill-" .. facing .. ".png",
+        width = 448,
+        height = 576,
+        frame_count = 8,
+        line_length = 8,
+        animation_speed = 0.3,
+        scale = 0.5,
+        shift = {0, -1}
+      },
+      {
+        filename = graphics .. "entities/core-drill-" .. facing .. "-shadow.png",
+        width = 640,
+        height = 576,
+        frame_count = 1,
+        repeat_count = 8,
+        scale = 0.5,
+        -- 10x9 tiles, the footprint centred across, as render3d.py lays it out.
+        shift = {0, -1},
+        draw_as_shadow = true
+      }
     }
   }
-}
+end
 
 -- 8x8-tile frames centred on the 7x7 shaft (render3d.py): room for the
 -- landing's stairs to rise.
@@ -67,8 +70,10 @@ data:extend({
     max_health = 1000,
     corpse = "big-remnants",
     dying_explosion = "big-explosion",
-    collision_box = {{-2.4, -2.4}, {2.4, 2.4}},
-    selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
+    -- 5x3, its long side along the shaft it digs (runtime/shaft.lua turns
+    -- it): the stairs up from the floor above stand beside it.
+    collision_box = {{-1.4, -2.4}, {1.4, 2.4}},
+    selection_box = {{-1.5, -2.5}, {1.5, 2.5}},
     -- The rig rises about 1.5 tiles above its footprint.
     drawing_box_vertical_extension = 1.5,
     crafting_categories = {shaft.recipe_category},
@@ -88,22 +93,23 @@ data:extend({
       emissions_per_minute = {pollution = 10}
     },
     graphics_set = {
-      animation = drill_animation
+      animation = {north = drill_animation("north"), east = drill_animation("east"),
+        south = drill_animation("north"), west = drill_animation("east")}
     },
     return_ingredients_on_change = true,
     -- Circuit connection near the south-west corner: the depth panel picks
     -- what it reads (runtime/shaft.lua), besides the furnace's own settings.
     circuit_wire_max_distance = default_circuit_wire_max_distance,
     circuit_connector = circuit_connector_definitions.create_vector(universal_connector_template, {
-      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
-      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
-      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true},
-      {variation = 18, main_offset = util.by_pixel(-62, 58), shadow_offset = util.by_pixel(-58, 60), show_shadow = true}
+      {variation = 18, main_offset = util.by_pixel(-34, 58), shadow_offset = util.by_pixel(-30, 60), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-62, 26), shadow_offset = util.by_pixel(-58, 28), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-34, 58), shadow_offset = util.by_pixel(-30, 60), show_shadow = true},
+      {variation = 18, main_offset = util.by_pixel(-62, 26), shadow_offset = util.by_pixel(-58, 28), show_shadow = true}
     }),
     -- The fluid a shaft needs (`fluid` in shared/layers.lua), drawn by the
-    -- script per hit. A
-    -- pipe connection near one corner of each side: two of them always face
-    -- the stairs, so two can be reached.
+    -- script per hit. A pipe connection near one corner of each side: those
+    -- on its long sides face the shaft's solid corners, so they can always
+    -- be reached.
     fluid_boxes = {
       {
         production_type = "input",
@@ -111,10 +117,10 @@ data:extend({
         pipe_picture = data.raw["assembling-machine"]["assembling-machine-2"].fluid_boxes[1].pipe_picture,
         pipe_covers = data.raw["assembling-machine"]["assembling-machine-2"].fluid_boxes[1].pipe_covers,
         pipe_connections = {
-          {flow_direction = "input", direction = defines.direction.north, position = {-2, -2}},
-          {flow_direction = "input", direction = defines.direction.east, position = {2, -2}},
-          {flow_direction = "input", direction = defines.direction.south, position = {2, 2}},
-          {flow_direction = "input", direction = defines.direction.west, position = {-2, 2}}
+          {flow_direction = "input", direction = defines.direction.north, position = {-1, -2}},
+          {flow_direction = "input", direction = defines.direction.east, position = {1, -2}},
+          {flow_direction = "input", direction = defines.direction.south, position = {1, 2}},
+          {flow_direction = "input", direction = defines.direction.west, position = {-1, 2}}
         },
         secondary_draw_orders = {north = -1}
       }
@@ -177,12 +183,12 @@ for _, axis in ipairs(shaft.axes) do
 end
 
 -- Fences round the pit's open hole (runtime/shaft.lua): they stop
--- characters and units (both collide on `player`). Posts and rails like the
--- stairs' handrail (tools/core_drill_gfx.py). The long ones (5) run along the
--- stairs' inner side and drawn only at the corners; the short ones (3) across
--- a floor pit's open sides.
+-- characters and units (both collide on `player`). The long ones (5), on
+-- the surface, run along the stairs' inner side and the corners: posts and
+-- rails like the stairs' handrail (tools/core_drill_gfx.py), drawn only at
+-- the corners. The short ones (3) fence a floor's 3x3 all round, unseen.
 for _, fence in ipairs({{name = shaft.fence_name, long = 2.5, file = "shaft-fence-"},
-  {name = shaft.short_fence_name, long = 1.5, file = "shaft-fence-short-"}}) do
+  {name = shaft.short_fence_name, long = 1.5}}) do
 for _, axis in ipairs(shaft.axes) do
   local long, short = fence.long, 0.1
   data:extend({
@@ -199,8 +205,10 @@ for _, axis in ipairs(shaft.axes) do
       collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
       collision_mask = {layers = {player = true}},
       render_layer = "object",
-      picture = {filename = graphics .. "entities/" .. fence.file .. axis .. ".png",
+      -- The short ones stand behind stairs' handrails, which show instead.
+      picture = fence.file and {filename = graphics .. "entities/" .. fence.file .. axis .. ".png",
         width = axis == "ns" and 384 or 192, height = axis == "ns" and 192 or 384, scale = 0.5}
+        or {filename = "__core__/graphics/empty.png", width = 1, height = 1}
     }
   })
 end

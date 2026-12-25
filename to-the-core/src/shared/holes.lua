@@ -5,6 +5,9 @@ local holes = {
   -- stepping on it falls through; buildings, belts and paths can't go on it,
   -- items on the ground can (and fall).
   tile = "ttc-hole",
+  -- What a hole is under stairs: solid to stand on, still a hole for the
+  -- air (runtime/stairs.lua).
+  stairwell = "ttc-stairwell",
   -- The only tile that goes over a hole; mined, the hole is open again.
   scaffolding = "ttc-scaffolding",
   -- Damage a floor fallen (physical), for characters and units alike.

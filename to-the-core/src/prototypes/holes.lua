@@ -33,9 +33,25 @@ scaffolding.absorptions_per_second = {pollution = 0}
 scaffolding.walking_speed_modifier = 1
 scaffolding.next_direction = nil
 
+-- Holes under stairs (runtime/stairs.lua): a paved stairwell, solid to stand
+-- on; the hole's own mask keeps buildings off. Its edge over the open hole
+-- beside is a hole's edge (prototypes/void_edges.lua): the stone face shows
+-- in front of the stairs.
+local stairwell = table.deepcopy(data.raw.tile["stone-path"])
+stairwell.name = holes.stairwell
+stairwell.order = "z[other]-t[ttc-stairwell]"
+stairwell.minable = nil
+stairwell.collision_mask = table.deepcopy(hole.collision_mask)
+stairwell.map_color = {r = 0.3, g = 0.27, b = 0.22}
+stairwell.absorptions_per_second = {pollution = 0}
+stairwell.walking_speed_modifier = 1
+stairwell.next_direction = nil
+stairwell.placeable_by = nil
+
 data:extend({
   hole,
   scaffolding,
+  stairwell,
   {
     type = "item",
     name = holes.scaffolding,

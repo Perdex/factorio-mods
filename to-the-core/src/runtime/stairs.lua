@@ -1,15 +1,15 @@
 -- Stairs: a flight down (`stairs_name`) on one floor and its partner up
--- (`stairs_up_name`) on the floor below. Players build the flight down, from
--- the stairs item, over three holes in a row (nothing falls through where
--- stairs stand, runtime/holes.lua); its partner appears at the same spot
--- below and goes with it. The core drill's shafts get pairs of their own,
--- which can't be picked up: the flight down on the pit's edge, its partner a
--- row further out, clear of the drill (runtime/shaft.lua).
+-- (`stairs_up_name`) at the same spot on the floor below. Players build the
+-- flight down, from the stairs item, over three holes in a row; the holes
+-- under stairs become stairwell (below). Its partner appears with it and
+-- goes with it. The core drill's shafts get pairs of their own, on the ends
+-- of the pit, which can't be picked up (runtime/shaft.lua).
 --
 -- Players travel by walking along them: down past the middle of a flight
 -- down, or up past the middle of a flight up, to the middle of its partner,
 -- where they carry on the same way.
 local shaft_config = require("shared.shaft")
+local holes_config = require("shared.holes")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
 local transfer = require("runtime.transfer")
@@ -95,11 +95,46 @@ function stairs.hole_tiles(position, direction)
   return tiles
 end
 
--- A step to a flight's left going down: away from the pit, for a shaft's
--- stairs, where its partner below is.
+-- A step to a flight's left going down (saves from when a shaft's partner
+-- below stood a row out that way).
 local function outward(direction)
   local u = steps[direction] or steps[defines.direction.north]
   return {x = u.y, y = -u.x}
+end
+
+-- Stairs over holes stand on stairwell: solid to walk on, so nothing falls
+-- through, and the ground round the hole's edge, so the hole's stone face
+-- shows in front of them; still holes for the air.
+local function set_cover(entity, from, to)
+  if not (entity and entity.valid) then
+    return
+  end
+  local surface = entity.surface
+  local tiles = {}
+  for _, tile in ipairs(stairs.hole_tiles(entity.position, entity.direction)) do
+    if holes.is_hole(surface, tile.x, tile.y) and surface.get_tile(tile.x, tile.y).name == from then
+      tiles[#tiles + 1] = {name = to, position = tile}
+    end
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles, true, false, true, true)
+  end
+end
+
+function stairs.cover(entity)
+  set_cover(entity, holes_config.tile, holes_config.stairwell)
+end
+
+local function uncover(entity)
+  set_cover(entity, holes_config.stairwell, holes_config.tile)
+end
+
+-- Covers the holes under every stairs in an area (a shaft's pit just opened
+-- under them).
+function stairs.cover_area(surface, area)
+  for _, entity in pairs(surface.find_entities_filtered({name = stairs.names, area = area})) do
+    stairs.cover(entity)
+  end
 end
 
 local function floor_below(surface)
@@ -123,6 +158,7 @@ local function make_partner(lower, position, direction, force)
     partner.minable_flag = false
     partner.destructible = false
     add_art(partner)
+    stairs.cover(partner)
   end
   return partner
 end
@@ -140,6 +176,7 @@ function stairs.make_fixed(upper, lower, position, partner_position, direction, 
       entity.minable_flag = false
       entity.destructible = false
       add_art(entity)
+      stairs.cover(entity)
     end
   end
   return down, up
@@ -178,6 +215,7 @@ function stairs.on_built(entity, player)
     return false
   end
   add_art(entity)
+  stairs.cover(entity)
   return true
 end
 
@@ -206,9 +244,11 @@ function stairs.on_removed(entity)
     return
   end
   remove_art(entity)
+  uncover(entity)
   local partner = other_end(entity)
   if partner then
     remove_art(partner)
+    uncover(partner)
     partner.destroy()
   end
 end
@@ -219,6 +259,7 @@ function stairs.remove_pair(entity)
   for _, each in ipairs({entity, partner}) do
     if each and each.valid then
       remove_art(each)
+      uncover(each)
       each.destroy()
     end
   end

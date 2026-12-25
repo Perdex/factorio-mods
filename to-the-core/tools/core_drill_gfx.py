@@ -1,11 +1,11 @@
 """Render the core drill (5x5) and the shaft it leaves behind (7x7).
 
 Outputs into the given directory (64 px per tile, drawn at scale 0.5):
-  core-drill.png          8-frame row of 384x512 frames (6x8 tiles; the 5x5
-                          footprint centre is 1 tile below the frame centre),
-                          modelled with render3d.py
-  core-drill-shadow.png   576x512 (9x8 tiles), the footprint centred across
-                          and 1 tile below the middle, as the frames' is
+  core-drill-<facing>.png 8-frame row of 448x576 frames (7x9 tiles; the 5x3
+                          footprint's centre 1 tile below the frame centre),
+                          facing north (long side north-south) or east
+  core-drill-<facing>-shadow.png  640x576 (10x9 tiles), the footprint centred
+                          across and 1 tile below the middle, as the frames' is
   core-drill-icon.png     64x64
   shaft-top-<axis>.png    512x512 (8x8 tiles, centred): the 5x5 pit and its
                           curb; transparent elsewhere
@@ -46,87 +46,103 @@ FRAMES = 8
 # --- core drill -------------------------------------------------------------
 
 # Modelled with the shared 3D renderer (render3d.py), in the tunnel bores'
-# brass-and-copper style. Frames are 6 tiles wide and 8 tall: the 5x5
-# footprint sits low in the frame (centre 1 tile below the frame's centre) so
-# the rig can rise above it. The shadow sheet is 9x8 tiles, the footprint in
-# the same place, with room for the shadow to fall east.
-DRILL_W, DRILL_H = 6, 8
-GROUND = 5  # footprint centre, tiles from the frame's top
-SHADOW_W = 9
+# brass-and-copper style. The drill is 5x3, its long side along the shaft it
+# digs: a round deck over the bore, the width of the drill, with a braced end
+# frame at each end (where its stairs go once it's through): the steam plant
+# on one, the winch on the other. Built facing north-south and turned for
+# east-west. Frames are 7x9 tiles, the footprint's centre a tile below the
+# frame's (so the rig can rise above it); the shadow sheets are 10x9.
+DRILL_W, DRILL_H = 7, 9
+GROUND = 5.5  # footprint centre, tiles from the frame's top
+SHADOW_W = 10
 
 IRON, IRON_DARK, IRON_PLATE = (62, 60, 58), (46, 44, 42), (96, 94, 92)
 COPPER, COPPER_DARK = (186, 112, 58), (140, 80, 40)
 BRASS, BRASS_DARK = (206, 166, 72), (150, 116, 46)
 BRICK = (160, 80, 54)
 PIT = (18, 15, 13)
+# Model axes to the ground's: built with its long side (v) north-south.
+FACINGS = {"north": ((1, 0), (0, 1)), "east": ((0, -1), (1, 0))}
 
 
-def drill_model(frame):
-    scene = render3d.Scene()
-    # The deck: riveted iron plates round the pit, which is dark all the way
-    # down, with a brass rim.
+def drill_model(frame, facing="north"):
+    forward, right = FACINGS[facing]
+    scene = render3d.Scene(forward, right)
     deck = 0.25
-    for u0, u1, v0, v1 in ((-2.45, 2.45, -2.45, -1.2), (-2.45, 2.45, 1.2, 2.45), (-2.45, -1.2, -1.2, 1.2),
-                           (1.2, 2.45, -1.2, 1.2)):
-        scene.box(u0, u1, v0, v1, 0, deck, IRON_PLATE)
-    for i in range(9):
-        t = -2.2 + i * 0.55
-        for u, v in ((t, -2.3), (t, 2.3), (-2.3, t), (2.3, t)):
-            scene.box(u - 0.03, u + 0.03, v - 0.03, v + 0.03, deck, deck + 0.02, BRASS)
-    # Round the pit's corners off, then the pit itself.
-    scene.ring(0, 0, 1.72, 1.15, 0, deck, IRON_PLATE, sides=40)
-    scene.cylinder(0, 0, 1.15, 0, 0.01, PIT, sides=40)
-    scene.ring(0, 0, 1.25, 1.1, deck, deck + 0.06, BRASS_DARK, sides=40)
-    # Four legs rising to a crown, braced half way up.
+    # The round deck over the bore, dark all the way down, a brass rim.
+    scene.ring(0, 0, 1.46, 0.98, 0, deck, IRON_PLATE, sides=40)
+    scene.cylinder(0, 0, 0.98, 0, 0.01, PIT, sides=40)
+    scene.ring(0, 0, 1.08, 0.94, deck, deck + 0.06, BRASS_DARK, sides=40)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        u, v = 1.3 * math.cos(a), 1.3 * math.sin(a)
+        scene.box(u - 0.03, u + 0.03, v - 0.03, v + 0.03, deck, deck + 0.02, BRASS)
+    # The end frames: iron decks on beams out to the drill's ends.
+    for side in (-1, 1):
+        v0, v1 = sorted((side * 1.25, side * 2.45))
+        scene.box(-1.3, 1.3, v0, v1, 0, deck - 0.05, IRON_PLATE)
+        for u in (-1.15, 1.15):
+            scene.box(u - 0.08, u + 0.08, v0, v1, deck - 0.05, deck + 0.02, IRON_DARK)
+        for u in (-1.1, -0.55, 0, 0.55, 1.1):
+            vv = side * 2.35
+            scene.box(u - 0.03, u + 0.03, vv - 0.03, vv + 0.03, deck - 0.05, deck - 0.03, BRASS)
+    # Four legs rising from the deck's rim to a crown, braced half way up.
     crown = 3.0
-    feet = [(-2.1, -2.1), (2.1, -2.1), (2.1, 2.1), (-2.1, 2.1)]
-    heads = [(-0.85, -0.85), (0.85, -0.85), (0.85, 0.85), (-0.85, 0.85)]
+    feet = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+    heads = [(-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)]
     for (fu, fv), (hu, hv) in zip(feet, heads):
-        scene.strut((fu, fv, deck), (hu, hv, crown), 0.08, IRON)
-        scene.box(fu - 0.18, fu + 0.18, fv - 0.18, fv + 0.18, deck, deck + 0.08, BRASS_DARK)
+        scene.strut((fu, fv, deck), (hu, hv, crown), 0.07, IRON)
+        scene.box(fu - 0.15, fu + 0.15, fv - 0.15, fv + 0.15, deck, deck + 0.08, BRASS_DARK)
     for level in (0.35, 0.68):
         corners = []
         for (fu, fv), (hu, hv) in zip(feet, heads):
             corners.append((fu + (hu - fu) * level, fv + (hv - fv) * level, deck + (crown - deck) * level))
-        for i in range(4):
-            scene.strut(corners[i], corners[(i + 1) % 4], 0.05, IRON_DARK)
+        for k in range(4):
+            scene.strut(corners[k], corners[(k + 1) % 4], 0.045, IRON_DARK)
     # The crown: an iron collar, the copper gearbox on it, its brass wheels
-    # turning on the side facing south.
-    scene.box(-1.0, 1.0, -1.0, 1.0, crown, crown + 0.15, IRON_PLATE)
-    scene.box(-0.6, 0.6, -0.55, 0.55, crown + 0.15, crown + 0.6, COPPER)
-    scene.box(-0.62, 0.62, -0.57, 0.57, crown + 0.6, crown + 0.64, BRASS_DARK)
-    scene.box(-0.5, 0.5, -0.45, 0.45, crown + 0.64, crown + 0.72, COPPER_DARK)
+    # turning.
+    scene.box(-0.75, 0.75, -0.75, 0.75, crown, crown + 0.15, IRON_PLATE)
+    scene.box(-0.5, 0.5, -0.45, 0.45, crown + 0.15, crown + 0.6, COPPER)
+    scene.box(-0.52, 0.52, -0.47, 0.47, crown + 0.6, crown + 0.64, BRASS_DARK)
+    scene.box(-0.42, 0.42, -0.37, 0.37, crown + 0.64, crown + 0.72, COPPER_DARK)
     turn = 2 * math.pi * frame / (FRAMES * 4)
-    for cu, cz, r, sign in ((-0.25, crown + 0.42, 0.25, 1), (0.22, crown + 0.36, 0.17, -1)):
-        scene.lying_cylinder("v", (cu, 0.6, cz), r, 0.04, BRASS, sides=16, turn=sign * turn * (0.25 / r),
-                             cap=lambda i: BRASS_DARK if i % 4 == 0 else BRASS)
+    for cu, cz, r, sign in ((-0.2, crown + 0.42, 0.22, 1), (0.2, crown + 0.36, 0.15, -1)):
+        scene.lying_cylinder("v", (cu, 0.5, cz), r, 0.04, BRASS, sides=16, turn=sign * turn * (0.22 / r),
+                             cap=lambda k: BRASS_DARK if k % 4 == 0 else BRASS)
     # Drive shaft and auger: two flights round the shaft, turning; half a
     # turn over the loop matches the next loop's start.
-    scene.cylinder(0, 0, 0.12, 0.0, crown, IRON_DARK, sides=12)
+    scene.cylinder(0, 0, 0.1, 0.0, crown, IRON_DARK, sides=12)
     phase = math.pi * frame / FRAMES
     steps = 64
     for flight in (0, math.pi):
         for k in range(steps):
             a = phase + flight + k * 0.21
             z = 0.3 + k * 0.036
-            scene.beam(0, 0, a, 0.12, 0.66, 0.075, z, z + 0.03, (128, 128, 134) if k % 4 < 2 else (110, 110, 116))
-    # The steam plant on the west side of the deck: a brick firebox, its door
+            scene.beam(0, 0, a, 0.1, 0.6, 0.07, z, z + 0.03, (128, 128, 134) if k % 4 < 2 else (110, 110, 116))
+    # The steam plant on the south end frame: a brick firebox, its door
     # glowing, a copper boiler on it, a banded chimney, and a steam pipe up to
     # the gearbox.
-    scene.box(-2.35, -1.45, -0.9, 0.5, deck, deck + 0.7, BRICK)
-    for z in (deck + 0.15, deck + 0.5):
-        scene.box(-2.37, -1.43, -0.92, 0.52, z, z + 0.04, IRON)
-    scene.box(-2.1, -1.7, 0.5, 0.53, deck + 0.1, deck + 0.38, (240, 130, 40), glow=True)
-    scene.lying_cylinder("v", (-1.9, -0.2, deck + 0.95), 0.27, 0.62, COPPER, sides=20)
-    for v in (-0.75, -0.2, 0.35):
-        scene.lying_cylinder("v", (-1.9, v, deck + 0.95), 0.29, 0.03, BRASS, sides=20)
-    scene.cylinder(-1.9, -0.35, 0.08, deck + 1.2, deck + 1.36, BRASS_DARK, sides=12, top=(236, 230, 206))
-    scene.cylinder(-2.05, -1.65, 0.13, deck, 2.6, COPPER_DARK, sides=12)
+    base = deck - 0.05
+    scene.box(-1.2, 0.2, 1.55, 2.35, base, base + 0.65, BRICK)
+    for z in (base + 0.15, base + 0.45):
+        scene.box(-1.22, 0.22, 1.53, 2.37, z, z + 0.04, IRON)
+    scene.box(-0.75, -0.25, 2.35, 2.38, base + 0.1, base + 0.36, (240, 130, 40), glow=True)
+    scene.lying_cylinder("u", (-0.5, 1.95, base + 0.9), 0.27, 0.6, COPPER, sides=20)
+    for u in (-0.95, -0.5, -0.05):
+        scene.lying_cylinder("u", (u, 1.95, base + 0.9), 0.29, 0.03, BRASS, sides=20)
+    scene.cylinder(0.85, 2.0, 0.13, base, 2.5, COPPER_DARK, sides=12)
     for z in (1.0, 1.8):
-        scene.cylinder(-2.05, -1.65, 0.15, z, z + 0.05, BRASS, sides=12)
-    scene.cylinder(-2.05, -1.65, 0.19, 2.6, 2.7, BRASS, sides=12, top=(30, 26, 24))
-    scene.strut((-1.9, 0.3, deck + 1.1), (-1.9, 0.3, crown + 0.35), 0.05, COPPER)
-    scene.strut((-1.9, 0.3, crown + 0.35), (-0.6, 0.3, crown + 0.35), 0.05, COPPER)
+        scene.cylinder(0.85, 2.0, 0.15, z, z + 0.05, BRASS, sides=12)
+    scene.cylinder(0.85, 2.0, 0.19, 2.5, 2.6, BRASS, sides=12, top=(30, 26, 24))
+    scene.strut((-0.5, 1.7, base + 1.1), (-0.3, 0.5, crown + 0.35), 0.045, COPPER)
+    # The winch on the north end frame: a cable drum between two cheeks, its
+    # cable up to the crown, and a coal bin.
+    for u in (-0.85, 0.15):
+        scene.box(u - 0.06, u + 0.06, -2.15, -1.6, base, base + 0.6, IRON)
+    scene.lying_cylinder("u", (-0.35, -1.88, base + 0.42), 0.22, 0.48, COPPER_DARK, sides=18, turn=turn)
+    scene.strut((-0.35, -1.88, base + 0.64), (0, -0.6, crown + 0.1), 0.02, IRON_DARK)
+    scene.box(0.45, 1.2, -2.3, -1.6, base, base + 0.4, IRON_DARK)
+    scene.box(0.5, 1.15, -2.25, -1.65, base + 0.4, base + 0.42, (30, 28, 26))
     return scene
 
 
@@ -331,14 +347,17 @@ def shaft_fence(axis, length, gap=0):
 
 parts = sys.argv[2:] or ["drill", "shaft", "stairs", "fence"]
 if "drill" in parts:
-    frames = [render3d.render(drill_model(f), DRILL_W, DRILL_H, GROUND) for f in range(FRAMES)]
-    fw, fh = DRILL_W * TILE, DRILL_H * TILE
-    sheet = Image.new("RGBA", (fw * FRAMES, fh), (0, 0, 0, 0))
-    for i, f in enumerate(frames):
-        sheet.paste(f, (fw * i, 0))
-    sheet.save(f"{out}/core-drill.png", optimize=True)
-    render3d.shadow(drill_model(0), SHADOW_W, DRILL_H, GROUND).save(f"{out}/core-drill-shadow.png", optimize=True)
-    render3d.icon(frames[0]).save(f"{out}/core-drill-icon.png", optimize=True)
+    for facing in FACINGS:
+        frames = [render3d.render(drill_model(f, facing), DRILL_W, DRILL_H, GROUND) for f in range(FRAMES)]
+        fw, fh = DRILL_W * TILE, DRILL_H * TILE
+        sheet = Image.new("RGBA", (fw * FRAMES, fh), (0, 0, 0, 0))
+        for i, f in enumerate(frames):
+            sheet.paste(f, (fw * i, 0))
+        sheet.save(f"{out}/core-drill-{facing}.png", optimize=True)
+        render3d.shadow(drill_model(0, facing), SHADOW_W, DRILL_H, GROUND).save(
+            f"{out}/core-drill-{facing}-shadow.png", optimize=True)
+        if facing == "north":
+            render3d.icon(frames[0]).save(f"{out}/core-drill-icon.png", optimize=True)
 if "shaft" in parts:
     for axis in ("ns", "we"):
         shaft_top(axis).save(f"{out}/shaft-top-{axis}.png", optimize=True)

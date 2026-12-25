@@ -53,5 +53,6 @@ add("hook_interfaces", "to-the-core")
 -- Holes: walkable, but no platform goes over one (scaffolding first).
 registry.blocked_tiles = registry.blocked_tiles or {}
 add("blocked_tiles", require("shared.holes").tile)
+add("blocked_tiles", require("shared.holes").stairwell)
 -- Mobile Platforms' buildings keep their own row, at the end of the
 -- Logistics tab.

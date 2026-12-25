@@ -18,19 +18,20 @@ and drill heads.
    and winnowers can be built on the surface. Used on its floor, a radar shows the
    nearest vein no tunnel has found yet (not stone) and says which way it is.
    Each floor has a radar of its own, dearly made of what that floor brings. Wooden drill
-   heads take 2 wood and 1 stone. Place the core drill (5x5) and feed
+   heads take 2 wood and 1 stone. Place the core drill (5x3) and feed
    it fuel and drill heads: it takes any head, like the tunnel bore, and wears
    them out hit by hit, 20 times as fast as a burner tunnel bore does. The
    shaft to floor 1 is 100 hits deep (10 wooden heads), with hits bringing up
    sand and clay; a panel beside its window shows the shaft's depth.
-2. When the shaft breaks through, a pit is left behind with stairs going down
-   along its north and south rims, and the drill moves down onto a small
-   landing on the first underground layer. Walk down either stairway to follow
-   it, and back up the same stairs below to return. Everything in the drill moves
-   down with it, and it carries on with the next, deeper shaft. Shafts to even layers have their stairs on the west and
-   east rims instead, so a layer's landing and its next pit don't overlap.
-3. The landing below is only the drill's spot and, on the stair sides, the
-   stairs and two rows beyond them: dig out the rest. Walking past the
+2. When the shaft breaks through, the drill leaves a plus-shaped pit behind,
+   with stairs going down over the ends of two of its arms (where the drill's
+   own ends were), and it moves down onto a small landing on the first
+   underground layer, at the bottom of the same stairs. Everything in the
+   drill moves down with it, and it carries on with the next, deeper shaft,
+   turned a quarter: each shaft's stairs are on the other two arms, so on
+   every floor the pit is a 3x3 hole with stairs up and down all round it.
+3. The landing below is only the shaft's 5x5 and two rows beyond each
+   stairs: dig out the rest. Walking past the
    middle of a stairway takes you to the middle of the same stairs on the
    other floor. Stairs are also an item (10 rock, 5 iron, with holes): build
    them over three holes in a row to make your own way down. Floor 1 reveals

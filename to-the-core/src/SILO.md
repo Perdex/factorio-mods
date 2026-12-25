@@ -189,23 +189,24 @@ the player's puzzle; there are many ways.
 
 ### The core drill's shafts
 
-- When the core drill breaks through, the 5x5 it stood on becomes **hole
-  tiles**, as the hole drill leaves them, but for its four corners, which
-  stay solid. The drill goes on digging the next shaft at the same spot on
-  the floor below, so once it moves on from there too the holes line up: a
-  fall from the surface can go all the way down the finished shafts.
-- **Stairs** stand over the hole on two opposite edge rows (between the
-  corners), open on their outer side to step onto; their partner up on the
-  landing below is a row further out, clear of the drill.
-- **Fences** run along the inner side of the stairs and the corners, so
-  walking down the stairs doesn't end in the hole. On the surface the
-  other two sides (3 wide) are open: anyone can jump in there, biters too
-  (the stairs on the north and south edges, so the west and east sides).
-  On a floor those sides face the landing's stairs up, so a floor's pit is
-  fenced all round.
-- Venting: the 21 hole tiles pass 2.1% a second, the hole rule.
-- Saves: every existing shaft gets its holes, stairs and fences as now (its
-  corners filled back in).
+- The core drill is 5x3, its long side along the shaft it digs. When it
+  breaks through it leaves a **plus** of hole tiles (the 5x5 but its
+  corners, the nearest to round), as the hole drill leaves them, and goes
+  on digging the next shaft at the same spot on the floor below, turned a
+  quarter, so once it moves on from there too the holes line up: a fall
+  from the surface can go all the way down the finished shafts.
+- **Stairs** stand over the ends of two arms (the drill's own ends),
+  their partner up at the same spot below, beside the next drill. The holes
+  under stairs are **stairwell** tiles: solid, still holes for the air,
+  and the hole's stone face shows in front of the stairs. On a floor the
+  stairs up take the other two arms, so the open hole is the middle 3x3,
+  with stairs all round it: the shaft is 5x5 all the way down.
+- **Fences**: on the surface along the inner side of the stairs and the
+  corners; the other two arms (3 wide) are open, and anyone can jump in
+  there, biters too. On a floor all round the 3x3, behind the handrails.
+- Venting: the 21 tiles pass 2.1% a second, the hole rule.
+- Saves: every existing shaft gets its stairs, stairwell and fences as now
+  (its corners filled back in), and core drills turn to match.
 
 ### Scaffolding
 

@@ -73,14 +73,16 @@ The loop on every floor:
   the floor below, 80 damage a floor (through holes below too; biters at
   most half their health); items fall
   as well. Only **scaffolding** goes over a hole (mined, it's open again),
-  and platforms never move onto a bare one. A shaft's pit is a 5x5 hole
-  (its corners left solid) once the core drill is through, its stairs on
-  two of its edges, fenced inside them and the corners (on a floor, all
-  round: only the surface's open sides can be jumped into). Back up is by
-  the stairs. **Stairs** (3x1; 10 rock, 5 iron) are built over three holes
-  in a row (nothing falls through them); their way back up appears on the
+  and platforms never move onto a bare one. A shaft's pit is a plus (the
+  5x5 but its corners) once the core drill is through, its stairs over the
+  ends of two arms; on a floor the stairs up from the floor above take the
+  other two, so the open hole is 3x3, fenced all round; on the surface
+  those two arms are open to jump in. Back up is by the stairs. **Stairs**
+  (3x1; 10 rock, 5 iron) are built over three holes in a row: the holes
+  under them turn to stairwell, solid to walk on, the hole's stone face
+  showing in front; their way back up appears at the same spot on the
   floor below. The core drill's are the same stairs, but can't be picked
-  up, and their way back up is a row further out, clear of the drill.
+  up.
 
 ## Pollution underground
 
@@ -98,7 +100,7 @@ digging is, and only leaves through air vents.
   pollution to the other, so pollution works its way up floor by floor to
   the surface, which absorbs it. It needs a floor below with dug-out ground
   under it; it can be built on the surface. Holes (SILO.md) pass 0.1% a
-  tile: a shaft's pit, a 5x5 hole (but its corners) onto the landing below
+  tile, stairwell too: a shaft's pit, a plus of 21 onto the landing below
   once the core drill is through, passes 2.1%.
 - **Air handling** (ventilation: after electric machinery, 4 floor pipes
   crafted), for floors too deep for vents to keep up. It all runs on
@@ -422,9 +424,9 @@ What that means upstream and downstream:
   heads and the burner pusher only come with the first bore crafted, so the
   first shaft's clay can't all go into heads and leave none for the bore's
   bricks.
-- **Landing:** only the drill's spot and, on the stair sides, the stairs'
-  row and two rows beyond, as wide as the drill, are open; the rest has to
-  be dug out.
+- **Landing:** only the shaft's 5x5 (the 5x3 drill, the stairs up beside
+  it) and two rows beyond each stairs are open; the rest has to be dug
+  out.
 - **Walls give per step:** ~6 clay, ~3 stone (rubble to get rid of — a
   central theme), ~4.4 biomass (fuel), ~1 sand. 0.8 clay heads and 20 s per step in a
   burner bore.

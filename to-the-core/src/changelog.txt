@@ -24,10 +24,11 @@ Date: ????
       pollution on floor 6. The base game's rocket silo can't be crafted.
     - Technologies: holes (in place of the manhole: hole drill, scaffolding). Old manholes become holes,
       their items scaffolding.
-    - A shaft's pit is a 5x5 hole but for its corners once the drill is through, its stairs on two of its
-      edges, fenced inside them (all round on floors); it vents 2.1%. Pit fences have posts and rails.
-    - Stairs (holes: 10 stone, 5 iron plates): 3x1, built over three holes, leading down and back up.
-      The core drill's stairs are these, 3 long, and can't be picked up.
+    - The core drill is 5x3, rounder, turning a quarter each floor. A shaft's pit is a plus once it's
+      through, its stairs over two of its ends (on floors a 3x3 hole with stairs all round), fenced
+      inside them; it vents 2.1%. Pit fences have posts and rails.
+    - Stairs (holes: 10 stone, 5 iron plates): 3x1, built over three holes (they turn to stairwell),
+      leading down and back up. The core drill's stairs are these, and can't be picked up.
     - Developer mode (startup setting): drill heads 10x as fast and 10x the hits, stone and hardened
       stone drops /5, grinders 2x as fast.
   Changes:

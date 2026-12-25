@@ -266,12 +266,14 @@ local function clear_site(surface, position, size)
   dropped.destroy()
 end
 
--- A pit's 5x5, but for its corners, becomes holes onto the landing below
--- (runtime/holes.lua). Its stairs stand on two opposite edge rows, between
--- the corners, which stay solid to step onto them from. A fence runs along
--- the inner side of each stairs and its corners, so they don't lead into the
--- hole. On the surface the other two sides (3 wide) are open, to jump in; on
--- a floor they're fenced too, where the landing's stairs up arrive.
+-- The drill digs a plus, the 5x5 but for its corners, which becomes holes
+-- onto the landing below (runtime/holes.lua). Its stairs stand over the ends
+-- of two opposite arms (the drill's own ends), the holes under them turned
+-- stairwell (runtime/stairs.lua). On a floor the other two arms hold the
+-- stairs up from the floor above, so the open hole is the middle 3x3, fenced
+-- all round behind the stairs' handrails. On the surface those two arms are
+-- open, to jump in, and a fence runs along the inner side of each stairs and
+-- the corners beside it.
 local pit_reach = 2
 
 local function pit_tiles(position)
@@ -304,43 +306,47 @@ end
 
 local function fence_pit(surface, position, axis)
   local inner = pit_reach - 0.5
-  local across = axis == "ns" and "we" or "ns"
   for _, side in ipairs({-1, 1}) do
-    -- Along the stairs' inner side and the corners.
-    fence_at(surface, shaft_config.fence_name(axis), axis == "ns" and {x = position.x, y = position.y + side * inner}
-      or {x = position.x + side * inner, y = position.y})
-    -- Across the open sides, on a floor.
     if layers.of_surface(surface) then
-      local edge = pit_reach + 0.5
-      fence_at(surface, shaft_config.short_fence_name(across), axis == "ns"
-        and {x = position.x + side * edge, y = position.y} or {x = position.x, y = position.y + side * edge})
+      -- All round the middle 3x3, behind the handrails.
+      fence_at(surface, shaft_config.short_fence_name("ns"), {x = position.x, y = position.y + side * inner})
+      fence_at(surface, shaft_config.short_fence_name("we"), {x = position.x + side * inner, y = position.y})
+    else
+      -- Along the stairs' inner side and the corners.
+      fence_at(surface, shaft_config.fence_name(axis), axis == "ns"
+        and {x = position.x, y = position.y + side * inner} or {x = position.x + side * inner, y = position.y})
     end
   end
 end
 
 local function open_pit(surface, position, axis)
   holes.open(surface, pit_tiles(position))
+  stairs.cover_area(surface, {{position.x - 2.5, position.y - 2.5}, {position.x + 2.5, position.y + 2.5}})
   fence_pit(surface, position, axis)
 end
 
--- The shaft's stairs: a pair for each stairway, down on `upper` on the pit's
--- edge, up on `lower` a row further out.
+-- The shaft's stairs: a pair for each stairway, down on `upper` and up on
+-- `lower`, at the same spot on the ends of the pit's arms.
 local function make_stairs(upper, lower, position, axis, force)
   for _, stair in ipairs(shaft_config.stairs[axis]) do
     local middle = {
       x = position.x + (stair.high.x + stair.low.x) / 2,
       y = position.y + (stair.high.y + stair.low.y) / 2
     }
-    local out = {x = middle.x - position.x, y = middle.y - position.y}
-    local length = math.abs(out.x) + math.abs(out.y)
-    local partner = {x = middle.x + out.x / length, y = middle.y + out.y / length}
-    stairs.make_fixed(upper, lower, middle, partner, stairs.direction(stair.high, stair.low), force)
+    stairs.make_fixed(upper, lower, middle, middle, stairs.direction(stair.high, stair.low), force)
   end
 end
 
--- Tile offsets from a shaft's centre tile: the drill's 5x5, plus for each
--- stairway the row its stairs up stand in and `platform_margin` rows beyond
--- it, as wide as the drill. The other two sides stay rock.
+-- The core drill is 5x3, its long side along the shaft it digs, so the
+-- stairs up from the floor above stand clear beside it, and its own ends are
+-- where its stairs go. The shaft into layer `index`: "ns" north-south.
+function shaft.drill_direction(index)
+  return shaft_config.axis(index) == "ns" and defines.direction.north or defines.direction.east
+end
+
+-- Tile offsets from a shaft's centre tile: the shaft's 5x5 (the drill, and
+-- the stairs up on two of its edges), plus `platform_margin` rows beyond
+-- each stairs, as wide: room to start digging. The other two sides stay rock.
 local function landing_tiles(axis)
   local offsets = {}
   for x = -2, 2 do
@@ -348,7 +354,7 @@ local function landing_tiles(axis)
       offsets[#offsets + 1] = {x = x, y = y}
     end
   end
-  local outer = 3 + shaft_config.platform_margin
+  local outer = 2 + shaft_config.platform_margin
   for across = -2, 2 do
     for along = 3, outer do
       for _, side in ipairs({-1, 1}) do
@@ -407,13 +413,15 @@ local function ensure_fence_pictures()
   end
 end
 
--- Saves from before a pit's stairs stood on its edge: the stairs down move
--- in a row (their partners below stay), the corners close, and the fences
--- are laid anew.
+-- Saves from before shafts were 5x5 all the way down: each shaft's stairs are
+-- laid anew (down on the ends of the pit's arms, up at the same spot below,
+-- over stairwell where they stand on holes), the corners close, the fences
+-- are laid anew, and core drills turn to lie along the shaft they dig.
 local function ensure_inner_stairs()
-  if storage.ttc.inner_stairs then
+  if storage.ttc.stairwell_shafts then
     return
   end
+  storage.ttc.stairwell_shafts = true
   storage.ttc.inner_stairs = true
   local fences = {}
   for _, axis in ipairs(shaft_config.axes) do
@@ -446,8 +454,16 @@ local function ensure_inner_stairs()
         if lower then
           make_stairs(surface, lower, position, axis, game.forces.player)
         end
+        stairs.cover_area(surface, {{position.x - 2.5, position.y - 2.5}, {position.x + 2.5, position.y + 2.5}})
         fence_pit(surface, position, axis)
       end
+    end
+  end
+  for _, state in pairs(drills()) do
+    local drill = state.entity
+    if drill and drill.valid then
+      local _, index = layers.of_surface(drill.surface)
+      drill.direction = shaft.drill_direction((index or 0) + 1)
     end
   end
 end
@@ -502,26 +518,6 @@ local function open_landing(surface, position, layer, axis)
   end
 end
 
--- On a floor, the rows just outside the next shaft's stairs are cut out of
--- the rock, as long as the pit and a tile more at each end, so the stairs
--- (open on their outer side) can be reached from the landing.
-local function open_pit_stairs(surface, position, axis)
-  local layer = layers.of_surface(surface)
-  if layer then
-    local offsets = {}
-    for _, side in ipairs({-1, 1}) do
-      for along = -3, 3 do
-        if axis == "ns" then
-          offsets[#offsets + 1] = {x = along, y = side * 3}
-        else
-          offsets[#offsets + 1] = {x = side * 3, y = along}
-        end
-      end
-    end
-    open_tiles(surface, position, offsets, layer.tunnel_tile)
-  end
-end
-
 local function break_through(state, below, below_index)
   local drill = state.entity
   local surface, force = drill.surface, drill.force
@@ -531,7 +527,8 @@ local function break_through(state, below, below_index)
 
   open_landing(lower, position, below, axis)
   clear_site(lower, position, shaft_config.size)
-  if not lower.can_place_entity({name = drill_name, position = position, force = force}) then
+  local facing = shaft.drill_direction(below_index + 1)
+  if not lower.can_place_entity({name = drill_name, position = position, direction = facing, force = force}) then
     return false
   end
 
@@ -562,12 +559,11 @@ local function break_through(state, below, below_index)
   shaft.unregister(drill)
   drill.destroy()
   clear_site(surface, position, shaft_config.size)
-  open_pit_stairs(surface, position, axis)
   surface.create_entity({name = shaft_config.top_name(axis), position = position})
   make_stairs(surface, lower, position, axis, force)
   open_pit(surface, position, axis)
 
-  local moved = lower.create_entity({name = drill_name, position = position, force = force})
+  local moved = lower.create_entity({name = drill_name, position = position, direction = facing, force = force})
   moved.health = health
   for _, item in ipairs(fuel) do
     moved.get_fuel_inventory().insert(item)
@@ -936,7 +932,7 @@ end
 
 -- For the engine test: the stairs' move to the pit's edge, run again.
 function shaft.rerun_inner_stairs()
-  storage.ttc.inner_stairs = nil
+  storage.ttc.stairwell_shafts = nil
   ensure_inner_stairs()
 end
 
