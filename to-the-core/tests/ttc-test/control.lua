@@ -178,11 +178,11 @@ script.on_event(defines.events.on_tick, function(event)
   if arrival_tick and not arrival_wear and tick > arrival_tick and tick % 30 == 1 then
     arrival_wear = S.find_entity("ttc-core-drill", drill_position).crafting_progress
   end
-  -- The power connector at 96.5, 101.5: its top pole on the surface, its
+  -- The power connector at 98.5, 96.5: its top pole on the surface, its
   -- bottom one on floor 1, in the test grid there.
   if tick == 9800 then
-    local top = game.surfaces.nauvis.find_entity("ttc-power-connector", {96.5, 101.5})
-    local bottom = S.find_entity("ttc-power-connector-outlet", {96.5, 101.5})
+    local top = game.surfaces.nauvis.find_entity("ttc-power-connector", {98.5, 96.5})
+    local bottom = S.find_entity("ttc-power-connector-outlet", {98.5, 96.5})
     check("a power connector makes both floors one power network", top and bottom
       and top.electric_network_id ~= nil and top.electric_network_id == bottom.electric_network_id,
       {top and top.electric_network_id, bottom and bottom.electric_network_id})
@@ -617,22 +617,22 @@ script.on_event(defines.events.on_tick, function(event)
     if tick == 9300 then
       -- The shaft has broken through: a belt and water down to floor 1.
       local nauvis = game.surfaces.nauvis
-      chute = nauvis.create_entity({name = "ttc-underground-belt-down", position = {96.5, 97.5},
+      chute = nauvis.create_entity({name = "ttc-underground-belt-down", position = {100.5, 96.5},
         direction = defines.direction.east, force = "player", raise_built = true})
       chute.get_transport_line(1).insert_at_back({name = "wood", count = 1})
       chute.get_transport_line(2).insert_at_back({name = "stone", count = 1})
-      pipe = nauvis.create_entity({name = "ttc-pipe-down", position = {96.5, 103.5}, force = "player", raise_built = true})
+      pipe = nauvis.create_entity({name = "ttc-pipe-down", position = {102.5, 96.5}, force = "player", raise_built = true})
       pipe.set_fluid(1, {name = "water", amount = 300})
       stray = nauvis.create_entity({name = "ttc-underground-belt-down", position = {150.5, 150.5}, force = "player",
         raise_built = true})
-      nauvis.create_entity({name = "ttc-power-connector", position = {96.5, 101.5}, force = "player", raise_built = true})
+      nauvis.create_entity({name = "ttc-power-connector", position = {98.5, 96.5}, force = "player", raise_built = true})
     elseif tick == 9900 then
-      local outlet = S.find_entity("ttc-underground-belt-down-outlet", {96.5, 97.5})
+      local outlet = S.find_entity("ttc-underground-belt-down-outlet", {100.5, 96.5})
       check("turning one belt end turns both", outlet and outlet.direction == chute.direction
         and chute.linked_belt_neighbour == outlet and chute.linked_belt_type == "input",
         outlet and {chute.direction, outlet.direction, chute.linked_belt_type})
     elseif tick == 9600 then
-      local outlet = S.find_entity("ttc-underground-belt-down-outlet", {96.5, 97.5})
+      local outlet = S.find_entity("ttc-underground-belt-down-outlet", {100.5, 96.5})
       check("a belt going down gets its outlet on the floor below", outlet ~= nil
         and outlet.direction == defines.direction.east and outlet.linked_belt_type == "output")
       local lines = outlet and {outlet.get_transport_line(1), outlet.get_transport_line(2)}
@@ -640,7 +640,7 @@ script.on_event(defines.events.on_tick, function(event)
         and lines[1].get_item_count("stone") == 0 and lines[2].get_item_count("stone") == 1,
         lines and {lines[1].get_contents(), lines[2].get_contents()})
       chute.rotate()
-      local pipe_outlet = S.find_entity("ttc-pipe-down-outlet", {96.5, 103.5})
+      local pipe_outlet = S.find_entity("ttc-pipe-down-outlet", {102.5, 96.5})
       local fluid = pipe_outlet and pipe_outlet.get_fluid(1)
       local above = pipe.get_fluid(1)
       check("a floor pipe evens water out down to the floor below", fluid and fluid.name == "water"
@@ -652,7 +652,7 @@ script.on_event(defines.events.on_tick, function(event)
       pipe.destroy({raise_destroy = true})
       check("removing an inlet removes its outlet", not (pipe_outlet and pipe_outlet.valid))
       check("a power connector's bottom pole appears below",
-        S.find_entity("ttc-power-connector-outlet", {96.5, 101.5}) ~= nil)
+        S.find_entity("ttc-power-connector-outlet", {98.5, 96.5}) ~= nil)
     end
     if tick % 900 == 0 then
       snap("run")
@@ -715,7 +715,11 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     local fences = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns", position = drill_position, radius = 3})
-    check("the pit is a 5x5 hole, fenced on the stairs' sides", pit_holes == 25 and fences == 2, {pit_holes, fences})
+    local corner = nauvis.get_tile(drill_position.x + 2, drill_position.y + 2).name
+    check("the pit is a 5x5 hole but for its corners, fenced inside the stairs and corners", pit_holes == 21
+      and corner ~= "ttc-hole" and fences == 2
+      and nauvis.count_entities_filtered({name = {"ttc-shaft-fence-short-ns", "ttc-shaft-fence-short-we"},
+        position = drill_position, radius = 4}) == 0, {pit_holes, corner, fences})
     local spilled = 0
     for _, item in pairs(nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8})) do
       if item.stack.name ~= "wooden-chest" then
@@ -785,7 +789,7 @@ script.on_event(defines.events.on_tick, function(event)
       and first_clay >= 200 and first_clay <= 280, {first_sand, first_clay})
     if M then
       -- Floor 1's stairs run north and south: the loaders go east and west,
-      -- in the landing's digs there, once ticked (at tick 9930).
+      -- once their spots are dug out (the east one is, at tick 9930).
       check("the core drill's loaders wait for their spots to be dug",
         S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
       local output = M.get_output_inventory()
@@ -806,23 +810,24 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("reaching floor 1 unlocks the bore", game.forces.player.technologies["ttc-reach-floor-1"].researched
       and game.forces.player.recipes["ttc-mk1-bore"].enabled)
-    -- Landing: the drill's 5x5, the stairs' rows (as wide as the drill) and,
-    -- on the other two sides, two rows reaching along to the stairs' rows.
+    -- Landing: the drill's 5x5 plus, on the stair sides only, the stairs'
+    -- row and two rows beyond, as wide as the drill.
     local reach = 5.5
     local open = count_tiles({x = drill_position.x - reach, y = drill_position.y - reach}, {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}, "ttc-floor-1-ground")
-    check("landing is the drill spot, the stairs' rows and two rows on the other sides", open == 25 + 2 * 5 + 2 * 2 * 7,
-      open)
+    check("landing is the drill spot and the two stair sides", open == 25 + 2 * 5 * 3, open)
     local function rock(dx, dy)
       return S.get_tile(drill_position.x + dx, drill_position.y + dy).name == "out-of-map"
     end
-    check("the 2-wide digs are on the sides without stairs", not rock(3, 0) and not rock(-4, 0) and not rock(4, 3)
-      and not rock(-3, -3) and rock(0, 4) and rock(0, -4))
-    check("nothing open beyond the landing", rock(5, 0) and rock(-5, 0) and rock(3, 4) and rock(0, 6))
+    check("the sides without stairs stay rock", rock(3, 0) and rock(-3, 0))
+    check("nothing open beyond the landing", rock(0, 6) and rock(3, 4))
+    -- The stairs down stand on the pit's edge row; their partners up a row
+    -- further out, clear of the drill.
+    local stair_top = {x = drill_position.x, y = drill_position.y - 2}
     local stair = {x = drill_position.x, y = drill_position.y - 3}
-    local down_stairs = game.surfaces.nauvis.find_entity("ttc-stairs", stair)
+    local down_stairs = game.surfaces.nauvis.find_entity("ttc-stairs", stair_top)
     local up_stairs = S.find_entity("ttc-stairs-up", stair)
     check("the shaft's stairs show among buildings from their top edge",
-      game.surfaces.nauvis.count_entities_filtered({name = "ttc-stairs-art", position = {stair.x, stair.y - 0.5},
+      game.surfaces.nauvis.count_entities_filtered({name = "ttc-stairs-art", position = {stair_top.x, stair_top.y - 0.5},
         radius = 0.1}) == 1 and S.count_entities_filtered({name = "ttc-stairs-up-art", position = {stair.x, stair.y - 0.5},
         radius = 0.1}) == 1)
     check("the shaft's stairs are a pair of stairs, 3 long, that can't be picked up", down_stairs and up_stairs
@@ -831,7 +836,7 @@ script.on_event(defines.events.on_tick, function(event)
       and down_stairs.bounding_box.right_bottom.x - down_stairs.bounding_box.left_top.x > 2.8,
       down_stairs and {down_stairs.minable_flag, down_stairs.direction, down_stairs.bounding_box})
     check("nothing can be built on the stairs", not S.can_place_entity({name = "wooden-chest", position = stair, force = "player"})
-      and not game.surfaces.nauvis.can_place_entity({name = "wooden-chest", position = stair, force = "player"}))
+      and not game.surfaces.nauvis.can_place_entity({name = "wooden-chest", position = stair_top, force = "player"}))
     check("players can still walk the stairs", S.can_place_entity({name = "character", position = stair}))
 
     check("the core drill takes any drill head", prototypes.recipe["ttc-shaft-wooden"] ~= nil
@@ -852,14 +857,14 @@ script.on_event(defines.events.on_tick, function(event)
         and result.position.x == drill_position.x + dx and result.position.y == drill_position.y + dy
     end
     -- Both ways the player arrives halfway along the same stairs.
-    check("north stairs down: east end walking east", lands(travel(nauvis, 1, -3, d.east), S, 0, -3),
-      serpent.line(travel(nauvis, 1, -3, d.east)))
-    check("south stairs down: west end walking west", lands(travel(nauvis, -1, 3, d.west), S, 0, 3))
-    check("no descent walking up the stairs", travel(nauvis, 1, -3, d.west) == nil)
-    check("descent from the middle of the stairs", lands(travel(nauvis, 0, -3, d.east), S, 0, -3))
-    check("no descent on the upper half", travel(nauvis, -1, -3, d.east) == nil)
-    check("north stairs up: west end walking west", lands(travel(S, -1, -3, d.west), nauvis, 0, -3))
-    check("south stairs up: east end walking east", lands(travel(S, 1, 3, d.northeast), nauvis, 0, 3))
+    check("north stairs down: east end walking east", lands(travel(nauvis, 1, -2, d.east), S, 0, -3),
+      serpent.line(travel(nauvis, 1, -2, d.east)))
+    check("south stairs down: west end walking west", lands(travel(nauvis, -1, 2, d.west), S, 0, 3))
+    check("no descent walking up the stairs", travel(nauvis, 1, -2, d.west) == nil)
+    check("descent from the middle of the stairs", lands(travel(nauvis, 0, -2, d.east), S, 0, -3))
+    check("no descent on the upper half", travel(nauvis, -1, -2, d.east) == nil)
+    check("north stairs up: west end walking west", lands(travel(S, -1, -3, d.west), nauvis, 0, -2))
+    check("south stairs up: east end walking east", lands(travel(S, 1, 3, d.northeast), nauvis, 0, 2))
     check("no ascent walking down the stairs", travel(S, -1, -3, d.east) == nil)
   elseif tick == 9930 then
     -- Dig out the core drill's east loader spot (checked at 10001); the
@@ -1470,15 +1475,10 @@ script.on_event(defines.events.on_tick, function(event)
     end
   elseif tick == 10001 then
     local loaders = S.find_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4})
-    local east_loader
-    for _, loader in pairs(loaders) do
-      if loader.position.x == M.position.x + 3 and loader.position.y == M.position.y then
-        east_loader = loader
-      end
-    end
-    check("the core drill's loaders appear in the landing's digs, inputs facing the drill", #loaders == 2
-      and east_loader and east_loader.loader_type == "input" and east_loader.direction == defines.direction.west,
-      {#loaders, east_loader and {east_loader.position, east_loader.loader_type, east_loader.direction}})
+    check("a core drill loader appears once its spot is dug, an input facing the drill", #loaders == 1
+      and loaders[1].loader_type == "input" and loaders[1].direction == defines.direction.west
+      and loaders[1].position.x == M.position.x + 3 and loaders[1].position.y == M.position.y,
+      loaders[1] and {loaders[1].position, loaders[1].loader_type, loaders[1].direction})
     remote.call("to-the-core", "set_core_drill_options", M.unit_number, {use_loaders = false})
     check("unticked, the core drill's loaders go",
       S.count_entities_filtered({name = "ttc-fast-loader", position = M.position, radius = 4}) == 0)
@@ -1931,9 +1931,9 @@ script.on_event(defines.events.on_tick, function(event)
       and prototypes.entity["ttc-loader"].belt_speed == prototypes.entity["transport-belt"].belt_speed
       and fed_loader and fed_loader.valid and fed_loader.name == "ttc-fast-loader")
   elseif tick == 9701 then
-    -- A bore in the landing's dig beside the drill, facing the rock: the
-    -- landing's 7x7 art there mustn't block.
-    beside = S.create_entity({name = "ttc-mk1-bore", position = {drill_position.x + 3.5, drill_position.y + 1.5},
+    -- A bore on the landing past the stairs, facing the short wall: the rock
+    -- ahead is still under the landing's 7x7 art, which mustn't block.
+    beside = S.create_entity({name = "ttc-mk1-bore", position = {drill_position.x + 1.5, drill_position.y + 4.5},
       direction = east, force = "player", raise_built = true})
     check("bore fits on the landing beside the drill", beside ~= nil)
     if beside then
@@ -1945,19 +1945,19 @@ script.on_event(defines.events.on_tick, function(event)
       and beside.custom_status.label[1] ~= "ttc-status.front-blocked", beside and beside.custom_status and serpent.line(beside.custom_status.label))
     -- A belt and a pipe coming up from floor 1 to the surface.
     local nauvis = game.surfaces.nauvis
-    for _, entity in pairs(nauvis.find_entities_filtered({position = {96.5, 99.5}, radius = 1.5})) do
+    for _, entity in pairs(nauvis.find_entities_filtered({position = {99.5, 104.5}, radius = 1.5})) do
       if entity.type ~= "character" then
         entity.destroy()
       end
     end
-    lift = nauvis.create_entity({name = "ttc-underground-belt-up", position = {96.5, 99.5},
+    lift = nauvis.create_entity({name = "ttc-underground-belt-up", position = {99.5, 104.5},
       direction = defines.direction.east, force = "player", raise_built = true})
-    local inlet = S.find_entity("ttc-underground-belt-up-inlet", {96.5, 99.5})
+    local inlet = S.find_entity("ttc-underground-belt-up-inlet", {99.5, 104.5})
     if inlet then
       inlet.get_transport_line(2).insert_at_back({name = "stone", count = 1})
     end
-    lift_pump = nauvis.create_entity({name = "ttc-pipe-down", position = {96.5, 98.5}, force = "player", raise_built = true})
-    local pump_inlet = S.find_entity("ttc-pipe-down-outlet", {96.5, 98.5})
+    lift_pump = nauvis.create_entity({name = "ttc-pipe-down", position = {100.5, 104.5}, force = "player", raise_built = true})
+    local pump_inlet = S.find_entity("ttc-pipe-down-outlet", {100.5, 104.5})
     if pump_inlet then
       pump_inlet.set_fluid(1, {name = "water", amount = 100})
     end
@@ -2575,12 +2575,23 @@ script.on_event(defines.events.on_tick, function(event)
         {x = drill_position.x + dx, y = drill_position.y + dy}, direction)
     end
     local up = travel(-1, -3, defines.direction.west)
-    local down = travel(3, 1, defines.direction.south)
+    local down = travel(2, 1, defines.direction.south)
     check("floor 1 stairs still lead up to the surface", up and up.surface_index == game.surfaces.nauvis.index, serpent.line(up))
     check("floor 1 pit stairs lead down to floor 2", down and floor_2 and down.surface_index == floor_2.index, serpent.line(down))
-    local floor_fences = S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we"},
-      position = drill_position, radius = 3})
+    local floor_fences = S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we",
+      "ttc-shaft-fence-short-ns", "ttc-shaft-fence-short-we"}, position = drill_position, radius = 3})
     check("a floor's pit is fenced all round: no falling from the stairs up", floor_fences == 4, floor_fences)
+    -- Saves' shafts get their stairs on the pit's edge: run on shafts that
+    -- have them already, nothing changes.
+    remote.call("to-the-core", "rerun_inner_stairs")
+    local again = travel(2, 1, defines.direction.south)
+    check("moving the shafts' stairs again leaves them as they were", again and floor_2
+      and again.surface_index == floor_2.index
+      and S.count_entities_filtered({name = "ttc-stairs", position = drill_position, radius = 3}) == 2
+      and S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we", "ttc-shaft-fence-short-ns",
+        "ttc-shaft-fence-short-we"}, position = drill_position, radius = 3}) == 4
+      and S.count_entities_filtered({name = "ttc-stairs-art", position = drill_position, radius = 4}) == 2,
+      serpent.line(again))
   elseif tick == 21002 then
     -- Milestone research (runtime/progression.lua).
     local force = game.forces.player
@@ -2659,14 +2670,17 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.small_landed = remote.call("to-the-core", "fall", small)
     nauvis.create_entity({name = "item-on-ground", position = {603.5, 600.5}, stack = {name = "iron-plate", count = 5}})
     hole_test.pusher = pusher_at(floor_1, {606.5, 602.5})
-    -- Stairs (runtime/stairs.lua): along three holes, on their right going
-    -- down, with their partner up below; built the wrong way round, refused.
+    -- Stairs (runtime/stairs.lua): over three holes in a row, with their
+    -- partner up below; built off the holes, refused. Someone standing on
+    -- them doesn't fall.
     tunnel.open_area(floor_1, {x = 613, y = 601}, {x = 618, y = 606}, "ttc-floor-1-ground")
-    remote.call("to-the-core", "open_holes", nauvis.index, {{614, 604}, {615, 604}, {616, 604}})
+    remote.call("to-the-core", "open_holes", nauvis.index, {{614, 603}, {615, 603}, {616, 603}})
     local built_stairs = nauvis.create_entity({name = "ttc-stairs", position = {615.5, 603.5},
       direction = defines.direction.east, force = "player", raise_built = true})
     local partner = floor_1.find_entity("ttc-stairs-up", {615.5, 603.5})
-    check("stairs along three holes lead down, their partner up below", built_stairs and built_stairs.valid
+    hole_test.stairs = built_stairs
+    hole_test.on_stairs = nauvis.create_entity({name = "character", position = {615.5, 603.5}, force = "player"})
+    check("stairs over three holes lead down, their partner up below", built_stairs and built_stairs.valid
       and built_stairs.minable_flag and partner and partner.direction == defines.direction.east
       and not partner.minable_flag, {built_stairs and built_stairs.valid, partner ~= nil})
     -- Their pictures among the buildings stand at their top edge, so a
@@ -2684,19 +2698,20 @@ script.on_event(defines.events.on_tick, function(event)
     local wrong = nauvis.create_entity({name = "ttc-stairs", position = {615.5, 601.5},
       direction = defines.direction.east, force = "player", raise_built = true})
     local given_back = 0
-    for _, item in pairs(nauvis.find_entities_filtered({type = "item-entity", position = {615.5, 601.5}, radius = 3})) do
+    for _, item in pairs(nauvis.find_entities_filtered({type = "item-entity", position = {615.5, 601.5}, radius = 8})) do
       if item.stack.name == "ttc-stairs" then
         given_back = given_back + item.stack.count
       end
     end
-    check("stairs without holes on their right are refused and given back", not (wrong and wrong.valid)
-      and given_back == 1, given_back)
-    if built_stairs and built_stairs.valid then
-      built_stairs.destroy({raise_destroy = true})
+    local stray_stairs = {}
+    for _, surface in pairs({nauvis, floor_1}) do
+      for _, item in pairs(surface.find_entities_filtered({type = "item-entity", position = {615.5, 601.5}, radius = 8})) do
+        stray_stairs[#stray_stairs + 1] = {surface.name, item.position, item.stack.name}
+      end
     end
-    check("stairs removed take their partner with them, and their pictures",
-      not floor_1.find_entity("ttc-stairs-up", {615.5, 603.5}) and not (art and art.valid)
-      and not (partner_art and partner_art.valid))
+    check("stairs off holes are refused and given back", not (wrong and wrong.valid)
+      and given_back == 1, {given_back, wrong ~= nil and wrong.valid, stray_stairs})
+    hole_test.stairs_art = {art, partner_art}
     local stairs_recipe = prototypes.recipe["ttc-stairs"]
     local unlocked = false
     for _, effect in ipairs(prototypes.technology["ttc-manhole"].effects) do
@@ -2834,6 +2849,19 @@ script.on_event(defines.events.on_tick, function(event)
       and rocket_silo.type == "rocket-silo" and carried == 1 and left == 0 and rows[1][1] == "ttc.silo-row-rocket",
       {placed, rocket_silo ~= nil, carried, left, rows[1]})
   elseif tick == 21062 then
+    local on_stairs = hole_test.on_stairs
+    check("someone on stairs over holes doesn't fall", on_stairs and on_stairs.valid
+      and on_stairs.surface == game.surfaces.nauvis, on_stairs and on_stairs.valid and on_stairs.surface.name)
+    if on_stairs and on_stairs.valid then
+      on_stairs.destroy()
+    end
+    if hole_test.stairs and hole_test.stairs.valid then
+      hole_test.stairs.destroy({raise_destroy = true})
+    end
+    local art, partner_art = hole_test.stairs_art[1], hole_test.stairs_art[2]
+    check("stairs removed take their partner with them, and their pictures",
+      not game.surfaces["ttc-floor-1"].find_entity("ttc-stairs-up", {615.5, 603.5}) and not (art and art.valid)
+      and not (partner_art and partner_art.valid))
     -- Right after the falls (the biter may wander into floor 1's own holes
     -- later, and floor 2's air turns foul).
     check("scaffolding holds", hole_test.stander.valid and hole_test.stander.surface == game.surfaces.nauvis,

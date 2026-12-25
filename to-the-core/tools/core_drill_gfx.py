@@ -16,9 +16,12 @@ Outputs into the given directory (64 px per tile, drawn at scale 0.5):
                           a handrail on their right
   stairs-up-<dir>.png     256x256: the same steps rising from the floor below
   stairs-icon.png         64x64
-  shaft-fence-<axis>.png  the pit's fence along one side, 5 tiles: "ns" runs
-                          east-west (384x192, 6x3 tiles), "we" north-south
-                          (192x384); centred on the fence
+  shaft-fence-<axis>.png  the pit's fence along a stairs' inner side, 5 tiles,
+                          drawn at its corner ends: "ns" runs east-west
+                          (384x192, 6x3 tiles), "we" north-south (192x384);
+                          centred on the fence
+  shaft-fence-short-<axis>.png  the fence across a floor pit's open side, 3
+                          tiles, the same frames
 The core drill, shafts and stairs are modelled with render3d.py. A shaft's
 stairs are stairs entities (runtime/stairs.lua) on its rims, drawn by
 themselves.
@@ -299,23 +302,29 @@ def shaft_bottom(axis):
     return render3d.render(scene, SHAFT_FRAME, SHAFT_FRAME, SHAFT_FRAME / 2)
 
 
-# The pit's fence: iron posts a tile apart along the hole's edge, a brass top
-# rail and a lower one, as the stairs' handrail.
+# The pit's fences: iron posts a tile apart, a brass top rail and a lower
+# one, as the stairs' handrail. The long one runs along a stairs' inner side
+# and the corners beside it, drawn only at the corners (the stairs' own
+# handrail is between); the short one across an open side, on a floor.
 FENCE_LONG = 5
 
 
-def shaft_fence(axis):
+def shaft_fence(axis, length, gap=0):
     scene = render3d.Scene()
-    half = FENCE_LONG / 2
+    half = length / 2
 
     def at(along, z):
         return (along, 0, z) if axis == "ns" else (0, along, z)
 
-    for k in range(FENCE_LONG + 1):
-        u, v, _ = at(-half + k, 0)
-        scene.box(u - 0.04, u + 0.04, v - 0.04, v + 0.04, 0, 0.6, IRON)
-    for z, colour in ((0.58, BRASS_DARK), (0.3, IRON_PLATE)):
-        scene.strut(at(-half, z), at(half, z), 0.035, colour)
+    pieces = [(-half, half)] if gap == 0 else [(-half, -gap / 2), (gap / 2, half)]
+    for start, end in pieces:
+        k = start
+        while k <= end + 1e-6:
+            u, v, _ = at(k, 0)
+            scene.box(u - 0.04, u + 0.04, v - 0.04, v + 0.04, 0, 0.6, IRON)
+            k += 1
+        for z, colour in ((0.58, BRASS_DARK), (0.3, IRON_PLATE)):
+            scene.strut(at(start, z), at(end, z), 0.035, colour)
     width, height = (FENCE_LONG + 1, 3) if axis == "ns" else (3, FENCE_LONG + 1)
     return render3d.render(scene, width, height, height / 2)
 
@@ -341,4 +350,5 @@ if "stairs" in parts:
     render3d.icon(stairs("east", False)).save(f"{out}/stairs-icon.png", optimize=True)
 if "fence" in parts:
     for axis in ("ns", "we"):
-        shaft_fence(axis).save(f"{out}/shaft-fence-{axis}.png", optimize=True)
+        shaft_fence(axis, FENCE_LONG, gap=3).save(f"{out}/shaft-fence-{axis}.png", optimize=True)
+        shaft_fence(axis, 3).save(f"{out}/shaft-fence-short-{axis}.png", optimize=True)

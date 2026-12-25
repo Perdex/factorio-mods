@@ -469,6 +469,9 @@ remote.add_interface("to-the-core", {
     end
     return {position = tile, vein = vein.name, direction = direction}
   end,
+  rerun_inner_stairs = function()
+    shaft.rerun_inner_stairs()
+  end,
   travel_target = function(surface_index, position, direction)
     local surface, target = shaft.travel_target(game.surfaces[surface_index], position, direction)
     return surface and {surface_index = surface.index, position = target}

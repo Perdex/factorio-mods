@@ -88,6 +88,37 @@ function holes.open(surface, positions)
   return #tiles + #hidden
 end
 
+-- Closes holes, laying `tile` (the ground they were dug from) over them.
+function holes.close(surface, positions, tile)
+  local record = surface_holes(surface)
+  if not record then
+    return
+  end
+  local tiles = {}
+  for _, position in ipairs(positions) do
+    local x, y = math.floor(position.x or position[1]), math.floor(position.y or position[2])
+    if record.tiles[key(x, y)] then
+      record.tiles[key(x, y)] = nil
+      local cx, cy = math.floor(x / 32), math.floor(y / 32)
+      local chunk = record.chunks[key(cx, cy)]
+      if chunk then
+        chunk.count = chunk.count - 1
+        if chunk.count <= 0 then
+          record.chunks[key(cx, cy)] = nil
+        end
+      end
+      if surface.get_tile(x, y).name == config.tile then
+        tiles[#tiles + 1] = {name = tile, position = {x, y}}
+      else
+        surface.set_hidden_tile({x, y}, tile)
+      end
+    end
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles, true, false, true, true)
+  end
+end
+
 -- Saves from before holes: each manhole becomes the 2x2 hole it stood for
 -- (where the floor below is still dug out), and goes.
 function holes.migrate_manholes()
@@ -102,8 +133,16 @@ end
 
 -- Falling ------------------------------------------------------------------------
 
+-- A hole nothing stands over: not covered by a tile, nor by stairs (which go
+-- over holes, runtime/stairs.lua).
+local stairs_name = require("shared.shaft").stairs_name
+
 local function bare_hole(surface, position)
-  return surface.get_tile(position.x, position.y).name == config.tile
+  if surface.get_tile(position.x, position.y).name ~= config.tile then
+    return false
+  end
+  return surface.count_entities_filtered({name = stairs_name, area = {{position.x - 0.01, position.y - 0.01},
+    {position.x + 0.01, position.y + 0.01}}}) == 0
 end
 
 -- Where something falling from `surface` at `position` lands: the first floor

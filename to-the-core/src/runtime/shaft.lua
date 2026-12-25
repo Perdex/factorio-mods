@@ -17,6 +17,7 @@ local veins = require("runtime.veins")
 local wear = require("runtime.wear")
 local signals = require("runtime.signals")
 local stairs = require("runtime.stairs")
+local hole_tile = require("shared.holes").tile
 local entity_settings = require("runtime.entity_settings")
 
 local drill_name = shaft_config.drill_name
@@ -265,56 +266,81 @@ local function clear_site(surface, position, size)
   dropped.destroy()
 end
 
--- A pit's 5x5 becomes holes onto the landing below (runtime/holes.lua), with
--- a fence along each side the stairs run on: those sides lead down the
--- stairs. On the surface the other two lead straight into the hole; on a
--- floor they're where the stairs up from the landing arrive, so they're
--- fenced too.
+-- A pit's 5x5, but for its corners, becomes holes onto the landing below
+-- (runtime/holes.lua). Its stairs stand on two opposite edge rows, between
+-- the corners, which stay solid to step onto them from. A fence runs along
+-- the inner side of each stairs and its corners, so they don't lead into the
+-- hole. On the surface the other two sides (3 wide) are open, to jump in; on
+-- a floor they're fenced too, where the landing's stairs up arrive.
 local pit_reach = 2
 
+local function pit_tiles(position)
+  local tiles = {}
+  for dx = -pit_reach, pit_reach do
+    for dy = -pit_reach, pit_reach do
+      if math.abs(dx) ~= pit_reach or math.abs(dy) ~= pit_reach then
+        tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
+      end
+    end
+  end
+  return tiles
+end
+
+local function corner_tiles(position)
+  local tiles = {}
+  for _, dx in ipairs({-pit_reach, pit_reach}) do
+    for _, dy in ipairs({-pit_reach, pit_reach}) do
+      tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
+    end
+  end
+  return tiles
+end
+
+local function fence_at(surface, name, spot)
+  if not surface.find_entity(name, spot) then
+    surface.create_entity({name = name, position = spot})
+  end
+end
+
 local function fence_pit(surface, position, axis)
-  local name = shaft_config.fence_name(axis)
-  local edge = pit_reach + 0.5
+  local inner = pit_reach - 0.5
+  local across = axis == "ns" and "we" or "ns"
   for _, side in ipairs({-1, 1}) do
-    local spot = axis == "ns" and {x = position.x, y = position.y + side * edge}
-      or {x = position.x + side * edge, y = position.y}
-    if not surface.find_entity(name, spot) then
-      surface.create_entity({name = name, position = spot})
+    -- Along the stairs' inner side and the corners.
+    fence_at(surface, shaft_config.fence_name(axis), axis == "ns" and {x = position.x, y = position.y + side * inner}
+      or {x = position.x + side * inner, y = position.y})
+    -- Across the open sides, on a floor.
+    if layers.of_surface(surface) then
+      local edge = pit_reach + 0.5
+      fence_at(surface, shaft_config.short_fence_name(across), axis == "ns"
+        and {x = position.x + side * edge, y = position.y} or {x = position.x, y = position.y + side * edge})
     end
   end
 end
 
 local function open_pit(surface, position, axis)
-  local tiles = {}
-  for dx = -pit_reach, pit_reach do
-    for dy = -pit_reach, pit_reach do
-      tiles[#tiles + 1] = {x = position.x + dx, y = position.y + dy}
-    end
-  end
-  holes.open(surface, tiles)
+  holes.open(surface, pit_tiles(position))
   fence_pit(surface, position, axis)
-  if layers.of_surface(surface) then
-    fence_pit(surface, position, axis == "ns" and "we" or "ns")
-  end
 end
 
--- The shaft's stairs: a pair for each stairway, down on `upper`, up on
--- `lower`.
+-- The shaft's stairs: a pair for each stairway, down on `upper` on the pit's
+-- edge, up on `lower` a row further out.
 local function make_stairs(upper, lower, position, axis, force)
   for _, stair in ipairs(shaft_config.stairs[axis]) do
     local middle = {
       x = position.x + (stair.high.x + stair.low.x) / 2,
       y = position.y + (stair.high.y + stair.low.y) / 2
     }
-    stairs.make_fixed(upper, lower, middle, stairs.direction(stair.high, stair.low), force)
+    local out = {x = middle.x - position.x, y = middle.y - position.y}
+    local length = math.abs(out.x) + math.abs(out.y)
+    local partner = {x = middle.x + out.x / length, y = middle.y + out.y / length}
+    stairs.make_fixed(upper, lower, middle, partner, stairs.direction(stair.high, stair.low), force)
   end
 end
 
--- Tile offsets from a shaft's centre tile: the drill's 5x5; on each stairs
--- side, the row the stairs stand in, as wide as the drill; and on the other
--- two sides `platform_margin` rows beyond the drill, reaching along to the
--- stairs' rows so the stairs lead onto them: room for a 2x2 tunnel bore
--- (and the drill's loaders) next to the drill.
+-- Tile offsets from a shaft's centre tile: the drill's 5x5, plus for each
+-- stairway the row its stairs up stand in and `platform_margin` rows beyond
+-- it, as wide as the drill. The other two sides stay rock.
 local function landing_tiles(axis)
   local offsets = {}
   for x = -2, 2 do
@@ -322,21 +348,14 @@ local function landing_tiles(axis)
       offsets[#offsets + 1] = {x = x, y = y}
     end
   end
-  local outer = 2 + shaft_config.platform_margin
-  for _, side in ipairs({-1, 1}) do
-    for across = -2, 2 do
-      if axis == "ns" then
-        offsets[#offsets + 1] = {x = across, y = side * 3}
-      else
-        offsets[#offsets + 1] = {x = side * 3, y = across}
-      end
-    end
+  local outer = 3 + shaft_config.platform_margin
+  for across = -2, 2 do
     for along = 3, outer do
-      for across = -3, 3 do
+      for _, side in ipairs({-1, 1}) do
         if axis == "ns" then
-          offsets[#offsets + 1] = {x = side * along, y = across}
-        else
           offsets[#offsets + 1] = {x = across, y = side * along}
+        else
+          offsets[#offsets + 1] = {x = side * along, y = across}
         end
       end
     end
@@ -384,6 +403,51 @@ local function ensure_fence_pictures()
     if object.valid and ((object.type == "line" and on_fence(object.from))
       or (object.type == "circle" and on_fence(object.target))) then
       object.destroy()
+    end
+  end
+end
+
+-- Saves from before a pit's stairs stood on its edge: the stairs down move
+-- in a row (their partners below stay), the corners close, and the fences
+-- are laid anew.
+local function ensure_inner_stairs()
+  if storage.ttc.inner_stairs then
+    return
+  end
+  storage.ttc.inner_stairs = true
+  local fences = {}
+  for _, axis in ipairs(shaft_config.axes) do
+    fences[#fences + 1] = shaft_config.fence_name(axis)
+    fences[#fences + 1] = shaft_config.short_fence_name(axis)
+  end
+  for _, axis in ipairs(shaft_config.axes) do
+    for _, surface in pairs(game.surfaces) do
+      local below = layers.below(surface)
+      local lower = below and game.surfaces[below.surface_name]
+      for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do
+        local position = top.position
+        for _, old in pairs(surface.find_entities_filtered({name = shaft_config.stairs_name, area = {
+          {position.x - 3.6, position.y - 3.6}, {position.x + 3.6, position.y + 3.6}}})) do
+          if not old.minable_flag then
+            stairs.remove_pair(old)
+          end
+        end
+        for _, fence in pairs(surface.find_entities_filtered({name = fences, area = {
+          {position.x - 3.6, position.y - 3.6}, {position.x + 3.6, position.y + 3.6}}})) do
+          fence.destroy()
+        end
+        local layer = layers.of_surface(surface)
+        local ground = layer and layer.tunnel_tile
+          or surface.get_tile(position.x + 3, position.y + 3).name
+        if ground == hole_tile or ground == "out-of-map" then
+          ground = "dirt-4"
+        end
+        holes.close(surface, corner_tiles(position), ground)
+        if lower then
+          make_stairs(surface, lower, position, axis, game.forces.player)
+        end
+        fence_pit(surface, position, axis)
+      end
     end
   end
 end
@@ -438,20 +502,20 @@ local function open_landing(surface, position, layer, axis)
   end
 end
 
--- On a floor, the next shaft's stairs are cut into the rock beside its pit,
--- one tile longer at each end so they join the ground around them.
+-- On a floor, the rows just outside the next shaft's stairs are cut out of
+-- the rock, as long as the pit and a tile more at each end, so the stairs
+-- (open on their outer side) can be reached from the landing.
 local function open_pit_stairs(surface, position, axis)
   local layer = layers.of_surface(surface)
   if layer then
     local offsets = {}
-    for _, stair in ipairs(shaft_config.stairs[axis]) do
-      local steps = math.abs(stair.low.x - stair.high.x) + math.abs(stair.low.y - stair.high.y)
-      for step = -1, steps + 1 do
-        local t = step / steps
-        offsets[#offsets + 1] = {
-          x = stair.high.x + (stair.low.x - stair.high.x) * t,
-          y = stair.high.y + (stair.low.y - stair.high.y) * t
-        }
+    for _, side in ipairs({-1, 1}) do
+      for along = -3, 3 do
+        if axis == "ns" then
+          offsets[#offsets + 1] = {x = along, y = side * 3}
+        else
+          offsets[#offsets + 1] = {x = side * 3, y = along}
+        end
       end
     end
     open_tiles(surface, position, offsets, layer.tunnel_tile)
@@ -815,6 +879,7 @@ function shaft.tick()
   stairs.ensure_art()
   ensure_pit_holes()
   ensure_fence_pictures()
+  ensure_inner_stairs()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
   local states = {}
@@ -867,6 +932,12 @@ function shaft.rescan()
       end
     end
   end
+end
+
+-- For the engine test: the stairs' move to the pit's edge, run again.
+function shaft.rerun_inner_stairs()
+  storage.ttc.inner_stairs = nil
+  ensure_inner_stairs()
 end
 
 -- Travel (runtime/stairs.lua) -------------------------------------------------

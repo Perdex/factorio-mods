@@ -154,7 +154,8 @@ for _, axis in ipairs(shaft.axes) do
       selection_box = {{-half, -half}, {half, half}},
       selection_priority = 1,
       render_layer = "floor-mechanics-under-corpse",
-      picture = shaft_picture("shaft-top-" .. axis),
+      -- The pit is its holes, drawn as holes are (prototypes/holes.lua).
+      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1},
       map_color = {r = 0.08, g = 0.07, b = 0.06}
     },
     {
@@ -175,15 +176,19 @@ for _, axis in ipairs(shaft.axes) do
   })
 end
 
--- Fences along the pit's hole on the stairs' sides (all round on a floor):
--- they stop characters and units (both collide on `player`). Posts and rails
--- like the stairs' handrail (tools/core_drill_gfx.py).
+-- Fences round the pit's open hole (runtime/shaft.lua): they stop
+-- characters and units (both collide on `player`). Posts and rails like the
+-- stairs' handrail (tools/core_drill_gfx.py). The long ones (5) run along the
+-- stairs' inner side and drawn only at the corners; the short ones (3) across
+-- a floor pit's open sides.
+for _, fence in ipairs({{name = shaft.fence_name, long = 2.5, file = "shaft-fence-"},
+  {name = shaft.short_fence_name, long = 1.5, file = "shaft-fence-short-"}}) do
 for _, axis in ipairs(shaft.axes) do
-  local long, short = 2.5, 0.1
+  local long, short = fence.long, 0.1
   data:extend({
     {
       type = "simple-entity",
-      name = shaft.fence_name(axis),
+      name = fence.name(axis),
       localised_name = {"entity-name.ttc-shaft-fence"},
       icon = icon,
       icon_size = 64,
@@ -194,10 +199,11 @@ for _, axis in ipairs(shaft.axes) do
       collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
       collision_mask = {layers = {player = true}},
       render_layer = "object",
-      picture = {filename = graphics .. "entities/shaft-fence-" .. axis .. ".png",
+      picture = {filename = graphics .. "entities/" .. fence.file .. axis .. ".png",
         width = axis == "ns" and 384 or 192, height = axis == "ns" and 192 or 384, scale = 0.5}
     }
   })
+end
 end
 
 -- Shaft dig recipes, one per drill head, as for the tunnel bore: one craft is

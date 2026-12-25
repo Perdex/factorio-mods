@@ -9,8 +9,9 @@ local shaft = {
   -- into odd layers use "ns" (north and south rims), even layers "we".
   axes = {"ns", "we"},
   -- Both are 7x7 around the 5x5 drill. The landing below opens only the
-  -- drill's spot, the stairs' rows, and `platform_margin` rows on the other
-  -- two sides: room for a 2x2 tunnel bore.
+  -- drill's spot and, on the stairs' sides, the stairs' row and
+  -- `platform_margin` rows beyond, as wide as the drill: room for a 2x2
+  -- tunnel bore.
   size = 7,
   platform_margin = 2
 }
@@ -29,16 +30,19 @@ function shaft.axis(layer_index)
 end
 
 -- Stairs in shaft-local tile centres: walking from `high` to `low` descends,
--- the pit's hole on the right. "we" is "ns" turned a quarter clockwise. Each
--- is a pair of stairs entities (3x1, runtime/stairs.lua).
+-- the rest of the pit's hole on the right. They stand on the pit's own edge
+-- rows (between its corners, which stay solid); their partner up on the
+-- landing below is one row further out, clear of the drill. "we" is "ns"
+-- turned a quarter clockwise. Each is a pair of stairs entities (3x1,
+-- runtime/stairs.lua).
 shaft.stairs = {
   ns = {
-    {high = {x = -1, y = -3}, low = {x = 1, y = -3}},
-    {high = {x = 1, y = 3}, low = {x = -1, y = 3}}
+    {high = {x = -1, y = -2}, low = {x = 1, y = -2}},
+    {high = {x = 1, y = 2}, low = {x = -1, y = 2}}
   },
   we = {
-    {high = {x = 3, y = -1}, low = {x = 3, y = 1}},
-    {high = {x = -3, y = 1}, low = {x = -3, y = -1}}
+    {high = {x = 2, y = -1}, low = {x = 2, y = 1}},
+    {high = {x = -2, y = 1}, low = {x = -2, y = -1}}
   }
 }
 
@@ -54,11 +58,16 @@ shaft.stairs_art_names = {
 
 -- The core drill is a furnace that takes the same drill heads as the tunnel
 -- bore (shared/bore.lua): one shaft dig recipe per head, any floor.
--- Fences along a pit's hole where the stairs run, so the stairs don't lead
--- into it; on the surface the other two sides are open, on a floor fenced
--- too (runtime/shaft.lua).
+-- Fences round a pit's open hole (runtime/shaft.lua): along the inner side
+-- of each stairs and its corners (5 long, "ns" running east-west), so the
+-- stairs don't lead into it; and on a floor across the other two sides too (3
+-- long), which on the surface stay open to jump in.
 function shaft.fence_name(axis)
   return "ttc-shaft-fence-" .. axis
+end
+
+function shaft.short_fence_name(axis)
+  return "ttc-shaft-fence-short-" .. axis
 end
 
 function shaft.recipe_name(head_name)

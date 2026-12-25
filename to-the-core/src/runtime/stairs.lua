@@ -1,9 +1,10 @@
 -- Stairs: a flight down (`stairs_name`) on one floor and its partner up
--- (`stairs_up_name`) at the same spot on the floor below. Players build the
--- flight down, from the stairs item, beside three holes: on its right going
--- down, so it leads down into them. The partner appears with it and goes
--- with it. The core drill's shafts get pairs of their own, which can't be
--- picked up (runtime/shaft.lua).
+-- (`stairs_up_name`) on the floor below. Players build the flight down, from
+-- the stairs item, over three holes in a row (nothing falls through where
+-- stairs stand, runtime/holes.lua); its partner appears at the same spot
+-- below and goes with it. The core drill's shafts get pairs of their own,
+-- which can't be picked up: the flight down on the pit's edge, its partner a
+-- row further out, clear of the drill (runtime/shaft.lua).
 --
 -- Players travel by walking along them: down past the middle of a flight
 -- down, or up past the middle of a flight up, to the middle of its partner,
@@ -84,15 +85,21 @@ function stairs.ensure_art()
   end
 end
 
--- The tiles a flight leads down into: the row beside it on its right.
+-- The tiles a flight stands on, which must be holes.
 function stairs.hole_tiles(position, direction)
   local u = steps[direction] or steps[defines.direction.north]
-  local right = {x = -u.y, y = u.x}
   local tiles = {}
   for k = -1, 1 do
-    tiles[#tiles + 1] = {x = math.floor(position.x + right.x + u.x * k), y = math.floor(position.y + right.y + u.y * k)}
+    tiles[#tiles + 1] = {x = math.floor(position.x + u.x * k), y = math.floor(position.y + u.y * k)}
   end
   return tiles
+end
+
+-- A step to a flight's left going down: away from the pit, for a shaft's
+-- stairs, where its partner below is.
+local function outward(direction)
+  local u = steps[direction] or steps[defines.direction.north]
+  return {x = u.y, y = -u.x}
 end
 
 local function floor_below(surface)
@@ -120,14 +127,14 @@ local function make_partner(lower, position, direction, force)
   return partner
 end
 
--- A pair for a core drill's shaft: the flight down on `upper`, the partner
--- on `lower`, made whatever is there (the shaft cleared both), neither one
--- minable.
-function stairs.make_fixed(upper, lower, position, direction, force)
+-- A pair for a core drill's shaft: the flight down on `upper` at
+-- `position`, the partner on `lower` at `partner_position`, made whatever is
+-- there (the shaft cleared both), neither one minable.
+function stairs.make_fixed(upper, lower, position, partner_position, direction, force)
   local down = upper.find_entity(down_name, position)
     or upper.create_entity({name = down_name, position = position, direction = direction, force = force})
-  local up = lower.find_entity(up_name, position)
-    or lower.create_entity({name = up_name, position = position, direction = direction, force = force})
+  local up = lower.find_entity(up_name, partner_position)
+    or lower.create_entity({name = up_name, position = partner_position, direction = direction, force = force})
   for _, entity in ipairs({down, up}) do
     if entity then
       entity.minable_flag = false
@@ -174,17 +181,46 @@ function stairs.on_built(entity, player)
   return true
 end
 
+-- The other end of stairs: for a flight down its partner below (at the same
+-- spot, or a row out for a shaft's), for a partner its flight above.
+local function other_end(entity)
+  local step = outward(entity.direction)
+  if entity.name == down_name then
+    local lower = floor_below(entity.surface)
+    if lower then
+      return lower.find_entity(up_name, entity.position)
+        or lower.find_entity(up_name, {x = entity.position.x + step.x, y = entity.position.y + step.y})
+    end
+  else
+    local upper = layers.above(entity.surface)
+    if upper then
+      return upper.find_entity(down_name, entity.position)
+        or upper.find_entity(down_name, {x = entity.position.x - step.x, y = entity.position.y - step.y})
+    end
+  end
+end
+
 -- A flight down mined or destroyed: its partner goes too.
 function stairs.on_removed(entity)
   if entity.name ~= down_name then
     return
   end
   remove_art(entity)
-  local lower = floor_below(entity.surface)
-  local partner = lower and lower.find_entity(up_name, entity.position)
+  local partner = other_end(entity)
   if partner then
     remove_art(partner)
     partner.destroy()
+  end
+end
+
+-- Removes a pair without a trace (for saves whose shafts' stairs move).
+function stairs.remove_pair(entity)
+  local partner = other_end(entity)
+  for _, each in ipairs({entity, partner}) do
+    if each and each.valid then
+      remove_art(each)
+      each.destroy()
+    end
   end
 end
 
@@ -201,27 +237,19 @@ function stairs.travel_target(surface, position, direction)
   local walk = walk_vector(direction)
   for _, entity in pairs(surface.find_entities_filtered({name = stairs.names, position = position, radius = 2.5})) do
     local going_down = entity.name == down_name
-    local other
-    if going_down then
-      other = floor_below(surface)
-    else
-      other = layers.above(surface)
-    end
-    if other then
-      local u = down_step(entity)
-      local n = {x = -u.y, y = u.x}
-      local dx, dy = position.x - entity.position.x, position.y - entity.position.y
-      -- From the middle: + towards the low end.
-      local along = dx * u.x + dy * u.y
-      local across = dx * n.x + dy * n.y
-      local heading = walk.x * u.x + walk.y * u.y
-      if math.abs(across) <= 0.5 then
-        local middle = {x = entity.position.x + n.x * across, y = entity.position.y + n.y * across}
-        if going_down and heading > 0.5 and along >= 0 and along <= 1.7 then
-          return other, middle
-        elseif not going_down and heading < -0.5 and along <= 0 and along >= -1.7 then
-          return other, middle
-        end
+    local u = down_step(entity)
+    local n = {x = -u.y, y = u.x}
+    local dx, dy = position.x - entity.position.x, position.y - entity.position.y
+    -- From the middle: + towards the low end.
+    local along = dx * u.x + dy * u.y
+    local across = dx * n.x + dy * n.y
+    local heading = walk.x * u.x + walk.y * u.y
+    if math.abs(across) <= 0.5
+      and ((going_down and heading > 0.5 and along >= 0 and along <= 1.7)
+        or (not going_down and heading < -0.5 and along <= 0 and along >= -1.7)) then
+      local partner = other_end(entity)
+      if partner then
+        return partner.surface, {x = partner.position.x + n.x * across, y = partner.position.y + n.y * across}
       end
     end
   end

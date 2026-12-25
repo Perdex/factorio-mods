@@ -1,5 +1,5 @@
--- Stairs (runtime/stairs.lua): 3x1, turned to point the way down, built
--- beside three holes (on their right going down, the handrail's side). Each pair is a flight
+-- Stairs (runtime/stairs.lua): 3x1, turned to point the way down, built over
+-- three holes in a row (the handrail on their right going down). Each pair is a flight
 -- down on the floor above and its hidden partner up on the floor below; the
 -- core drill's shafts get pairs of their own that can't be picked up.
 local shaft = require("shared.shaft")
@@ -20,6 +20,12 @@ local function picture(kind, from_top)
     west = frame("west", 0.5)}
 end
 
+-- Buildings, belts, items on the ground and vehicles stay off stairs;
+-- players and biters walk over. A flight down stands on holes, which keep the
+-- buildings off it themselves, so it only needs what holes let onto them.
+local solid_mask = {layers = {object = true, floor = true, transport_belt = true, item = true, car = true}}
+local over_holes_mask = {layers = {item = true, car = true}}
+
 local function stairs(name, kind, extra)
   local entity = {
     type = "simple-entity-with-owner",
@@ -27,10 +33,8 @@ local function stairs(name, kind, extra)
     icons = icon,
     flags = {"placeable-neutral", "player-creation", "not-flammable"},
     max_health = 300,
-    -- Like the old stair blockers: buildings, belts, items on the ground and
-    -- vehicles stay off, players and biters walk over.
     collision_box = {{-0.45, -1.45}, {0.45, 1.45}},
-    collision_mask = {layers = {object = true, floor = true, transport_belt = true, item = true, car = true}},
+    collision_mask = kind == "down" and over_holes_mask or solid_mask,
     selection_box = {{-0.5, -1.5}, {0.5, 1.5}},
     selection_priority = 40,
     -- Under buildings and characters: what shows the stairs among them is

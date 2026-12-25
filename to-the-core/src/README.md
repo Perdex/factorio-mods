@@ -29,12 +29,11 @@ and drill heads.
    it, and back up the same stairs below to return. Everything in the drill moves
    down with it, and it carries on with the next, deeper shaft. Shafts to even layers have their stairs on the west and
    east rims instead, so a layer's landing and its next pit don't overlap.
-3. The landing below is only the drill's spot, the stairs' rows, and two
-   rows on each of the other sides, room for a first bore; dig out the
-   rest. Walking past the middle of a stairway takes you to the middle of
-   the same stairs on the other floor. Stairs are also an item (10 rock, 5
-   iron, with holes): build them along three holes to make your own way
-   down. Floor 1 reveals
+3. The landing below is only the drill's spot and, on the stair sides, the
+   stairs and two rows beyond them: dig out the rest. Walking past the
+   middle of a stairway takes you to the middle of the same stairs on the
+   other floor. Stairs are also an item (10 rock, 5 iron, with holes): build
+   them over three holes in a row to make your own way down. Floor 1 reveals
    the burner tunnel bore (2x2, wood, clay bricks and glass), glass (smelted
    from sand) and bricks (fired from clay). From here on, choose what to
    research in the research screen: each technology's description says its
