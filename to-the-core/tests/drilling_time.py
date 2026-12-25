@@ -15,7 +15,8 @@ the whole operation uses up as it goes (fuel, the heads' iron, coolant's
 oil), so the reference bores' digging all goes to the stage's needs; the
 clay drills (floor 1's clay veins), sized afresh each stage, are as many as
 keep clay from holding it up, and dig only as long as it's needed. What a
-stage has left at its end (but rock: WASTE) carries over to the next.
+stage has left at its end (of rock, WASTE, only stone, and what of it the
+next stage uses isn't ground away) carries over to the next.
 
 Every bore digs all the time at its full rate: its drops a second, less
 what the operation uses up as it goes (drill heads, fuel or power, a large
@@ -53,7 +54,7 @@ from its radius range).
 
 Fuel is counted in MJ (coal 4, biomass 1); electricity as the coal its
 boilers burn. Not counted: crafting (assumes enough factories, and their
-energy), walking, building, fighting; drops of the silo's digging; rock
+energy), walking, building, fighting; rock
 waste (always more than enough), except as the stone behind sand, gravel
 and dust once grinders come (floor 2). Shafts' drops count only for the
 stage on the floor they reach (the shaft into floor 1's clay and sand).
@@ -180,7 +181,8 @@ SUPPORT = [
     support("ttc-iron-rich-rock", 2, MK1, grow=[2], until=2),
     support("iron-ore", 3, MK2, vein="iron-ore", grow=range(3, 7)),
     support("copper-ore", 3, MK2, vein="copper-ore", grow=range(3, 7)),
-    support("stone", 3, MK2, grow=range(3, 7)),
+    # Stone comes from every wall: bores just for it only if it runs short.
+    support("stone", 3, MK2, grow=range(3, 7), mode="keep up"),
     support(["ttc-oily-rock", "sulfur"], 4, MK2, grow=range(4, 7)),
     support("uranium-ore", 5, MK3, vein="uranium-ore", grow=range(5, 7)),
 ]
@@ -449,6 +451,9 @@ class Model:
         holes = self.silo["shaft_size"] ** 2
         hole_hits = 0
         hole_seconds = 0
+        # What the silo's digging brings up: the holes' tiles drop what the
+        # shaft into that floor does, the 9x9s what the floor's walls do.
+        drops = defaultdict(float)
         for story in range(0, self.silo["bottom_floor"]):
             layer = self.data.layer(story + 1)
             hits = holes * layer["shaft"]["hits"] / self.hole["tiles_per_shaft"]
@@ -456,6 +461,7 @@ class Model:
             seconds = hits * head["hit_time"] / (self.hole["crafting_speed"] * factor)
             hole_hits += hits
             hole_seconds += seconds / HOLE_DRILLS
+            add(drops, drop_rates(layer["shaft"]["drops"]), hits)
             needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
             needs["fuel"] += seconds * power_kw(self.hole["energy"]) / 1000
             fluid = layer["shaft"].get("fluid")
@@ -470,6 +476,7 @@ class Model:
         for dug_floor in range(1, self.silo["bottom_floor"] + 1):
             hits = cleared * self.data.layer(dug_floor)["hits_per_tile"]
             clear_hits += hits
+            add(drops, drop_rates(self.data.layer(dug_floor)["drops"]), hits)
             head, factor = self.head(SILO_HEAD, dug_floor)
             needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
             rate = sum(self.group_rates(dict(g, head=SILO_HEAD))[0] for g in groups if g["floor"] == dug_floor)
@@ -480,7 +487,7 @@ class Model:
             if self.data.layer(dug_floor).get("needs_coolant"):
                 add(needs, self.raw("ttc-coolant", bore_seconds * self.data.tiers[MK3]["coolant"], floor))
             parts[f"clearing floor {dug_floor}"] = needs
-        return parts, {"holes": (hole_hits, hole_seconds), "clearing": (clear_hits, clear_seconds)}
+        return parts, {"holes": (hole_hits, hole_seconds), "clearing": (clear_hits, clear_seconds)}, drops
 
 
 class Stage:
@@ -489,6 +496,7 @@ class Stage:
     def __init__(self, model, index, spec, groups, previous_groups, carried=None):
         self.model = model
         self.carried = carried or {}
+        self.kept_stone = 0
         self.index = index
         self.spec = spec
         self.floor = spec["floor"]
@@ -526,7 +534,7 @@ class Stage:
         self.bounds = {}
         model.tally = defaultdict(float)
         if self.spec.get("silo"):
-            self.silo_parts, digging = model.silo_needs(self.floor, self.groups)
+            self.silo_parts, digging, silo_drops = model.silo_needs(self.floor, self.groups)
             self.needs["the silo"] = defaultdict(float)
             for needs in self.silo_parts.values():
                 add(self.needs["the silo"], needs)
@@ -541,23 +549,27 @@ class Stage:
         once_crafts = model.tally
         model.tally = None
         # Stock: what the stage's shaft brings up (the first stage also has
-        # the shaft into floor 1's). Hardened stone grinds to gravel.
+        # the shaft into floor 1's; floor 6, the silo's digging). Hardened
+        # stone grinds to gravel.
         self.stock = defaultdict(float, self.carried)
         self.hardened = 0
         shafts = [] if self.spec.get("silo") else [self.floor + 1]
         if self.floor == 1:
             shafts.append(1)
+        brought = defaultdict(float)
         for to in shafts:
             shaft = model.data.layer(to)["shaft"]
-            for item, rate in drop_rates(shaft["drops"]).items():
-                amount = rate * shaft["hits"]
-                if item == "ttc-hardened-stone":
-                    self.hardened += amount
-                    item = "ttc-gravel"
-                if self.floor >= 2 and item in ("ttc-gravel", "ttc-sand"):
-                    add(self.stock, model.raw(item, amount, self.floor))
-                else:
-                    self.stock[item] += amount
+            add(brought, drop_rates(shaft["drops"]), shaft["hits"])
+        if self.spec.get("silo"):
+            add(brought, silo_drops)
+        for item, amount in brought.items():
+            if item == "ttc-hardened-stone":
+                self.hardened += amount
+                item = "ttc-gravel"
+            if self.floor >= 2 and item in ("ttc-gravel", "ttc-sand"):
+                add(self.stock, model.raw(item, amount, self.floor))
+            else:
+                self.stock[item] += amount
 
         # The stage's own new bores and pushers. Counted against what the
         # whole stage digs, though the first few are built before the rest
@@ -633,8 +645,10 @@ class Stage:
         add(rate, self.once_crafts, 1 / duration)
         waste = defaultdict(float)
         if self.floor >= 2:
+            # Less what the next stage takes of it (kept, not ground).
             spare = (self.net.get("stone", 0) * self.time
-                     - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0))) / duration
+                     - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0))
+                     - self.kept_stone) / duration
             hardened = self.hardened / duration
             # Each step turns 3 into 2: a stone makes 8/27 dust; a hardened
             # stone grinds to a gravel, a stone and a half's worth.
@@ -711,13 +725,14 @@ class Stage:
 
     def leftover(self):
         """What the stage has left at its end for the next: its stock and
-        what it dug over its time, less its needs. Not rock ground and
-        winnowed away (WASTE)."""
+        what it dug over its time, less its needs. Of rock (WASTE), only
+        stone: it's everywhere, ground to dust and winnowed away unless the
+        next stage uses it (kept_stone)."""
         if self.time == math.inf:
             return {}
         left = {}
         for item in set(self.stock) | set(self.net):
-            if item in WASTE:
+            if item in WASTE and item != "stone":
                 continue
             idle = sum((1 - duty) * self.group_dug.get(k, {}).get(item, 0) for k, duty in self.duty.items())
             amount = (self.stock.get(item, 0) + (max(0, self.net.get(item, 0)) - idle) * self.time
@@ -786,6 +801,9 @@ def settle(model):
         stages.append(stage)
         previous_groups = stage.groups
         carried = stage.leftover()
+    # Spare stone the next stage uses isn't ground away.
+    for stage, after in zip(stages, stages[1:]):
+        stage.kept_stone = min(after.carried.get("stone", 0), after.total.get("stone", 0))
     # Buildings stay once built: a stage builds what it needs over the most
     # any stage before it needed.
     most = {}
