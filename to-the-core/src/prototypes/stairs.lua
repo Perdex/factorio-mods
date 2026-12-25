@@ -56,7 +56,7 @@ end
 -- The stairs' pictures among buildings and characters, each placed at its
 -- stairs' top edge: the game draws what's further south in front, so a
 -- player anywhere on the stairs, or a building south of their top, is drawn
--- in front of them; a pit's near stairs in front of its fence and the core
+-- in front of them; a pit's near stairs in front of the core
 -- drill, the far ones behind.
 for name, kind in pairs({[shaft.stairs_name] = "down", [shaft.stairs_up_name] = "up"}) do
   data:extend({{
@@ -72,6 +72,28 @@ for name, kind in pairs({[shaft.stairs_name] = "down", [shaft.stairs_up_name] = 
     render_layer = "object",
     picture = picture(kind, true)
   }})
+end
+
+-- Rails on the edges of stairs that border a hole (runtime/stairs.lua):
+-- they stop characters and units (both collide on `player`), unseen (the
+-- stairs' handrail shows on one side; on the other, the hole's edge).
+for kind, name in pairs(shaft.rail_names) do
+  local long, short = 0.5, 0.05
+  data:extend({
+    {
+      type = "simple-entity",
+      name = name,
+      localised_name = {"entity-name." .. shaft.stairs_name},
+      icons = icon,
+      hidden = true,
+      flags = {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
+        "not-flammable"},
+      selectable_in_game = false,
+      collision_box = kind == "h" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
+      collision_mask = {layers = {player = true}},
+      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
+    }
+  })
 end
 
 data:extend({

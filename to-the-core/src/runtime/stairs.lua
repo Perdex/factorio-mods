@@ -4,12 +4,13 @@
 -- under stairs become stairwell (below). Its partner appears with it and
 -- goes with it. The core drill's shafts get pairs of their own, on the ends
 -- of the pit (runtime/shaft.lua), just the same: picked up, or destroyed
--- (biters go for either end), a pair goes, and the pit's fence behind it.
+-- (biters go for either end), a pair goes. Wherever stairs border a hole,
+-- an unseen rail on that edge keeps anyone from walking off into it.
 --
 -- Building from below (the player's toggle, runtime/transfer.lua), the
 -- stairs placed are the flight up, and the flight down goes on the floor
--- above, breaking through its floor there: a way back up for a player
--- stranded below.
+-- above, over three holes there: a way back up for a player stranded
+-- below.
 --
 -- Players travel by walking along them: down past the middle of a flight
 -- down, or up past the middle of a flight up, to the middle of its partner,
@@ -24,6 +25,9 @@ local tunnel = require("runtime.tunnel")
 local stairs = {}
 
 local down_name, up_name = shaft_config.stairs_name, shaft_config.stairs_up_name
+local rail_names = shaft_config.rail_names
+-- (Below: the rails beside stairs, which covering them changes.)
+local rail_near
 stairs.names = {down_name, up_name}
 local art_names = shaft_config.stairs_art_names
 local teleport_cooldown = 35
@@ -141,6 +145,8 @@ function stairs.cover(entity)
   for _, ground in ipairs(grounds) do
     surface.set_hidden_tile(ground.position, ground.name)
   end
+  -- Its own, and its neighbours' (a hole beside them is stairwell now).
+  rail_near(surface, stairs.hole_tiles(entity.position, entity.direction))
 end
 
 -- Back to the hole, or the ground hidden under the stairwell.
@@ -161,6 +167,84 @@ local function uncover(entity)
   end
   if #tiles > 0 then
     surface.set_tiles(tiles, true, false, true, true)
+  end
+end
+
+-- Rails ---------------------------------------------------------------------
+
+-- Each edge round a flight's three tiles (not between them): the tile
+-- beyond it and where its rail stands.
+local function rail_edges(entity)
+  local tiles = stairs.hole_tiles(entity.position, entity.direction)
+  local own = {}
+  for _, tile in ipairs(tiles) do
+    own[tile.x .. "," .. tile.y] = true
+  end
+  local edges = {}
+  for _, tile in ipairs(tiles) do
+    for _, step in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+      local x, y = tile.x + step[1], tile.y + step[2]
+      if not own[x .. "," .. y] then
+        edges[#edges + 1] = {x = x, y = y, name = step[2] ~= 0 and rail_names.h or rail_names.v,
+          position = {x = tile.x + 0.5 + step[1] * 0.5, y = tile.y + 0.5 + step[2] * 0.5}}
+      end
+    end
+  end
+  return edges
+end
+
+local function rail_at(surface, edge)
+  return surface.find_entities_filtered({name = edge.name, position = edge.position, radius = 0.05})[1]
+end
+
+-- Lays or takes up a flight's rails: one on each edge with a hole beyond
+-- (one no other stairs stand over), none once `gone`.
+local function rail(entity, gone)
+  local surface = entity.surface
+  for _, edge in ipairs(rail_edges(entity)) do
+    local wanted = not gone and holes.is_hole(surface, edge.x, edge.y)
+      and surface.get_tile(edge.x, edge.y).name ~= holes_config.stairwell
+    local existing = rail_at(surface, edge)
+    if wanted and not existing then
+      surface.create_entity({name = edge.name, position = edge.position})
+    elseif existing and not wanted then
+      existing.destroy()
+    end
+  end
+end
+
+-- The rails of every flight near `positions` (holes opened or closed, a
+-- flight built or gone), but `except`.
+function rail_near(surface, positions, except)
+  if #positions == 0 then
+    return
+  end
+  local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+  for _, position in ipairs(positions) do
+    local x, y = position.x or position[1], position.y or position[2]
+    x0, y0, x1, y1 = math.min(x0, x), math.min(y0, y), math.max(x1, x), math.max(y1, y)
+  end
+  for _, entity in pairs(surface.find_entities_filtered({name = stairs.names,
+    area = {{x0 - 3, y0 - 3}, {x1 + 3, y1 + 3}}})) do
+    if entity ~= except then
+      rail(entity)
+    end
+  end
+end
+
+holes.on_change = rail_near
+
+-- Saves from before rails (when shafts' pits had fences, gone with their
+-- prototypes): every flight gets its rails once.
+function stairs.ensure_rails()
+  if storage.ttc.stairs_rails then
+    return
+  end
+  storage.ttc.stairs_rails = true
+  for _, surface in pairs(game.surfaces) do
+    for _, entity in pairs(surface.find_entities_filtered({name = stairs.names})) do
+      rail(entity)
+    end
   end
 end
 
@@ -245,18 +329,13 @@ local function refuse(entity, player, reason)
   end
 end
 
--- Whether a flight down fits on `upper` at `position`, breaking through
--- its floor: each of its tiles a hole already, or dug-out ground (no rock,
--- no water) with nothing built on it.
-local function breaks_through(upper, position, direction)
-  tunnel.ensure_generated(upper, position)
+-- Whether a flight down fits on `upper` at `position`: three holes in a
+-- row (no stairs over them already), nothing standing there.
+local function holes_above(upper, position, direction)
   for _, tile in ipairs(stairs.hole_tiles(position, direction)) do
-    if not holes.is_hole(upper, tile.x, tile.y) then
-      local ground = upper.get_tile(tile.x, tile.y)
-      if tunnel.is_void(upper, ground.position) or ground.collides_with("object")
-        or ground.collides_with("water_tile") then
-        return false
-      end
+    if not holes.is_hole(upper, tile.x, tile.y)
+      or upper.get_tile(tile.x, tile.y).name == holes_config.stairwell then
+      return false
     end
   end
   local u = steps[direction] or steps[defines.direction.north]
@@ -267,7 +346,7 @@ local function breaks_through(upper, position, direction)
 end
 
 -- Stairs built from below: the flight up here, the flight down on the floor
--- above over holes it breaks there. Returns false if refused.
+-- above over its three holes. Returns false if refused.
 local function build_up(entity, player)
   local surface, position, direction, force = entity.surface, entity.position, entity.direction, entity.force
   local upper = layers.above(surface)
@@ -284,14 +363,13 @@ local function build_up(entity, player)
     end
     return false
   end
-  if not breaks_through(upper, position, direction) then
+  if not holes_above(upper, position, direction) then
     transfer.give_back(player, {name = down_name, count = 1}, surface, position)
     if player then
       player.create_local_flying_text({text = {"ttc.stairs-blocked-above"}, position = position})
     end
     return false
   end
-  holes.open(upper, stairs.hole_tiles(position, direction))
   stairs.make_pair(upper, surface, position, position, direction, force)
   return true
 end
@@ -375,19 +453,8 @@ function stairs.ensure_mineable()
   end
 end
 
--- The pit's fence along stairs' handrail (their right going down), if
--- they're a shaft's: half a tile from their middle that way.
-local function remove_fence(entity)
-  local u = down_step(entity)
-  local spot = {x = entity.position.x - u.y * 0.5, y = entity.position.y + u.x * 0.5}
-  for _, fence in pairs(entity.surface.find_entities_filtered({name = shaft_config.fence_names, position = spot,
-    radius = 0.1})) do
-    fence.destroy()
-  end
-end
-
--- Either end of stairs mined or destroyed: the other end goes too, and the
--- pit's fence behind each (with the stairs gone it guards nothing).
+-- Either end of stairs mined or destroyed: the other end goes too, with
+-- the rails of both; their neighbours may get rails where they stood.
 function stairs.on_removed(entity)
   if entity.name ~= down_name and entity.name ~= up_name then
     return
@@ -395,12 +462,14 @@ function stairs.on_removed(entity)
   local partner = other_end(entity)
   for _, each in ipairs({entity, partner}) do
     if each and each.valid then
+      local surface, tiles = each.surface, stairs.hole_tiles(each.position, each.direction)
       remove_art(each)
       uncover(each)
-      remove_fence(each)
+      rail(each, true)
       if each ~= entity then
         each.destroy()
       end
+      rail_near(surface, tiles, entity)
     end
   end
 end
@@ -412,6 +481,7 @@ function stairs.remove_pair(entity)
     if each and each.valid then
       remove_art(each)
       uncover(each)
+      rail(each, true)
       each.destroy()
     end
   end

@@ -63,7 +63,7 @@ a floor pipe built from below has its top end above
 a floor pipe evens water out down to the floor below
 a floor pipe's top end is a pipe-to-ground: one side, no underground link, and it turns
 a floor's pit is a 3x3 hole, stairs up and down over stairwell all round it
-a floor's pit is fenced all round: no falling from the stairs up
+a floor's pit is railed all round: no falling from the stairs up
 a gas extractor caps the fissure: no more pollution, petroleum gas instead
 a grinder grinds stone to gravel
 a half-open face takes half the hits
@@ -84,7 +84,6 @@ a magma tap heats up for nothing
 a new floor's landing opens with no vein showing
 a piece built from below where the spot above is taken is refused
 a piece's twin, built from below, puts its top end above and its bottom end where it was placed
-a pit's fence goes with the stairs it stands behind; the surface's can be taken down by itself
 a placed Mk1 can be turned
 a planned end can't be placed on its own
 a platform doesn't move onto a hole
@@ -248,12 +247,13 @@ small biter eggs don't burn
 small biter eggs hatch on a floor, in a chest and in a pocket
 someone on stairs over holes doesn't fall
 stairs and their partner show among buildings from their top edge
-stairs built from below lead up, breaking through the floor above; refused under rock
+stairs built from below lead up to three holes above; refused without them
 stairs off holes are refused and given back
 stairs over three holes lead down, their partner up below
 stairs removed take their partner with them, and their pictures, and leave their holes
 stairs take 10 rock and 5 iron, with holes
 stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up
+stairs' rails go with them; where they stood, their neighbours' rails
 switching away keeps what a counted goal had, and what's made meanwhile doesn't count
 switching off a bore's left loader leaves its right one
 technologies keep what the science packs needed
@@ -280,7 +280,7 @@ the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell
 the mods' machines with a direction can all be flipped
 the other counted goal counts what's made while it's chosen
-the pit is a plus, its stairs over stairwell at two ends, fenced inside the stairs and corners
+the pit is a plus, its stairs over stairwell at two ends, railed where they border the hole
 the player starts with a pistol and 10 rounds
 the radar finds a vein through the rock
 the radar looks past a vein a tunnel has reached

@@ -57,6 +57,8 @@ end
 -- Opens holes at the tiles that can take one: under mobile floor or
 -- scaffolding (a placed tile) the hole is the tile hidden under it, showing
 -- once that's gone. Returns how many opened.
+-- `holes.on_change(surface, positions)`, if set, hears of holes opened or
+-- closed (runtime/stairs.lua: the rails beside stairs).
 function holes.open(surface, positions)
   local record = surface_holes(surface, true)
   local tiles, hidden = {}, {}
@@ -87,6 +89,9 @@ function holes.open(surface, positions)
   end
   for _, position in ipairs(hidden) do
     surface.set_hidden_tile(position, config.tile)
+  end
+  if holes.on_change then
+    holes.on_change(surface, positions)
   end
   return #tiles + #hidden
 end
@@ -119,6 +124,9 @@ function holes.close(surface, positions, tile)
   end
   if #tiles > 0 then
     surface.set_tiles(tiles, true, false, true, true)
+  end
+  if holes.on_change then
+    holes.on_change(surface, positions)
   end
 end
 

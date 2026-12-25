@@ -212,20 +212,20 @@ the player's puzzle; there are many ways.
   and the hole's stone face shows in front of the stairs. On a floor the
   stairs up take the other two arms, so the open hole is the middle 3x3,
   with stairs all round it: the shaft is 5x5 all the way down.
-- **Fences**: on the surface along the inner side of the stairs and the
-  corners; the other two arms (3 wide) are open, and anyone can jump in
-  there, biters too. On a floor all round the 3x3, behind the handrails.
+- **Rails**: no fences. Wherever stairs border a hole, an unseen rail on
+  that edge keeps anyone from walking off them into it. The pit's other
+  sides are open (on the surface its other two arms, on a floor its
+  corners): anyone can jump in there, biters too.
 - Venting: the 21 tiles pass 2.1% a second, the hole rule.
-- Saves: every existing shaft gets its stairs, stairwell and fences as now
+- Saves: every existing shaft gets its stairs, stairwell and rails as now
   (its corners filled back in), and core drills turn to match.
 - **The stairs are ordinary stairs**: they can be picked up and built
-  elsewhere, and biters attack them (either end lost, the pair goes, the
-  fence behind each end too). The surface's fences can be mined by
-  themselves.
+  elsewhere, and biters attack them (either end lost, the pair goes).
+  Built from below (the build-from-below toggle), stairs lead up to three
+  holes above: a way back up for a stranded player.
 - **For the silo:** a core drill may stand in the reserved shaft, and its
   pits are holes the silo counts (the plus's corners still need hole
-  drills). For a story's section to appear its stairs (and so their fences)
-  have to go; the pit and landing markers under a section go by themselves.
+  drills). For a story's section to appear its stairs have to go; the pit and landing markers under a section go by themselves.
   A stake put over a pit isn't locked by the pit's holes.
 - **Lost drill:** the core drill can't be picked up. If biters destroy it,
   the core drill plans technology (floor 2, 2000 iron plates made) gives a
@@ -345,7 +345,7 @@ and what a stage is waiting for.
   (the hole tile collides with it), `mobile-platforms` refuses moving
   onto its `blocked_tiles`, and its builder inserter builds tiles.
 - **Shafts:** `break_through` in `runtime/shaft.lua` lays the hole tiles and
-  the fences; the shaft top's collision mask loses `player`.
+  the stairs (with their rails); the shaft top's collision mask loses `player`.
 - **Venting:** `runtime/pollution.lua`'s air-vent exchange, counting hole
   tiles per chunk (kept in storage as they're made and filled, not
   searched for).

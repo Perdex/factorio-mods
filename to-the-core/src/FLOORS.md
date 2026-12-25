@@ -78,7 +78,7 @@ The loop on every floor:
   and platforms never move onto a bare one. A shaft's pit is a plus (the
   5x5 but its corners) once the core drill is through, its stairs over the
   ends of two arms; on a floor the stairs up from the floor above take the
-  other two, so the open hole is 3x3, fenced all round; on the surface
+  other two, so the open hole is 3x3, railed along the stairs; on the surface
   those two arms are open to jump in. Back up is by the stairs. **Stairs**
   (3x1; 10 rock, 5 iron) are built over three holes in a row: the holes
   under them turn to stairwell, solid to walk on, the hole's stone face

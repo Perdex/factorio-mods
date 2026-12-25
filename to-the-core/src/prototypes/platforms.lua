@@ -37,6 +37,9 @@ add("fixed_names", shaft.stairs_up_name)
 for _, art in pairs(shaft.stairs_art_names) do
   add("passive_names", art)
 end
+for _, rail in pairs(shaft.rail_names) do
+  add("passive_names", rail)
+end
 add("passive_names", tunnel.wall_name)
 for _, vein_name in ipairs(tunnel.vein_names) do
   add("passive_names", tunnel.vein_name(vein_name))
