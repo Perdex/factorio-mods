@@ -33,6 +33,8 @@ for index, connector in ipairs(panel.circuit_connector) do
 end
 monitor.circuit_wire_max_distance = panel.circuit_wire_max_distance
 monitor.water_reflection = table.deepcopy(panel.water_reflection)
+-- No alt-mode icon of its signal: the face shows only the number.
+monitor.icon_draw_specification = {scale = 0, scale_for_many = 0}
 
 local item = table.deepcopy(data.raw.item["constant-combinator"])
 item.name = "ttc-pollution-monitor"

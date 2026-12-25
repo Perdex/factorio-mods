@@ -3,7 +3,7 @@ Version: 0.0.20
 Date: ????
   Features:
     - Deconstructor inserter (Mobile Platforms 0.1.5).
-    - Pollution monitor rebuilt: a display panel showing the value, with its own window to set the signal.
+    - Pollution monitor rebuilt: a display panel showing only the value (no signal icon), with its own window to set the signal.
     - Building from below (Alt+K) shows the bottom end in hand.
     - Bores have separate switches for their left and right loaders.
     - Depleted uranium drill head (27 hits/s, 3000 hits; steel, uranium-238, advanced circuit), with
