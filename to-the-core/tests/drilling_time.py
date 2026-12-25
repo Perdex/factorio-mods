@@ -21,11 +21,11 @@ are the net rates. A stage's time is the longest of:
 
 - the core drill digging the shaft down (with the stage's shaft heads);
 - for each dug material, what the stage needs of it once over its net rate:
-  the shaft's heads, fluid and the drill's fuel; the next stage's new bores
-  and their pushers; on floor 6 the silo (every story's stages and the
-  rocket, the holes through floors S-5 and the 9x9 dug out on floors 1-6). What
-  the next stage's bores take that can't be had yet (copper before floor 3)
-  waits for that stage;
+  the shaft's heads, fluid and the drill's fuel; the stage's own new bores
+  and their pushers (against what the whole stage digs, though the first
+  are built before the rest dig: a little short); on floor 6 the silo
+  (every story's stages and the rocket, the holes through floors S-5 and the
+  9x9 dug out on floors 1-6);
 - on floor 6, the silo's own digging: its holes, one platform of HOLE_DRILLS
   hole drills going down the stories, and each floor's 9x9, dug by that
   floor's bores.
@@ -337,14 +337,13 @@ class Model:
 class Stage:
     """One stage, its bore counts settled."""
 
-    def __init__(self, model, index, spec, groups, next_groups, carried):
+    def __init__(self, model, index, spec, groups, previous_groups):
         self.model = model
         self.index = index
         self.spec = spec
         self.floor = spec["floor"]
         self.groups = groups
-        self.next_groups = next_groups
-        self.carried = carried  # raw needs left over from the stage before
+        self.previous_groups = previous_groups
 
     def evaluate(self):
         model = self.model
@@ -402,29 +401,20 @@ class Stage:
                 else:
                     self.stock[item] += amount
 
-        # The next stage's new bores and pushers, and whatever was left from
-        # the stage before. One that takes something nothing digs yet (an
-        # electric bore's circuits before copper) waits for the next stage.
-        setup = defaultdict(float, self.carried)
+        # The stage's own new bores and pushers. Counted against what the
+        # whole stage digs, though the first few are built before the rest
+        # dig (so a little short).
+        setup = defaultdict(float)
         self.new_bores = []
-        for group in self.next_groups:
-            before = next((g["count"] for g in self.groups if key(g) == key(group)), 0)
+        for group in self.groups:
+            before = next((g["count"] for g in self.previous_groups if key(g) == key(group)), 0)
             if group["count"] > before:
                 self.new_bores.append((group, group["count"] - before))
                 setup[group["bore"]] += group["count"] - before
                 setup[PUSHER[group["bore"]]] += group["count"] - before
         for item, count in self.spec.get("build", {}).items():
             setup[item] += count
-        self.deferred = {}
-        buildable = {}
-        for item, count in setup.items():
-            raw = model.raw(item, count, self.floor)
-            if not self.spec.get("silo") and any(
-                    amount > self.stock.get(name, 0) and self.net.get(name, 0) <= 1e-9 for name, amount in raw.items()):
-                self.deferred[item] = count
-            else:
-                buildable[item] = count
-        self.needs["bores for the next stage"] = model.raw_all(buildable, self.floor)
+        self.needs["the stage's new bores"] = model.raw_all(setup, self.floor)
 
         # Time for each material.
         self.times = {}
@@ -470,51 +460,39 @@ def settle(model):
             else:
                 reference.append(dict(group))
         plans.append([dict(g) for g in reference])
-    # Sizing a stage's support needs the next stage's (its new bores), so go
-    # over them until nothing changes.
-    counts = [dict(support_counts) for _ in STAGES]
-    for _ in range(20):
-        changed = False
-        carried = {}
-        stages = []
-        for index, spec in enumerate(STAGES):
-            floor = spec["floor"]
-            previous = counts[index - 1] if index else support_counts
-            own = counts[index]
-            for k in own:
-                own[k] = max(own[k], previous[k])
+    previous_groups = []
+    own = dict(support_counts)
+    for index, spec in enumerate(STAGES):
+        floor = spec["floor"]
 
-            def groups_for(i, c):
-                groups = plans[i] + [dict(g, count=c[key(g)]) for g in SUPPORT if c[key(g)] or i == index]
-                return [dict(g, head=STAGES[i]["head"]) for g in groups]
+        def groups_for(counts):
+            groups = plans[index] + [dict(g, count=counts[key(g)]) for g in SUPPORT
+                                     if counts[key(g)] or index + 1 in g["grow"]]
+            return [dict(g, head=spec["head"]) for g in groups]
 
-            next_groups = groups_for(index + 1, counts[index + 1]) if index + 1 < len(STAGES) else []
-            growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]
-            targeted = {item for g in growing for item in g["items"]}
-            for _ in range(5000):
-                stage = Stage(model, index + 1, spec, groups_for(index, own), next_groups, carried).evaluate()
-                rest = stage.rest_time(targeted)
-                grew = False
-                for group in growing:
-                    own_dug = stage.group_dug.get(key(group), {})
-                    if group["mode"] == "keep up":
-                        late = [item for item in group["items"] if item in stage.short or
-                                stage.times.get(item, 0) > rest * 1.0001 or
-                                (rest == math.inf and stage.times.get(item, 0) == math.inf)]
-                    else:
-                        late = [item for item in group["items"]
-                                if own_dug.get(item, 0) < stage.used.get(item, 0) - 1e-9]
-                    if late:
-                        step = max(1, own[key(group)] // 20)
-                        own[key(group)] += step
-                        grew = changed = True
-                        break
-                if not grew or own[key(group)] > 2000:
+        growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]
+        targeted = {item for g in growing for item in g["items"]}
+        for _ in range(5000):
+            stage = Stage(model, index + 1, spec, groups_for(own), previous_groups).evaluate()
+            rest = stage.rest_time(targeted)
+            grew = False
+            for group in growing:
+                own_dug = stage.group_dug.get(key(group), {})
+                if group["mode"] == "keep up":
+                    late = [item for item in group["items"] if item in stage.short or
+                            stage.times.get(item, 0) > rest * 1.0001 or
+                            (rest == math.inf and stage.times.get(item, 0) == math.inf)]
+                else:
+                    late = [item for item in group["items"]
+                            if own_dug.get(item, 0) < stage.used.get(item, 0) - 1e-9]
+                if late:
+                    own[key(group)] += max(1, own[key(group)] // 20)
+                    grew = True
                     break
-            stages.append(stage)
-            carried = dict(stage.deferred)
-        if not changed:
-            break
+            if not grew or max(own.values()) > 2000:
+                break
+        stages.append(stage)
+        previous_groups = stage.groups
     return stages
 
 
@@ -581,10 +559,8 @@ def report(stages, verbose):
                 if any(needs.get(item, 0) >= 0.5 for item in slow):
                     print(f"     {part:<22}" + "".join(f"{c:>18}" for c in cells))
         if stage.new_bores:
-            print("   next stage's new bores: " + "; ".join(f"{n} {describe(g)}" for g, n in stage.new_bores))
-        if stage.deferred:
-            print("   waiting for the next stage (nothing digs what they take yet): " +
-                  ", ".join(f"{label(i)} {a:,.0f}" for i, a in sorted(stage.deferred.items())))
+            print("   new bores built: " + "; ".join(f"{n} {describe(g)}" + (" (support)" if g.get("items") else "")
+                                                     for g, n in stage.new_bores))
         if verbose:
             for name, needs in stage.needs.items():
                 if needs:

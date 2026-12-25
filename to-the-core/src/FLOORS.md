@@ -406,17 +406,17 @@ petroleum; what floor 4's walls give saves that oil.
 
 A stage's time is the longest of the core drill's dig and, for each
 material, what the stage needs once (the shaft's heads, fluid and fuel, the
-next stage's bores and pushers, on floor 6 the silo with its holes and the
+stage's own new bores and pushers, on floor 6 the silo with its holes and the
 9x9 dug out on every floor) over what's spare of it a minute. As of 0.1.1:
 
 | Floor | Bores (support) | Time | Held up by | So far |
 |---|---|---|---|---|
-| 1 | 2 | 58 min | clay (400 for the shaft's heads, bricks for 9 bores) | 1 h |
-| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 1.4 h |
-| 3 | 24 (12) | 38 min | stone, ground to dust for drilling mud | 2 h |
-| 4 | 68 (48) | 37 min | the core drill | 2.6 h |
-| 5 | 83 (55) | 46 min | the core drill | 3.4 h |
-| 6 | 96 (60) | 1.5 h | the silo's holes (one platform of 9 hole drills) | 4.9 h |
+| 1 | 2 | 23 min | clay (400 for the shaft's heads, bricks for its 2 bores) | 23 min |
+| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 48 min |
+| 3 | 24 (12) | 28 min | the core drill (stone for drilling mud close: 27 min) | 1.3 h |
+| 4 | 68 (48) | 37 min | the core drill | 1.9 h |
+| 5 | 83 (55) | 46 min | the core drill | 2.7 h |
+| 6 | 96 (60) | 1.5 h | the silo's holes (one platform of 9 hole drills) | 4.2 h |
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads
@@ -430,7 +430,9 @@ at 30 a second instead of 100 it would save ~7 bores.
 
 Pace: a playthrough takes about ten times the calculated time (building and
 laying out the bores, upkeep), and players build fewer bores than this, so
-~5 h calculated is about right, if anything long.
+~4 h calculated is about right. (Each stage builds its own bores from
+what they all dig, though the first are built before the rest dig, so the
+figure is a little short.)
 
 ## Surface (no ore, radioactive)
 
