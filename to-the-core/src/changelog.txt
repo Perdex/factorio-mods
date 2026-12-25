@@ -1,6 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1
 Date: ????
+  Balancing:
+    - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
   Bugfixes:
     - Space science pack hidden, with the other science packs.
     - Electronics no longer lists the (removed) lab among its unlocks.

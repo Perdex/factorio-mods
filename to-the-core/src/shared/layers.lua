@@ -234,14 +234,14 @@ local layers = {
     needs_coolant = true,
     -- Medium biters and spitters, a big one now and then.
     evolution = 0.55,
-    -- 1667 reinforced heads; hardened stone at three times the rate, 15 a
-    -- second (~41 700 in all).
+    -- 1334 reinforced heads; hardened stone at three times the rate, 15 a
+    -- second (~33 300 in all).
     shaft = {
-      hits = 500000,
+      hits = 400000,
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 12, minimum = 1, maximum = 1}
       },
-      -- Into hot rock: bore coolant, 100 000 in all (20 000 petroleum gas).
+      -- Into hot rock: bore coolant, 80 000 in all (16 000 petroleum gas).
       fluid = {name = "ttc-coolant", per_hit = 0.2}
     },
     reached_unlocks = {"ttc-reach-floor-5"},
@@ -277,14 +277,14 @@ local layers = {
     needs_coolant = true,
     -- Big biters and spitters; behemoths once evolution reaches 0.9.
     evolution = 0.85,
-    -- ~670 depleted uranium heads. Hardened stone at floor 5's shaft rate,
-    -- 15 a second (~55 600 in all).
+    -- 500 depleted uranium heads. Hardened stone at floor 5's shaft rate,
+    -- 15 a second (~41 700 in all).
     shaft = {
-      hits = 2000000,
+      hits = 1500000,
       drops = {
         {name = "ttc-hardened-stone", chance = 1 / 36, minimum = 1, maximum = 1}
       },
-      -- Lubricant: 50 000 in all.
+      -- Lubricant: 37 500 in all.
       fluid = {name = "lubricant", per_hit = 0.025}
     },
     reached_unlocks = {"ttc-reach-floor-6"},

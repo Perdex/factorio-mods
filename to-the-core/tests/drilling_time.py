@@ -1,0 +1,607 @@
+"""How long each floor takes, with a reference mining operation.
+
+Run through tests/drilling_time.sh, which hands it the prototype dump
+(machines, recipes) and the mod's floor, bore, silo and hole drill config
+(tests/progression_export.lua).
+
+One stage a floor: from arriving on floor N until the shaft to floor N+1 is
+through; on floor 6, until the rocket silo stands and its rocket is made.
+Each stage keeps every bore of the stages before it digging and adds its own
+(STAGES), so the operation grows floor by floor. SUPPORT bores are sized by
+the script, never fewer than the stage before had: most dig what the whole
+operation uses up as it goes (fuel, the heads' iron, coolant's oil), so the
+reference bores' digging all goes to the stage's needs; the clay drills
+(floor 1's clay veins) are as many as keep clay from holding a stage up.
+
+Every bore digs all the time at its full rate: its drops a second, less
+what the operation uses up as it goes (drill heads, fuel or power, a large
+bore's coolant), expanded through the recipes down to what digging gives,
+are the net rates. A stage's time is the longest of:
+
+- the core drill digging the shaft down (with the stage's shaft heads);
+- for each dug material, what the stage needs of it once over its net rate:
+  the shaft's heads, fluid and the drill's fuel; the next stage's new bores
+  and their pushers; on floor 6 the silo (every story's stages and the
+  rocket, the holes through floors S-5 and the 13x13 dug out on floors
+  1-6). What the next stage's bores take that can't be had yet (copper
+  before floor 3) waits for that stage;
+- on floor 6, the silo's own digging: its holes, one platform of HOLE_DRILLS
+  hole drills going down the stories, and each floor's 13x13, dug by that
+  floor's bores.
+
+A material the operation uses faster than it digs never catches up: the
+stage doesn't balance and says so.
+
+Fuel is counted in MJ (coal 4, biomass 1); electricity as the coal its
+boilers burn. Not counted: crafting (assumes enough factories, and their
+energy), walking, building, fighting; drops of the silo's digging; rock
+waste (always more than enough), except as the stone behind sand, gravel
+and dust once grinders come (floor 2). Shafts' drops count only for the
+stage on the floor they reach (the shaft into floor 1's clay and sand).
+
+Edit STAGES and SUPPORT to try other operations; --verbose lists every
+material's rate and need.
+"""
+
+import argparse
+import json
+import math
+import os
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pollution_estimate import RECIPES, Data, power_kw  # noqa: E402
+
+MK1, MK2, MK3 = "ttc-mk1-bore", "ttc-mk2-bore", "ttc-mk3-bore"
+PUSHER = {MK1: "ttc-burner-pusher", MK2: "ttc-electric-pusher", MK3: "ttc-electric-pusher"}
+BORE_NAME = {MK1: "Mk1", MK2: "Mk2", MK3: "Mk3"}
+HEAD_NAME = {"wooden": "wooden", "clay": "clay", "iron_tipped_clay": "iron-tipped", "iron": "steel",
+             "reinforced": "reinforced", "depleted_uranium": "DU"}
+
+# The hole drills breaking through the silo's floors, one platform going down.
+HOLE_DRILLS = 9
+SILO_HEAD = "depleted_uranium"
+
+
+def bores(floor, count, bore, head, vein=None, coolant="ttc-coolant"):
+    """`count` bores of a tier digging `floor`'s walls (or veins named
+    `vein`) with `head` drill heads. A large bore needs coolant; on
+    drilling mud it runs at half speed."""
+    return {"floor": floor, "count": count, "bore": bore, "head": head, "vein": vein, "coolant": coolant}
+
+
+def support(items, floor, bore, head, grow, vein=None, coolant="ttc-coolant", mode="running"):
+    """Bores sized by the script in the stages listed in `grow` (after those
+    they keep their count). "running": they dig what the whole operation
+    uses up of `items` as it goes (heads, fuel, coolant), so the reference
+    bores' digging is all for the stage's own needs. "keep up": as many as
+    keep `items` from holding the stage up."""
+    group = bores(floor, 0, bore, head, vein, coolant)
+    group.update(items=[items] if isinstance(items, str) else items, grow=set(grow), mode=mode)
+    return group
+
+
+# The reference operation: what each stage adds, and the heads its core drill
+# digs the shaft down with.
+STAGES = [
+    {"floor": 1, "shaft_head": "clay", "bores": [bores(1, 2, MK1, "clay")]},
+    {"floor": 2, "shaft_head": "clay", "bores": [bores(2, 4, MK1, "clay")]},
+    {"floor": 3, "shaft_head": "iron", "bores": [
+        bores(3, 3, MK2, "iron", vein="iron-ore"),
+        bores(3, 2, MK2, "iron", vein="copper-ore"),
+        bores(3, 1, MK2, "iron", vein="coal")]},
+    {"floor": 4, "shaft_head": "reinforced", "bores": [bores(4, 8, MK2, "iron")]},
+    {"floor": 5, "shaft_head": "depleted_uranium", "bores": [
+        bores(5, 3, MK3, "reinforced", vein="uranium-ore"),
+        bores(5, 2, MK3, "reinforced", vein="iron-ore"),
+        bores(5, 2, MK3, "reinforced", vein="copper-ore"),
+        bores(5, 1, MK3, "reinforced")]},
+    {"floor": 6, "silo": True, "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
+        bores(6, 3, MK3, "depleted_uranium", vein="iron-ore"),
+        bores(6, 3, MK3, "depleted_uranium", vein="copper-ore"),
+        bores(6, 2, MK3, "depleted_uranium")]},
+]
+
+# Bores the script adds where the reference operation runs short.
+SUPPORT = [
+    # The clay drills: floor 1's clay veins keep up with the clay heads.
+    support("ttc-clay", 1, MK1, "clay", vein="ttc-clay", grow=range(2, 7), mode="keep up"),
+    # Fuel: floor 1's walls give biomass, then coal veins.
+    support("fuel", 2, MK1, "clay", vein="coal", grow=[2]),
+    support("fuel", 3, MK2, "iron", vein="coal", grow=range(3, 7)),
+    # The heads' iron and copper, rock to grind into dust (drilling mud,
+    # coolant), the large bores' coolant (petroleum from oily rock) and
+    # uranium for depleted uranium heads.
+    support("ttc-iron-rich-rock", 2, MK1, "clay", grow=[2]),
+    support("iron-ore", 3, MK2, "iron", vein="iron-ore", grow=range(3, 7)),
+    support("copper-ore", 3, MK2, "iron", vein="copper-ore", grow=range(3, 7)),
+    support("stone", 3, MK2, "iron", grow=range(3, 7)),
+    support(["ttc-oily-rock", "sulfur"], 4, MK2, "iron", grow=range(4, 7)),
+    support("uranium-ore", 5, MK3, "reinforced", vein="uranium-ore", grow=range(5, 7)),
+]
+
+# Which recipe makes an item here, on top of tests/pollution_estimate.py's.
+MORE_RECIPES = {
+    "ttc-sand": "ttc-grind-gravel",
+    "ttc-gravel": "ttc-grind-stone",
+    "heavy-oil": "advanced-oil-processing",
+    "light-oil": "advanced-oil-processing",
+    "solid-fuel": "solid-fuel-from-light-oil",
+    "uranium-238": "uranium-processing",
+    "uranium-235": "uranium-processing",
+    "stone-brick": "stone-brick",
+}
+# Dug, never crafted. Sand and gravel only until grinders come (floor 2).
+DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-oily-rock", "sulfur",
+       "iron-ore", "copper-ore", "uranium-ore", "ttc-hardened-stone"}
+FREE = {"water", "wood"}
+FUEL_MJ = {"coal": 4, "ttc-biomass": 1}
+# Too much of it anyway; only needed as the stone ground to sand and dust.
+WASTE = {"stone", "ttc-hardened-stone", "ttc-gravel", "ttc-sand", "ttc-biter-egg", "ttc-medium-biter-egg"}
+
+
+def expected(product):
+    amount = product.get("amount")
+    if amount is None:
+        amount = (product.get("amount_min", 0) + product.get("amount_max", 0)) / 2
+    chance = product.get("probability", 1) * product.get("independent_probability", 1)
+    shared = product.get("shared_probability")
+    if shared:
+        chance *= shared["max"] - shared["min"]
+    return amount * chance
+
+
+def drop_rates(drops):
+    return {d["name"]: d["chance"] * (d["minimum"] + d["maximum"]) / 2 for d in drops}
+
+
+def add(into, more, scale=1):
+    for item, amount in more.items():
+        into[item] += amount * scale
+
+
+def key(group):
+    return (group.get("items") is not None, group["floor"], group["vein"], group["bore"], group["head"])
+
+
+def describe(group):
+    rock = group["vein"] + " veins" if group["vein"] else "walls"
+    bore = BORE_NAME.get(group["bore"], group["bore"])
+    mud = ", on mud" if group["bore"] == MK3 and group["coolant"] != "ttc-coolant" else ""
+    return f"{bore}, {HEAD_NAME[group['head']]} heads{mud}: floor {group['floor']} {rock}"
+
+
+class Model:
+    def __init__(self, data, config):
+        self.data = data
+        self.silo = config["silo"]
+        self.hole = config["hole_drill"]
+        self.memo = {}
+
+    # Recipes ----------------------------------------------------------------
+
+    def raw(self, item, count, floor):
+        """What `count` of an item takes, down to what digging gives (and fuel
+        in MJ), for a stage on `floor`."""
+        if count == 0 or item in FREE:
+            return {}
+        if item in FUEL_MJ:
+            return {"fuel": count * FUEL_MJ[item]}
+        if item in DUG or item == "fuel" or (floor < 2 and item in ("ttc-sand", "ttc-gravel")):
+            return {item: count}
+        cache = (item, floor)
+        if cache not in self.memo:
+            overrides = dict(MORE_RECIPES)
+            if floor < 3:
+                overrides.update({"iron-plate": RECIPES["iron-plate"], "copper-plate": RECIPES["copper-plate"]})
+            else:
+                overrides.update({"iron-plate": "iron-plate", "copper-plate": "copper-plate"})
+            name = self.data.recipe_for(item, overrides)
+            recipe = self.data.recipes[name]
+            made = sum(expected(r) for r in recipe["results"] if r["name"] == item)
+            if not made:
+                raise KeyError(f"{name} makes no {item}")
+            per_one = defaultdict(float)
+            for ingredient in recipe.get("ingredients", []):
+                add(per_one, self.raw(ingredient["name"], ingredient["amount"] / made, floor))
+            self.memo[cache] = dict(per_one)
+        return {name: amount * count for name, amount in self.memo[cache].items()}
+
+    def raw_all(self, items, floor):
+        out = defaultdict(float)
+        for item, count in items.items():
+            add(out, self.raw(item, count, floor))
+        return out
+
+    # Machines ---------------------------------------------------------------
+
+    def head(self, name, floor):
+        head = self.data.heads[name]
+        factor = self.data.weak_factor if head.get("weak_from") and floor >= head["weak_from"] else 1
+        return head, factor
+
+    def speed(self, machine):
+        return self.data.entity(machine)["crafting_speed"]
+
+    def power_mj(self, machine):
+        """MJ a second while working: fuel, or the coal behind electricity."""
+        return power_kw(self.data.entity(machine)["energy_usage"]) / 1000
+
+    def push_mj(self, pusher):
+        entity = self.data.entity(pusher)
+        recipe = self.data.recipes[entity["fixed_recipe"]]
+        return recipe.get("energy_required", 1) / entity["crafting_speed"] * self.power_mj(pusher)
+
+    def group_rates(self, group, count=None):
+        """A group's hits a second, what it digs a second and what it uses up
+        a second (items before crafting, fuel in MJ)."""
+        count = group["count"] if count is None else count
+        head, factor = self.head(group["head"], group["floor"])
+        slow = 0.5 if group["bore"] == MK3 and group["coolant"] != "ttc-coolant" else 1
+        hits = count * self.speed(group["bore"]) * factor * slow / head["hit_time"]
+        hits_per_tile, drops = self.data.dig_rock({"floor": group["floor"], "vein": group["vein"]})
+        dug = defaultdict(float)
+        for item, rate in drops.items():
+            if item in FUEL_MJ:
+                dug["fuel"] += rate * hits * FUEL_MJ[item]
+            elif item not in WASTE or item in ("stone", "ttc-sand", "ttc-gravel"):
+                dug[item] += rate * hits
+        used = defaultdict(float)
+        used[head["item"]] += hits / (head["durability"] * factor)
+        used["fuel"] += count * self.power_mj(group["bore"])
+        tier = self.data.tiers[group["bore"]]
+        steps = hits / hits_per_tile / tier.get("width", 2)
+        used["fuel"] += steps * self.push_mj(PUSHER[group["bore"]])
+        if tier.get("coolant"):
+            used[group["coolant"]] += count * tier["coolant"]
+        return hits, dug, used
+
+    def shaft(self, to, head_name):
+        """The shaft down to floor `to`: hits, the core drill's seconds, and
+        what it takes."""
+        layer = self.data.layer(to)
+        head, factor = self.head(head_name, to - 1)
+        hits = layer["shaft"]["hits"]
+        seconds = hits * head["hit_time"] / (self.speed("ttc-core-drill") * factor)
+        needs = {head["item"]: hits / (head["durability"] * factor)}
+        needs = self.raw_all(needs, to - 1)
+        needs["fuel"] += seconds * self.power_mj("ttc-core-drill")
+        fluid = layer["shaft"].get("fluid")
+        if fluid:
+            add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, to - 1))
+        return hits, seconds, needs
+
+    def silo_needs(self, floor, groups):
+        """Everything the silo takes once, by part (each story's stages, the
+        rocket, the holes through each floor, the clearing on each floor),
+        and the seconds its own digging needs (holes by one hole drill
+        platform, each floor's clearing by that floor's bores)."""
+        parts = {}
+        for name, recipe in sorted(self.data.recipes.items()):
+            if name.startswith(("ttc-silo-walls-", "ttc-silo-fit-out-", "ttc-silo-segment-")):
+                story = name.rsplit("-", 1)[1]
+                stage = name[len("ttc-silo-"):-len(story) - 1]
+                parts[f"story {story} {stage}"] = self.raw_all(
+                    {i["name"]: i["amount"] for i in recipe.get("ingredients", [])}, floor)
+        count = self.data.raw["rocket-silo"]["ttc-rocket-silo"].get("rocket_parts_required", 1)
+        parts["the rocket"] = self.raw_all({i["name"]: i["amount"] * count
+                                            for i in self.data.recipes["ttc-rocket"]["ingredients"]
+                                            if not i["name"].startswith("ttc-rocket-segment-")}, floor)
+        holes = self.silo["shaft_size"] ** 2
+        hole_hits = 0
+        hole_seconds = 0
+        for story in range(0, self.silo["bottom_floor"]):
+            layer = self.data.layer(story + 1)
+            hits = holes * layer["shaft"]["hits"] / self.hole["tiles_per_shaft"]
+            head, factor = self.head(SILO_HEAD, story)
+            seconds = hits * head["hit_time"] / (self.hole["crafting_speed"] * factor)
+            hole_hits += hits
+            hole_seconds += seconds / HOLE_DRILLS
+            needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
+            needs["fuel"] += seconds * power_kw(self.hole["energy"]) / 1000
+            fluid = layer["shaft"].get("fluid")
+            if fluid:
+                add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
+            parts[f"holes {story} -> {story + 1}"] = needs
+        cleared = self.silo["cleared_size"] ** 2
+        clear_seconds = 0
+        clear_hits = 0
+        for dug_floor in range(1, self.silo["bottom_floor"] + 1):
+            hits = cleared * self.data.layer(dug_floor)["hits_per_tile"]
+            clear_hits += hits
+            head, factor = self.head(SILO_HEAD, dug_floor)
+            needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
+            rate = sum(self.group_rates(dict(g, head=SILO_HEAD))[0] for g in groups if g["floor"] == dug_floor)
+            if rate:
+                clear_seconds = max(clear_seconds, hits / rate)
+            bore_seconds = hits * head["hit_time"] / (self.speed(MK3) * factor)
+            needs["fuel"] += bore_seconds * self.power_mj(MK3)
+            if self.data.layer(dug_floor).get("needs_coolant"):
+                add(needs, self.raw("ttc-coolant", bore_seconds * self.data.tiers[MK3]["coolant"], floor))
+            parts[f"clearing floor {dug_floor}"] = needs
+        return parts, {"holes": (hole_hits, hole_seconds), "clearing": (clear_hits, clear_seconds)}
+
+
+class Stage:
+    """One stage, its bore counts settled."""
+
+    def __init__(self, model, index, spec, groups, next_groups, carried):
+        self.model = model
+        self.index = index
+        self.spec = spec
+        self.floor = spec["floor"]
+        self.groups = groups
+        self.next_groups = next_groups
+        self.carried = carried  # raw needs left over from the stage before
+
+    def evaluate(self):
+        model = self.model
+        self.hits = 0
+        self.dug = defaultdict(float)
+        self.group_dug = {}
+        self.group_used = {}
+        used = defaultdict(float)
+        for group in self.groups:
+            if group["count"]:
+                hits, dug, use = model.group_rates(group)
+                self.hits += hits
+                add(self.dug, dug)
+                add(used, use)
+                self.group_dug[key(group)] = dug
+                self.group_used[key(group)] = model.raw_all(use, self.floor)
+        if self.floor >= 2:
+            # Grinders: sand and gravel are ground from stone.
+            for item in ("ttc-sand", "ttc-gravel"):
+                add(self.dug, model.raw(item, self.dug.pop(item, 0), self.floor))
+        self.used = model.raw_all(used, self.floor)
+        self.net = defaultdict(float, self.dug)
+        add(self.net, self.used, -1)
+
+        # What the stage needs once.
+        self.needs = {}
+        self.bounds = {}
+        if self.spec.get("silo"):
+            self.silo_parts, digging = model.silo_needs(self.floor, self.groups)
+            self.needs["the silo"] = defaultdict(float)
+            for needs in self.silo_parts.values():
+                add(self.needs["the silo"], needs)
+            for name, (hits, seconds) in digging.items():
+                self.bounds[f"silo {name} ({hits / 1e6:.2f} M hits)"] = seconds
+            self.shaft_hits = 0
+        else:
+            hits, seconds, shaft = model.shaft(self.floor + 1, self.spec["shaft_head"])
+            self.shaft_hits = hits
+            self.needs["the shaft"] = shaft
+            self.bounds["core drill"] = seconds
+        # Stock: what the stage's shaft brings up (the first stage also has
+        # the shaft into floor 1's). Hardened stone grinds to gravel.
+        self.stock = defaultdict(float)
+        shafts = [] if self.spec.get("silo") else [self.floor + 1]
+        if self.floor == 1:
+            shafts.append(1)
+        for to in shafts:
+            shaft = model.data.layer(to)["shaft"]
+            for item, rate in drop_rates(shaft["drops"]).items():
+                amount = rate * shaft["hits"]
+                if item == "ttc-hardened-stone":
+                    item = "ttc-gravel"
+                if self.floor >= 2 and item in ("ttc-gravel", "ttc-sand"):
+                    add(self.stock, model.raw(item, amount, self.floor))
+                else:
+                    self.stock[item] += amount
+
+        # The next stage's new bores and pushers, and whatever was left from
+        # the stage before. One that takes something nothing digs yet (an
+        # electric bore's circuits before copper) waits for the next stage.
+        setup = defaultdict(float, self.carried)
+        self.new_bores = []
+        for group in self.next_groups:
+            before = next((g["count"] for g in self.groups if key(g) == key(group)), 0)
+            if group["count"] > before:
+                self.new_bores.append((group, group["count"] - before))
+                setup[group["bore"]] += group["count"] - before
+                setup[PUSHER[group["bore"]]] += group["count"] - before
+        for item, count in self.spec.get("build", {}).items():
+            setup[item] += count
+        self.deferred = {}
+        buildable = {}
+        for item, count in setup.items():
+            raw = model.raw(item, count, self.floor)
+            if not self.spec.get("silo") and any(
+                    amount > self.stock.get(name, 0) and self.net.get(name, 0) <= 1e-9 for name, amount in raw.items()):
+                self.deferred[item] = count
+            else:
+                buildable[item] = count
+        self.needs["bores for the next stage"] = model.raw_all(buildable, self.floor)
+
+        # Time for each material.
+        self.times = {}
+        self.short = {}
+        total = defaultdict(float)
+        for needs in self.needs.values():
+            add(total, needs)
+        self.total = total
+        for item in set(total) | {i for i, r in self.net.items() if r < -1e-9}:
+            need = total.get(item, 0) - self.stock.get(item, 0)
+            rate = self.net.get(item, 0)
+            if rate < -1e-9:
+                self.short[item] = rate
+                self.times[item] = math.inf
+            elif need <= 1e-9:
+                continue
+            else:
+                self.times[item] = need / rate if rate > 1e-9 else math.inf
+        self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
+        return self
+
+    def limit(self):
+        every = dict(self.bounds, **self.times)
+        return max(every, key=every.get) if every else None
+
+    def rest_time(self, targeted):
+        """The stage's time leaving out the targeted materials."""
+        return max([0] + list(self.bounds.values()) +
+                   [t for item, t in self.times.items() if item not in targeted])
+
+
+def settle(model):
+    """Bore counts for every stage, support groups grown as needed."""
+    support_counts = {key(g): 0 for g in SUPPORT}
+    stages = []
+    reference = []
+    plans = []
+    for index, spec in enumerate(STAGES, 1):
+        for group in spec["bores"]:
+            match = next((g for g in reference if key(g) == key(group)), None)
+            if match:
+                match["count"] += group["count"]
+            else:
+                reference.append(dict(group))
+        plans.append([dict(g) for g in reference])
+    # Sizing a stage's support needs the next stage's (its new bores), so go
+    # over them until nothing changes.
+    counts = [dict(support_counts) for _ in STAGES]
+    for _ in range(20):
+        changed = False
+        carried = {}
+        stages = []
+        for index, spec in enumerate(STAGES):
+            floor = spec["floor"]
+            previous = counts[index - 1] if index else support_counts
+            own = counts[index]
+            for k in own:
+                own[k] = max(own[k], previous[k])
+
+            def groups_for(i, c):
+                return plans[i] + [dict(g, count=c[key(g)]) for g in SUPPORT if c[key(g)] or i == index]
+
+            next_groups = groups_for(index + 1, counts[index + 1]) if index + 1 < len(STAGES) else []
+            growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]
+            targeted = {item for g in growing for item in g["items"]}
+            for _ in range(5000):
+                stage = Stage(model, index + 1, spec, groups_for(index, own), next_groups, carried).evaluate()
+                rest = stage.rest_time(targeted)
+                grew = False
+                for group in growing:
+                    own_dug = stage.group_dug.get(key(group), {})
+                    if group["mode"] == "keep up":
+                        late = [item for item in group["items"] if item in stage.short or
+                                stage.times.get(item, 0) > rest * 1.0001 or
+                                (rest == math.inf and stage.times.get(item, 0) == math.inf)]
+                    else:
+                        late = [item for item in group["items"]
+                                if own_dug.get(item, 0) < stage.used.get(item, 0) - 1e-9]
+                    if late:
+                        step = max(1, own[key(group)] // 20)
+                        own[key(group)] += step
+                        grew = changed = True
+                        break
+                if not grew or own[key(group)] > 2000:
+                    break
+            stages.append(stage)
+            carried = dict(stage.deferred)
+        if not changed:
+            break
+    return stages
+
+
+def duration(seconds):
+    if seconds == math.inf:
+        return "never"
+    if seconds >= 3600:
+        return f"{seconds / 3600:.1f} h"
+    return f"{seconds / 60:.0f} min"
+
+
+def label(item):
+    return {"fuel": "fuel (MJ)"}.get(item, item)
+
+
+def report(stages, verbose):
+    print("Each floor's time with the reference operation (STAGES and SUPPORT in tests/drilling_time.py)\n")
+    so_far = 0
+    summary = []
+    for stage in stages:
+        so_far += stage.time
+        what = "the rocket silo and its rocket" if stage.spec.get("silo") else f"the shaft to floor {stage.floor + 1}"
+        bores = sum(g["count"] for g in stage.groups)
+        print(f"{stage.index}. Floor {stage.floor}, until {what}: {duration(stage.time)}"
+              f" (held up by {label(stage.limit())}); {duration(so_far)} so far")
+        print(f"   {bores} bores, {stage.hits:,.0f} hits a second:")
+        for group in stage.groups:
+            if group["count"]:
+                made = " (support: " + ", ".join(group["items"]) + ")" if group.get("items") else ""
+                print(f"     {group['count']:>4} {describe(group)}{made}")
+        if stage.short:
+            print("   DOESN'T BALANCE: the operation uses these faster than it digs them (a minute):")
+            for item, rate in sorted(stage.short.items()):
+                print(f"     {label(item)}: {rate * 60:,.1f}")
+        print("   time for each:")
+        every = dict(stage.bounds, **stage.times)
+        for name, seconds in sorted(every.items(), key=lambda kv: -kv[1]):
+            if name in stage.times:
+                need = stage.total.get(name, 0) - stage.stock.get(name, 0)
+                rate = stage.net.get(name, 0)
+                detail = f"{need:,.0f} needed, {rate * 60:,.1f} a minute spare" if rate > 0 else ""
+            else:
+                detail = ""
+            if seconds >= stage.time * 0.25 or verbose:
+                print(f"     {duration(seconds):>8}  {label(name)}" + (f": {detail}" if detail else ""))
+        limit = stage.limit()
+        users = sorted(((stage.group_used.get(key(g), {}).get(limit, 0), g) for g in stage.groups if g["count"]),
+                       key=lambda pair: -pair[0])
+        if users and users[0][0] > 0:
+            print(f"   most {label(limit)} used up as it goes (a minute): " +
+                  "; ".join(f"{rate * 60:,.0f} by {g['count']} {describe(g)}" for rate, g in users[:3] if rate > 0))
+        if stage.spec.get("silo"):
+            # Each part's share of the materials that take longest.
+            slow = [i for i, _ in sorted(stage.times.items(), key=lambda kv: -kv[1])
+                    if stage.times[i] >= stage.time * 0.05][:4]
+            print("   the silo, by part (hours of the spare digging each takes):")
+            print("     " + f"{'':<22}" + "".join(f"{label(i)[:16]:>18}" for i in slow))
+            for part, needs in stage.silo_parts.items():
+                cells = []
+                for item in slow:
+                    rate = stage.net.get(item, 0)
+                    amount = needs.get(item, 0)
+                    cells.append(f"{amount:>10,.0f} {amount / rate / 3600 if rate > 0 else 0:>5.1f}h")
+                if any(needs.get(item, 0) >= 0.5 for item in slow):
+                    print(f"     {part:<22}" + "".join(f"{c:>18}" for c in cells))
+        if stage.new_bores:
+            print("   next stage's new bores: " + "; ".join(f"{n} {describe(g)}" for g, n in stage.new_bores))
+        if stage.deferred:
+            print("   waiting for the next stage (nothing digs what they take yet): " +
+                  ", ".join(f"{label(i)} {a:,.0f}" for i, a in sorted(stage.deferred.items())))
+        if verbose:
+            for name, needs in stage.needs.items():
+                if needs:
+                    print(f"   {name}: " + ", ".join(f"{label(i)} {a:,.0f}" for i, a in sorted(needs.items())
+                                                     if a >= 0.5))
+            print("   a minute, dug: " + ", ".join(f"{label(i)} {r * 60:,.1f}" for i, r in sorted(stage.dug.items())))
+            print("   a minute, used: " + ", ".join(f"{label(i)} {r * 60:,.1f}"
+                                                   for i, r in sorted(stage.used.items())))
+        print()
+        summary.append((stage, so_far))
+    print("Floor  Bores  Time      So far")
+    for stage, total in summary:
+        print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {duration(stage.time):>8}  "
+              f"{duration(total):>8}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--dump", required=True)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args()
+    with open(args.dump) as f:
+        dump = json.load(f)
+    with open(args.config) as f:
+        config = json.load(f)
+    model = Model(Data(dump, config), config)
+    report(settle(model), args.verbose)
+
+
+if __name__ == "__main__":
+    main()

@@ -7,7 +7,8 @@
 # untouched.
 #
 # Usage: tests/pollution_estimate.sh [--keep-dump DIR] [extra args for the .py]
-#   (FACTORIO_BIN overrides the game binary)
+#   (FACTORIO_BIN overrides the game binary; ESTIMATE runs another script in
+#   tests/ on the same dump and config, e.g. tests/drilling_time.sh)
 set -euo pipefail
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 v1="$(cd "$(dirname "$0")/.." && pwd)"
@@ -36,4 +37,4 @@ if [ -n "$keep" ]; then
 fi
 
 lua "$v1/tests/progression_export.lua" "$v1/src" > "$work/config.json"
-python3 -I "$v1/tests/pollution_estimate.py" --dump "$dump" --config "$work/config.json" "$@"
+python3 -I "$v1/tests/${ESTIMATE:-pollution_estimate.py}" --dump "$dump" --config "$work/config.json" "$@"
