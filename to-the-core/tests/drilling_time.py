@@ -63,6 +63,9 @@ HEAD_NAME = {"wooden": "wooden", "clay": "clay", "iron_tipped_clay": "iron-tippe
 # The hole drills breaking through the silo's floors, one platform going down.
 HOLE_DRILLS = 9
 SILO_HEAD = "depleted_uranium"
+# Modules in every slot of the bores digging these floors (from the stage
+# they're first dug).
+MODULES = {5: "speed-module", 6: "speed-module"}
 
 
 def bores(floor, count, bore, vein=None, coolant="ttc-coolant"):
@@ -86,22 +89,19 @@ def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="ru
 # The reference operation: what each stage adds; the drill heads every bore
 # uses in it, those of the floors above too (the best by then); and the
 # heads its core drill digs the shaft down with.
+# Pared down to what keeps each stage's time (2026-12-25): a vein hit gives
+# 0.5 ore on every floor, so iron and copper come cheapest from floor 3's
+# veins; the deeper floors add only what's theirs (oil, uranium) and room.
 STAGES = [
-    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 2, MK1)]},
-    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 4, MK1)]},
+    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 3, MK1)]},
+    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 3, MK1)]},
     {"floor": 3, "head": "iron", "shaft_head": "iron", "bores": [
-        bores(3, 3, MK2, vein="iron-ore"),
-        bores(3, 2, MK2, vein="copper-ore"),
-        bores(3, 1, MK2, vein="coal")]},
-    {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "bores": [bores(4, 8, MK2)]},
+        bores(3, 2, MK2, vein="iron-ore"),
+        bores(3, 1, MK2, vein="copper-ore")]},
+    {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "bores": [bores(4, 4, MK2)]},
     {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "bores": [
-        bores(5, 3, MK3, vein="uranium-ore"),
-        bores(5, 2, MK3, vein="iron-ore"),
-        bores(5, 2, MK3, vein="copper-ore"),
-        bores(5, 1, MK3)]},
+        bores(5, 2, MK3, vein="uranium-ore")]},
     {"floor": 6, "head": "depleted_uranium", "silo": True, "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
-        bores(6, 3, MK3, vein="iron-ore"),
-        bores(6, 3, MK3, vein="copper-ore"),
         bores(6, 2, MK3)]},
 ]
 
@@ -239,12 +239,29 @@ class Model:
         recipe = self.data.recipes[entity["fixed_recipe"]]
         return recipe.get("energy_required", 1) / entity["crafting_speed"] * self.power_mj(pusher)
 
+    def modules(self, group):
+        """The modules in one of the group's bores: (name, count)."""
+        name = MODULES.get(group["floor"])
+        slots = self.data.tiers[group["bore"]].get("modules", 0)
+        return (name, slots) if name and slots else (None, 0)
+
+    def module_factors(self, group):
+        """Speed and power multipliers from a bore's modules."""
+        name, count = self.modules(group)
+        if not name:
+            return 1, 1
+        effect = self.data.raw["module"][name]["effect"]
+        return (1 + count * effect.get("speed", 0),
+                max(0.2, 1 + count * effect.get("consumption", 0)))
+
     def group_rates(self, group, count=None):
         """A group's hits a second, what it digs a second and what it uses up
         a second (items before crafting, fuel in MJ)."""
         count = group["count"] if count is None else count
         head, factor = self.head(group["head"], group["floor"])
         slow = 0.5 if group["bore"] == MK3 and group["coolant"] != "ttc-coolant" else 1
+        speed, power = self.module_factors(group)
+        slow *= speed
         hits = count * self.speed(group["bore"]) * factor * slow / head["hit_time"]
         hits_per_tile, drops = self.data.dig_rock({"floor": group["floor"], "vein": group["vein"]})
         dug = defaultdict(float)
@@ -258,7 +275,7 @@ class Model:
                 dug[item] += rate * hits
         used = defaultdict(float)
         used[head["item"]] += hits / (head["durability"] * factor)
-        used["fuel"] += count * self.power_mj(group["bore"])
+        used["fuel"] += count * self.power_mj(group["bore"]) * power
         tier = self.data.tiers[group["bore"]]
         steps = hits / hits_per_tile / tier.get("width", 2)
         used["fuel"] += steps * self.push_mj(PUSHER[group["bore"]])
@@ -412,6 +429,9 @@ class Stage:
                 self.new_bores.append((group, group["count"] - before))
                 setup[group["bore"]] += group["count"] - before
                 setup[PUSHER[group["bore"]]] += group["count"] - before
+                module, slots = model.modules(group)
+                if module:
+                    setup[module] += (group["count"] - before) * slots
         for item, count in self.spec.get("build", {}).items():
             setup[item] += count
         self.needs["the stage's new bores"] = model.raw_all(setup, self.floor)

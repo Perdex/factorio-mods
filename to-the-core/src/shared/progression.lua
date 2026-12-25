@@ -141,14 +141,16 @@ return {
     ["cliff-explosives"] = {craft = "explosives", count = 50},
     ["stronger-explosives-1"] = {craft = "grenade", count = 50},
     ["advanced-circuit"] = {craft = "plastic-bar", count = 100},
+    -- Modules for the electric bores and the core drill, before floor 5's
+    -- hot rock.
+    ["modules"] = {floor = 4},
+    ["speed-module"] = {floor = 4},
+    ["efficiency-module"] = {floor = 4},
+    ["productivity-module"] = {floor = 4},
 
     -- Floor 5: into the blue tier.
     ["battery"] = {floor = 5},
     ["electric-energy-accumulators"] = {floor = 5},
-    ["modules"] = {floor = 5},
-    ["speed-module"] = {floor = 5},
-    ["efficiency-module"] = {floor = 5},
-    ["productivity-module"] = {floor = 5},
     ["mining-productivity-1"] = {floor = 5},
     ["bulk-inserter"] = {floor = 5},
     ["inserter-capacity-bonus-1"] = {floor = 5},

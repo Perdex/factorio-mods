@@ -132,8 +132,8 @@ local function bore_entity(name, tier)
         {variation = 18, main_offset = util.by_pixel(20, -20), shadow_offset = util.by_pixel(24, -18), show_shadow = true},
         {variation = 18, main_offset = util.by_pixel(20, 20), shadow_offset = util.by_pixel(24, 22), show_shadow = true}
       }),
-      module_slots = 0,
-      allowed_effects = {},
+      module_slots = tier.modules or 0,
+      allowed_effects = tier.modules and bore.module_effects or {},
       working_sound = burner_drill and burner_drill.working_sound,
       impact_category = tier.has_loaders and "metal" or "wood"
     },

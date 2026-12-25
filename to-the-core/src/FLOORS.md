@@ -277,6 +277,11 @@ shaft to floor 3 with clay heads at full rate).
 | Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | loaders (can be switched off) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
 | Large tunnel bore (Mk3) | 5 | electricity, 750 kW | loaders, coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
 
+**Modules** (floor 4): the electric bore takes 2, the large bore 3 and the
+core drill 4; speed, efficiency and pollution, not productivity (the drops
+come per hit, by script). Speed modules make a bore hit faster; a large
+bore's coolant is drawn a second, so it goes further a hit.
+
 Splitters unlock on floor 2 (200 belts crafted), but take circuits: one
 more thing to want once copper turns up; so do fast splitters, with red belts
 after 200 yellow belts. Copper is scarce in floor 3's
@@ -390,12 +395,19 @@ by then; the core drill uses them for the shaft):
 
 | Floor | Adds | Heads |
 |---|---|---|
-| 1 | 2 burner bores on floor 1's walls (clay) | clay |
-| 2 | 4 burner bores on floor 2's walls | clay |
-| 3 | 6 electric bores: 3 on iron veins, 2 copper, 1 coal | steel |
-| 4 | 8 electric bores on floor 4's walls | reinforced |
-| 5 | 8 large bores: 3 on uranium veins, 2 iron, 2 copper, 1 walls | depleted uranium |
-| 6 | 8 large bores: 3 on iron veins, 3 copper, 2 walls; 9 hole drills | depleted uranium |
+| 1 | 3 burner bores on floor 1's walls (clay) | clay |
+| 2 | 3 burner bores on floor 2's walls | clay |
+| 3 | 3 electric bores: 2 on iron veins, 1 copper | steel |
+| 4 | 4 electric bores on floor 4's walls | reinforced |
+| 5 | 2 large bores on uranium veins | depleted uranium |
+| 6 | 2 large bores on floor 6's walls; 9 hole drills | depleted uranium |
+
+Bores on floors 5 and 6 carry speed modules (3 in a large bore). Iron and
+copper come from floor 3's veins: a vein hit gives 0.5 ore on every floor
+(2 hits an ore on floors 3, 5 and 6 alike; the deeper veins only hold more a
+tile), and floor 3's take no coolant. The walls give less with depth: 9 hits
+an iron plate on floor 2, 22 on floor 3, 250 on floor 4, 333 on floor 5,
+1 000 on floor 6.
 
 **Support bores** are sized by the script: the clay drills (floor 1's
 clay veins) as many as keep clay from holding a stage up; the rest (coal,
@@ -411,12 +423,12 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 
 | Floor | Bores (support) | Time | Held up by | So far |
 |---|---|---|---|---|
-| 1 | 2 | 23 min | clay (400 for the shaft's heads, bricks for its 2 bores) | 23 min |
-| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 48 min |
-| 3 | 24 (12) | 28 min | the core drill (stone for drilling mud close: 27 min) | 1.3 h |
-| 4 | 68 (48) | 37 min | the core drill | 1.9 h |
-| 5 | 83 (55) | 46 min | the core drill | 2.7 h |
-| 6 | 96 (60) | 1.5 h | the silo's holes (one platform of 9 hole drills) | 4.2 h |
+| 1 | 3 | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min |
+| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 44 min |
+| 3 | 20 (11) | 28 min | the core drill | 1.2 h |
+| 4 | 49 (36) | 37 min | the core drill | 1.8 h |
+| 5 | 54 (39) | 46 min | the core drill | 2.6 h |
+| 6 | 58 (41) | 1.5 h | the silo's holes (one platform of 9 hole drills) | 4.1 h |
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads
@@ -692,7 +704,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
 | Craft steel / engines / plastic | engines, fluid handling (10 engines), railways, advanced circuits |
-| Reach floor 4 | oil gathering (oil separator), plastics, sulfur |
+| Reach floor 4 | oil gathering (oil separator), plastics, sulfur, modules (after advanced circuits) |
 | Craft 20 copper plates (floor 3) | gun turrets |
 | Kill 50 enemies (while researching) | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |
@@ -702,7 +714,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |
 | Craft plastic, heavy oil, lubricant, robot frames | advanced oil, lubricant, electric engines, robotics |
 | Craft processing units / batteries | level-2 modules, lasers |
-| Reach floor 5 | batteries, modules, power armour, laser weapons, tank |
+| Reach floor 5 | batteries, power armour, laser weapons, tank |
 | Dig up uranium ore (floor 5) | uranium processing |
 | Craft 50 speed modules / 500 fast belts (floor 5) | assembling machine 3, express belts |
 | Craft 40 U-235 / 100 and 50 uranium fuel cells (floor 5) | Kovarex, reprocessing, portable fission reactor |

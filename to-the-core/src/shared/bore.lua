@@ -6,20 +6,24 @@ local bore = {
   -- (`coolant_fluid`), `coolant` units a second while it digs. `electric`:
   -- runs on electricity instead of fuel. `width` across the digging direction and
   -- `length` along it, in tiles (2 each by default). `hidden`: no recipe, not
-  -- shown anywhere.
+  -- shown anywhere. `modules`: module slots (`module_effects`).
   tiers = {
     ["ttc-mk1-bore"] = {sprite = "mk1", speed = 1, energy = "150kW"},
-    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, electric = true},
+    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, electric = true, modules = 2},
     -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
     -- its back, between the loaders.
     ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", has_loaders = true, loader = "ttc-fast-loader", coolant = 100,
-      width = 3, length = 3, electric = true},
+      width = 3, length = 3, electric = true, modules = 3},
     -- The Mk2 as it was before pushers, kept for possible reuse: it moves
     -- itself and lays its own supply and output belt lanes.
     ["ttc-lane-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, lays_belts = true,
       hidden = true, electric = true}
   },
   recipe_category = "ttc-dig",
+  -- What modules (and beacons) may do in a bore or the core drill: hits
+  -- follow the crafting progress (runtime/wear.lua), so speed works. No
+  -- productivity: the drops come per hit, by script.
+  module_effects = {"speed", "consumption", "pollution"},
   -- Blinks over a bore with no drill head left (runtime/bore.lua).
   no_head_sprite = "ttc-no-drill-head",
   -- The hidden 1x1 loaders (prototypes/loader.lua): yellow for the Mk2, red

@@ -13,7 +13,9 @@ local shaft = {
   -- `platform_margin` rows beyond, as wide as the drill: room for a 2x2
   -- tunnel bore.
   size = 7,
-  platform_margin = 2
+  platform_margin = 2,
+  -- Module slots (the bores' `module_effects`, shared/bore.lua).
+  module_slots = 4
 }
 
 function shaft.top_name(axis)

@@ -8,6 +8,7 @@ local progression = require("__to-the-core__/shared/progression")
 local layers = require("__to-the-core__/shared/layers")
 local bore = require("__to-the-core__/shared/bore")
 local transfer = require("__to-the-core__/shared/transfer")
+local shaft = require("__to-the-core__/shared/shaft")
 
 local function unlocked_by()
   local by = {}
@@ -345,6 +346,22 @@ return function(check, research_trigger)
       builder.get_inserter_rotation_speed()})
   check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
     and prototypes.recipe["ttc-core-drill"] == nil)
+
+  -- Modules: each bore tier its slots, the core drill its own; speed but
+  -- never productivity (drops come per hit, by script).
+  local slots_ok, seen_slots = true, {}
+  local machines = {["ttc-core-drill"] = shaft.module_slots}
+  for name, tier in pairs(bore.tiers) do
+    machines[name] = tier.modules or 0
+  end
+  for name, slots in pairs(machines) do
+    local entity = prototypes.entity[name]
+    local effects = entity.allowed_effects or {}
+    seen_slots[name] = entity.module_inventory_size
+    slots_ok = slots_ok and entity.module_inventory_size == slots and not effects.productivity
+      and (slots == 0 or effects.speed == true)
+  end
+  check("bores and the core drill take their modules: speed, never productivity", slots_ok, seen_slots)
 
   -- Crafting menu rows.
   local head_rows = {}

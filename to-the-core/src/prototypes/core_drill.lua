@@ -112,8 +112,8 @@ data:extend({
         secondary_draw_orders = {north = -1}
       }
     },
-    module_slots = 0,
-    allowed_effects = {},
+    module_slots = shaft.module_slots,
+    allowed_effects = require("shared.bore").module_effects,
     working_sound = burner_drill and burner_drill.working_sound,
     impact_category = "metal"
   },

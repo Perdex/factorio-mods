@@ -1001,7 +1001,8 @@ function bore.drop_rates(entity, state, rock)
   if not head or #tiles == 0 then
     return rates, order
   end
-  local hits_per_minute = 60 * bore_config.tiers[entity.name].speed
+  -- The machine's own speed: modules and beacons count.
+  local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
   for _, tile in ipairs(tiles) do
     for _, drop in ipairs(tile.drops) do
