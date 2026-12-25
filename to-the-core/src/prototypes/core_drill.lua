@@ -144,7 +144,8 @@ for _, axis in ipairs(shaft.axes) do
       -- off; anyone may jump in from the sides without stairs.
       collision_box = {{-2.4, -2.4}, {2.4, 2.4}},
       collision_mask = {layers = {}},
-      selection_box = {{-half, -half}, {half, half}},
+      -- Hovered as the 5x5 pit, not the 7x7 the shaft takes up.
+      selection_box = {{-2.5, -2.5}, {2.5, 2.5}},
       selection_priority = 1,
       render_layer = "floor-mechanics-under-corpse",
       -- The pit is its holes, drawn as holes are (prototypes/holes.lua).
