@@ -428,9 +428,9 @@ technology military-2: goal craft steel-plate 50; after military, steel-processi
 technology military-3: goal reach floor 4; after advanced-circuit, military-2, sulfur-processing, ttc-firearms, ttc-reach-floor-4; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
 technology military-4: goal kill 1000; after explosives, low-density-structure, military-3, processing-unit, robotics, ttc-reach-floor-5; unlocks cluster-grenade, combat-shotgun
 technology military-science-pack: hidden
-technology mining-productivity-1: goal reach floor 5; after advanced-circuit, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
-technology mining-productivity-2: goal reach floor 5; after advanced-circuit, mining-productivity-1, sulfur-processing, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
-technology mining-productivity-3: goal reach floor 6; after advanced-material-processing-2, low-density-structure, mining-productivity-2, processing-unit, productivity-module, railway, robotics, ttc-reach-floor-6; unlocks mining-drill-productivity-bonus
+technology mining-productivity-1: goal craft uranium-ore 200000; after advanced-circuit, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
+technology mining-productivity-2: goal craft uranium-ore 400000; after advanced-circuit, mining-productivity-1, sulfur-processing, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
+technology mining-productivity-3: goal craft uranium-ore 800000; after advanced-material-processing-2, low-density-structure, mining-productivity-2, processing-unit, productivity-module, railway, robotics, ttc-reach-floor-6; unlocks mining-drill-productivity-bonus
 technology mining-productivity-4: hidden
 technology mobile-platforms: hidden
 technology mobile-platforms-2: hidden

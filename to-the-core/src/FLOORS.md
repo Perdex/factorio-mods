@@ -199,7 +199,10 @@ be set to **crush veins** (its wall panel): each hit
 on a vein counts ten, still bringing out one hit's drops, so a wide platform
 that runs into one isn't held up for long, at the cost of most of the vein.
 **Mining productivity** (floor 5 on) adds to everything a vein gives, as to
-base game ore; the walls' drops stay as they are. The walls themselves give no plain ore from floor 2 on, only
+base game ore; the walls' drops stay as they are. Its levels are researched
+by digging uranium ore: 200 000 for the first (~10 min of floor 5's
+reference operation, ~19 400 a minute), 400 000 and 800 000 (floor 6) for
+the next. Set by hand, to retune from playtests. The walls themselves give no plain ore from floor 2 on, only
 iron- and copper-rich rock, which is ground (a gravel and 80% granules, 4 to
 a plate); iron-rich rock can also be sorted by hand (a stone and 80%
 granules, 1 s), copper-rich rock can't. Plain ore is in the veins.
@@ -404,7 +407,8 @@ by then; the core drill uses them for the shaft):
 | 5 | 2 large bores on uranium veins | depleted uranium |
 | 6 | 2 large bores on floor 6's walls; 9 hole drills | depleted uranium |
 
-Bores on floors 5 and 6 carry speed modules (3 in a large bore). Iron and
+Bores on floors 5 and 6 carry speed modules (3 in a large bore), and mining
+productivity is at level 1 on floor 5, 2 on floor 6 (+10% a level). Iron and
 copper come from floor 3's veins: a vein hit gives 0.5 ore on every floor
 (2 hits an ore on floors 3, 5 and 6 alike; the deeper veins only hold more a
 tile), and floor 3's take no coolant. The walls give less with depth: 9 hits

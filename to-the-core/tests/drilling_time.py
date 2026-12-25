@@ -92,6 +92,8 @@ def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="ru
 # Pared down to what keeps each stage's time (2026-12-25): a vein hit gives
 # 0.5 ore on every floor, so iron and copper come cheapest from floor 3's
 # veins; the deeper floors add only what's theirs (oil, uranium) and room.
+# `productivity`: mining productivity on veins' drops, by then (one level
+# researched on floor 5, two on floor 6: +10% each).
 STAGES = [
     {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 3, MK1)]},
     {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 3, MK1)]},
@@ -99,9 +101,10 @@ STAGES = [
         bores(3, 2, MK2, vein="iron-ore"),
         bores(3, 1, MK2, vein="copper-ore")]},
     {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "bores": [bores(4, 4, MK2)]},
-    {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "bores": [
+    {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "productivity": 0.1, "bores": [
         bores(5, 2, MK3, vein="uranium-ore")]},
-    {"floor": 6, "head": "depleted_uranium", "silo": True, "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
+    {"floor": 6, "head": "depleted_uranium", "productivity": 0.2, "silo": True,
+     "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
         bores(6, 2, MK3)]},
 ]
 
@@ -264,6 +267,9 @@ class Model:
         slow *= speed
         hits = count * self.speed(group["bore"]) * factor * slow / head["hit_time"]
         hits_per_tile, drops = self.data.dig_rock({"floor": group["floor"], "vein": group["vein"]})
+        if group["vein"]:
+            # Mining productivity adds to everything a vein gives.
+            drops = {item: rate * (1 + group.get("productivity", 0)) for item, rate in drops.items()}
         dug = defaultdict(float)
         for item, rate in drops.items():
             if item in FUEL_MJ:
@@ -488,7 +494,7 @@ def settle(model):
         def groups_for(counts):
             groups = plans[index] + [dict(g, count=counts[key(g)]) for g in SUPPORT
                                      if counts[key(g)] or index + 1 in g["grow"]]
-            return [dict(g, head=spec["head"]) for g in groups]
+            return [dict(g, head=spec["head"], productivity=spec.get("productivity", 0)) for g in groups]
 
         growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]
         targeted = {item for g in growing for item in g["items"]}

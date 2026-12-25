@@ -166,9 +166,11 @@ def trigger_fires(name, technology, floor, dug):
         return False
     kind = trigger.get("type")
     if kind == "craft-item":
+        # Produced, as the milestones count it: crafted, or dug up by bores
+        # (on any floor reached by then).
         item = item_name(trigger["item"])
-        return any(item in names(recipes[r].get("results")) for r in enabled if r in recipes
-                   and craftable(recipes[r]))
+        return item in dug or item in have or any(item in names(recipes[r].get("results")) for r in enabled if r in recipes
+                                  and craftable(recipes[r]))
     if kind == "craft-fluid":
         fluid = item_name(trigger["fluid"])
         return any(fluid in names(recipes[r].get("results")) for r in enabled if r in recipes

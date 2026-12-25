@@ -151,7 +151,11 @@ return {
     -- Floor 5: into the blue tier.
     ["battery"] = {floor = 5},
     ["electric-energy-accumulators"] = {floor = 5},
-    ["mining-productivity-1"] = {floor = 5},
+    -- Mining productivity, by the uranium ore dug while it's researched: the
+    -- first ~10 min of floor 5's reference operation (3 large bores on
+    -- uranium veins, ~19 400 a minute; tests/drilling_time.sh), each level
+    -- twice the one before. Hand-set: retune from playtests.
+    ["mining-productivity-1"] = {craft = "uranium-ore", count = 200000, after = {"ttc-reach-floor-5"}},
     ["bulk-inserter"] = {floor = 5},
     ["inserter-capacity-bonus-1"] = {floor = 5},
     ["inserter-capacity-bonus-2"] = {floor = 5},
@@ -208,7 +212,7 @@ return {
     ["advanced-material-processing-2"] = {floor = 5},
     ["electric-energy-distribution-2"] = {floor = 5},
     ["inserter-capacity-bonus-3"] = {floor = 5},
-    ["mining-productivity-2"] = {floor = 5},
+    ["mining-productivity-2"] = {craft = "uranium-ore", count = 400000, after = {"ttc-reach-floor-5"}},
     ["distractor"] = {floor = 5},
     ["tank"] = {floor = 5},
     ["explosive-rocketry"] = {floor = 5},
@@ -278,7 +282,7 @@ return {
     ["braking-force-7"] = {floor = 6},
     ["worker-robots-storage-3"] = {floor = 6},
     ["worker-robots-speed-5"] = {floor = 6},
-    ["mining-productivity-3"] = {floor = 6},
+    ["mining-productivity-3"] = {craft = "uranium-ore", count = 800000, after = {"ttc-reach-floor-6"}},
     ["artillery"] = {floor = 6},
     ["atomic-bomb"] = {craft = "uranium-235", count = 500, after = {"ttc-reach-floor-6"}},
     ["stronger-explosives-5"] = {kill = 2500, after = {"ttc-reach-floor-6"}},

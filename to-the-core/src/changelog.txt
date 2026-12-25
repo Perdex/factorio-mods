@@ -5,7 +5,7 @@ Date: ????
     - Hole drill: works over rock too, digging the tile out below.
     - Stranded: fallen with no stairs up to reach, a player takes 10 damage a second after 10 s; bodies below keep their items.
     - Module slots: electric bore 2, large bore 3, core drill 4 (speed, efficiency; no productivity).
-    - Mining productivity adds to veins' drops.
+    - Mining productivity adds to veins' drops; its levels take digging 200 000, 400 000 and 800 000 uranium ore.
   Changes:
     - Rocket silo: the floors needn't be dug out first (the hole drill digs through); floor 6's section needs
       only its 9x9 dug out, not the 13x13.
