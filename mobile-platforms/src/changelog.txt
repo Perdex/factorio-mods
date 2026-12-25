@@ -6,6 +6,8 @@ Date: 2026-12-25
     - Mod data: ranger_seen_names, passive entities laser rangers see all the same.
     - Builder inserter: wires from a platform's poles to poles off it reroute through a pole it builds.
     - Deconstructor inserter: takes trees and rocks standing anywhere on its pickup tile.
+  Graphics:
+    - Pushers and the rotator re-rendered in Blender: real shadows and shading, smoother edges.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.6
 Date: 2026-12-25
@@ -13,8 +15,6 @@ Date: 2026-12-25
     - Deconstructor inserters take up placed tiles (mobile floor too) when no building stands there.
     - Builder and deconstructor inserters work with mobile floor: a stationary builder can grow a platform.
     - Builder inserters can be long-handed (a setting in their window): they pick up and build two tiles away.
-  Graphics:
-    - Pushers and the rotator re-rendered in Blender: real shadows and shading, smoother edges.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.5
 Date: 2026-12-25
