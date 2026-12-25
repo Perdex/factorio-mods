@@ -33,8 +33,14 @@ local function pusher_at(surface, position, direction)
   return placed
 end
 
+-- Each result also goes to script-output for tests/run.sh to sum up
+-- (mobile-platforms/tests/checks.py); "DONE" once the last tick has run.
+local results_file = "ttc-checks.txt"
+local last_tick = 21495
+
 local function check(name, ok, detail)
   L(ok and "PASS" or "FAIL", name, detail or "")
+  helpers.write_file(results_file, (ok and "PASS\t" or "FAIL\t") .. name .. "\n", true)
 end
 
 -- A technology's unlock, as the research trigger it would be: milestone
@@ -138,6 +144,9 @@ end)
 
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
+  if tick == last_tick then
+    helpers.write_file(results_file, "DONE\n", true)
+  end
   -- Keep the first Mk3 cooled while it digs; from tick 589 on its use is
   -- measured.
   if C and C.valid and tick > 300 and tick < 590 then

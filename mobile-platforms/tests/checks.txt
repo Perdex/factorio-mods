@@ -1,0 +1,28 @@
+a builder with landfill in front of grass-1 leaves grass-1
+a builder with landfill in front of water leaves landfill
+a builder with stone-brick in front of concrete leaves concrete
+a builder with stone-brick in front of grass-1 leaves stone-path
+a builder's settings go through a blueprint
+a deconstructor empties a iron-chest, then takes it apart into its drop spot
+a deconstructor empties a stone-furnace, then takes it apart into its drop spot
+a deconstructor marks the building for deconstruction as it starts emptying it
+a laser ranger reads the distance to solid ground the way it's turned, as signal R
+a platform with a tree on it doesn't move
+a player a chest is pushed onto is nudged free
+a player riding a platform goes along, not nudged
+a pusher can't push a tree, and says so
+a pusher can't push cliff
+a pusher can't push crash-site-spaceship-wreck-small-1
+a pusher can't push huge-rock
+a pusher moves its platform
+a rotator turns its platform
+off mobile floor, a pusher pushes the building in front
+science unlocks mobile floor, burner pushers and builders
+the electric pusher and rotator come later
+the laser ranger unlocks with the electric pusher and rotator
+ttc-builder-inserter is electric, as fast as an inserter, and needs electronics
+ttc-deconstructor-inserter is electric, as fast as an inserter, and needs electronics
+with marking off, it empties the building without marking it
+with the setting off, a platform carrying one doesn't move
+with the setting off, a pusher leaves another force's building alone
+with the setting on, they go

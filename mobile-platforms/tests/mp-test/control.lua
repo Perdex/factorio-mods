@@ -1,7 +1,13 @@
 -- Mobile Platforms on its own, in vanilla: its technologies, a push, a turn
 -- and a builder's settings through a blueprint. Logs "MP PASS/FAIL" lines.
+-- Each result also goes to script-output for tests/run.sh to sum up
+-- (tests/checks.py); "DONE" once the last tick has run.
+local results_file = "mp-checks.txt"
+local last_tick = 1495
+
 local function check(name, ok, detail)
   log("MP " .. (ok and "PASS " or "FAIL ") .. name .. " " .. serpent.line(detail or ""))
+  helpers.write_file(results_file, (ok and "PASS\t" or "FAIL\t") .. name .. "\n", true)
 end
 
 local east = defines.direction.east
@@ -41,6 +47,9 @@ end
 
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
+  if tick == last_tick then
+    helpers.write_file(results_file, "DONE\n", true)
+  end
   -- Whether each deconstructor's building was ever marked for deconstruction.
   for _, d in ipairs(deconstructions) do
     if d.building.valid and d.building.to_be_deconstructed() then

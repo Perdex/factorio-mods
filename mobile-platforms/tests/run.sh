@@ -6,8 +6,15 @@
 # deconstructor taking buildings apart).
 # Uses its own write-data directory; the normal Factorio profile is untouched.
 #
-# Usage: tests/run.sh   (FACTORIO_BIN overrides the game binary)
+# Sums the checks up at the end (tests/checks.py): exits 1 on a FAIL, a
+# recorded check that didn't run, or a scenario that didn't finish.
+#
+# Usage: tests/run.sh [--accept]   (FACTORIO_BIN overrides the game binary)
+#   --accept: record this run's checks in tests/checks.txt even if some of the
+#   recorded ones are gone (after removing or renaming checks on purpose).
 set -euo pipefail
+accept=()
+if [ "${1:-}" = "--accept" ]; then accept=(--accept); fi
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 game_data="$(cd "$(dirname "$factorio")/../../data" && pwd)"
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,3 +58,5 @@ setup "$work/game" true true
 run "$work/game" --create "$work/test.zip" | grep -iA6 "error" && exit 1
 run "$work/game" --benchmark "$work/test.zip" --benchmark-ticks 1500 | grep -iE "MP |error|traceback|__.*\.lua" \
   | sed 's/.*Script @__mp-test__\/control.lua:[0-9]*: //'
+python3 -I "$here/tests/checks.py" --results "$work/game/write/script-output/mp-checks.txt" \
+  --expected "$here/tests/checks.txt" "${accept[@]}"
