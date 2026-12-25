@@ -229,6 +229,14 @@ local function stays(entity)
   return shaft_entity_names[entity.name] or (entity.name == shaft_config.stairs_name and not entity.minable_flag)
 end
 
+-- How far the pit reaches from its centre tile (below).
+local pit_reach = 2
+
+-- The square a shaft clears on both floors: the 5x5 of the pit and its
+-- stairs, the drill and the stairs up below. The 7x7 shaft art around it
+-- doesn't collide, so what stands on its outer ring stays.
+local cleared_size = 2 * pit_reach + 1
+
 -- Clears the square of `size` tiles around `position` for a shaft: whatever
 -- was built there is mined (with the usual events, so bores and chutes clean
 -- up) and dropped on the ground beside it with its contents; trees and rocks
@@ -236,9 +244,11 @@ end
 local function clear_site(surface, position, size)
   local half_size = size / 2
   local beside = {x = position.x, y = position.y + half_size + 1}
+  -- Just inside the edge, so what only touches it from outside stays.
+  local reach = half_size - 0.01
   local dropped = game.create_inventory(64)
   for _, entity in pairs(surface.find_entities_filtered({
-    area = {{position.x - half_size, position.y - half_size}, {position.x + half_size, position.y + half_size}}
+    area = {{position.x - reach, position.y - reach}, {position.x + reach, position.y + reach}}
   })) do
     if entity.valid and not stays(entity)
       and not tunnel.is_wall(entity) and entity.type ~= "resource" then
@@ -274,7 +284,6 @@ end
 -- all round behind the stairs' handrails. On the surface those two arms are
 -- open, to jump in, and a fence runs along the inner side of each stairs and
 -- the corners beside it.
-local pit_reach = 2
 
 local function pit_tiles(position)
   local tiles = {}
@@ -526,7 +535,7 @@ local function break_through(state, below, below_index)
   local axis = shaft_config.axis(below_index)
 
   open_landing(lower, position, below, axis)
-  clear_site(lower, position, shaft_config.size)
+  clear_site(lower, position, cleared_size)
   local facing = shaft.drill_direction(below_index + 1)
   if not lower.can_place_entity({name = drill_name, position = position, direction = facing, force = force}) then
     return false
@@ -558,7 +567,7 @@ local function break_through(state, below, below_index)
 
   shaft.unregister(drill)
   drill.destroy()
-  clear_site(surface, position, shaft_config.size)
+  clear_site(surface, position, cleared_size)
   surface.create_entity({name = shaft_config.top_name(axis), position = position})
   make_stairs(surface, lower, position, axis, force)
   open_pit(surface, position, axis)

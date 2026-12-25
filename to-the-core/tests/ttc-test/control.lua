@@ -58,7 +58,7 @@ local function research_trigger(name)
   return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
 end
 
-local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
+local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, pit_neighbour, V, vein_tile
 local crusher, crush_tile
 -- A vein bore on a force with mining productivity, and what it brought up.
 local rich, rich_tile
@@ -561,8 +561,10 @@ script.on_event(defines.events.on_tick, function(event)
     check("the core drill's output has 16 slots for hardened stone, 4 for stone, 1 for each other drop",
       #D.get_output_inventory() == 16 + 4 + 3, #D.get_output_inventory())
     D.insert({name = "coal", count = 20})
-    -- Whatever is built where the pit and its stairs open up gets destroyed.
-    obstacle = game.surfaces.nauvis.create_entity({name = "wooden-chest", position = {drill_position.x - 3, drill_position.y}, force = "player"})
+    -- Whatever is built where the pit and its stairs open up is dropped on
+    -- the ground; what stands just outside them stays.
+    obstacle = game.surfaces.nauvis.create_entity({name = "wooden-chest", position = {drill_position.x - 2, drill_position.y}, force = "player"})
+    pit_neighbour = game.surfaces.nauvis.create_entity({name = "wooden-chest", position = {drill_position.x - 3, drill_position.y}, force = "player"})
 
     -- A second bore on the origin platform, never given belts: wooden heads
     -- last 10 hits, so a 20-hit clay face (two tiles) takes two of them.
@@ -934,6 +936,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("bore Mk1 has no loaders", #S.find_entities_filtered({name = "ttc-loader", area = {{0, -3}, {12, 3}}}) == 0)
     check("buildings in the pit's way are dropped on the ground", not obstacle.valid
       and #game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8}) > 0)
+    check("buildings just outside the pit stay when the drill goes down", pit_neighbour.valid)
   elseif tick == 9940 then
     M.insert({name = "coal", count = 50})
   elseif tick == 10050 then

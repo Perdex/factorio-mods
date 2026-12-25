@@ -8,7 +8,8 @@ local shaft = {
   -- stairs use, so a layer's landing and its next pit never overlap: shafts
   -- into odd layers use "ns" (north and south rims), even layers "we".
   axes = {"ns", "we"},
-  -- Both are 7x7 around the 5x5 drill. The landing below opens only the
+  -- Both are pictured 7x7 around the 5x5 drill, but only the 5x5 is cleared
+  -- (runtime/shaft.lua). The landing below opens only the
   -- drill's spot and, on the stairs' sides, the stairs' row and
   -- `platform_margin` rows beyond, as wide as the drill: room for a 2x2
   -- tunnel bore.

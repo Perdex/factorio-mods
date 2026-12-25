@@ -153,6 +153,7 @@ bores, the core drill, grinders and the oil separator take their modules: speed,
 breaking into a cavern opens all of it, nests and big worms waking
 breaking into a gas vein leaves a gas fissure
 buildings in the pit's way are dropped on the ground
+buildings just outside the pit stay when the drill goes down
 built stairs lead down and back up
 built, its plan makes way for the real other end
 but takes none out of a winnower for anything else
