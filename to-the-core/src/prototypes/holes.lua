@@ -47,6 +47,11 @@ stairwell.absorptions_per_second = {pollution = 0}
 stairwell.walking_speed_modifier = 1
 stairwell.next_direction = nil
 stairwell.placeable_by = nil
+-- The stairs' own stone, nearly even (tools/hole_tile_gfx.py), so they look
+-- built into it; stone path's edge stays.
+stairwell.variants.main = {
+  {picture = "__to-the-core__/graphics/terrain/stairwell.png", count = 4, size = 1, scale = 0.5}
+}
 
 data:extend({
   hole,
