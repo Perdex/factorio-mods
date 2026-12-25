@@ -9,7 +9,7 @@ python3 -I - "$v1/src" "$v1/dist" <<'PY'
 import json, os, sys, zipfile
 
 src, dist = sys.argv[1], sys.argv[2]
-excluded = {"TODO.md", "FLOORS.md"}
+excluded = {"TODO.md", "FLOORS.md", "SILO.md"}
 
 with open(os.path.join(src, "info.json")) as f:
     info = json.load(f)

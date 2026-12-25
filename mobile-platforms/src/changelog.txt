@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.5
-Date: ????
+Date: 2026-12-25
   Features:
     - Deconstructor inserter: empties the building at its pickup spot, then takes it apart. Can mark it
       for deconstruction as it starts.

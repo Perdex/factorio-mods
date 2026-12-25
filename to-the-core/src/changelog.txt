@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
-Version: 0.0.20
-Date: ????
+Version: 0.1.0
+Date: 2026-12-25
   Features:
     - Deconstructor inserter (Mobile Platforms 0.1.5).
     - Pollution monitor rebuilt: a display panel showing only the value (no signal icon), with its own window to set the signal.
