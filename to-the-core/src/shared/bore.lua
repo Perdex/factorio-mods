@@ -106,10 +106,10 @@ bore.weak_factor = 0.25
 -- this many: through it ten times as fast, with a tenth of what it holds.
 bore.crush_damage = 10
 
--- However fast its head, a bore hits no more than this many tiles' worth of
--- the hardest rock in front of it a second (runtime/bore.lua): through soft
--- walls it goes as fast as an electric pusher pushes, no faster. Veins are
--- tens of times harder, so the belts limit them first.
+-- However fast its head, a bore hits no more than this many of its floor's
+-- wall tiles' worth a second (runtime/bore.lua), whatever it digs: through
+-- the walls it goes as fast as an electric pusher pushes, no faster, and a
+-- vein, tens of times harder, takes that much longer.
 bore.max_tiles_per_second = 2
 -- The setting only shows, and works, once this is researched.
 bore.crush_technology = "ttc-vein-crushing"

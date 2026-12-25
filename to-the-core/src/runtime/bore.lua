@@ -897,14 +897,10 @@ local function minable(state, rock)
   return tiles
 end
 
--- The most hits a second the bore may deal: two tiles' worth of the hardest
--- rock it may dig in front of it (shared/bore.lua), or nil with none.
-local function hit_cap(state, tiles)
-  local hardest = 0
-  for _, tile in ipairs(tiles) do
-    hardest = math.max(hardest, tile.needed)
-  end
-  return hardest > 0 and bore_config.max_tiles_per_second * hardest or nil
+-- The most hits a second the bore may deal: two of its floor's wall tiles'
+-- worth (shared/bore.lua), veins or not; nil with nothing it may dig.
+local function hit_cap(layer, tiles)
+  return layer and #tiles > 0 and bore_config.max_tiles_per_second * layer.hits_per_tile or nil
 end
 
 -- With rock in front but none it may dig, the bore stops before hitting it.
@@ -1016,7 +1012,7 @@ function bore.drop_rates(entity, state, rock)
   -- The machine's own speed: modules and beacons count.
   local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
-  local cap = hit_cap(state, tiles)
+  local cap = hit_cap(layers_by_surface[entity.surface.name], tiles)
   if cap then
     hits_per_minute = math.min(hits_per_minute, 60 * cap)
   end
@@ -1119,9 +1115,9 @@ local function update(state)
     end
   end
 
-  -- A head faster than the rock allows (two tiles a second) rests in turn:
+  -- A head faster than the floor allows (two wall tiles a second) rests in turn:
   -- hits over the cap are owed, and paid off by waiting.
-  local cap = hit_cap(state, minable(state, face(entity, layer)))
+  local cap = hit_cap(layer, minable(state, face(entity, layer)))
   local allowed = cap and cap * update_ticks / 60
   if allowed and (state.hit_debt or 0) > 0 then
     state.hit_debt = math.max(0, state.hit_debt - allowed)

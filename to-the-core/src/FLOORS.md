@@ -244,11 +244,11 @@ leans on:
 
 They wear out like repair packs. Up to reinforced, each kind hits three times as fast as the
 one before and lasts longer, so better heads keep up with harder rock;
-depleted uranium is a third faster than reinforced and lasts ten times as
-long. However fast the head, a bore hits no more than two tiles' worth of
-the rock in front of it a second (an electric pusher's pace through walls;
-it rests in between, "soft rock"); veins, tens of times harder, are limited
-by its belts instead.
+depleted uranium is a third faster than reinforced and lasts almost seven
+times as long. However fast the head, a bore hits no more than two of its
+floor's wall tiles' worth a second, veins included (an electric pusher's
+pace through walls; it rests in between, "soft rock"): 20 hits a second on
+floor 1, 80 on floor 2, 320 on floor 3, so it binds only near the surface.
 
 | Head | Lasts | Hits/s | Made from | Unlocked |
 |---|---|---|---|---|

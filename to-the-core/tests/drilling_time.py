@@ -292,9 +292,10 @@ class Model:
         if group["vein"]:
             # Mining productivity adds to everything a vein gives.
             drops = {item: rate * (1 + group.get("productivity", 0)) for item, rate in drops.items()}
-        # No faster than two tiles of its rock a second, and no more than its
-        # belts carry away (it waits on a full output).
-        hits = min(hits, count * self.data_config["max_tiles_per_second"] * hits_per_tile)
+        # No faster than two of its floor's wall tiles a second, veins too, and
+        # no more than its belts carry away (it waits on a full output).
+        wall_hits = self.data.layer(group["floor"])["hits_per_tile"]
+        hits = min(hits, count * self.data_config["max_tiles_per_second"] * wall_hits)
         belts = BELT_ITEMS.get(group["bore"])
         per_hit = sum(drops.values())
         if belts and per_hit:
