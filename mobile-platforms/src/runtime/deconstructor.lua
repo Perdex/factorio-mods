@@ -4,6 +4,9 @@
 -- First it empties the building, a handful a swing: every inventory (inputs,
 -- outputs, fuel, modules, ...) or a belt's lanes. Only once it's empty does it
 -- mine it, and hands out the building and anything left over the same way.
+-- With no building there, it takes up the placed tile under its pickup spot
+-- (mobile floor, concrete, ...: any tile that can be mined), leaving the ground
+-- it covered, if nothing stands on it.
 -- Optionally (on by default, its window's checkbox), the building is marked
 -- for deconstruction as the first handful is taken: that stops it working,
 -- and if robots get to it first, it's taken apart all the same.
@@ -14,6 +17,7 @@
 -- engine would pick the building again as soon as it was cleared). The setting
 -- also lives on its ghosts and in blueprints (runtime/entity_settings.lua).
 local entity_settings = require("runtime.entity_settings")
+local platform = require("runtime.platform")
 local pusher_config = require("shared.pusher")
 
 local deconstructor = {}
@@ -24,6 +28,9 @@ local belt_types = {["transport-belt"] = true, ["underground-belt"] = true, ["sp
 local skipped_types = {["character"] = true, ["entity-ghost"] = true, ["tile-ghost"] = true,
   ["item-request-proxy"] = true, ["resource"] = true, ["corpse"] = true, ["character-corpse"] = true,
   ["deconstructible-tile-proxy"] = true, ["cliff"] = true}
+-- Stand on a tile without being in the way of taking it up.
+local rider_types = {["character"] = true, ["car"] = true, ["spider-vehicle"] = true, ["item-entity"] = true,
+  ["entity-ghost"] = true}
 -- What mining it gives, plus what it still held, fits in this many slots.
 local buffer_size = 64
 
@@ -133,6 +140,25 @@ local function target_of(entity)
   end
 end
 
+-- The placed tile under the pickup spot that it may take up, as {x, y}: one
+-- that can be mined, with nothing on it but what a platform passes by (and,
+-- unless the ground under it is solid, people and vehicles).
+local function tile_target_of(entity)
+  local surface = entity.surface
+  local x, y = math.floor(entity.pickup_position.x), math.floor(entity.pickup_position.y)
+  local tile = surface.get_tile(x, y)
+  if not (tile.valid and tile.prototype.mineable_properties.minable) then
+    return nil
+  end
+  local solid_under = prototypes.tile[platform.covered(surface, x, y)].collision_mask.layers.player
+  for _, found in pairs(surface.find_entities_filtered({area = {{x + 0.01, y + 0.01}, {x + 0.99, y + 0.99}}})) do
+    if found ~= entity and not platform.passive(found) and (solid_under or not rider_types[found.type]) then
+      return nil
+    end
+  end
+  return {x, y}
+end
+
 -- How many items a swing carries.
 local function hand_size(entity)
   return 1 + entity.force.inserter_stack_size_bonus
@@ -209,6 +235,33 @@ local function mine(state, target)
   return target.mine({inventory = held, force = true, raise_destroyed = true})
 end
 
+-- The tile is taken up: what mining it gives into the buffer, and the ground
+-- it covered back.
+local function mine_tile(state, entity, square)
+  local surface = entity.surface
+  local tile = surface.get_tile(square[1], square[2])
+  local held = state.buffer
+  if not (held and held.valid) then
+    held = game.create_inventory(buffer_size)
+    state.buffer = held
+  end
+  for _, product in pairs(tile.prototype.mineable_properties.products or {}) do
+    if product.type == "item" and (not product.probability or math.random() < product.probability) then
+      local count = product.amount or math.random(product.amount_min or 1, product.amount_max or 1)
+      if count > 0 then
+        held.insert({name = product.name, count = count})
+      end
+    end
+  end
+  for _, proxy in pairs(surface.find_entities_filtered({type = "deconstructible-tile-proxy",
+    position = {square[1] + 0.5, square[2] + 0.5}})) do
+    proxy.destroy()
+  end
+  surface.set_tiles({{name = platform.covered(surface, square[1], square[2]), position = square}}, true, false, true,
+    true)
+  return true
+end
+
 -- Whether its hand waits at the pickup spot, ready for a handful.
 local function at_pickup(entity)
   local hand, pickup = entity.held_stack_position, entity.pickup_position
@@ -237,6 +290,11 @@ local function update(state)
         target.order_deconstruction(entity.force)
       end
       if not filled and mine(state, target) then
+        filled = take_from_buffer(entity, state)
+      end
+    else
+      local square = tile_target_of(entity)
+      if square and mine_tile(state, entity, square) then
         filled = take_from_buffer(entity, state)
       end
     end

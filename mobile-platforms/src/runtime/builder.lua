@@ -1,5 +1,5 @@
 -- Builder inserters: an inserter that only picks up what it can build in front
--- of it: buildings, and tiles (on natural ground only). The script sets its filter to the first such item at its pickup spot
+-- of it: buildings, and tiles (mobile floor too, on natural ground only). The script sets its filter to the first such item at its pickup spot
 -- (and holds it still if there is none); it drops into a hidden chest on the
 -- tile in front, and the script builds from that. Settings: the rotation to
 -- build at, and which side a wide building reaches to. A pole it builds carries

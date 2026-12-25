@@ -1,5 +1,6 @@
--- Mobile Platforms on its own, in vanilla: its technologies, a push, a turn
--- and a builder's settings through a blueprint. Logs "MP PASS/FAIL" lines.
+-- Mobile Platforms on its own, in vanilla: its technologies, a push, a turn,
+-- a builder's settings through a blueprint, builders laying tiles and
+-- deconstructors taking buildings and tiles apart. Logs "MP PASS/FAIL" lines.
 -- Each result also goes to script-output for tests/run.sh to sum up
 -- (tests/checks.py); "DONE" once the last tick has run.
 local results_file = "mp-checks.txt"
@@ -17,6 +18,8 @@ local s, floor_pusher, floor_chest, plain_pusher, plain_chest, turner, turned_ch
 local bystander, bystander_chest, rider, rider_pusher
 local deconstructions = {}
 local tile_builders = {}
+local tile_takers = {}
+local grower, grower_source
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -166,9 +169,11 @@ script.on_event(defines.events.on_tick, function(event)
       {item = "stone-brick", ground = "grass-1", expect = "stone-path", used = 1},
       {item = "stone-brick", ground = "concrete", expect = "concrete", used = 0},
       {item = "landfill", ground = "grass-1", expect = "grass-1", used = 0},
-      {item = "landfill", ground = "water", expect = "landfill", used = 1}
+      {item = "landfill", ground = "water", expect = "landfill", used = 1},
+      {item = "ttc-mobile-floor", ground = "grass-1", expect = "ttc-mobile-floor", used = 1},
+      {item = "ttc-mobile-floor", ground = "ttc-mobile-floor", expect = "ttc-mobile-floor", used = 0}
     }) do
-      local placer = s.create_entity({name = "ttc-builder-inserter", position = {36.5, -9.5 + i * 3},
+      local placer = s.create_entity({name = "ttc-builder-inserter", position = {36.5, -12.5 + i * 3},
         direction = east, force = "player", raise_built = true})
       local source = s.create_entity({name = "iron-chest", position = placer.pickup_position, force = "player"})
       source.insert({name = case.item, count = 5})
@@ -194,6 +199,38 @@ script.on_event(defines.events.on_tick, function(event)
       local into = s.create_entity({name = "wooden-chest", position = drop, force = "player"})
       deconstructions[i] = {taker = taker, building = building, into = into, case = case}
     end
+    -- Deconstructors over tiles on grass: mobile floor and stone path (taken
+    -- up, grass left), grass itself (nothing to take) and mobile floor under
+    -- another force's chest (left alone).
+    local rival_force = game.forces["mp-rival"] or game.create_force("mp-rival")
+    for i, case in ipairs({
+      {tile = "ttc-mobile-floor", expect = "grass-1", item = "ttc-mobile-floor", count = 1},
+      {tile = "stone-path", expect = "grass-1", item = "stone-brick", count = 1},
+      {tile = "grass-1", expect = "grass-1"},
+      {tile = "ttc-mobile-floor", expect = "ttc-mobile-floor", blocked = true}
+    }) do
+      local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {4.5, -9.5 + i * 2},
+        direction = east, force = "player", raise_built = true})
+      local pickup = {x = math.floor(taker.pickup_position.x), y = math.floor(taker.pickup_position.y)}
+      s.set_tiles({{name = "grass-1", position = pickup}})
+      s.set_tiles({{name = case.tile, position = pickup}})
+      if case.blocked then
+        s.create_entity({name = "wooden-chest", position = taker.pickup_position, force = rival_force})
+      end
+      local into = s.create_entity({name = "wooden-chest", position = taker.drop_position, force = "player"})
+      tile_takers[i] = {pickup = pickup, into = into, case = case}
+    end
+    -- A stationary builder laying mobile floor behind a platform a pusher
+    -- moves away from it: the platform grows as it goes.
+    floor(12, -9, 12, -9)
+    grower = s.create_entity({name = "ttc-burner-pusher", position = {12.5, -8.5}, direction = east,
+      force = "player", raise_built = true})
+    grower.insert({name = "coal", count = 5})
+    local layer = s.create_entity({name = "ttc-builder-inserter", position = {10.5, -8.5},
+      direction = defines.direction.west,
+      force = "player", raise_built = true})
+    grower_source = s.create_entity({name = "iron-chest", position = layer.pickup_position, force = "player"})
+    grower_source.insert({name = "ttc-mobile-floor", count = 20})
     -- A player standing where a pusher pushes a chest, and one riding a
     -- platform.
     local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
@@ -291,7 +328,19 @@ script.on_event(defines.events.on_tick, function(event)
         tile == case.expect and t.source.get_item_count(case.item) == 5 - case.used,
         {tile, t.source.get_item_count(case.item)})
     end
+    for _, t in ipairs(tile_takers) do
+      local case = t.case
+      local tile = s.get_tile(t.pickup.x, t.pickup.y).name
+      local contents = t.into.get_inventory(defines.inventory.chest).get_contents()
+      check("a deconstructor over " .. case.tile .. (case.blocked and " under another force's chest" or "")
+        .. " leaves " .. case.expect, tile == case.expect and (case.item and t.into.get_item_count(case.item) == case.count
+          or not case.item and #contents == 0), {tile, contents})
+    end
   elseif tick == 1400 then
+    local laid = s.count_tiles_filtered({area = {{9, -9}, {30, -8}}, name = "ttc-mobile-floor"})
+    check("a stationary builder lays mobile floor behind a platform moving away, which grows as it goes",
+      grower.position.x > 13.5 and laid > 2 and laid == 1 + 20 - grower_source.get_item_count("ttc-mobile-floor"),
+      {grower.position, laid, grower_source.get_item_count("ttc-mobile-floor"), grower.custom_status})
     for _, d in ipairs(deconstructions) do
       local item = d.case.contents[1]
       check("a deconstructor empties a " .. d.case.name .. ", then takes it apart into its drop spot",

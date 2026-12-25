@@ -88,6 +88,12 @@ end
 local function passive(entity)
   return passive_types[entity.type] or passive_names[entity.name] == true
 end
+platform.passive = passive
+
+-- What a placed tile at (x, y) covers: the ground it leaves when taken up.
+function platform.covered(surface, x, y)
+  return surface.get_tile(x, y).hidden_tile or ground_tile(surface)
+end
 
 -- Whether `force` may move an entity of another force: always its own, a
 -- friend's and neutral ones; others only with the "push other forces'

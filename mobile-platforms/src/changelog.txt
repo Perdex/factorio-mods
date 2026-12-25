@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.6
+Date: ????
+  Features:
+    - Deconstructor inserters take up placed tiles (mobile floor too) when no building stands there.
+    - Builder and deconstructor inserters work with mobile floor: a stationary builder can grow a platform.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.5
 Date: 2026-12-25
   Features:
