@@ -271,8 +271,8 @@ data:extend({
     },
     result_inventory_size = 1,
     source_inventory_size = 1,
-    module_slots = 0,
-    allowed_effects = {},
+    module_slots = 2,
+    allowed_effects = bore.module_effects,
     fluid_boxes = {
       {
         production_type = "output",
