@@ -1,0 +1,364 @@
+-- Rules that hold across all of the mod's prototypes and its shared config,
+-- checked once at the start of the engine test (control.lua). Each loops over
+-- everything the rule is about, so a new technology, drill head or floor
+-- piece is checked without a test of its own. Single numbers (a recipe's
+-- ingredients, a stack size, a trigger's count) are recorded in
+-- tests/prototypes.txt instead (tests/static.sh).
+local progression = require("__to-the-core__/shared/progression")
+local layers = require("__to-the-core__/shared/layers")
+local bore = require("__to-the-core__/shared/bore")
+local transfer = require("__to-the-core__/shared/transfer")
+
+local function unlocked_by()
+  local by = {}
+  for name, technology in pairs(prototypes.technology) do
+    for _, effect in ipairs(technology.effects) do
+      if effect.type == "unlock-recipe" then
+        by[effect.recipe] = by[effect.recipe] or {}
+        by[effect.recipe][name] = true
+      end
+    end
+  end
+  return by
+end
+
+local function same_set(a, b)
+  for key in pairs(a or {}) do
+    if not (b or {})[key] then
+      return false
+    end
+  end
+  for key in pairs(b or {}) do
+    if not (a or {})[key] then
+      return false
+    end
+  end
+  return true
+end
+
+local function amounts(list)
+  local found = {}
+  for _, entry in ipairs(list) do
+    found[entry.name] = entry.amount
+  end
+  return found
+end
+
+return function(check, research_trigger)
+  -- Every trigger in shared/progression.lua, as its technology has it.
+  local function trigger_wrong(name, wanted)
+    local technology = prototypes.technology[name]
+    local got = research_trigger(name)
+    local description = got.trigger_description or {}
+    local ok = true
+    if wanted.floor then
+      ok = description[1] == "ttc-trigger.reach-floor" and description[2] == tostring(wanted.floor)
+        and technology.prerequisites["ttc-reach-floor-" .. wanted.floor] ~= nil
+    elseif wanted.craft then
+      ok = got.type == "craft-item" and got.item.name == wanted.craft and (got.count or 1) == (wanted.count or 1)
+    elseif wanted.craft_fluid then
+      ok = got.type == "craft-fluid" and got.fluid.name == wanted.craft_fluid and got.amount == wanted.amount
+    elseif wanted.build then
+      ok = got.type == "build-entity" and got.entity.name == wanted.build
+    elseif wanted.kill then
+      ok = got.kill == wanted.kill
+    elseif wanted.discover then
+      ok = description[1] == "ttc-trigger.discover" and description[2] == "[item=" .. wanted.discover .. "]"
+    end
+    for _, before in ipairs(wanted.after or {}) do
+      ok = ok and technology.prerequisites[before] ~= nil
+    end
+    if wanted.prerequisites then
+      local listed = {}
+      for _, prerequisite in ipairs(wanted.prerequisites) do
+        listed[prerequisite] = true
+      end
+      ok = ok and same_set(listed, technology.prerequisites)
+    end
+    return not ok
+  end
+  local wrong, mapped = {}, 0
+  for name, wanted in pairs(progression.triggers) do
+    if prototypes.technology[name] then
+      mapped = mapped + 1
+      if trigger_wrong(name, wanted) then
+        wrong[#wrong + 1] = name
+      end
+    end
+  end
+  table.sort(wrong)
+  check("every technology unlocks by its trigger in shared/progression.lua, after what it lists",
+    mapped > 50 and #wrong == 0, {mapped = mapped, wrong = wrong})
+
+  -- What's removed is hidden, and nothing visible leads to anything hidden.
+  local shown = {}
+  for _, name in ipairs(progression.removed) do
+    local technology = prototypes.technology[name]
+    if technology and not technology.hidden then
+      shown[#shown + 1] = name
+    end
+  end
+  for _, name in ipairs(progression.removed_items) do
+    local item, recipe = prototypes.item[name], prototypes.recipe[name]
+    if (item and not item.hidden) or (recipe and (not recipe.hidden or game.forces.player.recipes[name].enabled)) then
+      shown[#shown + 1] = name
+    end
+  end
+  check("every removed technology, science pack and building is hidden", #shown == 0, shown)
+  local leads = {}
+  for name, technology in pairs(prototypes.technology) do
+    if not technology.hidden then
+      for prerequisite in pairs(technology.prerequisites) do
+        if prototypes.technology[prerequisite].hidden then
+          leads[#leads + 1] = name .. " after " .. prerequisite
+        end
+      end
+      for _, effect in ipairs(technology.effects) do
+        if effect.type == "unlock-recipe" and prototypes.recipe[effect.recipe].hidden then
+          leads[#leads + 1] = name .. " unlocks " .. effect.recipe
+        end
+      end
+      for _, ingredient in ipairs(technology.research_unit_ingredients or {}) do
+        if ingredient.name ~= "ttc-milestone" then
+          leads[#leads + 1] = name .. " costs " .. ingredient.name
+        end
+      end
+    end
+  end
+  table.sort(leads)
+  check("no technology shown needs a hidden one, unlocks a hidden recipe or costs science", #leads == 0, leads)
+
+  -- Ore and coal only come from veins: no floor's walls, and no shaft, give
+  -- what a resource is mined for (stone aside: that's the rock itself).
+  local ores = {}
+  for _, resource in pairs(prototypes.get_entity_filtered({{filter = "type", type = "resource"}})) do
+    for _, product in ipairs(resource.mineable_properties.products or {}) do
+      if product.type == "item" and product.name ~= "stone" then
+        ores[product.name] = true
+      end
+    end
+  end
+  local in_walls = {}
+  for floor, layer in ipairs(layers) do
+    for part, drops in pairs({walls = layer.drops, shaft = layer.shaft and layer.shaft.drops}) do
+      for _, drop in ipairs(drops or {}) do
+        if ores[drop.name] then
+          in_walls[#in_walls + 1] = "floor " .. floor .. " " .. part .. ": " .. drop.name
+        end
+      end
+    end
+  end
+  check("ore and coal only come from veins: no floor's walls or shaft give any", ores["iron-ore"] and ores.coal
+    and #in_walls == 0, in_walls)
+
+  -- Every drill head: a dig recipe in bores and a shaft recipe in the core
+  -- drill, both from the start and one head's whole life long.
+  local heads_wrong, heads = {}, 0
+  for name, head in pairs(bore.heads) do
+    heads = heads + 1
+    local life = head.durability * head.hit_time
+    local ok = true
+    for _, recipe_name in ipairs({bore.recipe_name(name), "ttc-shaft-" .. name}) do
+      local recipe = prototypes.recipe[recipe_name]
+      ok = ok and recipe ~= nil and math.abs(recipe.energy - life) < 1e-6 and recipe.ingredients[1].name == head.item
+        and game.forces.player.recipes[recipe_name].enabled
+    end
+    if not ok then
+      heads_wrong[#heads_wrong + 1] = name
+    end
+  end
+  check("every drill head digs in any bore and the core drill from the start, for its stated hits",
+    heads >= 7 and #heads_wrong == 0, heads_wrong)
+
+  -- Every piece between floors.
+  local by = unlocked_by()
+  local pieces, pieces_wrong = 0, {}
+  for kind_name, kind in pairs(transfer.kinds) do
+    local item = prototypes.item[kind.item]
+    if item then
+      pieces = pieces + 1
+      local description = item.localised_description
+      local twin = prototypes.item[transfer.from_below_name(kind.item)]
+      local made = amounts(prototypes.recipe[kind.item].products)
+      local ok = type(description) == "table" and description[4] and description[4][1] == "ttc.build-from-below-hint"
+        and twin and twin.hidden and twin.place_result and twin.place_result.name == transfer.from_below_name(kind.item)
+        and made[kind.item] == 1 and table_size(made) == 1
+        and prototypes.entity[kind.bottom] ~= nil
+      -- An up end comes with its down end.
+      if kind.up then
+        ok = ok and same_set(by[kind.item], by["ttc-" .. kind.belt .. "-down"])
+      end
+      if not ok then
+        pieces_wrong[#pieces_wrong + 1] = kind_name
+      end
+    end
+  end
+  table.sort(pieces_wrong)
+  check("every piece between floors makes one of itself, has its bottom end, a twin to build from below and says so",
+    pieces >= 5 and #pieces_wrong == 0, pieces_wrong)
+  local still_there = {}
+  for replaced in pairs(transfer.replaced) do
+    for _, prototype in ipairs({prototypes.item[replaced], prototypes.recipe[replaced]}) do
+      if prototype and not prototype.hidden then
+        still_there[#still_there + 1] = replaced
+      end
+    end
+  end
+  -- Each faster tier is made from the one below it, end for end.
+  local previous
+  for _, underground in ipairs(transfer.undergrounds) do
+    if prototypes.item["ttc-" .. underground .. "-down"] then
+      if previous then
+        for _, way in ipairs({"down", "up"}) do
+          local parts = amounts(prototypes.recipe["ttc-" .. underground .. "-" .. way].ingredients)
+          local other = way == "down" and "up" or "down"
+          if parts["ttc-" .. previous .. "-" .. way] ~= 1 or parts["ttc-" .. previous .. "-" .. other] then
+            still_there[#still_there + 1] = underground .. "-" .. way .. " not from " .. previous .. "-" .. way
+          end
+        end
+      end
+      previous = underground
+    end
+  end
+  check("the game's undergrounds and pipes-to-ground are hidden; faster ends are made from the ends below them",
+    #still_there == 0, still_there)
+
+  -- The technology tree.
+  local function needs(name, prerequisite)
+    return prototypes.technology[name].prerequisites[prerequisite] ~= nil
+  end
+  -- What a removed science technology needed carries over (prototypes/progression.lua).
+  check("technologies keep what the science packs needed", needs("military-3", "military-2")
+    and needs("military-3", "advanced-circuit") and needs("defender", "military-2")
+    and needs("advanced-oil-processing", "sulfur-processing") and needs("processing-unit", "advanced-circuit"))
+  check("floors are named one by one, not as levels of one technology",
+    prototypes.technology["ttc-reach-floor-2"].localised_name[1] == "technology-name.ttc-reach-floor-2"
+    and prototypes.technology["ttc-reach-floor-2"].localised_description[1] == "technology-description.ttc-reach-floor-2")
+  local roots = {}
+  for name, technology in pairs(prototypes.technology) do
+    if not technology.hidden and name ~= "ttc-reach-floor-1" and not next(technology.prerequisites) then
+      roots[#roots + 1] = name
+    end
+  end
+  check("only the first floor shows from the start", #roots == 0, roots)
+
+  -- Wood belongs to the burner stage: no electric building takes any, at any
+  -- depth of its recipe (the electric grinder's grinder has none).
+  local makers = {}
+  for name, recipe in pairs(prototypes.recipe) do
+    if not recipe.hidden then
+      for _, product in ipairs(recipe.products) do
+        if product.name == name then
+          makers[name] = recipe
+        end
+      end
+    end
+  end
+  local function wood_in(item, seen)
+    if item == "wood" then
+      return {"wood"}
+    end
+    local recipe = makers[item]
+    if not recipe or seen[item] then
+      return nil
+    end
+    seen[item] = true
+    for _, ingredient in ipairs(recipe.ingredients) do
+      local path = wood_in(ingredient.name, seen)
+      if path then
+        table.insert(path, 1, item)
+        return path
+      end
+    end
+  end
+  local wooden, electric = {}, 0
+  for _, entity in pairs(prototypes.entity) do
+    local item = entity.items_to_place_this and entity.items_to_place_this[1]
+    if entity.electric_energy_source_prototype and item and not entity.hidden then
+      electric = electric + 1
+      local path = wood_in(item.name, {})
+      if path then
+        wooden[#wooden + 1] = table.concat(path, " <- ")
+      end
+    end
+  end
+  table.sort(wooden)
+  check("no electric building takes wood", electric > 10 and #wooden == 0,
+    electric .. " electric buildings; " .. table.concat(wooden, "; "))
+
+  -- A machine's fixed recipe (air pump, exchanger, grinders, bores...) is only
+  -- the machine's: not in the player's crafting menu.
+  local shown_fixed = {}
+  for _, entity in pairs(prototypes.get_entity_filtered({{filter = "crafting-machine"}})) do
+    local fixed = entity.fixed_recipe and prototypes.recipe[entity.fixed_recipe]
+    if fixed and not fixed.hidden and not fixed.hidden_from_player_crafting then
+      shown_fixed[#shown_fixed + 1] = fixed.name
+    end
+  end
+  check("machines' fixed recipes stay out of the crafting menu", #shown_fixed == 0, shown_fixed)
+
+  -- Getting rid of rock: grinding takes 1, 3 and 9 s; winnowing the dust
+  -- away 27.
+  local chain = true
+  for _, step in ipairs({{"ttc-grind-stone", 1}, {"ttc-grind-gravel", 3}, {"ttc-grind-sand", 9},
+    {"ttc-winnow-dust", 27}}) do
+    local recipe = prototypes.recipe[step[1]]
+    chain = chain and recipe.ingredients[1].amount == 3 and recipe.energy == step[2]
+      and (#recipe.products == 0 or recipe.products[1].amount == 2)
+  end
+  check("grinding turns 3 into 2, each step three times slower", chain)
+  local electric_grinder = prototypes.entity["ttc-electric-grinder"]
+  check("the electric grinder grinds twice as fast, on electricity",
+    electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()
+    and electric_grinder.electric_energy_source_prototype ~= nil
+    and electric_grinder.crafting_categories["ttc-grinding"] ~= nil)
+  local half_stone = true
+  -- Floor 3's copper was cut afterwards, leaving it a little stonier.
+  for index = 4, #layers do
+    local stone, useful = 0, 0
+    for _, drop in ipairs(layers[index].drops) do
+      if drop.name == "stone" then
+        stone = stone + drop.chance
+      elseif not drop.name:find("biter%-egg") then
+        useful = useful + drop.chance
+      end
+    end
+    half_stone = half_stone and math.abs(stone - useful) < 1e-9
+  end
+  check("from floor 4 down, half of what walls give is stone", half_stone)
+
+  -- Buildings measured against the base game's.
+  local slots = {}
+  for _, name in ipairs({"wooden-chest", "ttc-clay-pot", "iron-chest"}) do
+    slots[#slots + 1] = prototypes.entity[name].get_inventory_size(defines.inventory.chest)
+  end
+  check("a clay pot holds more than a wooden chest, less than an iron one", slots[1] < slots[2] and slots[2] < slots[3],
+    slots)
+  local mechanical, electric_inserter = prototypes.entity["burner-inserter"], prototypes.entity["inserter"]
+  local builder = prototypes.entity["ttc-builder-inserter"]
+  check("mechanical inserters are slower, electric ones faster, builders as fast as electric ones",
+    math.abs(mechanical.get_inserter_rotation_speed() - 0.013 * 0.85) < 0.0005
+    and math.abs(electric_inserter.get_inserter_rotation_speed() - 0.014 * 1.2) < 0.0005
+    and builder.get_inserter_rotation_speed() == electric_inserter.get_inserter_rotation_speed()
+    and builder.get_inserter_extension_speed() == electric_inserter.get_inserter_extension_speed(),
+    {mechanical.get_inserter_rotation_speed(), electric_inserter.get_inserter_rotation_speed(),
+      builder.get_inserter_rotation_speed()})
+  check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
+    and prototypes.recipe["ttc-core-drill"] == nil)
+
+  -- Crafting menu rows.
+  local head_rows = {}
+  for _, head in pairs(bore.heads) do
+    local recipe = prototypes.recipe[head.item]
+    head_rows[recipe and recipe.subgroup.name or "no recipe: " .. head.item] = true
+  end
+  check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and table_size(head_rows) == 1
+    and prototypes.recipe["ttc-mk1-bore"].subgroup.name == "ttc-boring", head_rows)
+  local platform_row = prototypes.item["ttc-burner-pusher"].subgroup
+  local connector, substation = prototypes.item["ttc-power-connector"], prototypes.item["substation"]
+  check("Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles",
+    platform_row.name == "mobile-platforms" and platform_row.group.name == "logistics"
+    and prototypes.item["ttc-mobile-floor"].subgroup.name == "mobile-platforms"
+    and connector.subgroup.name == substation.subgroup.name and connector.order > substation.order,
+    {platform_row.name, connector.subgroup.name, connector.order})
+end

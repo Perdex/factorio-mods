@@ -87,8 +87,14 @@ carry the dust away; until then it has to be stored. Tunnels are edged with rock
 mods folder (`ln -s "$PWD" ~/.factorio/mods/to-the-core`, with no packaged
 to-the-core zip of the same version beside it), and Mobile Platforms (which
 To the Core needs: mobile floor, pushers, rotators and builder inserters) the
-same way from `../../mobile-platforms/src`. `../tests/run.sh` runs the
-headless engine test.
+same way from `../../mobile-platforms/src`. `../../test.sh` runs every test
+suite of both mods: `../tests/static.sh` checks the prototypes without a game
+(locale keys, file paths, unlock order, and `tests/prototypes.txt`, a record of
+every recipe, technology, item and building number the mod changes: after
+changing them on purpose, `--update` records them and `git diff` shows what
+changed); `../tests/run.sh` runs the headless engine test, failing on a FAIL or
+on a check in `tests/checks.txt` that no longer runs (`--accept` after removing
+one on purpose).
 
 ## Current scope
 
