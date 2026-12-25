@@ -21,6 +21,8 @@ local tile_builders = {}
 local tile_takers = {}
 local grower, grower_source
 local long_builder
+local reroute
+local natural_takings = {}
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -201,6 +203,25 @@ script.on_event(defines.events.on_tick, function(event)
       local into = s.create_entity({name = "wooden-chest", position = drop, force = "player"})
       deconstructions[i] = {taker = taker, building = building, into = into, case = case}
     end
+    -- Deconstructors with a tree and a rock at their pickup spots, as they
+    -- grow: off the tile's middle (the tree's trunk doesn't cover it).
+    for _, found in pairs(s.find_entities_filtered({area = {{58, -12}, {64, -4}}})) do
+      if found.type ~= "character" then
+        found.destroy()
+      end
+    end
+    for i, case in ipairs({
+      {name = "tree-01", offset = {0.45, -0.35}, item = "wood"},
+      {name = "big-rock", offset = {0.5, 0.5}, item = "stone"}
+    }) do
+      local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {61.5, -12.5 + i * 3},
+        direction = east, force = "player", raise_built = true})
+      local pickup = taker.pickup_position
+      local natural = s.create_entity({name = case.name,
+        position = {math.floor(pickup.x) + 0.5 + case.offset[1], math.floor(pickup.y) + 0.5 + case.offset[2]}})
+      local into = s.create_entity({name = "wooden-chest", position = taker.drop_position, force = "player"})
+      natural_takings[i] = {natural = natural, into = into, case = case}
+    end
     -- Deconstructors over tiles on grass: mobile floor and stone path (taken
     -- up, grass left), grass itself (nothing to take) and mobile floor under
     -- another force's chest (left alone).
@@ -239,6 +260,29 @@ script.on_event(defines.events.on_tick, function(event)
     remote.call("mobile-platforms", "set_builder_options", long_builder.unit_number, {long = true})
     local long_source = s.create_entity({name = "iron-chest", position = long_builder.pickup_position, force = "player"})
     long_source.insert({name = "wooden-chest", count = 1})
+    -- A builder on a platform laying a pole just off it, between pole A on
+    -- the platform and pole B off it, wired copper and red: the wires go
+    -- through the new pole. B's wire to F, off the platform, stays.
+    for _, found in pairs(s.find_entities_filtered({area = {{40, -23}, {55, -17}}})) do
+      if found.type ~= "character" then
+        found.destroy()
+      end
+    end
+    floor(50, -21, 52, -19)
+    local wiring = s.create_entity({name = "ttc-builder-inserter", position = {50.5, -20.5}, direction = east,
+      force = "player", raise_built = true})
+    local pole_source = s.create_entity({name = "iron-chest", position = wiring.pickup_position, force = "player"})
+    pole_source.insert({name = "small-electric-pole", count = 1})
+    reroute = {drop = wiring.drop_position}
+    for key, x in pairs({a = 52.5, b = 46.5, f = 42.5}) do
+      reroute[key] = s.create_entity({name = "small-electric-pole", position = {x, key == "a" and -19.5 or -20.5},
+        force = "player"})
+    end
+    for _, id in ipairs({defines.wire_connector_id.pole_copper, defines.wire_connector_id.circuit_red}) do
+      for _, pair in ipairs({{"a", "b"}, {"b", "f"}}) do
+        reroute[pair[1]].get_wire_connector(id, true).connect_to(reroute[pair[2]].get_wire_connector(id, true), false)
+      end
+    end
     -- A player standing where a pusher pushes a chest, and one riding a
     -- platform.
     local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
@@ -283,17 +327,26 @@ script.on_event(defines.events.on_tick, function(event)
       and ridden == rider_pusher.position.x - 30.5 and rider.position.y == 12.5,
       {rider.position, rider_pusher.position})
   elseif tick == 20 then
-    -- A laser ranger on open ground, water 5 tiles east and 3 west.
-    s.set_tiles({{name = "water", position = {5, 18}}, {name = "water", position = {-3, 18}}})
-    -- Nothing solid south of it within range, whatever the map: grass all
-    -- the way down.
+    -- A laser ranger on open ground, a wall 5 tiles east and a chest 3 west;
+    -- water between it and the wall, and south of it, which it doesn't see.
     s.request_to_generate_chunks({1, 50}, 3)
     s.force_generate_chunk_requests()
+    for _, area in ipairs({{{-10, 18}, {10, 19}}, {{1, 19}, {2, 90}}}) do
+      for _, found in pairs(s.find_entities_filtered({area = area})) do
+        if found.type ~= "character" then
+          found.destroy()
+        end
+      end
+    end
     local open = {}
     for y = 19, 90 do
       open[#open + 1] = {name = "grass-1", position = {1, y}}
     end
+    open[#open + 1] = {name = "water", position = {1, 25}}
+    open[#open + 1] = {name = "water", position = {3, 18}}
     s.set_tiles(open)
+    local wall = s.create_entity({name = "stone-wall", position = {5.5, 18.5}, force = "player"})
+    local chest = s.create_entity({name = "wooden-chest", position = {-2.5, 18.5}, force = "player"})
     local laser = s.create_entity({name = "ttc-laser-ranger", position = {0.5, 18.5}, direction = east,
       force = "player", raise_built = true})
     local function measured()
@@ -310,7 +363,7 @@ script.on_event(defines.events.on_tick, function(event)
     local moved_reading = measured()
     laser.direction = defines.direction.south
     local south_reading, south_output = measured(), output()
-    check("a laser ranger reads the distance to solid ground the way it's turned, as signal R", east_reading == 5
+    check("a laser ranger reads the distance to the nearest building the way it's turned, as signal R, not seeing water", east_reading == 5
       and east_output == 5 and west_reading == 3 and moved_reading == 4 and south_reading == nil
       and south_output == nil, {east_reading, east_output, west_reading, moved_reading, south_reading})
     check("the laser ranger unlocks with the electric pusher and rotator", (function()
@@ -322,6 +375,8 @@ script.on_event(defines.events.on_tick, function(event)
       return false
     end)())
     laser.destroy({raise_destroy = true})
+    wall.destroy()
+    chest.destroy()
   elseif tick == 200 then
     local chest_case, furnace_case = deconstructions[1], deconstructions[2]
     check("a deconstructor marks the building for deconstruction as it starts emptying it",
@@ -363,6 +418,28 @@ script.on_event(defines.events.on_tick, function(event)
         {d.building.valid, d.into.get_inventory(defines.inventory.chest).get_contents()})
     end
   elseif tick == 230 then
+    for _, t in ipairs(natural_takings) do
+      check("a deconstructor takes apart a " .. t.case.name .. " at its pickup spot, even off the tile's middle",
+        t.natural and not t.natural.valid and t.into.get_item_count(t.case.item) > 0,
+        {t.natural and t.natural.valid, t.into.get_inventory(defines.inventory.chest).get_contents()})
+    end
+    local drop_x, drop_y = math.floor(reroute.drop.x), math.floor(reroute.drop.y)
+    local built = s.find_entities_filtered({name = "small-electric-pole",
+      area = {{drop_x, drop_y}, {drop_x + 1, drop_y + 1}}})[1]
+    local function wired(x, y, id)
+      return x and y and x.valid and y.valid
+        and x.get_wire_connector(id, true).is_connected_to(y.get_wire_connector(id, true)) or false
+    end
+    local states = {}
+    for name, id in pairs({copper = defines.wire_connector_id.pole_copper, red = defines.wire_connector_id.circuit_red}) do
+      states[name] = {a_b = wired(reroute.a, reroute.b, id), a_new = wired(reroute.a, built, id),
+        new_b = wired(built, reroute.b, id), b_f = wired(reroute.b, reroute.f, id)}
+    end
+    local function rerouted(st)
+      return not st.a_b and st.a_new and st.new_b and st.b_f
+    end
+    check("a pole a builder lays off its platform takes the wires from the platform's poles to the poles off it",
+      built ~= nil and rerouted(states.copper) and rerouted(states.red), {reroute.drop, built ~= nil, states})
     local pickup, drop = long_builder.pickup_position, long_builder.drop_position
     check("a long-handed builder keeps its reach when turned", pickup.x == 24.5 and pickup.y == -8.5
       and math.abs(drop.y - long_builder.position.y) > 2, {pickup, drop})

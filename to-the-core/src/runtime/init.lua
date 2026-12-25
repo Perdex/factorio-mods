@@ -120,7 +120,9 @@ local function needs_open_sky(entity, player)
   end
 end
 
-local function on_built(event)
+-- `from_below`: as built by a player building from below (for the engine
+-- test, which has no players).
+local function on_built(event, from_below)
   local entity = event.entity
   if not (entity and entity.valid) then
     return
@@ -143,9 +145,15 @@ local function on_built(event)
     return
   end
   -- Stairs go beside holes, their partner below (runtime/stairs.lua).
-  if entity.name == stairs.names[1] and not stairs.on_built(entity, event.player_index
-    and game.get_player(event.player_index)) then
-    return
+  -- Built from below, the flight up and its flight down above.
+  if entity.name == stairs.names[1] then
+    local player = event.player_index and game.get_player(event.player_index)
+    from_below = from_below or (by_hand and transfer.builds_from_below(player))
+    -- Built from below, what was placed makes way for the pair (made by
+    -- script): nothing more to do with it.
+    if not stairs.on_built(entity, player, from_below) or not entity.valid then
+      return
+    end
   end
 
   if entity.type == "entity-ghost" then
@@ -193,7 +201,7 @@ local function on_removed(event)
     return
   end
 
-  if entity.name == shaft.drill_name then
+  if shaft.handles(entity) then
     shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
     bore.unregister(entity, event.buffer)
@@ -201,7 +209,7 @@ local function on_removed(event)
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
-  elseif entity.name == stairs.names[1] then
+  elseif entity.name == stairs.names[1] or entity.name == stairs.names[2] then
     stairs.on_removed(entity)
   else
     silo.on_removed(entity)
@@ -285,6 +293,13 @@ remote.add_interface("to-the-core", {
   -- below would have it: its top end, returned, goes on the floor above.
   build_up = function(entity)
     return transfer.build_up(entity)
+  end,
+  -- Placed stairs as a player building from below would have them (the
+  -- flight up there, the flight down above): whether they were kept.
+  build_stairs_up = function(entity)
+    local surface, position = entity.surface, entity.position
+    on_built({name = defines.events.on_built_entity, entity = entity}, true)
+    return surface.find_entity(stairs.names[2], position) ~= nil
   end,
   -- Opens holes at positions on a surface, as a hole drill would: the count
   -- opened.
@@ -423,6 +438,8 @@ remote.add_interface("to-the-core", {
   mobile_platforms_before_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.before_move(entity)
+    elseif entity.valid and shaft.handles(entity) then
+      shaft.before_move(entity)
     end
     -- Low pipes: where it was and where it goes, once the move is done.
     if entity.valid then
@@ -432,6 +449,8 @@ remote.add_interface("to-the-core", {
   mobile_platforms_after_move = function(entity)
     if entity.valid and bore.handles(entity) then
       bore.after_move(entity)
+    elseif entity.valid and shaft.handles(entity) then
+      shaft.after_move(entity)
     end
     if entity.valid then
       low_pipe.later(entity)
@@ -442,6 +461,10 @@ remote.add_interface("to-the-core", {
     for _, moving in ipairs(entities) do
       if moving.valid and bore.handles(moving) then
         for _, loader in ipairs(bore.loaders(moving)) do
+          carried[#carried + 1] = loader
+        end
+      elseif moving.valid and shaft.handles(moving) then
+        for _, loader in ipairs(shaft.loaders(moving)) do
           carried[#carried + 1] = loader
         end
       end

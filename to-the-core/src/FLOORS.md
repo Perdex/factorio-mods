@@ -78,7 +78,7 @@ The loop on every floor:
   and platforms never move onto a bare one. A shaft's pit is a plus (the
   5x5 but its corners) once the core drill is through, its stairs over the
   ends of two arms; on a floor the stairs up from the floor above take the
-  other two, so the open hole is 3x3, fenced all round; on the surface
+  other two, so the open hole is 3x3, railed along the stairs; on the surface
   those two arms are open to jump in. Back up is by the stairs. **Stairs**
   (3x1; 10 rock, 5 iron) are built over three holes in a row: the holes
   under them turn to stairwell, solid to walk on, the hole's stone face
@@ -401,9 +401,11 @@ What that means upstream and downstream:
 `tests/drilling_time.sh` works out how long each floor takes with a
 reference mining operation: one stage a floor, from arriving until the
 shaft down is through (floor 6: until the silo stands and its rocket is
-made). Every stage keeps the bores of the stages before it and adds its own,
-and all of them, the floors above too, dig with the stage's heads (the best
-by then; the core drill uses them for the shaft):
+made). Every stage keeps the bores of the stages before it and adds its own
+(floors 1 and 2's wall bores stop after floor 2), and all of them, the
+floors above too, dig with the stage's heads (the best by then; the core
+drill uses them for the shaft). What a stage has left over at its end (but
+rock, ground and winnowed away) carries over to the next:
 
 | Floor | Adds | Heads |
 |---|---|---|
@@ -447,25 +449,33 @@ The walls give less with depth: 9 hits an iron plate on floor 2, 22 on
 floor 3, 250 on floor 4, 333 on floor 5, 1 000 on floor 6.
 
 **Support bores** are sized by the script: the clay drills (floor 1's
-clay veins) as many as keep clay from holding a stage up; the rest (coal,
-iron, copper, stone, floor 4's walls for oil, uranium) as many as dig what
-the whole operation uses up as it goes (heads, fuel, power, coolant), so the
-reference bores' digging all goes to the stage's needs. Sulfur is made from
+clay veins) as many as keep clay from holding a stage up, sized afresh each
+stage and digging only while clay is needed (4 on floor 2, one after that,
+~0.6 clay veins in all, mostly floor 2's shaft heads and the silo); stone
+bores (floor 3's walls) the same way, since every wall gives stone: none
+until the large bores' coolant (2 430 stone a minute on floor 5, ground to
+dust) outruns it, 4 on floors 5 and 6; the rest (coal, iron, copper, floor
+4's walls for oil, uranium) as many as dig what the whole operation uses up
+as it goes (heads, fuel, power, coolant), so the reference bores' digging
+all goes to the stage's needs. Spare stone carries over to the next stage
+(what it doesn't use is ground away), and on floor 6 the silo's holes and
+round shafts bring up their rock too: there stone is a matter of getting rid of it
+(41 of floor 6's processing buildings). Sulfur is made from
 petroleum; what floor 4's walls give saves that oil.
 
 A stage's time is the longest of the core drill's dig and, for each
 material, what the stage needs once (the shaft's heads, fluid and fuel, the
 stage's own new bores and pushers, on floor 6 the silo with its holes and the
-9x9 dug out on every floor) over what's spare of it a minute. As of 0.1.1:
+round shaft dug out on every floor) over what's spare of it a minute. As of 0.1.2:
 
 | Floor | Bores (support) | Bore share | Buildings (new) | Time | Held up by | So far | In play | So far |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 1.3 h | 1.3 h |
-| 2 | 11 (5) | 36% | 4 (3) | 25 min | the core drill (4 clay drills) | 44 min | 2.6 h | 3.8 h |
-| 3 | 22 (11) | 44% | 17 (16) | 32 min | iron ore (the room bores' steel heads) | 1.3 h | 4.6 h | 8.5 h |
-| 4 | 30 (17) | 47% | 53 (36) | 37 min | the core drill | 1.9 h | 6.5 h | 14.9 h |
-| 5 | 48 (31) | 53% | 78 (35) | 1.7 h | the core drill | 3.6 h | 8.1 h | 23.0 h |
-| 6 | 48 (31) | 53% | 130 (49) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 7.0 h | 10.2 h | 33.2 h |
+| 2 | 11 (5) | 36% | 3 (2) | 25 min | the core drill (4 clay drills) | 44 min | 2.5 h | 3.7 h |
+| 3 | 12 (7) | 37% | 16 (16) | 28 min | iron ore (the room bores' steel heads) | 1.2 h | 4.0 h | 7.7 h |
+| 4 | 19 (12) | 42% | 49 (33) | 37 min | the core drill | 1.8 h | 5.6 h | 13.4 h |
+| 5 | 33 (22) | 48% | 72 (29) | 1.7 h | the core drill | 3.6 h | 6.8 h | 20.1 h |
+| 6 | 33 (22) | 48% | 150 (78) | 2.9 h | the silo's holes (one platform of 9 hole drills) | 6.4 h | 8.8 h | 28.9 h |
 
 **In play:** what the player does is build, and builds run in parallel:
 30 min times the square root of the stage's new processing buildings
@@ -480,10 +490,10 @@ dig slower), its one-off needs, and grinding its spare stone to dust and
 winnowing it away. More time needs fewer buildings, which take less time to
 build: the two are settled together (10 rounds, halfway each time).
 Buildings stay from stage to stage. The script also counts the veins each
-stage digs out: by floor 6, ~11 of floor 3's iron veins and ~6 of its
+stage digs out: by floor 6, ~9 of floor 3's iron veins and ~6 of its
 copper ones, ~6 of floor 5's uranium veins.
 
-That comes to ~33 h, within the 20–40 h target. Floor 6 is at its least
+That comes to ~29 h, within the 20–40 h target. Floor 6 is at its least
 (three times its own time: the silo's holes); the others are building time,
 floor 4's heads (steel furnaces) and floor 5-6's grinding the most.
 
@@ -511,7 +521,7 @@ are built before the rest dig, so the figures are a little short.)
   near. Below ground there is none.
 - **Building:** what the surface is needed for stands it: belts (and belt
   ends), inserters, chests, pipes, pumps and offshore pumps, power poles (and
-  power connectors), lamps, winnowers, floor pipes, the core drill, turrets,
+  power connectors), lamps, radars, winnowers, floor pipes, the core drill, turrets,
   walls and gates, and the rocket silo (only up here: it needs open sky, as
   winnowers do; space may yet be a way out). Anything else can be built
   there too, with a notice, but loses 1 health a second until it breaks

@@ -50,6 +50,8 @@ return {
     ["container"] = true,
     ["logistic-container"] = true,
     ["lamp"] = true,
+    -- Radars see over the surface: they are built to stand it.
+    ["radar"] = true,
     -- Space is still a way out: the silo needs open sky, so only up here
     -- (runtime/init.lua keeps it off the floors).
     ["rocket-silo"] = true

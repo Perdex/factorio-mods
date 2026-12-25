@@ -12,7 +12,7 @@
 set -euo pipefail
 accept=()
 if [ "${1:-}" = "--accept" ]; then accept=(--accept); shift; fi
-ticks="${1:-21500}"
+ticks="${1:-21910}"
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 v1="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"

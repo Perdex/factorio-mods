@@ -7,7 +7,10 @@
 -- with everything in it, ready to dig the next, harder shaft.
 --
 -- The stairs are pairs of stairs entities (runtime/stairs.lua), down on the
--- pit's floor and up on the landing's, that can't be picked up.
+-- pit's floor and up on the landing's, which can be picked up and built
+-- elsewhere like any. Platforms can push the drill, on any floor (its
+-- shaft breaks through wherever it stands then), but it can't be picked up:
+-- lost, it's rebuilt from the core drill plans technology.
 local shaft_config = require("shared.shaft")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
@@ -106,6 +109,10 @@ end
 -- Off unless "Use loaders" is ticked in the depth panel.
 -- Red, so the drill's output isn't held up.
 local loader_name = require("shared.bore").fast_loader_entity
+
+function shaft.handles(entity)
+  return entity.name == drill_name
+end
 
 local function loader_spots(drill)
   local _, index = layers.of_surface(drill.surface)
@@ -218,15 +225,31 @@ for _, axis in ipairs(shaft_config.axes) do
   shaft_entity_names[shaft_config.top_name(axis)] = true
   shaft_entity_names[shaft_config.bottom_name(axis)] = true
 end
+shaft_entity_names[shaft_config.stairs_name] = true
 shaft_entity_names[shaft_config.stairs_up_name] = true
 for _, art in pairs(shaft_config.stairs_art_names) do
   shaft_entity_names[art] = true
 end
+for _, rail in pairs(shaft_config.rail_names) do
+  shaft_entity_names[rail] = true
+end
+-- The rocket silo's sections, which a shaft may break through under (or
+-- into) once the silo is built over it.
+local silo_config = require("shared.silo")
+for story in pairs(silo_config.stories) do
+  for _, stage in ipairs(silo_config.stages) do
+    shaft_entity_names[silo_config.section_name(stage, story)] = true
+  end
+end
+for _, rim in ipairs(silo_config.rim_names) do
+  shaft_entity_names[rim] = true
+end
+shaft_entity_names[silo_config.stake] = true
 
--- What clearing a shaft's site leaves standing: the shafts, the landing's
--- stairs up, and the shaft's own stairs down (which can't be picked up).
+-- What clearing a shaft's site leaves standing: the shafts, stairs and the
+-- silo.
 local function stays(entity)
-  return shaft_entity_names[entity.name] or (entity.name == shaft_config.stairs_name and not entity.minable_flag)
+  return shaft_entity_names[entity.name]
 end
 
 -- How far the pit reaches from its centre tile (below).
@@ -280,10 +303,9 @@ end
 -- onto the landing below (runtime/holes.lua). Its stairs stand over the ends
 -- of two opposite arms (the drill's own ends), the holes under them turned
 -- stairwell (runtime/stairs.lua). On a floor the other two arms hold the
--- stairs up from the floor above, so the open hole is the middle 3x3, fenced
--- all round behind the stairs' handrails. On the surface those two arms are
--- open, to jump in, and a fence runs along the inner side of each stairs and
--- the corners beside it.
+-- stairs up from the floor above, so the open hole is the middle 3x3. On the
+-- surface those two arms are open, to jump in. The stairs' rails keep anyone
+-- on them from walking off into the hole (runtime/stairs.lua).
 
 local function pit_tiles(position)
   local tiles = {}
@@ -307,31 +329,9 @@ local function corner_tiles(position)
   return tiles
 end
 
-local function fence_at(surface, name, spot)
-  if not surface.find_entity(name, spot) then
-    surface.create_entity({name = name, position = spot})
-  end
-end
-
-local function fence_pit(surface, position, axis)
-  local inner = pit_reach - 0.5
-  for _, side in ipairs({-1, 1}) do
-    if layers.of_surface(surface) then
-      -- All round the middle 3x3, behind the handrails.
-      fence_at(surface, shaft_config.short_fence_name("ns"), {x = position.x, y = position.y + side * inner})
-      fence_at(surface, shaft_config.short_fence_name("we"), {x = position.x + side * inner, y = position.y})
-    else
-      -- Along the stairs' inner side and the corners.
-      fence_at(surface, shaft_config.fence_name(axis), axis == "ns"
-        and {x = position.x, y = position.y + side * inner} or {x = position.x + side * inner, y = position.y})
-    end
-  end
-end
-
-local function open_pit(surface, position, axis)
+local function open_pit(surface, position)
   holes.open(surface, pit_tiles(position))
   stairs.cover_area(surface, {{position.x - 2.5, position.y - 2.5}, {position.x + 2.5, position.y + 2.5}})
-  fence_pit(surface, position, axis)
 end
 
 -- The shaft's stairs: a pair for each stairway, down on `upper` and up on
@@ -342,7 +342,7 @@ local function make_stairs(upper, lower, position, axis, force)
       x = position.x + (stair.high.x + stair.low.x) / 2,
       y = position.y + (stair.high.y + stair.low.y) / 2
     }
-    stairs.make_fixed(upper, lower, middle, middle, stairs.direction(stair.high, stair.low), force)
+    stairs.make_pair(upper, lower, middle, middle, stairs.direction(stair.high, stair.low), force)
   end
 end
 
@@ -386,8 +386,7 @@ local function open_tiles(surface, position, offsets, tile)
   tunnel.open(surface, positions, tile)
 end
 
--- Saves from before pits were holes get their holes and fences once, and
--- from before floors' pits were fenced all round, their fences.
+-- Saves from before pits were holes get their holes once.
 local function ensure_pit_holes()
   if storage.ttc.pit_holes and storage.ttc.pit_fenced_round then
     return
@@ -397,46 +396,22 @@ local function ensure_pit_holes()
   for _, axis in ipairs(shaft_config.axes) do
     for _, surface in pairs(game.surfaces) do
       for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do
-        open_pit(surface, top.position, axis)
+        open_pit(surface, top.position)
       end
-    end
-  end
-end
-
--- Saves from before fences had their own picture: the lines drawn for them
--- go.
-local function ensure_fence_pictures()
-  if storage.ttc.fence_pictures then
-    return
-  end
-  storage.ttc.fence_pictures = true
-  local function on_fence(target)
-    local entity = target and target.entity
-    return entity and entity.valid and entity.name:find("^ttc%-shaft%-fence%-") ~= nil
-  end
-  for _, object in pairs(rendering.get_all_objects(script.mod_name)) do
-    if object.valid and ((object.type == "line" and on_fence(object.from))
-      or (object.type == "circle" and on_fence(object.target))) then
-      object.destroy()
     end
   end
 end
 
 -- Saves from before shafts were 5x5 all the way down: each shaft's stairs are
 -- laid anew (down on the ends of the pit's arms, up at the same spot below,
--- over stairwell where they stand on holes), the corners close, the fences
--- are laid anew, and core drills turn to lie along the shaft they dig.
+-- over stairwell where they stand on holes), the corners close, and core
+-- drills turn to lie along the shaft they dig.
 local function ensure_inner_stairs()
   if storage.ttc.stairwell_shafts then
     return
   end
   storage.ttc.stairwell_shafts = true
   storage.ttc.inner_stairs = true
-  local fences = {}
-  for _, axis in ipairs(shaft_config.axes) do
-    fences[#fences + 1] = shaft_config.fence_name(axis)
-    fences[#fences + 1] = shaft_config.short_fence_name(axis)
-  end
   for _, axis in ipairs(shaft_config.axes) do
     for _, surface in pairs(game.surfaces) do
       local below = layers.below(surface)
@@ -445,13 +420,10 @@ local function ensure_inner_stairs()
         local position = top.position
         for _, old in pairs(surface.find_entities_filtered({name = shaft_config.stairs_name, area = {
           {position.x - 3.6, position.y - 3.6}, {position.x + 3.6, position.y + 3.6}}})) do
-          if not old.minable_flag then
+          -- The shaft's (made unminable back then), not players' own.
+          if not old.minable_flag or storage.ttc.stairs_mineable then
             stairs.remove_pair(old)
           end
-        end
-        for _, fence in pairs(surface.find_entities_filtered({name = fences, area = {
-          {position.x - 3.6, position.y - 3.6}, {position.x + 3.6, position.y + 3.6}}})) do
-          fence.destroy()
         end
         local layer = layers.of_surface(surface)
         local ground = layer and layer.tunnel_tile
@@ -464,7 +436,6 @@ local function ensure_inner_stairs()
           make_stairs(surface, lower, position, axis, game.forces.player)
         end
         stairs.cover_area(surface, {{position.x - 2.5, position.y - 2.5}, {position.x + 2.5, position.y + 2.5}})
-        fence_pit(surface, position, axis)
       end
     end
   end
@@ -570,7 +541,7 @@ local function break_through(state, below, below_index)
   clear_site(surface, position, cleared_size)
   surface.create_entity({name = shaft_config.top_name(axis), position = position})
   make_stairs(surface, lower, position, axis, force)
-  open_pit(surface, position, axis)
+  open_pit(surface, position)
 
   local moved = lower.create_entity({name = drill_name, position = position, direction = facing, force = force})
   moved.health = health
@@ -884,8 +855,9 @@ function shaft.tick()
   stairs.ensure_art()
   stairs.ensure_up_cover()
   ensure_pit_holes()
-  ensure_fence_pictures()
   ensure_inner_stairs()
+  stairs.ensure_mineable()
+  stairs.ensure_rails()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
   local states = {}
@@ -950,6 +922,35 @@ end
 
 shaft.travel_target = stairs.travel_target
 shaft.check_travel = stairs.check_travel
+
+-- Pushing, as a bore (runtime/bore.lua): its loaders come along (so they
+-- aren't in the way), come off before the move, what's on them going into
+-- the drill's output, and go back on after; the circuit combinator follows.
+function shaft.loaders(entity)
+  local state = drills()[entity.unit_number]
+  local loaders = {}
+  for _, loader in pairs(state and state.loaders or {}) do
+    if loader.valid then
+      loaders[#loaders + 1] = loader
+    end
+  end
+  return loaders
+end
+
+function shaft.before_move(entity)
+  local state = drills()[entity.unit_number]
+  if state then
+    destroy_loaders(state, state.pending)
+  end
+end
+
+function shaft.after_move(entity)
+  local state = drills()[entity.unit_number]
+  if state then
+    signals.follow(state)
+    attach_loaders(state)
+  end
+end
 
 shaft.drill_name = drill_name
 

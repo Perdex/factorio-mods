@@ -344,8 +344,9 @@ return function(check, research_trigger)
     and builder.get_inserter_extension_speed() == electric_inserter.get_inserter_extension_speed(),
     {mechanical.get_inserter_rotation_speed(), electric_inserter.get_inserter_rotation_speed(),
       builder.get_inserter_rotation_speed()})
-  check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
-    and prototypes.recipe["ttc-core-drill"] == nil)
+  check("the core drill can't be mined; only its plans make another",
+    prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
+    and prototypes.recipe["ttc-core-drill"] ~= nil and not prototypes.recipe["ttc-core-drill"].enabled)
 
   -- Modules: each bore tier its slots, the core drill, the electric grinder
   -- and the oil separator their own; speed but never productivity (drops

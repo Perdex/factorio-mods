@@ -61,17 +61,11 @@ shaft.stairs_art_names = {
 
 -- The core drill is a furnace that takes the same drill heads as the tunnel
 -- bore (shared/bore.lua): one shaft dig recipe per head, any floor.
--- Fences round a pit's open hole (runtime/shaft.lua): along the inner side
--- of each stairs and its corners (5 long, "ns" running east-west), so the
--- stairs don't lead into it; and on a floor across the other two sides too (3
--- long), which on the surface stay open to jump in.
-function shaft.fence_name(axis)
-  return "ttc-shaft-fence-" .. axis
-end
-
-function shaft.short_fence_name(axis)
-  return "ttc-shaft-fence-short-" .. axis
-end
+-- Rails: unseen, a tile long, on each edge of stairs that borders a hole
+-- (runtime/stairs.lua): they keep anyone on the stairs from walking off
+-- into it. "h" lies along a row (between a tile and the one north or south
+-- of it), "v" along a column.
+shaft.rail_names = {h = "ttc-stairs-rail-h", v = "ttc-stairs-rail-v"}
 
 function shaft.recipe_name(head_name)
   return "ttc-shaft-" .. head_name

@@ -19,19 +19,26 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   builds it, at the rotation (and for wide buildings the side) set in its
   window: a platform can lay its own belts, pipes and poles behind it. Tiles
   too (stone bricks, concrete, landfill…), the way they're placed by hand,
-  but only over natural ground: never over a tile already placed.
+  but only over natural ground: never over a tile already placed. A pole it
+  builds, when it or the pole is on a platform, takes over the wires
+  (copper, red, green) between the platform's poles and poles off it that it
+  can reach: they run through the new pole instead, so the platform stays
+  linked to the last pole it laid.
 - **Deconstructor inserter**: the builder's opposite. It takes apart the
-  building it picks up from and drops the pieces where it drops (a belt, a
+  building it picks up from (or the tree or rock standing there: wood,
+  stone) and drops the pieces where it drops (a belt, a
   chest, the ground). It empties the building first, a handful a swing:
   inputs, outputs, fuel, modules, a belt's items. Only then does it take the
   building apart. A checkbox in its window (on by default) marks the
   building for deconstruction as it starts, which stops it working and lets
   robots finish the job if they get there first. Fluids are lost.
 - **Laser ranger**: looks the way it's turned and puts the distance to the
-  nearest solid ground that way (rock, water, the edge of the map) on the
-  circuit network as signal R, in tiles (1 right beside it; no signal when
+  nearest thing standing on the ground that way (never the ground itself)
+  on the circuit network as signal R, in tiles (1 right beside it; no signal when
   there's none within 64), with a red line drawn to it. It moves and turns
   with its platform, so a platform can tell how far it is from a wall.
+  Buildings, trees, rocks, players and vehicles stop it; tiles (water,
+  the edge of the map), ghosts and items on the ground don't.
 
 Some things never move, so a pusher facing one, or a platform with one on
 it, stays put: trees, rocks, cliffs, the crash site's wreckage, rails and
@@ -50,7 +57,8 @@ after electronics (red and green).
 
 Other mods tell platforms about their own entities through the `mod-data`
 prototype `mobile-platforms` (see `prototypes/base.lua`): entities that never
-move, entities that neither move nor block, companions that their owner moves
+move, entities that neither move nor block (and which of those laser rangers
+see all the same), companions that their owner moves
 itself, the ground left behind per surface, and remote interfaces to call
 before and after each moved entity (`mobile_platforms_before_move`,
 `mobile_platforms_after_move`, `mobile_platforms_carried`). The remote

@@ -5,11 +5,14 @@
 -- build at, which side a wide building reaches to, and long-handed: picking up
 -- two tiles behind and building two tiles in front, as a long-handed inserter
 -- reaches, over the square in between. A pole it builds carries
--- on the red and green wires of the poles it connects to.
+-- on the red and green wires of the poles it connects to; when it or the
+-- pole is on a platform, wires from the platform's poles to poles off it go
+-- through the new pole instead.
 -- The settings also live on its ghosts and in blueprints
 -- (runtime/entity_settings.lua).
 local entity_settings = require("runtime.entity_settings")
 local pusher_config = require("shared.pusher")
+local platform = require("runtime.platform")
 
 local builder = {}
 
@@ -269,13 +272,71 @@ local function placement(state, name)
   end
 end
 
+local pole_wire_ids = {defines.wire_connector_id.pole_copper, defines.wire_connector_id.circuit_red,
+  defines.wire_connector_id.circuit_green}
+
+-- The platform (squares by key) under the builder and under the pole it
+-- built; nil if neither is on mobile floor.
+local function platform_of(builder_entity, pole)
+  local squares = platform.connected(builder_entity.surface, builder_entity.position)
+  local under_pole = platform.connected(pole.surface, pole.position)
+  if squares and under_pole then
+    for k, square in pairs(under_pole) do
+      squares[k] = square
+    end
+  end
+  return squares or under_pole
+end
+
+local function on(squares, entity)
+  return squares[math.floor(entity.position.x) .. "," .. math.floor(entity.position.y)] ~= nil
+end
+
+-- Wires between a pole on the platform and one off it, both within the new
+-- pole's reach, go through the new pole instead: A-B becomes A-pole-B, so the
+-- platform's link to the poles it left behind runs through the last one laid.
+-- A wire stays as it was if the new pole can't take both ends.
+local function reroute_wires(builder_entity, pole)
+  local squares = platform_of(builder_entity, pole)
+  if not squares then
+    return
+  end
+  local radius = pole.prototype.get_max_wire_distance(pole.quality) + 1
+  for _, near in pairs(pole.surface.find_entities_filtered({type = "electric-pole", position = pole.position,
+    radius = radius})) do
+    if near ~= pole and on(squares, near) then
+      for _, id in ipairs(pole_wire_ids) do
+        local from = near.get_wire_connector(id, false)
+        local through = pole.get_wire_connector(id, true)
+        for _, connection in pairs(from and from.real_connections or {}) do
+          local to, origin = connection.target, connection.origin
+          local far = to.owner
+          if far ~= pole and far.type == "electric-pole" and not on(squares, far)
+            and to.wire_connector_id == id then
+            local had_from, had_to = through.is_connected_to(from, origin), through.is_connected_to(to, origin)
+            local made_from = had_from or through.connect_to(from, true, origin)
+            local made_to = made_from and (had_to or through.connect_to(to, true, origin))
+            if made_from and made_to then
+              from.disconnect_from(to, origin)
+            elseif made_from and not had_from then
+              through.disconnect_from(from, origin)
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
 -- Wires a newly built pole to the nearest pole it connected to that has a wire
--- of that colour. Only the nearest, so two networks don't merge.
+-- of that colour. Only the nearest, so two networks don't merge. Not for a
+-- colour it already has (from rerouting).
 local function carry_wires(pole)
   local copper = pole.get_wire_connector(defines.wire_connector_id.pole_copper, false)
   for _, id in ipairs(wire_ids) do
+    local own = pole.get_wire_connector(id, false)
     local nearest, best = nil, math.huge
-    for _, connection in pairs(copper and copper.connections or {}) do
+    for _, connection in pairs((not own or own.connection_count == 0) and copper and copper.connections or {}) do
       local other = connection.target.owner
       local wire = other.get_wire_connector(id, false)
       local away = (other.position.x - pole.position.x) ^ 2 + (other.position.y - pole.position.y) ^ 2
@@ -325,6 +386,7 @@ local function update(state)
       local built = entity.surface.create_entity(spec)
       inventory.remove({name = item.name, count = 1})
       if built and built.type == "electric-pole" then
+        reroute_wires(entity, built)
         carry_wires(built)
       end
     end

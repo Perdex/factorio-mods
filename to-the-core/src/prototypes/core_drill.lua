@@ -55,8 +55,8 @@ data:extend({
     icon = icon,
     icon_size = 64,
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
-    -- Once placed it stays: the one from the crashed ship is the only one, so
-    -- it can't be picked up to start shafts all over the surface.
+    -- Too heavy to pick up once placed (a new one takes the core drill
+    -- plans technology); platforms can push it, on any floor.
     max_health = 1000,
     corpse = "big-remnants",
     dying_explosion = "big-explosion",
@@ -126,8 +126,23 @@ data:extend({
     order = "a[core-drill]",
     place_result = shaft.drill_name,
     stack_size = 1
+  },
+  {
+    -- Should the crashed ship's drill be lost, its plans recovered from the
+    -- wreckage make another (the core drill plans technology, floor 2).
+    type = "recipe",
+    name = shaft.drill_name,
+    categories = {"crafting"},
+    enabled = false,
+    energy_required = 30,
+    ingredients = {
+      {type = "item", name = "iron-gear-wheel", amount = 100},
+      {type = "item", name = "iron-plate", amount = 200},
+      {type = "item", name = "stone-brick", amount = 100},
+      {type = "item", name = "ttc-glass", amount = 100}
+    },
+    results = {{type = "item", name = shaft.drill_name, amount = 1}}
   }
-  -- No recipe for now: the crashed ship's drill is the only one.
 })
 
 for _, axis in ipairs(shaft.axes) do
@@ -170,38 +185,6 @@ for _, axis in ipairs(shaft.axes) do
       map_color = {r = 0.45, g = 0.4, b = 0.33}
     }
   })
-end
-
--- Fences round the pit's open hole (runtime/shaft.lua): they stop
--- characters and units (both collide on `player`). The long ones (5), on
--- the surface, run along the stairs' inner side and the corners: posts and
--- rails like the stairs' handrail (tools/core_drill_gfx.py), drawn only at
--- the corners. The short ones (3) fence a floor's 3x3 all round, unseen.
-for _, fence in ipairs({{name = shaft.fence_name, long = 2.5, file = "shaft-fence-"},
-  {name = shaft.short_fence_name, long = 1.5}}) do
-for _, axis in ipairs(shaft.axes) do
-  local long, short = fence.long, 0.1
-  data:extend({
-    {
-      type = "simple-entity",
-      name = fence.name(axis),
-      localised_name = {"entity-name.ttc-shaft-fence"},
-      icon = icon,
-      icon_size = 64,
-      hidden = true,
-      flags = {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
-        "not-flammable"},
-      selectable_in_game = false,
-      collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
-      collision_mask = {layers = {player = true}},
-      render_layer = "object",
-      -- The short ones stand behind stairs' handrails, which show instead.
-      picture = fence.file and {filename = graphics .. "entities/" .. fence.file .. axis .. ".png",
-        width = axis == "ns" and 384 or 192, height = axis == "ns" and 192 or 384, scale = 0.5}
-        or {filename = "__core__/graphics/empty.png", width = 1, height = 1}
-    }
-  })
-end
 end
 
 -- Shaft dig recipes, one per drill head, as for the tunnel bore: one craft is

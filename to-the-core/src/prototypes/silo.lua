@@ -50,12 +50,14 @@ data:extend({
   }
 })
 
--- The sections: for each story and stage a 9x9 machine with one fixed
--- recipe (runtime/silo.lua swaps them as stages finish). It stands over the
+-- The sections: for each story and stage a machine with one fixed recipe
+-- (runtime/silo.lua swaps them as stages finish). It stands over the round
 -- shaft's holes (nothing but `player` in its mask: it keeps characters and
--- biters out of the hole, and buildings off it). One look for every
--- section, the same on every story (tools/silo_gfx.py): steel walls round
--- the shaft's opening, or on the bottom story round its floor.
+-- biters out of the hole, and buildings off it): a square 7x7, and the
+-- hidden rims round it (shared/silo.lua) the rest of the round 9. One look
+-- for every section, the same on every story (tools/silo_gfx.py): a round
+-- steel wall round the shaft's opening, or on the bottom story round its
+-- floor.
 local graphics = "__to-the-core__/graphics/"
 local section_icon = {{icon = graphics .. "icons/silo-section.png", icon_size = 64}}
 
@@ -70,7 +72,25 @@ local function section_picture(story)
   }
 end
 
-local half = silo.shaft_size / 2
+local half = silo.section_half
+
+for _, rim in ipairs({{name = "ttc-silo-rim-ns", box = {{-2.4, -0.4}, {2.4, 0.4}}},
+  {name = "ttc-silo-rim-we", box = {{-0.4, -2.4}, {0.4, 2.4}}}}) do
+  data:extend({
+    {
+      type = "simple-entity",
+      name = rim.name,
+      localised_name = {"entity-name.ttc-silo-rim"},
+      icons = section_icon,
+      hidden = true,
+      flags = {"placeable-neutral", "not-on-map", "not-blueprintable", "not-deconstructable", "not-flammable"},
+      selectable_in_game = false,
+      collision_box = rim.box,
+      collision_mask = {layers = {player = true}},
+      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
+    }
+  })
+end
 
 data:extend({
   {type = "recipe-category", name = "ttc-silo"},
@@ -177,6 +197,9 @@ rocket_silo.flags = {"placeable-neutral", "player-creation", "not-blueprintable"
 rocket_silo.fast_replaceable_group = nil
 rocket_silo.next_upgrade = nil
 rocket_silo.collision_mask = {layers = {player = true}}
+-- The round shaft's middle 7x7, as the sections.
+rocket_silo.collision_box = {{-half + 0.1, -half + 0.1}, {half - 0.1, half - 0.1}}
+rocket_silo.selection_box = {{-half, -half}, {half, half}}
 rocket_silo.crafting_categories = {"ttc-rocket"}
 rocket_silo.fixed_recipe = silo.rocket_recipe
 rocket_silo.rocket_parts_required = 1

@@ -30,7 +30,7 @@ end
 -- Each result also goes to script-output for tests/run.sh to sum up
 -- (mobile-platforms/tests/checks.py); "DONE" once the last tick has run.
 local results_file = "ttc-checks.txt"
-local last_tick = 21495
+local last_tick = 21905
 
 local function check(name, ok, detail)
   L(ok and "PASS" or "FAIL", name, detail or "")
@@ -68,6 +68,7 @@ local rich_drops = {}
 local capped_bores = {}
 local mud_mk3
 local hole_test
+local pit_test
 local strand_test
 local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, air_pump, drill_reader,
   pocket_egg_spot, chest_egg_spot
@@ -791,15 +792,17 @@ script.on_event(defines.events.on_tick, function(event)
         end
       end
     end
-    local fences = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns", position = drill_position, radius = 3})
+    local rails = nauvis.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3})
+    -- Walking off the stairs into the pit: the rail between is in the way.
+    local off_stairs = nauvis.can_place_entity({name = "character",
+      position = {drill_position.x, drill_position.y - 1.5}})
     local corner = nauvis.get_tile(drill_position.x + 2, drill_position.y + 2).name
     local under_stairs = nauvis.get_tile(drill_position.x - 1, drill_position.y - 2).name
     local under_up = game.surfaces["ttc-floor-1"].get_tile(drill_position.x - 1, drill_position.y - 2).name
     check("the stairs up beside the core drill below stand on stairwell", under_up == "ttc-stairwell", under_up)
-    check("the pit is a plus, its stairs over stairwell at two ends, fenced inside the stairs and corners",
+    check("the pit is a plus, its stairs over stairwell at two ends, railed where they border the hole",
       pit_holes == 15 and under_stairs == "ttc-stairwell" and corner ~= "ttc-hole" and corner ~= "ttc-stairwell"
-      and fences == 2 and nauvis.count_entities_filtered({name = {"ttc-shaft-fence-short-ns", "ttc-shaft-fence-short-we"},
-        position = drill_position, radius = 4}) == 0, {pit_holes, under_stairs, corner, fences})
+      and rails == 6 and not off_stairs, {pit_holes, under_stairs, corner, rails, off_stairs})
     local spilled = 0
     for _, item in pairs(nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8})) do
       if item.stack.name ~= "wooden-chest" then
@@ -894,8 +897,9 @@ script.on_event(defines.events.on_tick, function(event)
       game.surfaces.nauvis.count_entities_filtered({name = "ttc-stairs-art", position = {stair_top.x, stair_top.y - 0.5},
         radius = 0.1}) == 1 and S.count_entities_filtered({name = "ttc-stairs-up-art", position = {stair.x, stair.y - 0.5},
         radius = 0.1}) == 1)
-    check("the shaft's stairs are a pair of stairs, 3 long, that can't be picked up", down_stairs and up_stairs
-      and not down_stairs.minable_flag and not up_stairs.minable_flag and down_stairs.direction == defines.direction.east
+    check("the shaft's stairs are a pair of stairs, 3 long, picked up from either end", down_stairs and up_stairs
+      and down_stairs.minable_flag and up_stairs.minable_flag and up_stairs.prototype.mineable_properties.minable
+      and down_stairs.direction == defines.direction.east
       and up_stairs.direction == defines.direction.east
       and down_stairs.bounding_box.right_bottom.x - down_stairs.bounding_box.left_top.x > 2.8,
       down_stairs and {down_stairs.minable_flag, down_stairs.direction, down_stairs.bounding_box})
@@ -2137,9 +2141,8 @@ script.on_event(defines.events.on_tick, function(event)
     local floor_1_flights, floor_1_problems = stairs_problems(S, drill_position, 4)
     check("floor 1's stairs up and its pit's stairs down both work", floor_1_flights == 4 and #floor_1_problems == 0,
       {floor_1_flights, floor_1_problems})
-    local floor_fences = S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we",
-      "ttc-shaft-fence-short-ns", "ttc-shaft-fence-short-we"}, position = drill_position, radius = 3})
-    check("a floor's pit is fenced all round: no falling from the stairs up", floor_fences == 4, floor_fences)
+    local floor_rails = S.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3})
+    check("a floor's pit is railed all round: no falling from the stairs up", floor_rails == 12, floor_rails)
     local floor_holes, floor_stairwell = 0, 0
     for dx = -2, 2 do
       for dy = -2, 2 do
@@ -2156,8 +2159,7 @@ script.on_event(defines.events.on_tick, function(event)
     local again_flights, again_problems = stairs_problems(S, drill_position, 4)
     check("moving the shafts' stairs again leaves them as they were", again_flights == 4 and #again_problems == 0
       and S.count_entities_filtered({name = "ttc-stairs", position = drill_position, radius = 3}) == 2
-      and S.count_entities_filtered({name = {"ttc-shaft-fence-ns", "ttc-shaft-fence-we", "ttc-shaft-fence-short-ns",
-        "ttc-shaft-fence-short-we"}, position = drill_position, radius = 3}) == 4
+      and S.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3}) == 12
       and S.count_entities_filtered({name = "ttc-stairs-art", position = drill_position, radius = 4}) == 2,
       again_problems)
   elseif tick == 21002 then
@@ -2256,7 +2258,7 @@ script.on_event(defines.events.on_tick, function(event)
         floor_1.get_tile(615, 603).name})
     check("stairs over three holes lead down, their partner up below", built_stairs and built_stairs.valid
       and built_stairs.minable_flag and partner and partner.direction == defines.direction.east
-      and not partner.minable_flag, {built_stairs and built_stairs.valid, partner ~= nil})
+      and partner.prototype.mineable_properties.minable, {built_stairs and built_stairs.valid, partner ~= nil})
     -- Their pictures among the buildings stand at their top edge, so a
     -- player on them is drawn in front.
     local art = nauvis.find_entities_filtered({name = "ttc-stairs-art", position = {615.5, 603}, radius = 0.1})[1]
@@ -2498,7 +2500,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("a silo stake surveys the silo: one at a time, each story's progress", before
       and before.position.x == 640.5 and not (hole_test.second_stake and hole_test.second_stake.valid) and #before.stories == 7
       and floor_1_story.dug == nil and floor_1_story.holes == 0 and before.stories[7].holes == nil
-      and before.stories[7].dug == 0 and before.stories[7].dug_total == 81,
+      and before.stories[7].dug == 0 and before.stories[7].dug_total == 69,
       {before and before.position, hole_test.second_stake ~= nil, floor_1_story})
     local reserved = hole_test.reserved
     check("the silo's shaft is reserved on every story, but not the ring around it, nor for drills",
@@ -2959,7 +2961,7 @@ script.on_event(defines.events.on_tick, function(event)
     local belt = nauvis.create_entity({name = "transport-belt", position = belt_spot, force = "player"})
     local kept = not remote.call("to-the-core", "built_on_surface", belt) and belt.valid
     local defences = {}
-    for i, name in ipairs({"gun-turret", "stone-wall", "gate"}) do
+    for i, name in ipairs({"gun-turret", "stone-wall", "gate", "radar"}) do
       local spot = nauvis.find_non_colliding_position(name, {30 + i * 5, -150}, 50, 1)
       local built = nauvis.create_entity({name = name, position = spot, force = "player"})
       defences[name] = built and not remote.call("to-the-core", "built_on_surface", built)
@@ -2987,8 +2989,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes",
       harmed and furnace.valid and math.abs(furnace_lost - 2) < 1e-6 and kept and belt.health == belt_health
       and fine_below, {harmed, furnace_lost, kept, fine_below})
-    check("turrets, walls and gates stand the surface", defences["gun-turret"] and defences["stone-wall"]
-      and defences["gate"], defences)
+    check("turrets, walls, gates and radars stand the surface", defences["gun-turret"] and defences["stone-wall"]
+      and defences["gate"] and defences["radar"], defences)
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
@@ -3099,5 +3101,155 @@ script.on_event(defines.events.on_tick, function(event)
     -- 20 MW into the 10 MJ a degree a nuclear reactor holds: 2 °C a second.
     check("a magma tap heats up for nothing", deep_test.tap and deep_test.tap.valid and deep_test.tap.temperature > 16,
       deep_test.tap and deep_test.tap.valid and deep_test.tap.temperature)
+  elseif tick == 21500 then
+    -- The shafts' stairs are ordinary stairs now: either end lost, the pair
+    -- goes, and the pit's fence behind each end. The surface pit's flight
+    -- down on its north rim (shaft 1: "ns"); then, on floor 1, the flight up
+    -- on its south rim, whose flight down is the surface pit's other one.
+    local nauvis = game.surfaces.nauvis
+    local floor_1 = game.surfaces[remote.call("to-the-core", "floor_surface", 1)]
+    local north = {x = drill_position.x, y = drill_position.y - 2}
+    local south = {x = drill_position.x, y = drill_position.y + 2}
+    local down = nauvis.find_entity("ttc-stairs", north)
+    pit_test = {
+      down_kind = down and {down.minable_flag, down.destructible, down.prototype.is_military_target},
+      rails_before = nauvis.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3}),
+      floor_rails_before = floor_1.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3})
+    }
+    if down then
+      down.die()
+    end
+    pit_test.partner_left = floor_1.find_entity("ttc-stairs-up", north) ~= nil
+    -- Built back by a player: the partner below goes over floor 1's pit
+    -- arm, holes now its stairs are gone.
+    pit_test.can_rebuild = nauvis.can_place_entity({name = "ttc-stairs", position = north,
+      direction = defines.direction.east, force = "player", build_check_type = defines.build_check_type.manual})
+    local rebuilt = nauvis.create_entity({name = "ttc-stairs", position = north, direction = defines.direction.east,
+      force = "player", raise_built = true})
+    local rebuilt_up = floor_1.find_entity("ttc-stairs-up", north)
+    pit_test.rebuilt = rebuilt and rebuilt.valid and rebuilt_up ~= nil
+      and floor_1.get_tile(north.x - 1, north.y).name == "ttc-stairwell"
+    pit_test.up_minable = rebuilt_up and rebuilt_up.minable_flag
+    if rebuilt and rebuilt.valid then
+      rebuilt.die()
+    end
+    pit_test.north_rails = nauvis.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"},
+      position = {drill_position.x, drill_position.y - 1.5}, radius = 1.1})
+    pit_test.hole_again = nauvis.get_tile(drill_position.x - 1, drill_position.y - 2).name
+    local up = floor_1.find_entity("ttc-stairs-up", south)
+    pit_test.up_destructible = up and up.destructible
+    if up then
+      up.die()
+    end
+    pit_test.south_down_left = nauvis.find_entity("ttc-stairs", south) ~= nil
+    pit_test.floor_rails_after = floor_1.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position,
+      radius = 3})
+    pit_test.rails_after = nauvis.count_entities_filtered({name = {"ttc-stairs-rail-h", "ttc-stairs-rail-v"}, position = drill_position, radius = 3})
+    -- Stairs built from below (stranded on floor 2): the flight up there,
+    -- the flight down on floor 1 over holes it breaks through; under rock
+    -- above, refused.
+    local stranded_floor = game.surfaces[remote.call("to-the-core", "floor_surface", 2)]
+    local up_spot = {x = 820.5, y = 600.5}
+    tunnel.open_area(stranded_floor, {x = 816, y = 596}, {x = 824, y = 604}, "ttc-floor-2-ground")
+    tunnel.open_area(floor_1, {x = 816, y = 596}, {x = 824, y = 604}, "ttc-floor-1-ground")
+    remote.call("to-the-core", "open_holes", floor_1.index, {{819, 600}, {820, 600}, {821, 600}})
+    local placed_up = stranded_floor.create_entity({name = "ttc-stairs", position = up_spot, direction = defines.direction.east,
+      force = "player"})
+    local kept = remote.call("to-the-core", "build_stairs_up", placed_up)
+    local flights_down, problems_down = stairs_problems(floor_1, up_spot, 1)
+    local flights_up, problems_up = stairs_problems(stranded_floor, up_spot, 1)
+    local rock_spot = {x = 820.5, y = 640.5}
+    tunnel.open_area(stranded_floor, {x = 816, y = 636}, {x = 824, y = 644}, "ttc-floor-2-ground")
+    local under_rock = stranded_floor.create_entity({name = "ttc-stairs", position = rock_spot,
+      direction = defines.direction.east, force = "player"})
+    local rock_kept = remote.call("to-the-core", "build_stairs_up", under_rock)
+    pit_test.from_below = {kept = kept, flights = {flights_down, flights_up}, problems = {problems_down, problems_up},
+      stairwell = floor_1.get_tile(819, 600).name,
+      rock_kept = rock_kept, new_rail = 0, rock_stairs = stranded_floor.count_entities_filtered({name = {"ttc-stairs", "ttc-stairs-up"},
+        position = rock_spot, radius = 2})}
+    -- A hole opened beside them: a rail on that edge.
+    remote.call("to-the-core", "open_holes", floor_1.index, {{820, 601}})
+    pit_test.from_below.new_rail = floor_1.count_entities_filtered({name = "ttc-stairs-rail-h",
+      position = {820.5, 601}, radius = 0.1})
+    -- A core drill may go in the silo's reserved shaft (floor 2's, under
+    -- the stake): it can dig part of it.
+    local floor_2 = game.surfaces[remote.call("to-the-core", "floor_surface", 2)]
+    local placed = floor_2.create_entity({name = "ttc-core-drill", position = {640.5, 600.5}, force = "player"})
+    pit_test.drill_in_silo = remote.call("to-the-core", "build_as_player", placed) and placed.valid
+    if placed.valid then
+      placed.destroy({raise_destroy = true})
+    end
+    -- A platform can push a core drill, on any floor (here floor 5, with
+    -- floors below), its loaders coming along: on mobile floor, a pusher
+    -- behind it.
+    local deep_5 = game.surfaces[remote.call("to-the-core", "floor_surface", 5)]
+    local spot = {x = 300.5, y = -400.5}
+    tunnel.open_area(deep_5, {x = 297, y = -405}, {x = 303, y = -394}, "ttc-floor-5-ground")
+    local platform = {}
+    for x = 299, 301 do
+      for y = -404, -399 do
+        platform[#platform + 1] = {name = "ttc-mobile-floor", position = {x, y}}
+      end
+    end
+    deep_5.set_tiles(platform)
+    pit_test.deep_drill = deep_5.create_entity({name = "ttc-core-drill", position = spot, force = "player",
+      raise_built = true})
+    remote.call("to-the-core", "set_core_drill_options", pit_test.deep_drill.unit_number, {use_loaders = true})
+    pit_test.deep_surface, pit_test.deep_spot = deep_5, spot
+    -- A stake over holes already there (as a core drill's pit) doesn't lock
+    -- its silo: another force, on another spot.
+    local pit_force = game.create_force("silo-pit-test")
+    remote.call("to-the-core", "set_veins", false)
+    tunnel.open_area(floor_1, {x = 758, y = 598}, {x = 763, y = 603}, "ttc-floor-1-ground")
+    remote.call("to-the-core", "open_holes", nauvis.index, {{760, 600}, {761, 600}, {760, 601}})
+    pit_test.pit_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {760.5, 600.5}, force = pit_force,
+      raise_built = true})
+    remote.call("to-the-core", "set_veins", true)
+    pit_test.pit_force = pit_force.index
+  elseif tick == 21560 and pit_test then
+    pit_test.loaders_before = pit_test.deep_surface.count_entities_filtered({name = "ttc-fast-loader",
+      position = pit_test.deep_spot, radius = 3.5})
+    pit_test.pusher = pusher_at(pit_test.deep_surface, {300.5, -403.5}, defines.direction.south)
+  elseif tick == 21900 and pit_test then
+    check("a shaft's stairs are ordinary stairs: picked up or destroyed (biters go for them), the pair goes",
+      pit_test.down_kind and pit_test.down_kind[1] and pit_test.down_kind[2] and pit_test.down_kind[3]
+      and pit_test.up_destructible and not pit_test.partner_left and not pit_test.south_down_left
+      and pit_test.hole_again == "ttc-hole", pit_test)
+    local from_below = pit_test.from_below
+    check("stairs built from below lead up to three holes above; refused without them",
+      from_below.kept and from_below.flights[1] == 1 and from_below.flights[2] == 1 and #from_below.problems[1] == 0
+      and #from_below.problems[2] == 0 and from_below.stairwell == "ttc-stairwell" and from_below.rock_kept == false
+      and from_below.rock_stairs == 0, from_below)
+    local up_mined = prototypes.entity["ttc-stairs-up"].mineable_properties
+    check("stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up",
+      pit_test.can_rebuild and pit_test.rebuilt and pit_test.up_minable and up_mined.minable
+      and up_mined.products[1].name == "ttc-stairs",
+      {pit_test.can_rebuild, pit_test.rebuilt, pit_test.up_minable})
+    check("stairs' rails go with them; where they stood, their neighbours' rails",
+      pit_test.rails_before == 6 and pit_test.north_rails == 0 and pit_test.rails_after == 0
+      and pit_test.floor_rails_before == 12 and pit_test.floor_rails_after == 6
+      and pit_test.from_below.new_rail == 1, pit_test)
+    local plans = prototypes.technology["ttc-core-drill-plans"]
+    local plans_trigger = research_trigger("ttc-core-drill-plans")
+    check("the core drill plans rebuild a lost core drill, from floor 2's iron",
+      plans.prerequisites["ttc-first-iron"] ~= nil and plans_trigger.type == "craft-item"
+      and plans_trigger.item.name == "iron-plate" and plans.effects[1].recipe == "ttc-core-drill"
+      and not prototypes.entity["ttc-core-drill"].mineable_properties.minable, plans_trigger)
+    local pushed = pit_test.deep_drill
+    local loaders_after = pushed.valid and pit_test.deep_surface.count_entities_filtered({name = "ttc-fast-loader",
+      position = pushed.position, radius = 3.5})
+    check("platforms can push a core drill on any floor, its loaders coming along",
+      pushed.valid and pushed.position.y > pit_test.deep_spot.y + 0.5 and pit_test.loaders_before == 2
+      and loaders_after == 2,
+      {pushed.valid and pushed.position, pit_test.loaders_before, loaders_after,
+        pit_test.pusher.valid and pit_test.pusher.custom_status})
+    local pit_silo = remote.call("to-the-core", "silo", pit_test.pit_force)
+    check("a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock",
+      pit_test.drill_in_silo == true and pit_silo and not pit_silo.locked and pit_silo.stories[1].holes == 3
+      and pit_silo.stories[1].holes_total == 69, {pit_test.drill_in_silo, pit_silo})
+    local nauvis = game.surfaces.nauvis
+    check("the silo's section stands on the round shaft: its 7x7 and four rims",
+      nauvis.count_entities_filtered({name = {"ttc-silo-rim-ns", "ttc-silo-rim-we"}, position = {640.5, 600.5},
+        radius = 4.5}) == 4)
   end
 end)

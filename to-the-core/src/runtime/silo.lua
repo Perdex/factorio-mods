@@ -1,13 +1,16 @@
 -- The rocket silo through the floors (SILO.md, shared/silo.lua). So far: the
 -- survey. A stake on the surface marks the shaft (never over magma on the
--- floors below, within its 13x13); every story (the surface
--- and floors 1 to the bottom one) gets its outline drawn, and the shaft's 9x9
--- reserved: players and robots can't build there, except what digs it out
--- (bores, hole drills and platform pieces); what builder inserters build is
--- let through. Mining the stake cancels the silo, until the first hole is
--- broken through in it; then the stake stays.
+-- floors below, within its round 13); every story (the surface
+-- and floors 1 to the bottom one) gets its outline drawn, and the round
+-- shaft (9 across, shared/silo.lua) reserved: players and robots can't build
+-- there, except what digs it out (bores, hole drills, core drills and
+-- platform pieces); what builder inserters build is let through. Mining the
+-- stake cancels the silo, until a hole is broken through in it (holes there
+-- before the survey, a core drill's pit say, don't count); then the stake
+-- stays.
 local bore_config = require("shared.bore")
 local config = require("shared.silo")
+local shaft_config = require("shared.shaft")
 local holes = require("runtime.holes")
 local holes_config = require("shared.holes")
 local layer_configs = require("shared.layers")
@@ -27,7 +30,8 @@ local allowed = {
   ["ttc-rotator"] = true,
   ["ttc-builder-inserter"] = true,
   ["ttc-deconstructor-inserter"] = true,
-  ["ttc-laser-ranger"] = true
+  ["ttc-laser-ranger"] = true,
+  [shaft_config.drill_name] = true
 }
 for name in pairs(bore_config.tiers) do
   allowed[name] = true
@@ -63,7 +67,7 @@ local function story_of(surface)
   return index or 0
 end
 
--- The shaft's 9x9 as a world area.
+-- The square round the shaft as a world area.
 local function shaft_area(record)
   local left_top, right_bottom = config.square(record.position, config.shaft_size)
   return {left_top = left_top, right_bottom = {x = right_bottom.x + 1, y = right_bottom.y + 1}}
@@ -75,6 +79,20 @@ local function overlaps(box, area)
     and box.left_top.y < area.right_bottom.y - epsilon and box.right_bottom.y > area.left_top.y + epsilon
 end
 
+-- Whether a box covers any of the round shaft's tiles (not just touches).
+local function covers_shaft(record, box)
+  local epsilon = 0.01
+  local x, y = math.floor(record.position.x), math.floor(record.position.y)
+  for tx = math.floor(box.left_top.x + epsilon), math.ceil(box.right_bottom.x - epsilon) - 1 do
+    for ty = math.floor(box.left_top.y + epsilon), math.ceil(box.right_bottom.y - epsilon) - 1 do
+      if config.in_shaft(tx - x, ty - y) then
+        return true
+      end
+    end
+  end
+  return false
+end
+
 -- The silo whose reserved shaft a building on `surface` with `box` would
 -- stand in, if any.
 local function reserved_by(surface, box)
@@ -84,7 +102,7 @@ local function reserved_by(surface, box)
   end
   for _, record in pairs(records()) do
     local on_story = index > 0 or surface.index == record.surface_index
-    if on_story and overlaps(box, shaft_area(record)) then
+    if on_story and overlaps(box, shaft_area(record)) and covers_shaft(record, box) then
       return record
     end
   end
@@ -122,20 +140,19 @@ function silo.magma_at(position)
   return false
 end
 
--- Whether a silo with its middle at `position` would have magma in its 13x13.
+-- Whether a silo with its middle at `position` would have magma in its
+-- round 13.
 function silo.magma_in(position)
   local floors = magma_floors()
   if #floors == 0 then
     return false
   end
-  local left_top, right_bottom = config.square(position, config.cleared_size)
-  for x = left_top.x, right_bottom.x do
-    for y = left_top.y, right_bottom.y do
-      for _, floor in ipairs(floors) do
-        local vein = veins.at(floor, {x = x + 0.5, y = y + 0.5})
-        if vein and vein.magma then
-          return true
-        end
+  local x, y = math.floor(position.x), math.floor(position.y)
+  for _, offset in ipairs(config.disc(config.cleared_radius)) do
+    for _, floor in ipairs(floors) do
+      local vein = veins.at(floor, {x = x + offset.x + 0.5, y = y + offset.y + 0.5})
+      if vein and vein.magma then
+        return true
       end
     end
   end
@@ -150,11 +167,10 @@ local function draw(record, surface)
     return
   end
   local ids = {}
-  for _, square in ipairs({{size = config.cleared_size, colour = outline_colours.cleared},
-    {size = config.shaft_size, colour = outline_colours.shaft}}) do
-    local left_top, right_bottom = config.square(record.position, square.size)
-    local object = rendering.draw_rectangle({color = square.colour, width = 3, filled = false,
-      left_top = {left_top.x, left_top.y}, right_bottom = {right_bottom.x + 1, right_bottom.y + 1},
+  for _, circle in ipairs({{radius = config.cleared_radius, colour = outline_colours.cleared},
+    {radius = config.shaft_radius, colour = outline_colours.shaft}}) do
+    local object = rendering.draw_circle({color = circle.colour, width = 3, filled = false,
+      radius = circle.radius, target = {record.position.x, record.position.y},
       surface = surface, draw_on_ground = true, forces = {record.force_index}})
     ids[#ids + 1] = object.id
   end
@@ -179,11 +195,12 @@ end
 
 -- Progress ------------------------------------------------------------------------
 
--- Each story's progress: holes in the 9x9 (all but the bottom); the bottom
--- floor, its 9x9 dug out (by the holes above it, or bores). The apron needn't
--- be dug: only for room to feed the section, or drills on several floors at
--- once.
+-- Each story's progress: holes in the round shaft (all but the bottom); the
+-- bottom floor, its shaft dug out (by the holes above it, or bores). The
+-- apron needn't be dug: only for room to feed the section, or drills on
+-- several floors at once.
 function silo.progress(record)
+  local tiles = config.shaft_tiles(record.position)
   local result = {}
   for _, story in ipairs(stories(record)) do
     local entry = {index = story.index, reached = story.surface ~= nil}
@@ -200,27 +217,21 @@ function silo.progress(record)
     end
     local surface = story.surface
     if story.index == config.bottom_floor then
-      entry.dug, entry.dug_total = 0, config.shaft_size ^ 2
+      entry.dug, entry.dug_total = 0, #tiles
       if surface then
-        local left_top, right_bottom = config.square(record.position, config.shaft_size)
-        for x = left_top.x, right_bottom.x do
-          for y = left_top.y, right_bottom.y do
-            if tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
-              entry.dug = entry.dug + 1
-            end
+        for _, tile in ipairs(tiles) do
+          if tunnel.is_open(surface, {x = tile.x + 0.5, y = tile.y + 0.5}) then
+            entry.dug = entry.dug + 1
           end
         end
       end
     end
     if story.index < config.bottom_floor then
-      entry.holes, entry.holes_total = 0, config.shaft_size ^ 2
+      entry.holes, entry.holes_total = 0, #tiles
       if surface then
-        local left_top, right_bottom = config.square(record.position, config.shaft_size)
-        for x = left_top.x, right_bottom.x do
-          for y = left_top.y, right_bottom.y do
-            if holes.is_hole(surface, x, y) then
-              entry.holes = entry.holes + 1
-            end
+        for _, tile in ipairs(tiles) do
+          if holes.is_hole(surface, tile.x, tile.y) then
+            entry.holes = entry.holes + 1
           end
         end
       end
@@ -231,8 +242,9 @@ function silo.progress(record)
 end
 
 -- Sections ------------------------------------------------------------------------
--- Once a story's shaft is open (its 9x9 all bare holes, nothing standing in
--- it; floor 6: its 9x9 dug out), its section appears: walls, then fit-out,
+-- Once a story's shaft is open (all bare holes, nothing standing in it, the
+-- stairs of a core drill's pit taken up too; floor 6: dug out), its section
+-- appears: walls, then fit-out,
 -- then making its rocket segment, each a fixed-recipe machine swapped for the
 -- next as its recipe finishes. Each story goes ahead on its own.
 
@@ -260,30 +272,31 @@ local passing = {character = true, unit = true, ["item-entity"] = true, fish = t
 
 -- Whether a story's shaft is ready for its section.
 local function shaft_open(record, story, surface)
-  local left_top, right_bottom = config.square(record.position, config.shaft_size)
-  if story < config.bottom_floor then
-    for x = left_top.x, right_bottom.x do
-      for y = left_top.y, right_bottom.y do
-        if not holes.is_hole(surface, x, y) or surface.get_tile(x, y).name ~= holes_config.tile then
-          return false
-        end
+  for _, tile in ipairs(config.shaft_tiles(record.position)) do
+    if story < config.bottom_floor then
+      if not holes.is_hole(surface, tile.x, tile.y) or surface.get_tile(tile.x, tile.y).name ~= holes_config.tile then
+        return false
       end
-    end
-  else
-    for x = left_top.x, right_bottom.x do
-      for y = left_top.y, right_bottom.y do
-        if not tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
-          return false
-        end
-      end
+    elseif not tunnel.is_open(surface, {x = tile.x + 0.5, y = tile.y + 0.5}) then
+      return false
     end
   end
-  for _, entity in pairs(surface.find_entities_filtered({area = {left_top, {right_bottom.x + 1, right_bottom.y + 1}}})) do
-    if entity.name ~= config.stake and not passing[entity.type] and next(entity.prototype.collision_mask.layers) then
+  local area = shaft_area(record)
+  for _, entity in pairs(surface.find_entities_filtered({area = {area.left_top, area.right_bottom}})) do
+    if entity.name ~= config.stake and not passing[entity.type] and next(entity.prototype.collision_mask.layers)
+      and covers_shaft(record, entity.bounding_box) then
       return false
     end
   end
   return true
+end
+
+-- The pit and landing markers of core drills' shafts under the section go:
+-- their holes are the silo's now.
+local shaft_markers = {}
+for _, axis in ipairs(shaft_config.axes) do
+  shaft_markers[#shaft_markers + 1] = shaft_config.top_name(axis)
+  shaft_markers[#shaft_markers + 1] = shaft_config.bottom_name(axis)
 end
 
 local function place_section(record, story, stage, surface)
@@ -292,6 +305,20 @@ local function place_section(record, story, stage, surface)
   if entity then
     entity.destructible = false
     record.sections[story] = {stage = stage, entity = entity}
+    local x, y = math.floor(record.position.x), math.floor(record.position.y)
+    for _, rim in ipairs(config.rims) do
+      local spot = {x = record.position.x + rim.offset.x, y = record.position.y + rim.offset.y}
+      if not surface.find_entity(rim.name, spot) then
+        surface.create_entity({name = rim.name, position = spot})
+      end
+    end
+    local area = shaft_area(record)
+    for _, marker in pairs(surface.find_entities_filtered({name = shaft_markers,
+      area = {area.left_top, area.right_bottom}})) do
+      if config.in_shaft(math.floor(marker.position.x) - x, math.floor(marker.position.y) - y) then
+        marker.destroy()
+      end
+    end
   end
   return entity
 end
@@ -400,6 +427,11 @@ local function place_stake(entity, player)
   end
   local position = {x = math.floor(entity.position.x) + 0.5, y = math.floor(entity.position.y) + 0.5}
   local record = {force_index = force.index, surface_index = entity.surface.index, position = position, stake = entity}
+  -- Holes already there (a core drill's pit) don't lock it.
+  record.holes_before = {}
+  for _, entry in ipairs(silo.progress(record)) do
+    record.holes_before[entry.index] = entry.holes
+  end
   records()[force.index] = record
   for _, story in ipairs(stories(record)) do
     if story.surface then
@@ -454,7 +486,8 @@ local function lock(record)
 end
 
 -- Now and then: outlines for floors reached since, the lock once a hole is
--- broken through, a stake put back if it was lost after the lock.
+-- broken through (more than were there at the survey), a stake put back if
+-- it was lost after the lock.
 function silo.tick()
   for force_index, record in pairs(records()) do
     local surface = game.surfaces[record.surface_index]
@@ -469,7 +502,7 @@ function silo.tick()
       end
       if not record.locked then
         for _, entry in ipairs(silo.progress(record)) do
-          if (entry.holes or 0) > 0 then
+          if (entry.holes or 0) > ((record.holes_before or {})[entry.index] or 0) then
             lock(record)
             break
           end

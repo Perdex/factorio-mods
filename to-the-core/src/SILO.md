@@ -2,7 +2,7 @@
 
 Status: **playable, being balanced** (merged to master). Done: holes, the hole drill, scaffolding, shaft
 pits as holes, the manhole's retirement, the survey (stake, outlines, the
-reserved shaft, progress per story, no magma in the 13x13), the sections
+reserved shaft, progress per story, no magma in the round 13), the sections
 (walls, fit-out, then making segments, each story on its own; placeholder
 costs in `shared/silo.lua`), the silo window, the rocket (the surface
 story ends in a real rocket silo; segments carried up; the launch's
@@ -26,18 +26,20 @@ the next stage.
 
 ## Footprint
 
-- **Shaft:** 9x9, the same spot on every story. The building only ever
-  takes these 9x9 tiles.
-- **Apron:** a 2-tile ring around it, 13x13 in all. Digging it out is up
+- **Shaft:** round, 9 tiles across (the 69 tiles whose middles are within
+  4.5 of the middle tile's), the same spot on every story: no sense digging
+  out a square. The building only ever takes these tiles: a 7x7 machine
+  and four hidden 5x1 rims round it.
+- **Apron:** a 2-tile ring around it, round and 13 across in all. Digging it out is up
   to the player, not required: the hole drill digs the rock under the
   shaft as it breaks through, so the floors needn't be dug out first. Dug
   out, the apron stays **buildable**: it's where the inserters, loaders,
   pipes and poles that feed the section go, and digging the floors out
   ahead lets hole drills work on several floors at once. The outline shows
   it as room to use, not as "keep clear".
-- On the surface the 9x9 just has to be land (no water) and free of
+- On the surface the shaft just has to be land (no water) and free of
   buildings; the surface isn't dug, and its apron is ordinary ground.
-- **No magma** anywhere in the 13x13 on floor 6 (or any floor that has
+- **No magma** anywhere in the round 13 on floor 6 (or any floor that has
   it). Magma is placed from the map seed, like the veins, so this is
   known before anything is dug (to agree with floor 6's design).
 
@@ -59,25 +61,27 @@ they are.
 1. **Survey.** A *silo survey stake* (cheap, 1x1, allowed on the
    radioactive surface: `shared/radiation.lua`) placed on the surface marks
    the shaft. It's refused, and given back, where floor 6 has magma in the
-   13x13: while one is held, its outline on the surface shows red where
-   that is (`runtime/build_preview.lua`). Every floor gets the 13x13 outline
-   drawn and the 9x9 **reserved**: no other building can be placed there
+   round 13: while one is held, its outline on the surface shows red where
+   that is (`runtime/build_preview.lua`). Every floor gets the two circles
+   drawn and the shaft **reserved**: no other building can be placed there
    (refused and given back, as the surface refuses buildings, rather than
    by collision), except what digs it out: tunnel bores, hole drills,
-   pushers, rotators, builder and deconstructor inserters, laser rangers
-   and mobile floor, with whatever a platform carries through, and
+   core drills, pushers, rotators, builder and deconstructor inserters,
+   laser rangers and mobile floor, with whatever a platform carries through, and
    scaffolding. Otherwise placing a stake
    checks nothing below: it's a plan. One silo at a time. Mining the stake
-   cancels the whole silo, until the first hole in it is broken; from then
-   on the stake can't be removed.
+   cancels the whole silo, until the first hole in it is broken (holes
+   there before the survey, a core drill's pit, don't count); from then on
+   the stake can't be removed.
 2. **Break through the floors** (S–5; floor 6 keeps its floor) with **hole drills**,
    one tile at a time, on the player's own platforms (see "Holes, hole
    drills and scaffolding" below). Nothing about this is special to the
-   silo: it's 81 holes side by side, on six stories.
-3. **The section appears** on a story once its whole 9x9 is open: every
+   silo: it's 69 holes side by side, on six stories. A core drill's
+   shafts can do part of it (see "The core drill's shafts").
+3. **The section appears** on a story once its whole shaft is open: every
    tile broken through and no scaffolding left over it (pulling the
    scaffolding out is the last step), nothing standing there. Floor 6's
-   appears once its 9x9 is dug out (by floor 5's holes, or bores). A section is an assembling machine
+   appears once its shaft is dug out (by floor 5's holes, or bores). A section is an assembling machine
    with a fixed recipe, like every stage after it, and stands over the
    hole (holes don't block it).
 4. **Walls.** Line the shaft: a recipe per floor, its material by depth
@@ -114,26 +118,26 @@ Holes are a general mechanic, anywhere, not just for the silo. They
   drops, per tile. The head rules are the core drill's: weak heads are
   weak by the floor the drill stands on.
 - **Speed:** 5 times a burner bore's hits with the same head (the large
-  bore's pace), so a platform of 9 does a 9x9 in about the time the core
-  drill took for that floor's shaft, times 1.5.
+  bore's pace), so a platform of 9 does the silo's 69 in about the time the
+  core drill took for that floor's shaft, times 1.3.
 - With its tile broken the drill waits, burning no heads, until it's
   moved over solid floor again (as a bore waits with nothing in front).
   A circuit enable condition, as pushers have, switches single drills off.
 
-| Through the floor | A tile: hits | The silo's 81 tiles | Fluid in all | With |
+| Through the floor | A tile: hits | The silo's 69 tiles | Fluid in all | With |
 |---|---|---|---|---|
-| S → 1 | 4 | 324 | none | wooden heads |
-| 1 → 2 | 80 | 6 480 | none | clay heads |
-| 2 → 3 | 1 200 | 97 200 | 19 440 water | clay heads |
-| 3 → 4 | 4 000 | 324 000 | 162 000 drilling mud | steel heads |
-| 4 → 5 | 16 000 | 1 296 000 | 259 200 coolant | reinforced heads (2 880 of them) |
-| 5 → 6 | 60 000 | 4 860 000 | 121 500 lubricant | depleted uranium heads (1 620 of them) |
+| S → 1 | 4 | 276 | none | wooden heads |
+| 1 → 2 | 80 | 5 520 | none | clay heads |
+| 2 → 3 | 1 200 | 82 800 | 16 560 water | clay heads |
+| 3 → 4 | 4 000 | 276 000 | 138 000 drilling mud | steel heads |
+| 4 → 5 | 16 000 | 1 104 000 | 220 800 coolant | reinforced heads (about 2 450 of them) |
+| 5 → 6 | 60 000 | 4 140 000 | 103 500 lubricant | depleted uranium heads (1 380 of them) |
 
 A platform of 9 drills hits 45 times as fast as one burner bore with the
-same heads: 3 → 4 in ~40 min with steel heads (the shaft took 28),
-4 → 5 in ~53 min with reinforced (37).
+same heads: 3 → 4 in ~34 min with steel heads (the shaft took 28),
+4 → 5 in ~45 min with reinforced (37).
 
-### Doing the whole 9x9
+### Doing the whole shaft
 
 The one rule: **a platform can't move onto a bare hole** (empty space),
 but can move onto scaffolding. How a platform gets across its own holes is
@@ -149,7 +153,7 @@ the player's puzzle; there are many ways.
   behind the platform, the way it lays belts and poles now (it learns to
   build tiles: scaffolding, at least); or the player lays it by hand, or
   robots do.
-- Starting with the bits on the last row of the 9x9, the drills' backs and
+- Starting with the bits on the last row of the shaft, the drills' backs and
   the pushers behind them stand in the 2-tile apron; the apron is just
   enough for a drill and one row behind it. Bigger platforms dig more apron.
 - Across the width, drills side by side cover one column each, but with
@@ -157,7 +161,7 @@ the player's puzzle; there are many ways.
   every third column, 3 passes, the platform shifted a column sideways
   between passes by a pusher facing sideways (on circuits). The drill's
   enable condition keeps a stray drill from holing the apron on a pass.
-- From one floor's view, a floor broken through is a 9x9 of holes, some or all under
+- From one floor's view, a floor broken through is a round 9 of holes, some or all under
   scaffolding; pulling the scaffolding up (by hand, or robots with the
   deconstruction planner) opens the shaft.
 
@@ -185,7 +189,7 @@ the player's puzzle; there are many ways.
   passes **0.1%** a second of its chunk's pollution to the same chunk below
   and back, worked tile by tile (a hole across a chunk border just splits).
   Half the air vent's rate per tile (0.8% for its 2x2), so a shaft doesn't
-  vent too much. The silo's 81 tiles are 8.1% a second: all seven stories
+  vent too much. The silo's 69 tiles are 6.9% a second: all seven stories
   even out within a couple of minutes, and the surface at the top absorbs
   it. It keeps venting once the walls are up and after the silo is
   finished: the shaft is the base's biggest chimney. Capped at 50% a chunk
@@ -208,12 +212,26 @@ the player's puzzle; there are many ways.
   and the hole's stone face shows in front of the stairs. On a floor the
   stairs up take the other two arms, so the open hole is the middle 3x3,
   with stairs all round it: the shaft is 5x5 all the way down.
-- **Fences**: on the surface along the inner side of the stairs and the
-  corners; the other two arms (3 wide) are open, and anyone can jump in
-  there, biters too. On a floor all round the 3x3, behind the handrails.
+- **Rails**: no fences. Wherever stairs border a hole, an unseen rail on
+  that edge keeps anyone from walking off them into it. The pit's other
+  sides are open (on the surface its other two arms, on a floor its
+  corners): anyone can jump in there, biters too.
 - Venting: the 21 tiles pass 2.1% a second, the hole rule.
-- Saves: every existing shaft gets its stairs, stairwell and fences as now
+- Saves: every existing shaft gets its stairs, stairwell and rails as now
   (its corners filled back in), and core drills turn to match.
+- **The stairs are ordinary stairs**: they can be picked up and built
+  elsewhere, and biters attack them (either end lost, the pair goes).
+  Built from below (the build-from-below toggle), stairs lead up to three
+  holes above: a way back up for a stranded player.
+- **For the silo:** a core drill may stand in the reserved shaft, and its
+  pits are holes the silo counts (the plus's corners still need hole
+  drills). For a story's section to appear its stairs have to go; the pit and landing markers under a section go by themselves.
+  A stake put over a pit isn't locked by the pit's holes.
+- **Lost drill:** the core drill can't be picked up. If biters destroy it,
+  the core drill plans technology (floor 2, 2000 iron plates made) gives a
+  recipe for a new one, for any floor. Platforms can push it on any floor
+  (its loaders come along; its shaft breaks through wherever it stands
+  then): out of the silo's way on floor 6, or to dig a shaft elsewhere.
 
 ### Scaffolding
 
@@ -289,7 +307,7 @@ window shows all seven, one row each, top to bottom: the story's name and
 where it's at:
 
 - not reached yet;
-- breaking through (holes out of 81; floor 6: its 9x9 dug out from above),
+- breaking through (holes out of 69; floor 6: its shaft dug out from above),
   or clearing the shaft (no scaffolding, nothing standing in it);
 - a stage (walls, fit-out, segment) and its recipe's progress;
 - once fitted out: its segment's progress and whether one is waiting; for
@@ -303,13 +321,13 @@ and what a stage is waiting for.
 ## How it's built (notes)
 
 - **Reservation:** a script check like the surface's
-  (`runtime/radiation.lua`) refusing builds in the 9x9 of every floor, with
+  (`runtime/radiation.lua`) refusing builds in the round shaft of every floor, with
   bores and platform pieces allowed; outlines drawn with `rendering`, per
   floor. A builder inserter or a pushed platform doesn't raise build
   events, so the refusal has to cover only what players and robots build.
   The base game's "can't build" preview (`runtime/build_preview.lua`)
   could shade the reserved tiles too. The magma check asks floor 6's
-  generation (its seeded lookup) about the 13x13.
+  generation (its seeded lookup) about the round 13.
 - **Sections:** one entity per story per stage, replaced as each stage's
   recipe completes (watched like the core drill's progress, on an
   nth-tick handler). One picture for every stage and story (steel walls
@@ -327,7 +345,7 @@ and what a stage is waiting for.
   (the hole tile collides with it), `mobile-platforms` refuses moving
   onto its `blocked_tiles`, and its builder inserter builds tiles.
 - **Shafts:** `break_through` in `runtime/shaft.lua` lays the hole tiles and
-  the fences; the shaft top's collision mask loses `player`.
+  the stairs (with their rails); the shaft top's collision mask loses `player`.
 - **Venting:** `runtime/pollution.lua`'s air-vent exchange, counting hole
   tiles per chunk (kept in storage as they're made and filled, not
   searched for).
