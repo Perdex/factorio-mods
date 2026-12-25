@@ -97,9 +97,8 @@ data:extend({
       {variation = 18, main_offset = util.by_pixel(-62, 26), shadow_offset = util.by_pixel(-58, 28), show_shadow = true}
     }),
     -- The fluid a shaft needs (`fluid` in shared/layers.lua), drawn by the
-    -- script per hit. A pipe connection near one corner of each side: those
-    -- on its long sides face the shaft's solid corners, so they can always
-    -- be reached.
+    -- script per hit. A pipe connection on each short end, at opposite
+    -- corners (the middles are the loaders').
     fluid_boxes = {
       {
         production_type = "input",
@@ -108,9 +107,7 @@ data:extend({
         pipe_covers = data.raw["assembling-machine"]["assembling-machine-2"].fluid_boxes[1].pipe_covers,
         pipe_connections = {
           {flow_direction = "input", direction = defines.direction.north, position = {-1, -2}},
-          {flow_direction = "input", direction = defines.direction.east, position = {1, -2}},
-          {flow_direction = "input", direction = defines.direction.south, position = {1, 2}},
-          {flow_direction = "input", direction = defines.direction.west, position = {-1, 2}}
+          {flow_direction = "input", direction = defines.direction.south, position = {1, 2}}
         },
         secondary_draw_orders = {north = -1}
       }
