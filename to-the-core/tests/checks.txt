@@ -194,7 +194,7 @@ inserting a drill head picks the bore's dig recipe
 it counts what's made while it's chosen, and its bar shows it
 items go down on their own lane
 items on the ground fall
-landing is the shaft's 5x5 and two rows beyond each stairs
+landing is the shaft's 5x5 and two rows beyond each stairs, stairwell under the stairs up
 low pipes are drawn on the floor, in the shape of what they connect to
 low pipes join each other and a riser, not a normal pipe; the riser joins a normal pipe
 machines' fixed recipes stay out of the crafting menu
@@ -258,6 +258,7 @@ the first shaft brings up ~90 sand and ~240 clay
 the first shaft takes 10 wooden heads, the spare ones come down
 the floors allow enemies: no no-enemies mode, no peaceful mode
 the game's undergrounds and pipes-to-ground are hidden; faster ends are made from the ends below them
+the ground under their partner up turns stairwell
 the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell
 the mods' machines with a direction can all be flipped
@@ -274,6 +275,7 @@ the shaft's stairs show among buildings from their top edge
 the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
 the silo's shaft is reserved on every story, but not the ring around it, nor for drills
+the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it
 the survey stake stands the surface's radiation

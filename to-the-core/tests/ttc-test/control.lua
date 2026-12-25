@@ -2382,6 +2382,13 @@ script.on_event(defines.events.on_tick, function(event)
     check("a biter takes at most half its health falling: a small one survives", small ~= nil
       and hole_test.small_landed == "ttc-floor-1" and small.health > 7 and small.health < 8.5,
       {hole_test.small_landed, small and small.health})
+    -- Done with: left alive, they wander onto the platform beside the holes
+    -- (checked at 21340) and block it themselves.
+    for _, fallen in pairs({biter, small}) do
+      if fallen and fallen.valid then
+        fallen.destroy()
+      end
+    end
   elseif tick == 21340 then
     local nauvis, floor_1, floor_2 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"], game.surfaces["ttc-floor-2"]
     check("holes open over dug-out ground below, not over rock", hole_test.surface_opened == 4
