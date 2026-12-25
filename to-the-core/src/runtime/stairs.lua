@@ -199,7 +199,16 @@ end
 
 -- Lays or takes up a flight's rails: one on each edge with a hole beyond
 -- (one no other stairs stand over), none once `gone`.
+-- Whether the rails' prototypes are loaded: not in a game whose scripts
+-- were reloaded (a save loaded) since they were added, without a restart.
+local function rails_loaded()
+  return prototypes.entity[rail_names.h] ~= nil and prototypes.entity[rail_names.v] ~= nil
+end
+
 local function rail(entity, gone)
+  if not rails_loaded() then
+    return
+  end
   local surface = entity.surface
   for _, edge in ipairs(rail_edges(entity)) do
     local wanted = not gone and holes.is_hole(surface, edge.x, edge.y)
@@ -237,7 +246,7 @@ holes.on_change = rail_near
 -- Saves from before rails (when shafts' pits had fences, gone with their
 -- prototypes): every flight gets its rails once.
 function stairs.ensure_rails()
-  if storage.ttc.stairs_rails then
+  if storage.ttc.stairs_rails or not rails_loaded() then
     return
   end
   storage.ttc.stairs_rails = true

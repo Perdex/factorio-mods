@@ -6,7 +6,7 @@ Date: 2026-12-25
     - Recipes: core drill (100 iron gears, 200 iron plates, 100 bricks, 100 glass): a new one on any floor.
   Changes:
     - Radar: stands the surface's radiation unharmed.
-    - Stairs: picked up from either end (the flight up too; 2 s to mine) and rebuilt, also over a pit below; biters attack them; either end lost, the pair goes.
+    - Stairs: picked up from either end (the flight up too; 5 s to mine) and rebuilt, also over a pit below; biters attack them; either end lost, the pair goes.
     - Stairs: built from below (the build-from-below toggle) they lead up, over three holes above.
     - Stairs: can't be walked off into a hole beside them; the shafts' pit fences are gone.
     - Core drill: platforms can push it, on any floor; still can't be picked up.
