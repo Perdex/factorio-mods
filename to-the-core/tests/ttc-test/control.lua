@@ -63,6 +63,9 @@ local crusher, crush_tile
 -- A vein bore on a force with mining productivity, and what it brought up.
 local rich, rich_tile
 local rich_drops = {}
+-- Electric bores on soft rock, one with a head faster than two tiles a
+-- second allows: {entity, head, rested}.
+local capped_bores = {}
 local mud_mk3
 local hole_test
 local strand_test
@@ -266,6 +269,13 @@ script.on_event(defines.events.on_tick, function(event)
   for _, cooled in ipairs({wide_bore, uranium_bore}) do
     if cooled and cooled.valid then
       cooled.set_fluid(1, {name = "ttc-coolant", amount = 200})
+    end
+  end
+  -- Whether each soft-rock bore ever rests for the hit cap.
+  for _, capped in ipairs(capped_bores) do
+    local label = capped.entity.valid and capped.entity.custom_status and capped.entity.custom_status.label
+    if label and label[1] == "ttc-status.soft-rock" then
+      capped.rested = true
     end
   end
   -- The heads the core drill has as it arrives on floor 1.
@@ -1291,6 +1301,29 @@ script.on_event(defines.events.on_tick, function(event)
     paired_digging.insert({name = "coal", count = 5})
     paired_idle = S.create_entity({name = "ttc-mk1-bore", position = {151, 71}, direction = east, force = "player",
       raise_built = true})
+    -- Two electric bores facing plain floor 1 rock (10 hits a tile): one on
+    -- depleted uranium heads (24 hits a second, over the 20 of two tiles a
+    -- second), one on clay heads (2).
+    local soft_y = 100
+    local function plain(y)
+      for dy = 0, 1 do
+        if remote.call("to-the-core", "vein_at", S.index, {x = 302.5, y = y + dy + 0.5}) then
+          return false
+        end
+      end
+      return true
+    end
+    for _, head in ipairs({"ttc-depleted-uranium-drill-head", "ttc-clay-drill-head"}) do
+      while not plain(soft_y) do
+        soft_y = soft_y + 2
+      end
+      tunnel.open_area(S, {x = 300, y = soft_y}, {x = 301, y = soft_y + 1}, "dirt-7")
+      local bore = S.create_entity({name = "ttc-mk2-bore", position = {301, soft_y + 1}, direction = east,
+        force = "player", raise_built = true})
+      bore.insert({name = head, count = 1})
+      capped_bores[#capped_bores + 1] = {entity = bore, head = head}
+      soft_y = soft_y + 4
+    end
     -- Find a stone vein out east and set a bore up facing it, with plain
     -- rock beside the vein on the other half of the face.
     -- Four such spots, each well clear of the one before: the vein bore's,
@@ -1442,6 +1475,12 @@ script.on_event(defines.events.on_tick, function(event)
       beside.insert({name = "coal", count = 5})
     end
   elseif tick == 10101 then
+    local rested = {}
+    for _, capped in ipairs(capped_bores) do
+      rested[capped.head] = capped.rested or false
+    end
+    check("a head faster than two tiles a second of soft rock rests; a slow one doesn't",
+      rested["ttc-depleted-uranium-drill-head"] == true and rested["ttc-clay-drill-head"] == false, rested)
     check("bore facing the landing's short wall digs", beside and beside.custom_status
       and beside.custom_status.label[1] ~= "ttc-status.front-blocked", beside and beside.custom_status and serpent.line(beside.custom_status.label))
     -- A belt and a pipe coming up from floor 1 to the surface.

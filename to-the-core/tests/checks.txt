@@ -66,6 +66,7 @@ a floor's pit is fenced all round: no falling from the stairs up
 a gas extractor caps the fissure: no more pollution, petroleum gas instead
 a grinder grinds stone to gravel
 a half-open face takes half the hits
+a head faster than two tiles a second of soft rock rests; a slow one doesn't
 a hole broken through locks the silo: its stake stays
 a hole drill breaks through the tile in front of it and waits
 a hole drill over rock digs the tile out below and breaks through

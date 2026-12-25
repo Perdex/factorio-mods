@@ -93,7 +93,8 @@ local function set_status(state, status_key, ...)
   local entity = state.entity
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
-    diode = (status_key == "waiting-push" or status_key == "mud-half-speed") and defines.entity_status_diode.yellow
+    diode = (status_key == "waiting-push" or status_key == "mud-half-speed" or status_key == "soft-rock")
+      and defines.entity_status_diode.yellow
       or defines.entity_status_diode.red,
     label = {"ttc-status." .. status_key, ...}
   } or nil
@@ -896,6 +897,16 @@ local function minable(state, rock)
   return tiles
 end
 
+-- The most hits a second the bore may deal: two tiles' worth of the hardest
+-- rock it may dig in front of it (shared/bore.lua), or nil with none.
+local function hit_cap(state, tiles)
+  local hardest = 0
+  for _, tile in ipairs(tiles) do
+    hardest = math.max(hardest, tile.needed)
+  end
+  return hardest > 0 and bore_config.max_tiles_per_second * hardest or nil
+end
+
 -- With rock in front but none it may dig, the bore stops before hitting it.
 local function rock_stop(rock, tiles)
   if #rock > 0 and #tiles == 0 then
@@ -1005,6 +1016,10 @@ function bore.drop_rates(entity, state, rock)
   -- The machine's own speed: modules and beacons count.
   local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
+  local cap = hit_cap(state, tiles)
+  if cap then
+    hits_per_minute = math.min(hits_per_minute, 60 * cap)
+  end
   local vein_bonus = wear.vein_bonus(entity.force)
   for _, tile in ipairs(tiles) do
     local bonus = tile.vein and vein_bonus or 0
@@ -1104,7 +1119,18 @@ local function update(state)
     end
   end
 
+  -- A head faster than the rock allows (two tiles a second) rests in turn:
+  -- hits over the cap are owed, and paid off by waiting.
+  local cap = hit_cap(state, minable(state, face(entity, layer)))
+  local allowed = cap and cap * update_ticks / 60
+  if allowed and (state.hit_debt or 0) > 0 then
+    state.hit_debt = math.max(0, state.hit_debt - allowed)
+    set_status(state, "soft-rock")
+    return
+  end
+
   local dealt, whole = wear.update(state, entity, bore_config.recipe_heads, floor_of[entity.surface.name])
+  state.hit_debt = allowed and math.max(0, (state.hit_debt or 0) + dealt - allowed) or 0
   if coolant and dealt > 0 then
     entity.remove_fluid(1, per_update)
   end

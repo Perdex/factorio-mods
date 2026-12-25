@@ -63,7 +63,8 @@ local bore = {
   -- (so as long, for that fraction of the hits), in tunnel bores and in the
   -- core drill standing on that floor.
   heads = {
-    -- Each kind hits three times as fast as the one before.
+    -- Each kind hits three times as fast as the one before, up to reinforced;
+    -- depleted uranium is mostly the longer life.
     wooden = {item = "ttc-wooden-drill-head", durability = 10, hit_time = 3, weak_from = 2},
     -- Unfired clay crumbles after a single hit; firing it is worth the wait.
     -- `soft`: too soft for any rock, so a bore warns about it everywhere.
@@ -81,8 +82,11 @@ local bore = {
     -- in parallel.
     reinforced = {item = "ttc-reinforced-drill-head", durability = 300, hit_time = 1 / 9},
     -- Tipped with floor 5's uranium-238, the leftover of uranium
-    -- processing: dense and hard, it digs floor 6 and the shaft to it.
-    depleted_uranium = {item = "ttc-depleted-uranium-drill-head", durability = 3000, hit_time = 1 / 27}
+    -- processing: dense and hard, it digs floor 6 and the shaft to it. A
+    -- third faster than reinforced, ten times the life: a large bore on it
+    -- fills one of its two red belts (30 ore a second from a vein), leaving
+    -- the other for supplies.
+    depleted_uranium = {item = "ttc-depleted-uranium-drill-head", durability = 3000, hit_time = 1 / 12}
   }
 }
 
@@ -101,6 +105,12 @@ bore.weak_factor = 0.25
 -- A bore set to crush veins (its wall panel) counts each hit on a vein as
 -- this many: through it ten times as fast, with a tenth of what it holds.
 bore.crush_damage = 10
+
+-- However fast its head, a bore hits no more than this many tiles' worth of
+-- the hardest rock in front of it a second (runtime/bore.lua): through soft
+-- walls it goes as fast as an electric pusher pushes, no faster. Veins are
+-- tens of times harder, so the belts limit them first.
+bore.max_tiles_per_second = 2
 -- The setting only shows, and works, once this is researched.
 bore.crush_technology = "ttc-vein-crushing"
 

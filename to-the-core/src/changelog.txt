@@ -11,6 +11,8 @@ Date: ????
       only its 9x9 dug out, not the 13x13.
   Balancing:
     - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
+    - Depleted uranium drill head: 12 hits a second (was 27).
+    - Bores hit no faster than two tiles of the rock in front of them a second (soft rock).
     - Recipes: oil sand separation (100 crude oil, was 25), reinforced drill head (1 sulfur, was 4).
     - Technologies: modules, speed, efficiency and productivity modules on reaching floor 4 (was 5).
     - Technologies: fluid handling (no longer needs floor 4; floor 4's fluid barrels come with oil gathering,

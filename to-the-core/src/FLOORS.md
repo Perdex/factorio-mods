@@ -242,8 +242,13 @@ leans on:
 
 ## Drill heads
 
-They wear out like repair packs. Each kind hits three times as fast as the
-one before and lasts longer, so better heads keep up with harder rock.
+They wear out like repair packs. Up to reinforced, each kind hits three times as fast as the
+one before and lasts longer, so better heads keep up with harder rock;
+depleted uranium is a third faster than reinforced and lasts ten times as
+long. However fast the head, a bore hits no more than two tiles' worth of
+the rock in front of it a second (an electric pusher's pace through walls;
+it rests in between, "soft rock"); veins, tens of times harder, are limited
+by its belts instead.
 
 | Head | Lasts | Hits/s | Made from | Unlocked |
 |---|---|---|---|---|
@@ -253,7 +258,7 @@ one before and lasts longer, so better heads keep up with harder rock.
 | Iron-tipped clay | 25 | 3 | 1 clay head, 2 gears (4 iron plates, 0.16 a hit) | first iron plate (floor 2) |
 | Steel | 120 | 3 | 2 steel, 4 iron sticks, 2 electronic circuits (14 iron plates, 3 copper: 0.12 and 0.025 a hit) | electronics (floor 3) |
 | Reinforced | 300 | 9 | 6 steel, 1 sulfur, 3 advanced circuits | floor 4 |
-| Depleted uranium | 3000 | 27 | 5 steel, 2 uranium-238, 1 advanced circuit | uranium processing (floor 5) |
+| Depleted uranium | 3000 | 12 | 5 steel, 2 uranium-238, 1 advanced circuit | uranium processing (floor 5) |
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
@@ -369,7 +374,7 @@ each side; two always face the stairs, two can be reached.
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 834 steel | 1 668 steel, 3 336 iron sticks, 1 668 electronic circuits (11 700 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
 | 4 → 5 | 400 000 | 1 334 reinforced | 8 000 steel, 1 334 sulfur, 4 000 advanced circuits | ~170 coal | 37 min | ~33 300 hardened stone |
-| 5 → 6 | 1 500 000 | 500 depleted uranium | 2 500 steel, 1 000 uranium-238 (~10 100 uranium ore), 500 advanced circuits | ~210 coal | 46 min | ~41 700 hardened stone |
+| 5 → 6 | 1 500 000 | 500 depleted uranium | 2 500 steel, 1 000 uranium-238 (~10 100 uranium ore), 500 advanced circuits | ~470 coal | 1.7 h | ~41 700 hardened stone |
 
 What that means upstream and downstream:
 
@@ -433,8 +438,8 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 | 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 44 min |
 | 3 | 20 (11) | 28 min | the core drill | 1.2 h |
 | 4 | 49 (36) | 37 min | the core drill | 1.8 h |
-| 5 | 54 (39) | 46 min | the core drill | 2.6 h |
-| 6 | 58 (41) | 1.5 h | the silo's holes (one platform of 9 hole drills) | 4.1 h |
+| 5 | 57 (42) | 1.7 h | the core drill | 3.5 h |
+| 6 | 62 (45) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h |
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads
@@ -448,9 +453,11 @@ at 30 a second instead of 100 it would save ~7 bores.
 
 Pace: a playthrough takes about ten times the calculated time (building and
 laying out the bores, upkeep), and players build fewer bores than this, so
-~4 h calculated is about right. (Each stage builds its own bores from
-what they all dig, though the first are built before the rest dig, so the
-figure is a little short.)
+~4 h calculated is about right. Slowing depleted uranium heads to 12 hits a
+second (so a large bore fills about one red belt from a vein) took it to
+6.9 h: the shaft to floor 6 and the silo's holes through floors 4-5 are what
+to shorten. (Each stage builds its own bores from what they all dig, though
+the first are built before the rest dig, so the figure is a little short.)
 
 ## Surface (no ore, radioactive)
 
@@ -619,7 +626,7 @@ figure is a little short.)
   spitters, a big one now and then.
 - **Shaft to floor 6:** 1 500 000 hits — 500 depleted uranium heads (2 500
   steel, 1 000 uranium-238, 500 advanced circuits), and 37 500 lubricant,
-  about 46 minutes: hardened stone at floor 5's shaft rate, 15 a second (~41 700).
+  about 1.7 hours: hardened stone at ~7 a second (~41 700).
 
 ## Floor 6 — magma and gas (hardness 10 240), the deepest for now
 

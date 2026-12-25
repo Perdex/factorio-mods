@@ -66,6 +66,9 @@ SILO_HEAD = "depleted_uranium"
 # Modules in every slot of the bores digging these floors (from the stage
 # they're first dug).
 MODULES = {5: "speed-module", 6: "speed-module"}
+# Items a second a bore's two output loaders carry: yellow for the electric
+# bore, red for the large one. A burner bore has none (inserters).
+BELT_ITEMS = {MK2: 2 * 15, MK3: 2 * 30}
 
 
 def bores(floor, count, bore, vein=None, coolant="ttc-coolant"):
@@ -185,6 +188,7 @@ class Model:
     def __init__(self, data, config):
         self.data = data
         self.silo = config["silo"]
+        self.data_config = config["bore"]
         self.hole = config["hole_drill"]
         self.memo = {}
 
@@ -270,6 +274,13 @@ class Model:
         if group["vein"]:
             # Mining productivity adds to everything a vein gives.
             drops = {item: rate * (1 + group.get("productivity", 0)) for item, rate in drops.items()}
+        # No faster than two tiles of its rock a second, and no more than its
+        # belts carry away (it waits on a full output).
+        hits = min(hits, count * self.data_config["max_tiles_per_second"] * hits_per_tile)
+        belts = BELT_ITEMS.get(group["bore"])
+        per_hit = sum(drops.values())
+        if belts and per_hit:
+            hits = min(hits, count * belts / per_hit)
         dug = defaultdict(float)
         for item, rate in drops.items():
             if item in FUEL_MJ:
