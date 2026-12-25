@@ -33,6 +33,12 @@ are the net rates. A stage's time is the longest of:
 A material the operation uses faster than it digs never catches up: the
 stage doesn't balance and says so.
 
+"In play" estimates real play time from that (PLAY_FACTOR, BORE_UPKEEP):
+twice the time, over the share of the player's time the bores leave. Each
+stage also says how many whole veins its bores dig out, by floor (a vein's
+average size from its radius range; the bores dig all the time, wanted or
+not).
+
 Fuel is counted in MJ (coal 4, biomass 1); electricity as the coal its
 boilers burn. Not counted: crafting (assumes enough factories, and their
 energy), walking, building, fighting; drops of the silo's digging; rock
@@ -66,6 +72,12 @@ SILO_HEAD = "depleted_uranium"
 # Modules in every slot of the bores digging these floors (from the stage
 # they're first dug).
 MODULES = {5: "speed-module", 6: "speed-module"}
+# Play time from the calculated time (2026-12-25, the user's estimate): set
+# up, the machinery runs about half the time, so twice as long; and the
+# bores take a share of the player's time, BORE_UPKEEP times the square root
+# of their number (half of it at 25 bores, all of it at 100).
+PLAY_FACTOR = 2
+BORE_UPKEEP = 0.1
 # Items a second a bore's two output loaders carry: yellow for the electric
 # bore, red for the large one. A burner bore has none (inserters).
 BELT_ITEMS = {MK2: 2 * 15, MK3: 2 * 30}
@@ -252,6 +264,12 @@ class Model:
         slots = self.data.tiers[group["bore"]].get("modules", 0)
         return (name, slots) if name and slots else (None, 0)
 
+    def vein_tiles(self, floor, vein_name):
+        """A vein's average size in tiles: a disc of its radius range."""
+        vein = next(v for v in self.data.layer(floor)["veins"] if v["name"] == vein_name)
+        low, high = vein["radius"]
+        return math.pi * (low * low + low * high + high * high) / 3
+
     def module_factors(self, group):
         """Speed and power multipliers from a bore's modules."""
         name, count = self.modules(group)
@@ -385,6 +403,7 @@ class Stage:
         self.dug = defaultdict(float)
         self.group_dug = {}
         self.group_used = {}
+        self.group_hits = {}
         used = defaultdict(float)
         for group in self.groups:
             if group["count"]:
@@ -394,6 +413,7 @@ class Stage:
                 add(used, use)
                 self.group_dug[key(group)] = dug
                 self.group_used[key(group)] = model.raw_all(use, self.floor)
+                self.group_hits[key(group)] = hits
         if self.floor >= 2:
             # Grinders: sand and gravel are ground from stone.
             for item in ("ttc-sand", "ttc-gravel"):
@@ -472,6 +492,24 @@ class Stage:
                 self.times[item] = need / rate if rate > 1e-9 else math.inf
         self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
         return self
+
+    def veins_dug(self):
+        """(floor, vein) -> how many whole veins the stage's bores dig out."""
+        dug = defaultdict(float)
+        for group in self.groups:
+            hits = self.group_hits.get(key(group), 0)
+            if group["vein"] and hits:
+                tile_hits, _ = self.model.data.dig_rock({"floor": group["floor"], "vein": group["vein"]})
+                dug[(group["floor"], group["vein"])] += (hits * self.time / tile_hits
+                                                        / self.model.vein_tiles(group["floor"], group["vein"]))
+        return dug
+
+    def play_time(self):
+        """The stage in play: twice the time (the machinery runs about half
+        of it), stretched by the share of the player's time the bores take,
+        BORE_UPKEEP a bore's square root (all of it at 100 bores)."""
+        share = BORE_UPKEEP * math.sqrt(sum(g["count"] for g in self.groups))
+        return math.inf if share >= 1 else PLAY_FACTOR * self.time / (1 - share)
 
     def limit(self):
         every = dict(self.bounds, **self.times)
@@ -578,7 +616,8 @@ def report(stages, verbose, s):
         bores = sum(g["count"] for g in stage.groups)
         limit = stage.limit()
         print(s.bold(f"{stage.index}. Floor {stage.floor}, until {what}: ") + s.cyan(duration(stage.time))
-              + ", held up by " + s.yellow(label(limit)) + s.dim(f"; {duration(so_far)} so far"))
+              + ", held up by " + s.yellow(label(limit)) + s.dim(f"; {duration(so_far)} so far")
+              + "; in play " + s.cyan(duration(stage.play_time())))
         print(f"   {s.bold(bores)} bores, {stage.hits:,.0f} hits a second:")
         for group in stage.groups:
             if group["count"]:
@@ -589,6 +628,10 @@ def report(stages, verbose, s):
                     print(line)
         if stage.new_bores:
             print("   " + s.bold("new bores built:") + " " + s.green(new_bores_text(stage)))
+        veins = stage.veins_dug()
+        if veins:
+            print("   " + s.bold("veins dug out:") + " " + ", ".join(
+                f"{count:.1f} floor {floor} {vein}" for (floor, vein), count in sorted(veins.items())))
         if stage.short:
             print("   " + s.red("DOESN'T BALANCE: the operation uses these faster than it digs them (a minute):"))
             for item, rate in sorted(stage.short.items()):
@@ -636,10 +679,15 @@ def report(stages, verbose, s):
                                                           for i, r in sorted(stage.used.items()))))
         print()
         summary.append((stage, so_far))
-    print(s.bold("Floor  Bores  Time      So far   Held up by"))
+    print(s.bold("Floor  Bores  Time      So far     In play  So far     Held up by"))
+    played = 0
     for stage, total in summary:
+        played += stage.play_time()
         print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {s.cyan(f'{duration(stage.time):>8}')}  "
-              f"{duration(total):>8}   {s.yellow(label(stage.limit()))}")
+              f"{duration(total):>8}  {s.cyan(f'{duration(stage.play_time()):>8}')}  {duration(played):>8}"
+              f"   {s.yellow(label(stage.limit()))}")
+    print(s.dim(f"In play: twice the time (the machinery runs about half of it), over the share of the player's time "
+                f"left from the bores ({BORE_UPKEEP:.0%} times the square root of their number)."))
 
 
 def main():

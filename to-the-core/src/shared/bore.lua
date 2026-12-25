@@ -80,7 +80,7 @@ local bore = {
     iron = {item = "ttc-iron-drill-head", durability = 120, hit_time = 1 / 3},
     -- Short-lived for their pace: deep digging needs head factories running
     -- in parallel.
-    reinforced = {item = "ttc-reinforced-drill-head", durability = 300, hit_time = 1 / 9},
+    reinforced = {item = "ttc-reinforced-drill-head", durability = 450, hit_time = 1 / 9},
     -- Tipped with floor 5's uranium-238, the leftover of uranium
     -- processing: dense and hard, it digs floor 6 and the shaft to it. A
     -- third faster than reinforced, ten times the life: a large bore on it

@@ -12,7 +12,8 @@ Date: ????
   Balancing:
     - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
     - Depleted uranium drill head: 12 hits a second (was 27); 6 steel, 2 uranium-238, 3 advanced circuits.
-    - Floors 5 and 6: uranium, iron and copper veins give half as much a hit.
+    - Reinforced drill head: lasts 450 hits (was 300).
+    - Floors 5 and 6: iron and copper veins give half as much a hit, uranium veins an eighth.
     - Bores hit no faster than two tiles of the rock in front of them a second (soft rock).
     - Recipes: oil sand separation (100 crude oil, was 25), reinforced drill head (1 sulfur, was 4).
     - Technologies: modules, speed, efficiency and productivity modules on reaching floor 4 (was 5).

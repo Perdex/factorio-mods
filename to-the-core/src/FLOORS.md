@@ -215,7 +215,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | 2 | 40 | 22.5 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 36 iron-rich rock, 10.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 small and 0.1 medium biter eggs | none: everything is in the walls |
-| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 25 600 ore; caverns |
+| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400: 6 400 uranium ore, 25 600 iron or copper; caverns |
 | 6 | 10 240 | 51 iron-rich rock, 51 copper-rich rock, 10 sulfur, 113 stone | iron and copper 409 600, 102 400 ore; caverns, magma pockets and gas fissures (plain rock's hardness) |
 
 How often veins turn up and how much they hold. "Found within" is the
@@ -232,7 +232,7 @@ leans on:
 | 2 | stone | ~185 tiles (~2.1 h) | ~33 tiles | ~79 000 stone |
 | 3 | iron, copper | ~158 tiles (~2.4 h) | ~25 tiles | ~79 000 ore each (7.3 h) |
 | 3 | coal | ~168 tiles (~2.5 h) | ~20 tiles | ~65 000 coal |
-| 5 | uranium | ~197 tiles (~3.1 h) | ~8 tiles | ~210 000 ore |
+| 5 | uranium | ~197 tiles (~3.1 h) | ~8 tiles | ~52 000 ore |
 | 5 | iron, copper | ~200 tiles (~3.3 h) | ~13 tiles | ~335 000 ore each |
 | 5 | cavern | one in every ~13 600 tiles of rock | ~250 tiles | nests |
 | 6 | cavern | one in every ~11 700 tiles of rock | ~400 tiles | nests |
@@ -257,7 +257,7 @@ by its belts instead.
 | Clay | 25 | 1 | 5 clay, shaped, then fired | first burner bore crafted (floor 1) |
 | Iron-tipped clay | 25 | 3 | 1 clay head, 2 gears (4 iron plates, 0.16 a hit) | first iron plate (floor 2) |
 | Steel | 120 | 3 | 2 steel, 4 iron sticks, 2 electronic circuits (14 iron plates, 3 copper: 0.12 and 0.025 a hit) | electronics (floor 3) |
-| Reinforced | 300 | 9 | 6 steel, 1 sulfur, 3 advanced circuits | floor 4 |
+| Reinforced | 450 | 9 | 6 steel, 1 sulfur, 3 advanced circuits | floor 4 |
 | Depleted uranium | 3000 | 12 | 6 steel, 2 uranium-238, 3 advanced circuits | uranium processing (floor 5) |
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
@@ -373,7 +373,7 @@ each side; two always face the stairs, two can be reached.
 | 1 → 2 | 2 000 | 80 clay | 400 clay (+ ~6 coal to fire them) | ~8 coal | 1.7 min | ~200 stone, ~75 iron-rich rock |
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 834 steel | 1 668 steel, 3 336 iron sticks, 1 668 electronic circuits (11 700 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
-| 4 → 5 | 400 000 | 1 334 reinforced | 8 000 steel, 1 334 sulfur, 4 000 advanced circuits | ~170 coal | 37 min | ~33 300 hardened stone |
+| 4 → 5 | 400 000 | 889 reinforced | 5 334 steel, 889 sulfur, 2 667 advanced circuits | ~170 coal | 37 min | ~33 300 hardened stone |
 | 5 → 6 | 1 500 000 | 500 depleted uranium | 3 000 steel, 1 000 uranium-238 (~10 100 uranium ore), 1 500 advanced circuits | ~470 coal | 1.7 h | ~41 700 hardened stone |
 
 What that means upstream and downstream:
@@ -423,19 +423,19 @@ ore,
 | Vein bore | Ore a minute | Iron | Copper | Oily rock | Uranium ore |
 |---|---|---|---|---|---|
 | Floor 3, electric, steel heads | 180 | 23 | 5 | 0 | 0 |
-| Floor 3, electric, reinforced | 540 | 24 | 10 | 1.4 | 0 |
+| Floor 3, electric, reinforced | 540 | 16 | 6.7 | 0.9 | 0 |
 | Floor 3, electric, depleted uranium | 720 | 2.4 | 1 | 0.1 | 1.3 |
-| Floor 5 or 6, large, reinforced, speed modules | 1 080 | 48 | 20 | 6 | 0 |
+| Floor 5 or 6, large, reinforced, speed modules | 1 080 | 32 | 13 | 5 | 0 |
 | Floor 5 or 6, large, depleted uranium, speed modules | 1 440 | 4.8 | 2 | 2.5 | 2.7 |
 
 (plus, for a large bore, ~28 stone ground to dust for its coolant). Every
-vein pays for itself; reinforced heads on deep veins only just (half the
-iron back). Depleted uranium heads last ten times as long, so they cost a
-tenth as much a hit; the iron and copper support is sized on floor 4, when
-every bore wears reinforced heads: their steel and circuits are what to
-cheapen to need fewer bores (3 steel instead of 6 saves ~11; 2 advanced
-circuits instead of 3, ~14). Moving the iron and copper support to floor 5
-from there costs only ~4 more bores.
+vein pays for itself; reinforced heads on deep veins least (a third of the
+iron back). Depleted uranium heads last almost seven times as long, so they
+cost a seventh as much a hit; the iron and copper support is sized on floor
+4, when every bore wears reinforced heads, which is why their 450 hits (300
+before: 62 bores at the most instead of 48) matter more than their recipe.
+Moving the iron and copper support to floor 5 from there costs only a few
+more bores.
 
 The walls give less with depth: 9 hits an iron plate on floor 2, 22 on
 floor 3, 250 on floor 4, 333 on floor 5, 1 000 on floor 6.
@@ -452,14 +452,21 @@ material, what the stage needs once (the shaft's heads, fluid and fuel, the
 stage's own new bores and pushers, on floor 6 the silo with its holes and the
 9x9 dug out on every floor) over what's spare of it a minute. As of 0.1.1:
 
-| Floor | Bores (support) | Time | Held up by | So far |
-|---|---|---|---|---|
-| 1 | 3 | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min |
-| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 44 min |
-| 3 | 20 (11) | 28 min | the core drill | 1.2 h |
-| 4 | 49 (36) | 37 min | the core drill | 1.8 h |
-| 5 | 57 (42) | 1.7 h | the core drill | 3.5 h |
-| 6 | 62 (45) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h |
+| Floor | Bores (support) | Time | Held up by | So far | In play | So far |
+|---|---|---|---|---|---|---|
+| 1 | 3 | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 46 min | 46 min |
+| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 44 min | 1.2 h | 2 h |
+| 3 | 20 (11) | 28 min | the core drill | 1.2 h | 1.7 h | 3.7 h |
+| 4 | 30 (17) | 37 min | the core drill | 1.8 h | 2.7 h | 6.4 h |
+| 5 | 41 (26) | 1.7 h | the core drill | 3.5 h | 9.7 h | 16.1 h |
+| 6 | 48 (31) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 22.1 h | 38.1 h |
+
+**In play:** set up, the machinery runs about half the time, so twice as
+long; and the bores take a share of the player's time, 10% times the square
+root of their number (half of it at 25 bores, all of it at 100), which
+stretches the rest. The script also counts the veins each stage digs out:
+by floor 6, ~11 of floor 3's iron veins and ~6 of its copper ones, ~6 of
+floor 5's uranium veins.
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads
@@ -471,13 +478,11 @@ now an oil sand separates into 100 crude oil (36 petroleum an oily rock),
 and reinforced heads take 1 sulfur. The large bore's coolant matters less:
 at 30 a second instead of 100 it would save ~7 bores.
 
-Pace: a playthrough takes about ten times the calculated time (building and
-laying out the bores, upkeep), and players build fewer bores than this, so
-~4 h calculated is about right. Slowing depleted uranium heads to 12 hits a
-second (so a large bore fills about one red belt from a vein) took it to
-6.9 h: the shaft to floor 6 and the silo's holes through floors 4-5 are what
-to shorten. (Each stage builds its own bores from what they all dig, though
-the first are built before the rest dig, so the figure is a little short.)
+Pace: ~38 h in play is within the 20–40 h target, floor 6 more than half
+of it. Its time is the silo's holes, through floors 4-5 mostly, and the
+bores' upkeep (48 bores take 69% of the player's time). (Each stage builds
+its own bores from what they all dig, though the first are built before the
+rest dig, so the figures are a little short.)
 
 ## Surface (no ore, radioactive)
 
@@ -626,7 +631,7 @@ the first are built before the rest dig, so the figure is a little short.)
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
   large bore uses 100 a second while digging, so the oil industry and the rock
   disposal both feed it.
-- **Shaft to floor 5:** 400 000 hits — 1 334 reinforced heads (8 000 steel, 1 334 sulfur, 4 000 advanced circuits: a head factory to run in parallel), about 37
+- **Shaft to floor 5:** 400 000 hits — 889 reinforced heads (5 334 steel, 889 sulfur, 2 667 advanced circuits: a head factory to run in parallel), about 37
   minutes: hardened stone at three times the rate, 15 a second (~33 300).
 
 ## Floor 5 — hot rock (hardness 2560)

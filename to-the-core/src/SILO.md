@@ -126,7 +126,7 @@ Holes are a general mechanic, anywhere, not just for the silo. They
 | 1 → 2 | 80 | 6 480 | none | clay heads |
 | 2 → 3 | 1 200 | 97 200 | 19 440 water | clay heads |
 | 3 → 4 | 4 000 | 324 000 | 162 000 drilling mud | steel heads |
-| 4 → 5 | 16 000 | 1 296 000 | 259 200 coolant | reinforced heads (4 320 of them) |
+| 4 → 5 | 16 000 | 1 296 000 | 259 200 coolant | reinforced heads (2 880 of them) |
 | 5 → 6 | 60 000 | 4 860 000 | 121 500 lubricant | depleted uranium heads (1 620 of them) |
 
 A platform of 9 drills hits 45 times as fast as one burner bore with the

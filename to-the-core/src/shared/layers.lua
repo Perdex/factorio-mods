@@ -234,7 +234,7 @@ local layers = {
     needs_coolant = true,
     -- Medium biters and spitters, a big one now and then.
     evolution = 0.55,
-    -- 1334 reinforced heads; hardened stone at three times the rate, 15 a
+    -- 889 reinforced heads; hardened stone at three times the rate, 15 a
     -- second (~33 300 in all).
     shaft = {
       hits = 400000,
@@ -258,7 +258,7 @@ local layers = {
       -- Nests in the hollows: open one only when ready to fight.
       cavern(64, 0.3, {6, 11}),
       {name = "uranium-ore", cell = 29, chance = 0.6, radius = {0.89, 2.24}, hardness = 40,
-        drops = {{name = "uranium-ore", chance = 0.25, minimum = 1, maximum = 1}}},
+        drops = {{name = "uranium-ore", chance = 0.0625, minimum = 1, maximum = 1}}},
       {name = "iron-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.25, minimum = 1, maximum = 1}}},
       {name = "copper-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
