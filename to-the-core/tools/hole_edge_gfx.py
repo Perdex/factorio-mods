@@ -5,13 +5,13 @@ made roomier, for prototypes/void_edges.lua.
 The base edge hangs a cliff two tiles down from the ground north of a hole,
 and leaves a lone or one-wide hole only a small dark blot. Here each cell
 keeps the base art, moved:
-  sides and corners  the cliff hanging from a north edge is squashed up
-                     towards that edge (to about 0.6 of a tile), and every
-                     edge's lip of ground (the mask) is pulled in towards its
-                     edge;
-  ends (u) and lone tiles (o)  made of those sides, put together: a lone
-                     hole is a small hole with all four edges, not the base's
-                     blot of dark in the ground.
+  sides and outer corners  the cliff hanging from a north edge is squashed
+                     up towards that edge, and every edge's lip of ground (the
+                     mask) is pulled in towards its edge;
+  inner corners, ends (u) and lone tiles (o)  made of those sides, put
+                     together: each edge's strip runs the whole cell, and a
+                     lone hole is a small hole with all four edges, not the
+                     base's blot of dark in the ground.
 Which edges each cell has is read from the base masks.
 
 Output: hole-edges.png (3200x2368), into the given directory.
@@ -101,7 +101,8 @@ black = np.array([0, 0, 0, 1.0])
 clear = np.zeros(4)
 sheet = base.copy()
 # The sides first (rotations: ground north, east, south, west), squashed;
-# their first variant is what the ends and lone tiles are made of.
+# what the inner corners, ends and lone tiles are made of (the same variant,
+# or the first).
 SIDE_OF_ROTATION = ("n", "e", "s", "w")
 sides = {}
 for name, (row_y, variants, rotations, back_tiles) in ROWS.items():
@@ -113,7 +114,7 @@ for name, (row_y, variants, rotations, back_tiles) in ROWS.items():
             bx, by = BACK_X + v * T, row_y + r * bh
             back = base[by:by + bh, bx:bx + T]
             edges, corners = ground_sides(mask[:, :, 0])
-            if name in ("u", "o"):
+            if name in ("inner", "u", "o"):
                 # Its edges' sides together: masks joined, the north cliff
                 # over the rest.
                 new_mask = np.zeros((T, T, 4))
@@ -121,7 +122,7 @@ for name, (row_y, variants, rotations, back_tiles) in ROWS.items():
                 new_back = np.zeros((bh, T, 4))
                 for side in ("e", "w", "s", "n"):
                     if edges[side]:
-                        side_mask, side_back = sides[side]
+                        side_mask, side_back = sides[(side, v)]
                         new_mask[..., :3] = np.maximum(new_mask[..., :3], side_mask[..., :3])
                         new_back = over(side_back[:bh], new_back)
             else:
@@ -133,6 +134,6 @@ for name, (row_y, variants, rotations, back_tiles) in ROWS.items():
                 new_back = squash(back, north, south, east, west, CLIFF if north else LIP, LIP, clear)
             sheet[my:my + T, mx:mx + T] = new_mask
             sheet[by:by + bh, bx:bx + T] = new_back
-            if name == "side" and v == 0:
-                sides[SIDE_OF_ROTATION[r]] = (new_mask, new_back)
+            if name == "side":
+                sides[(SIDE_OF_ROTATION[r], v)] = (new_mask, new_back)
 Image.fromarray((np.clip(sheet, 0, 1) * 255).astype(np.uint8), "RGBA").save(f"{out}/hole-edges.png", optimize=True)

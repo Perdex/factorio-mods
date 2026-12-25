@@ -2825,6 +2825,7 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     hole_test.stake_minable = hole_test.stake.valid and hole_test.stake.minable_flag
+    hole_test.stake_harmed = hole_test.stake.valid and remote.call("to-the-core", "built_on_surface", hole_test.stake)
     remote.call("to-the-core", "open_holes", nauvis.index, shaft)
     -- (After: opening the holes generates the map there, trees and all.)
     for _, entity in pairs(nauvis.find_entities_filtered({area = {{630, 590}, {651, 611}}})) do
@@ -2935,6 +2936,7 @@ script.on_event(defines.events.on_tick, function(event)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes >= 1
       and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})
+    check("the survey stake stands the surface's radiation", hole_test.stake_harmed == false, hole_test.stake_harmed)
     local survey = prototypes.technology["ttc-silo-survey"]
     local survey_trigger = research_trigger("ttc-silo-survey")
     check("the silo survey comes partway through floor 4, before the silo", survey.prerequisites["ttc-reach-floor-4"] ~= nil

@@ -60,6 +60,8 @@ return {
     -- surface sections.
     ["ttc-hole-drill"] = true,
     ["ttc-stairs"] = true,
+    -- The silo's survey stake marks its shaft up here.
+    ["ttc-silo-stake"] = true,
     ["ttc-silo-walls-0"] = true,
     ["ttc-silo-fit-out-0"] = true,
     ["ttc-winnower"] = true,
