@@ -236,7 +236,7 @@ data:extend({
     energy_required = 2,
     ingredients = {{type = "item", name = "ttc-oil-sand", amount = 1}},
     results = {
-      {type = "fluid", name = "crude-oil", amount = 25},
+      {type = "fluid", name = "crude-oil", amount = 100},
       {type = "item", name = "ttc-sand", amount = 1}
     },
     main_product = "crude-oil",

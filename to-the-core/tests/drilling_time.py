@@ -7,7 +7,8 @@ Run through tests/drilling_time.sh, which hands it the prototype dump
 One stage a floor: from arriving on floor N until the shaft to floor N+1 is
 through; on floor 6, until the rocket silo stands and its rocket is made.
 Each stage keeps every bore of the stages before it digging and adds its own
-(STAGES), so the operation grows floor by floor. SUPPORT bores are sized by
+(STAGES), so the operation grows floor by floor; all of them dig with the
+stage's drill heads, the best by then. SUPPORT bores are sized by
 the script, never fewer than the stage before had: most dig what the whole
 operation uses up as it goes (fuel, the heads' iron, coolant's oil), so the
 reference bores' digging all goes to the stage's needs; the clay drills
@@ -22,12 +23,11 @@ are the net rates. A stage's time is the longest of:
 - for each dug material, what the stage needs of it once over its net rate:
   the shaft's heads, fluid and the drill's fuel; the next stage's new bores
   and their pushers; on floor 6 the silo (every story's stages and the
-  rocket, the holes through floors S-5 and the 13x13 dug out on floors
-  1-6). What the next stage's bores take that can't be had yet (copper
-  before floor 3) waits for that stage;
+  rocket, the holes through floors S-5 and floor 6's 9x9 dug out). What
+  the next stage's bores take that can't be had yet (copper before floor 3)
+  waits for that stage;
 - on floor 6, the silo's own digging: its holes, one platform of HOLE_DRILLS
-  hole drills going down the stories, and each floor's 13x13, dug by that
-  floor's bores.
+  hole drills going down the stories, and floor 6's 9x9, dug by its bores.
 
 A material the operation uses faster than it digs never catches up: the
 stage doesn't balance and says so.
@@ -64,61 +64,62 @@ HOLE_DRILLS = 9
 SILO_HEAD = "depleted_uranium"
 
 
-def bores(floor, count, bore, head, vein=None, coolant="ttc-coolant"):
+def bores(floor, count, bore, vein=None, coolant="ttc-coolant"):
     """`count` bores of a tier digging `floor`'s walls (or veins named
-    `vein`) with `head` drill heads. A large bore needs coolant; on
+    `vein`), with the stage's drill heads. A large bore needs coolant; on
     drilling mud it runs at half speed."""
-    return {"floor": floor, "count": count, "bore": bore, "head": head, "vein": vein, "coolant": coolant}
+    return {"floor": floor, "count": count, "bore": bore, "vein": vein, "coolant": coolant}
 
 
-def support(items, floor, bore, head, grow, vein=None, coolant="ttc-coolant", mode="running"):
+def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="running"):
     """Bores sized by the script in the stages listed in `grow` (after those
     they keep their count). "running": they dig what the whole operation
     uses up of `items` as it goes (heads, fuel, coolant), so the reference
     bores' digging is all for the stage's own needs. "keep up": as many as
     keep `items` from holding the stage up."""
-    group = bores(floor, 0, bore, head, vein, coolant)
+    group = bores(floor, 0, bore, vein, coolant)
     group.update(items=[items] if isinstance(items, str) else items, grow=set(grow), mode=mode)
     return group
 
 
-# The reference operation: what each stage adds, and the heads its core drill
-# digs the shaft down with.
+# The reference operation: what each stage adds; the drill heads every bore
+# uses in it, those of the floors above too (the best by then); and the
+# heads its core drill digs the shaft down with.
 STAGES = [
-    {"floor": 1, "shaft_head": "clay", "bores": [bores(1, 2, MK1, "clay")]},
-    {"floor": 2, "shaft_head": "clay", "bores": [bores(2, 4, MK1, "clay")]},
-    {"floor": 3, "shaft_head": "iron", "bores": [
-        bores(3, 3, MK2, "iron", vein="iron-ore"),
-        bores(3, 2, MK2, "iron", vein="copper-ore"),
-        bores(3, 1, MK2, "iron", vein="coal")]},
-    {"floor": 4, "shaft_head": "reinforced", "bores": [bores(4, 8, MK2, "iron")]},
-    {"floor": 5, "shaft_head": "depleted_uranium", "bores": [
-        bores(5, 3, MK3, "reinforced", vein="uranium-ore"),
-        bores(5, 2, MK3, "reinforced", vein="iron-ore"),
-        bores(5, 2, MK3, "reinforced", vein="copper-ore"),
-        bores(5, 1, MK3, "reinforced")]},
-    {"floor": 6, "silo": True, "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
-        bores(6, 3, MK3, "depleted_uranium", vein="iron-ore"),
-        bores(6, 3, MK3, "depleted_uranium", vein="copper-ore"),
-        bores(6, 2, MK3, "depleted_uranium")]},
+    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 2, MK1)]},
+    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 4, MK1)]},
+    {"floor": 3, "head": "iron", "shaft_head": "iron", "bores": [
+        bores(3, 3, MK2, vein="iron-ore"),
+        bores(3, 2, MK2, vein="copper-ore"),
+        bores(3, 1, MK2, vein="coal")]},
+    {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "bores": [bores(4, 8, MK2)]},
+    {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "bores": [
+        bores(5, 3, MK3, vein="uranium-ore"),
+        bores(5, 2, MK3, vein="iron-ore"),
+        bores(5, 2, MK3, vein="copper-ore"),
+        bores(5, 1, MK3)]},
+    {"floor": 6, "head": "depleted_uranium", "silo": True, "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
+        bores(6, 3, MK3, vein="iron-ore"),
+        bores(6, 3, MK3, vein="copper-ore"),
+        bores(6, 2, MK3)]},
 ]
 
 # Bores the script adds where the reference operation runs short.
 SUPPORT = [
     # The clay drills: floor 1's clay veins keep up with the clay heads.
-    support("ttc-clay", 1, MK1, "clay", vein="ttc-clay", grow=range(2, 7), mode="keep up"),
+    support("ttc-clay", 1, MK1, vein="ttc-clay", grow=range(2, 7), mode="keep up"),
     # Fuel: floor 1's walls give biomass, then coal veins.
-    support("fuel", 2, MK1, "clay", vein="coal", grow=[2]),
-    support("fuel", 3, MK2, "iron", vein="coal", grow=range(3, 7)),
+    support("fuel", 2, MK1, vein="coal", grow=[2]),
+    support("fuel", 3, MK2, vein="coal", grow=range(3, 7)),
     # The heads' iron and copper, rock to grind into dust (drilling mud,
     # coolant), the large bores' coolant (petroleum from oily rock) and
     # uranium for depleted uranium heads.
-    support("ttc-iron-rich-rock", 2, MK1, "clay", grow=[2]),
-    support("iron-ore", 3, MK2, "iron", vein="iron-ore", grow=range(3, 7)),
-    support("copper-ore", 3, MK2, "iron", vein="copper-ore", grow=range(3, 7)),
-    support("stone", 3, MK2, "iron", grow=range(3, 7)),
-    support(["ttc-oily-rock", "sulfur"], 4, MK2, "iron", grow=range(4, 7)),
-    support("uranium-ore", 5, MK3, "reinforced", vein="uranium-ore", grow=range(5, 7)),
+    support("ttc-iron-rich-rock", 2, MK1, grow=[2]),
+    support("iron-ore", 3, MK2, vein="iron-ore", grow=range(3, 7)),
+    support("copper-ore", 3, MK2, vein="copper-ore", grow=range(3, 7)),
+    support("stone", 3, MK2, grow=range(3, 7)),
+    support(["ttc-oily-rock", "sulfur"], 4, MK2, grow=range(4, 7)),
+    support("uranium-ore", 5, MK3, vein="uranium-ore", grow=range(5, 7)),
 ]
 
 # Which recipe makes an item here, on top of tests/pollution_estimate.py's.
@@ -162,7 +163,7 @@ def add(into, more, scale=1):
 
 
 def key(group):
-    return (group.get("items") is not None, group["floor"], group["vein"], group["bore"], group["head"])
+    return (group.get("items") is not None, group["floor"], group["vein"], group["bore"])
 
 
 def describe(group):
@@ -274,9 +275,9 @@ class Model:
 
     def silo_needs(self, floor, groups):
         """Everything the silo takes once, by part (each story's stages, the
-        rocket, the holes through each floor, the clearing on each floor),
+        rocket, the holes through each floor, floor 6 dug out),
         and the seconds its own digging needs (holes by one hole drill
-        platform, each floor's clearing by that floor's bores)."""
+        platform, the bottom floor dug out by its bores)."""
         parts = {}
         for name, recipe in sorted(self.data.recipes.items()):
             if name.startswith(("ttc-silo-walls-", "ttc-silo-fit-out-", "ttc-silo-segment-")):
@@ -304,10 +305,11 @@ class Model:
             if fluid:
                 add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
             parts[f"holes {story} -> {story + 1}"] = needs
-        cleared = self.silo["cleared_size"] ** 2
+        # Only the bottom story is dug out: its 9x9 (the apron is optional).
+        cleared = self.silo["shaft_size"] ** 2
         clear_seconds = 0
         clear_hits = 0
-        for dug_floor in range(1, self.silo["bottom_floor"] + 1):
+        for dug_floor in [self.silo["bottom_floor"]]:
             hits = cleared * self.data.layer(dug_floor)["hits_per_tile"]
             clear_hits += hits
             head, factor = self.head(SILO_HEAD, dug_floor)
@@ -474,7 +476,8 @@ def settle(model):
                 own[k] = max(own[k], previous[k])
 
             def groups_for(i, c):
-                return plans[i] + [dict(g, count=c[key(g)]) for g in SUPPORT if c[key(g)] or i == index]
+                groups = plans[i] + [dict(g, count=c[key(g)]) for g in SUPPORT if c[key(g)] or i == index]
+                return [dict(g, head=STAGES[i]["head"]) for g in groups]
 
             next_groups = groups_for(index + 1, counts[index + 1]) if index + 1 < len(STAGES) else []
             growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]

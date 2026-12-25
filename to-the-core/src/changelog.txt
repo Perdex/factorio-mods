@@ -9,6 +9,8 @@ Date: ????
       only its 9x9 dug out, not the 13x13.
   Balancing:
     - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
+    - Recipes: oil sand separation (100 crude oil, was 25), reinforced drill head (2 sulfur, was 4).
+    - Floor 4's walls give three times the sulfur (and stone to match).
   Bugfixes:
     - Space science pack hidden, with the other science packs.
     - Electronics no longer lists the (removed) lab among its unlocks.
