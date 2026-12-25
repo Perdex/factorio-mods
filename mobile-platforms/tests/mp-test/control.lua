@@ -22,6 +22,7 @@ local tile_takers = {}
 local grower, grower_source
 local long_builder
 local reroute
+local natural_takings = {}
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -201,6 +202,25 @@ script.on_event(defines.events.on_tick, function(event)
       end
       local into = s.create_entity({name = "wooden-chest", position = drop, force = "player"})
       deconstructions[i] = {taker = taker, building = building, into = into, case = case}
+    end
+    -- Deconstructors with a tree and a rock at their pickup spots, as they
+    -- grow: off the tile's middle (the tree's trunk doesn't cover it).
+    for _, found in pairs(s.find_entities_filtered({area = {{58, -12}, {64, -4}}})) do
+      if found.type ~= "character" then
+        found.destroy()
+      end
+    end
+    for i, case in ipairs({
+      {name = "tree-01", offset = {0.45, -0.35}, item = "wood"},
+      {name = "big-rock", offset = {0.5, 0.5}, item = "stone"}
+    }) do
+      local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {61.5, -12.5 + i * 3},
+        direction = east, force = "player", raise_built = true})
+      local pickup = taker.pickup_position
+      local natural = s.create_entity({name = case.name,
+        position = {math.floor(pickup.x) + 0.5 + case.offset[1], math.floor(pickup.y) + 0.5 + case.offset[2]}})
+      local into = s.create_entity({name = "wooden-chest", position = taker.drop_position, force = "player"})
+      natural_takings[i] = {natural = natural, into = into, case = case}
     end
     -- Deconstructors over tiles on grass: mobile floor and stone path (taken
     -- up, grass left), grass itself (nothing to take) and mobile floor under
@@ -398,6 +418,11 @@ script.on_event(defines.events.on_tick, function(event)
         {d.building.valid, d.into.get_inventory(defines.inventory.chest).get_contents()})
     end
   elseif tick == 230 then
+    for _, t in ipairs(natural_takings) do
+      check("a deconstructor takes apart a " .. t.case.name .. " at its pickup spot, even off the tile's middle",
+        t.natural and not t.natural.valid and t.into.get_item_count(t.case.item) > 0,
+        {t.natural and t.natural.valid, t.into.get_inventory(defines.inventory.chest).get_contents()})
+    end
     local drop_x, drop_y = math.floor(reroute.drop.x), math.floor(reroute.drop.y)
     local built = s.find_entities_filtered({name = "small-electric-pole",
       area = {{drop_x, drop_y}, {drop_x + 1, drop_y + 1}}})[1]

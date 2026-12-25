@@ -129,13 +129,19 @@ end
 
 -- The building at the pickup spot that it may take apart: its own force's,
 -- or neutral (trees, rocks), minable, and not one of a mod's hidden helpers.
+-- First what covers the pickup spot itself, then anything over its tile:
+-- trees and rocks stand anywhere, and a tree's trunk is small.
 local function target_of(entity)
-  for _, found in pairs(entity.surface.find_entities_filtered({position = entity.pickup_position})) do
-    local prototype = found.prototype
-    if found ~= entity and not skipped_types[found.type] and found.minable_flag
-      and prototype.mineable_properties.minable and not prototype.flags["not-deconstructable"]
-      and (found.force == entity.force or found.force.name == "neutral") then
-      return found
+  local spot = entity.pickup_position
+  local x, y = math.floor(spot.x), math.floor(spot.y)
+  for _, search in ipairs({{position = spot}, {area = {{x + 0.05, y + 0.05}, {x + 0.95, y + 0.95}}}}) do
+    for _, found in pairs(entity.surface.find_entities_filtered(search)) do
+      local prototype = found.prototype
+      if found ~= entity and not skipped_types[found.type] and found.minable_flag
+        and prototype.mineable_properties.minable and not prototype.flags["not-deconstructable"]
+        and (found.force == entity.force or found.force.name == "neutral") then
+        return found
+      end
     end
   end
 end

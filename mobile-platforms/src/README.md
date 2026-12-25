@@ -25,7 +25,8 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   can reach: they run through the new pole instead, so the platform stays
   linked to the last pole it laid.
 - **Deconstructor inserter**: the builder's opposite. It takes apart the
-  building it picks up from and drops the pieces where it drops (a belt, a
+  building it picks up from (or the tree or rock standing there: wood,
+  stone) and drops the pieces where it drops (a belt, a
   chest, the ground). It empties the building first, a handful a swing:
   inputs, outputs, fuel, modules, a belt's items. Only then does it take the
   building apart. A checkbox in its window (on by default) marks the

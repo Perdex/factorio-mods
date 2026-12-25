@@ -5,6 +5,7 @@ Date: 2026-12-25
     - Laser ranger sees anything standing on the ground (buildings, trees, rocks, players), never tiles.
     - Mod data: ranger_seen_names, passive entities laser rangers see all the same.
     - Builder inserter: wires from a platform's poles to poles off it reroute through a pole it builds.
+    - Deconstructor inserter: takes trees and rocks standing anywhere on its pickup tile.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.6
 Date: 2026-12-25
