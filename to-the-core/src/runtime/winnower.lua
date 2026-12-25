@@ -5,7 +5,9 @@
 -- between two winnowers is handed the dust, and swings it over as usual.
 local winnower = {}
 
-local name = "ttc-winnower"
+-- Winnowers and electric dusters alike.
+local names = {["ttc-winnower"] = true, ["ttc-electric-duster"] = true}
+local name_list = {"ttc-winnower", "ttc-electric-duster"}
 local dust = "ttc-dust"
 -- An inserter reaches at most this far past the winnower's edge.
 local reach = 3
@@ -19,7 +21,7 @@ local function passers()
   end
   local found = {}
   for _, surface in pairs(game.surfaces) do
-    for _, source in pairs(surface.find_entities_filtered({name = name})) do
+    for _, source in pairs(surface.find_entities_filtered({name = name_list})) do
       local box = source.bounding_box
       local area = {{box.left_top.x - reach, box.left_top.y - reach}, {box.right_bottom.x + reach, box.right_bottom.y + reach}}
       for _, inserter in pairs(surface.find_entities_filtered({type = "inserter", area = area})) do
@@ -33,7 +35,7 @@ end
 
 -- An inserter or winnower came, went or turned.
 function winnower.on_changed(entity)
-  if entity.type == "inserter" or entity.name == name then
+  if entity.type == "inserter" or names[entity.name] then
     storage.ttc.winnower_passers = nil
   end
 end
@@ -49,7 +51,7 @@ function winnower.tick()
     else
       local source, target = inserter.pickup_target, inserter.drop_target
       local hand = inserter.held_stack
-      if source and source.valid and target and target.valid and source.name == name and target.name == name
+      if source and source.valid and target and target.valid and names[source.name] and names[target.name]
         and not hand.valid_for_read then
         local from, to = dust_in(source), dust_in(target)
         local have, want = from.get_item_count(dust), to.get_item_count(dust)

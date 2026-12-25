@@ -128,6 +128,7 @@ an air exchanger swaps the air piped in for its chunk's: out comes air as hot as
 an air pump draws compressed air as hot as its surface chunk is polluted, out into its pipes
 an air vent lets the floor's pollution up through the ceiling
 an air vent over rock is refused
+an electric duster underground is taken back too
 an emptied bore digs again and hands over what it held back
 an inserter hands dust on from one winnower to the next, like labs
 an old save's manholes become 2x2 holes (none over rock)

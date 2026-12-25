@@ -933,6 +933,9 @@ script.on_event(defines.events.on_tick, function(event)
       winnower.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-dust") + (winnower.is_crafting() and 3 or 0) < 10)
     local underground = S.create_entity({name = "ttc-winnower", position = {0, 0}, force = "player", raise_built = true})
     check("a winnower underground is taken back", not (underground and underground.valid))
+    local duster = S.create_entity({name = "ttc-electric-duster", position = {0, 0}, force = "player",
+      raise_built = true})
+    check("an electric duster underground is taken back too", not (duster and duster.valid))
     check("bore Mk1 has no loaders", #S.find_entities_filtered({name = "ttc-loader", area = {{0, -3}, {12, 3}}}) == 0)
     check("buildings in the pit's way are dropped on the ground", not obstacle.valid
       and #game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8}) > 0)

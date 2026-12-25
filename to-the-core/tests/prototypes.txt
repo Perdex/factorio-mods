@@ -43,6 +43,7 @@ electric-pole ttc-power-connector-from-below: health 100
 electric-pole ttc-power-connector-outlet: health 100
 electric-pole ttc-power-connector-outlet-plan: health 100
 furnace ttc-core-drill: energy burner 300kW; crafts ttc-shaft; speed 20; health 1000
+furnace ttc-electric-duster: energy electric 300kW; crafts ttc-winnowing; speed 10; health 250
 furnace ttc-electric-grinder: energy electric 150kW; crafts ttc-grinding; speed 2; health 250
 furnace ttc-grinder: energy burner 90kW; crafts ttc-grinding; speed 1; health 250
 furnace ttc-hole-drill: energy electric 200kW; crafts ttc-hole-dig; speed 5; health 300
@@ -88,6 +89,7 @@ item ttc-deconstructor-nothing: stack 1; hidden
 item ttc-depleted-uranium-drill-head: stack 50
 item ttc-drilling-mud-barrel: stack 10
 item ttc-dust: stack 50
+item ttc-electric-duster: stack 20; places ttc-electric-duster
 item ttc-electric-grinder: stack 20; places ttc-electric-grinder
 item ttc-electric-pusher: stack 20; places ttc-electric-pusher
 item ttc-express-underground-belt-down: stack 50; places ttc-express-underground-belt-down
@@ -236,6 +238,7 @@ recipe ttc-dig-unfired_clay: time 1; in ttc-dig; from ttc-unfired-clay-drill-hea
 recipe ttc-dig-wooden: time 30; in ttc-dig; from ttc-wooden-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
 recipe ttc-drilling-mud: time 1; in crafting-with-fluid; from water 100, ttc-dust 10; makes ttc-drilling-mud 100
 recipe ttc-drilling-mud-barrel: time 0.2; in crafting-with-fluid; from ttc-drilling-mud 50, barrel 1; makes ttc-drilling-mud-barrel 1; not hand-craftable
+recipe ttc-electric-duster: time 5; in crafting; from ttc-winnower 1, electric-engine-unit 1, steel-plate 10, advanced-circuit 1; makes ttc-electric-duster 1
 recipe ttc-electric-grinder: time 5; in crafting; from ttc-grinder 1, electronic-circuit 5, iron-gear-wheel 10, steel-plate 5; makes ttc-electric-grinder 1
 recipe ttc-electric-pusher: time 3; in crafting; from stone-brick 5, electronic-circuit 3, iron-gear-wheel 5; makes ttc-electric-pusher 1
 recipe ttc-electric-pusher-push: time 1; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
@@ -323,7 +326,7 @@ recipe ttc-underground-belt-down: time 1; in crafting; from iron-plate 5, transp
 recipe ttc-underground-belt-up: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-up 1
 recipe ttc-unfired-clay-drill-head: time 1; in crafting; from ttc-clay 5; makes ttc-unfired-clay-drill-head 1
 recipe ttc-unfired-clay-pot: time 1; in crafting; from ttc-clay 8; makes ttc-unfired-clay-pot 1
-recipe ttc-winnow-dust: time 27; in ttc-winnowing; from ttc-dust 3; makes nothing; enabled; not hand-craftable
+recipe ttc-winnow-dust: time 13.5; in ttc-winnowing; from ttc-dust 3; makes nothing; enabled; not hand-craftable
 recipe ttc-winnower: time 5; in crafting; from stone-brick 20, iron-gear-wheel 10, iron-plate 5; makes ttc-winnower 1
 recipe ttc-wooden-drill-head: time 1; in crafting; from wood 2, stone 1; makes ttc-wooden-drill-head 1; enabled
 recipe underground-belt: time 1; in crafting; from iron-plate 10, transport-belt 5; makes underground-belt 2; hidden
@@ -373,6 +376,7 @@ technology efficiency-module-3: goal craft efficiency-module-2 100; after advanc
 technology electric-energy-accumulators: goal reach floor 5; after battery, electric-energy-distribution-1, ttc-reach-floor-5; unlocks accumulator
 technology electric-energy-distribution-1: goal craft steel-plate 10; after steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
 technology electric-energy-distribution-2: goal reach floor 5; after advanced-circuit, electric-energy-distribution-1, sulfur-processing, ttc-reach-floor-5; unlocks substation
+technology electric-engine: goal fluid lubricant 1000; after lubricant; unlocks electric-engine-unit, ttc-electric-duster
 technology electric-mining-drill: hidden
 technology electronics: goal craft copper-plate 10; after ttc-reach-floor-3; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
 technology energy-shield-equipment: goal reach floor 4; after military-2, solar-panel-equipment, ttc-firearms, ttc-reach-floor-4; unlocks energy-shield-equipment

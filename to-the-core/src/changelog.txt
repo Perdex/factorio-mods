@@ -7,6 +7,8 @@ Date: ????
     - Module slots: electric bore 2, large bore 3, core drill 4, electric grinder 2,
       oil separator 2 (speed, efficiency; no productivity).
     - Mining productivity adds to veins' drops; its levels take digging 40 000, 80 000 and 160 000 uranium ore.
+    - Electric duster: a winnower with an electric fan, ten times as fast (winnower, electric engine unit, 10 steel,
+      advanced circuit; electric engines).
   Changes:
     - Rocket silo: the floors needn't be dug out first (the hole drill digs through); floor 6's section needs
       only its 9x9 dug out, not the 13x13.
@@ -14,6 +16,7 @@ Date: ????
     - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
     - Depleted uranium drill head: 12 hits a second (was 27); 6 steel, 2 uranium-238, 3 advanced circuits.
     - Reinforced drill head: lasts 450 hits (was 300).
+    - Winnowing: 13.5 s for 3 dust (was 27).
     - Floors 5 and 6: iron and copper veins give half as much a hit, uranium veins an eighth.
     - Bores hit no faster than two of their floor's wall tiles a second, veins too (soft rock).
     - Recipes: oil sand separation (100 crude oil, was 25), reinforced drill head (1 sulfur, was 4).

@@ -267,6 +267,8 @@ for technology, recipes in pairs({
   -- Oil comes from floor 4's oily rock, not from wells.
   ["oil-gathering"] = {"ttc-oil-separator", "ttc-separate-oil-sand"},
   ["lubricant"] = {"ttc-coolant-from-lubricant"},
+  -- An electric fan for the winnower.
+  ["electric-engine"] = {"ttc-electric-duster"},
   -- Floor 5's uranium-238 tips the heads that dig floor 6.
   ["uranium-processing"] = {"ttc-depleted-uranium-drill-head"},
   -- Steel heads (ttc-iron-drill-head) take circuits and sticks: they come

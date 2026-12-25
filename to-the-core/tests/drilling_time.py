@@ -33,10 +33,11 @@ are the net rates. A stage's time is the longest of:
 A material the operation uses faster than it digs never catches up: the
 stage doesn't balance and says so.
 
-"In play" estimates real play time (BUILDING_MINUTES, BORE_UPKEEP,
-MIN_PLAY_FACTOR): the player builds the stage's new processing buildings, a
-set time each, in the share of their time the bores leave; at least a
-multiple of the stage's own time. The buildings (by FACTORIES, per recipe
+"In play" estimates real play time (BUILD_MINUTES, MODULED_WEIGHT,
+BORE_UPKEEP, MIN_PLAY_FACTOR): the player builds the stage's new processing
+buildings and bores, in time growing with the square root of their number
+(builds run in parallel; with modules they count twice), in the share of
+their time the bores leave; at least a multiple of the stage's own time. The buildings (by FACTORIES, per recipe
 category) keep up with what the bores use up, make the stage's one-off needs
 within its play time (settled together), and grind spare stone to dust and
 winnow it away (from floor 2); they stay from stage to stage. Each stage
@@ -78,19 +79,25 @@ SILO_HEAD = "depleted_uranium"
 # they're first dug).
 MODULES = {5: "speed-module", 6: "speed-module"}
 # Play time (2026-12-25, the user's estimate): what the player does is
-# build, BUILDING_MINUTES a new processing building (grinders, furnaces,
-# assemblers, winnowers...), while the bores take a share of their time,
-# BORE_UPKEEP for one and as much again each time their number quadruples
-# (8% for 1, 24% for 4, 40% for 16, 56% for 64). The machinery's own time,
-# MIN_PLAY_FACTOR times the calculated time, is the least a stage takes.
-BUILDING_MINUTES = 10
+# build, BUILD_MINUTES times the square root of the new buildings (builds
+# run in parallel): processing buildings (grinders, furnaces, assemblers,
+# winnowers...) and the bores, each with modules counting twice; while the
+# bores take a share of their time, BORE_UPKEEP for one and as much again
+# each time their number quadruples (8% for 1, 24% for 4, 40% for 16, 56%
+# for 64). The machinery's own time, MIN_PLAY_FACTOR times the calculated
+# time, is the least a stage takes.
+BUILD_MINUTES = 30
+MODULED_WEIGHT = 2
 BORE_UPKEEP = 0.08
 MIN_PLAY_FACTOR = 3
 # The machine for each recipe category, by floor (None: by hand). Floor 1
-# has no grinders (its stone is stored); winnowers come with them.
+# has no grinders (its stone is stored); winnowers come with them, electric
+# dusters with electric engines (lubricant, floor 4), so from floor 5.
+_ELECTRIC = dict(ELECTRIC_FACTORY, **{"ttc-winnowing": "ttc-winnower", "centrifuging": "centrifuge"})
 FACTORIES = [HAND_AND_STONE,
              dict(BURNER_FACTORY, **{"ttc-winnowing": "ttc-winnower"}),
-             dict(ELECTRIC_FACTORY, **{"ttc-winnowing": "ttc-winnower", "centrifuging": "centrifuge"})]
+             _ELECTRIC, _ELECTRIC,
+             dict(_ELECTRIC, **{"ttc-winnowing": "ttc-electric-duster"})]
 # Not processing buildings: the silo's own sections.
 NOT_BUILT = {"ttc-silo", "ttc-rocket"}
 # Items a second a bore's two output loaders carry: yellow for the electric
@@ -601,7 +608,8 @@ class Stage:
     def settle_play(self, most):
         """The stage's play time and buildings, settled together: its
         buildings are sized for its play time, which is the time it takes the
-        player to build them (over the share the bores leave), and at least
+        player to build them and its new bores (over the share the bores
+        leave), and at least
         MIN_PLAY_FACTOR times the stage's own time. `most`: the most of each
         building any stage before needed (they stay)."""
         share = self.bore_share()
@@ -612,10 +620,14 @@ class Stage:
             self.new_buildings = {m: c - most.get(m, 0) for m, c in self.buildings_needed.items()
                                   if c > most.get(m, 0)}
             self.built = sum(self.new_buildings.values())
+            # Builds run in parallel: the square root of what's built, bores
+            # too, those with modules twice.
+            self.weighted_built = self.built + sum(
+                count * (MODULED_WEIGHT if self.model.modules(group)[0] else 1) for group, count in self.new_bores)
             if share >= 1 or duration == math.inf:
                 self.play = math.inf
                 return
-            wanted = max(floor_time, BUILDING_MINUTES * 60 * self.built / (1 - share))
+            wanted = max(floor_time, BUILD_MINUTES * 60 * math.sqrt(self.weighted_built) / (1 - share))
             if abs(wanted - duration) <= 0.005 * duration:
                 break
             # Halfway each time: more time needs fewer buildings.
@@ -833,9 +845,10 @@ def report(stages, verbose, s):
               f"{stage.bore_share():>10.0%}  {s.cyan(f'{duration(stage.time):>8}')}  "
               f"{duration(total):>8}  {s.cyan(f'{duration(stage.play_time()):>8}')}  {duration(played):>8}"
               f"   {s.yellow(label(stage.limit()))}")
-    print(s.dim(f"In play: {BUILDING_MINUTES} min a new processing building, over the share of the player's time the "
-                f"bores leave ({BORE_UPKEEP:.0%} for one, {BORE_UPKEEP:.0%} more each time they quadruple); at least "
-                f"{MIN_PLAY_FACTOR} times the stage's time."))
+    print(s.dim(f"In play: {BUILD_MINUTES} min times the square root of the new buildings and bores (those with "
+                f"modules twice), over the share of the player's time the bores leave ({BORE_UPKEEP:.0%} for one, "
+                f"{BORE_UPKEEP:.0%} more each time they quadruple); at least {MIN_PLAY_FACTOR} times the stage's "
+                f"time."))
 
 
 def main():

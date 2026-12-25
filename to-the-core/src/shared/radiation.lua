@@ -65,6 +65,7 @@ return {
     ["ttc-silo-walls-0"] = true,
     ["ttc-silo-fit-out-0"] = true,
     ["ttc-winnower"] = true,
+    ["ttc-electric-duster"] = true,
     -- Lets the floors' pollution out.
     ["ttc-air-vent"] = true,
     ["ttc-air-pump"] = true,

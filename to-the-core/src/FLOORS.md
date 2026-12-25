@@ -155,7 +155,9 @@ Every floor yields far more stone than anything needs, and it's hard to get
 rid of. From floor 2 (they need iron and gears), a **grinder** (burner, 2x2)
 crushes stone to gravel, gravel to sand and sand to dust; each step turns 3
 items into 2 and takes three times as long (1, 3 and 9 s), so one stone
-grinder needs 2 gravel grinders, 4 sand grinders and 8 winnowers behind it.
+grinder needs 2 gravel grinders, 4 sand grinders and 4 winnowers behind it
+(13.5 s for 3 dust); the **electric duster** (electric engines) is a
+winnower with an electric fan, ten times as fast.
 With steam power, the **electric grinder** grinds twice as fast (electric
 machinery: the first steam engine crafted).
 Stone only stacks to 20 (gravel 40, sand and dust 50), so it can't simply be stockpiled. The deep shafts
@@ -388,7 +390,7 @@ What that means upstream and downstream:
 - **Steel:** the 4 → 5 shaft's 8 000 steel is 40 000 iron plates on top.
 - **Rock to get rid of:** the 2 → 3 shaft's 8 stone a second needs ~3
   stone grinders (3 stone a second each, plus 6 gravel and 12 sand
-  grinders and 24 winnowers to finish it off); hardened stone (5 s a piece
+  grinders and 12 winnowers to finish it off); hardened stone (5 s a piece
   to gravel, for now) needs 25 grinders on the 3 → 4 shaft and 75 on the
   4 → 5 one, to keep up.
 - **The drill's fuel:** no shaft brings up anything to burn; the drill's
@@ -454,15 +456,17 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 
 | Floor | Bores (support) | Bore share | Buildings (new) | Time | Held up by | So far | In play | So far |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 57 min | 57 min |
-| 2 | 11 (5) | 36% | 11 (10) | 25 min | the core drill (4 clay drills) | 44 min | 2.6 h | 3.5 h |
-| 3 | 20 (11) | 43% | 55 (51) | 28 min | the core drill | 1.2 h | 14.8 h | 18.3 h |
-| 4 | 30 (17) | 47% | 273 (218) | 37 min | the core drill | 1.8 h | 68.9 h | 87.2 h |
-| 5 | 41 (26) | 51% | 264 (94) | 1.7 h | the core drill | 3.5 h | 31.9 h | 119.1 h |
-| 6 | 48 (31) | 53% | 340 (48) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 16.9 h | 136.0 h |
+| 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 1.3 h | 1.3 h |
+| 2 | 11 (5) | 36% | 9 (8) | 25 min | the core drill (4 clay drills) | 44 min | 3.1 h | 4.4 h |
+| 3 | 20 (11) | 43% | 52 (50) | 28 min | the core drill | 1.2 h | 6.7 h | 11.1 h |
+| 4 | 30 (17) | 47% | 251 (199) | 37 min | the core drill | 1.8 h | 13.7 h | 24.8 h |
+| 5 | 41 (26) | 51% | 188 (71) | 1.7 h | the core drill | 3.5 h | 9.4 h | 34.2 h |
+| 6 | 48 (31) | 53% | 261 (40) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 10.2 h | 44.4 h |
 
-**In play:** what the player does is build: 10 min a new processing
-building (furnaces, assemblers, grinders, winnowers, refineries...), in the
+**In play:** what the player does is build, and builds run in parallel:
+30 min times the square root of the stage's new processing buildings
+(furnaces, assemblers, grinders, winnowers, refineries...) and new bores,
+those with modules counting twice (the bores on floors 5 and 6); in the
 time the bores leave them: they take 8% of it for one bore, 8% more each
 time their number quadruples (24% at 4, 40% at 16, 56% at 64). A stage
 takes at least three times its own time. The buildings are those that keep
@@ -473,11 +477,10 @@ The script also counts the veins each stage digs out: by floor 6, ~11 of
 floor 3's iron veins and ~6 of its copper ones, ~6 of floor 5's uranium
 veins.
 
-So far that comes to ~136 h, over the 20–40 h target, mostly floor 4: its
-bores all wear reinforced heads and dig all the time, which takes ~128 steel
-furnaces and ~43 assemblers to keep up, and about half the buildings from
-floor 4 on grind and winnow rock (a winnower takes 27 s for 3 dust). The
-model is most sensitive to the 10 min a building (5 min: ~71 h) and to
+So far that comes to ~44 h, a little over the 20–40 h target, floor 4 the
+most: its bores all wear reinforced heads and dig all the time, which takes
+~130 steel furnaces and ~44 assemblers to keep up; about a quarter of the
+buildings from floor 4 on grind and winnow rock. The figures lean on the
 bores digging flat out whether their output is wanted or not.
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'

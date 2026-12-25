@@ -174,7 +174,7 @@ local function on_built(event)
     end
   elseif pollution.handles(entity) then
     pollution.register(entity)
-  elseif entity.name == "ttc-winnower" or entity.type == "rocket-silo" then
+  elseif entity.name == "ttc-winnower" or entity.name == "ttc-electric-duster" or entity.type == "rocket-silo" then
     needs_open_sky(entity, event.player_index and game.get_player(event.player_index))
   end
   if entity.valid then

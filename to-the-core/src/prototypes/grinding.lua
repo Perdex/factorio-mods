@@ -120,17 +120,31 @@ end
 
 local electric_item = item("ttc-electric-grinder", "f[grinding]-b[electric-grinder]")
 
+-- The electric duster: the winnower's sprites and icon, tinted, its fan
+-- turning faster.
+local duster_tint = {r = 0.7, g = 0.8, b = 1}
+local duster_icons = {{icon = graphics .. "icons/winnower.png", icon_size = 64, tint = duster_tint}}
+local duster_animation = shaded_animation("winnower", 384, 320, {0, -1})
+duster_animation.layers[1].tint = duster_tint
+for _, layer in ipairs(duster_animation.layers) do
+  layer.animation_speed = 1
+end
+local duster_item = item("ttc-electric-duster", "f[grinding]-d[electric-duster]")
+duster_item.icon = nil
+duster_item.icon_size = nil
+duster_item.icons = duster_icons
+
 data:extend({
   {type = "recipe-category", name = "ttc-grinding"},
   {type = "recipe-category", name = "ttc-winnowing"},
 
-  -- Each step 3:2 and three times slower than the one before. With the
-  -- winnowing, a stone grinder needs 2 gravel grinders, 4 sand grinders and
-  -- 8 winnowers behind it.
+  -- Each step 3:2 and three times slower than the one before; winnowing
+  -- half again as long as sand grinding. A stone grinder needs 2 gravel
+  -- grinders, 4 sand grinders and 4 winnowers behind it.
   recipe("ttc-grind-stone", "ttc-grinding", 1, "stone", "ttc-gravel"),
   recipe("ttc-grind-gravel", "ttc-grinding", 3, "ttc-gravel", "ttc-sand"),
   recipe("ttc-grind-sand", "ttc-grinding", 9, "ttc-sand", "ttc-dust"),
-  recipe("ttc-winnow-dust", "ttc-winnowing", 27, "ttc-dust", nil),
+  recipe("ttc-winnow-dust", "ttc-winnowing", 13.5, "ttc-dust", nil),
   machine("ttc-grinder", 2, {
     crafting_categories = {"ttc-grinding"},
     -- Gravel and granules from metal-rich rock, room to spare.
@@ -175,14 +189,37 @@ data:extend({
     drawing_box_vertical_extension = 1,
     impact_category = "stone"
   }),
+  -- The winnower with an electric fan: ten times as fast, on electricity,
+  -- still only under open sky. For now the winnower's look, tinted.
+  machine("ttc-electric-duster", 3, {
+    icons = duster_icons,
+    crafting_categories = {"ttc-winnowing"},
+    crafting_speed = 10,
+    energy_usage = "300kW",
+    energy_source = {
+      type = "electric",
+      usage_priority = "secondary-input",
+      emissions_per_minute = {pollution = 1}
+    },
+    graphics_set = {animation = duster_animation},
+    drawing_box_vertical_extension = 1,
+    impact_category = "metal"
+  }),
   item("ttc-grinder", "f[grinding]-a[grinder]"),
   item("ttc-winnower", "f[grinding]-c[winnower]"),
   electric_item,
+  duster_item,
   building_recipe("ttc-grinder", {{"iron-plate", 10}, {"iron-gear-wheel", 10}, {"stone", 20}, {"stone-brick", 5}}),
   building_recipe("ttc-electric-grinder",
     {{"ttc-grinder", 1}, {"electronic-circuit", 5}, {"iron-gear-wheel", 10}, {"steel-plate", 5}}),
-  building_recipe("ttc-winnower", {{"stone-brick", 20}, {"iron-gear-wheel", 10}, {"iron-plate", 5}})
+  building_recipe("ttc-winnower", {{"stone-brick", 20}, {"iron-gear-wheel", 10}, {"iron-plate", 5}}),
+  -- A winnower with an electric fan: ten times as fast (electric engines).
+  building_recipe("ttc-electric-duster",
+    {{"ttc-winnower", 1}, {"electric-engine-unit", 1}, {"steel-plate", 10}, {"advanced-circuit", 1}})
 })
+
+-- No icon of its own yet: only the tinted winnower one.
+data.raw.furnace["ttc-electric-duster"].icon = nil
 
 -- Metal-rich rock grinds to gravel, shaking out granules of its metal.
 for _, metal in ipairs({"iron", "copper"}) do
