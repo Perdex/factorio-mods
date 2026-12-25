@@ -1,0 +1,206 @@
+-- Stairs: a flight down (`stairs_name`) on one floor and its partner up
+-- (`stairs_up_name`) at the same spot on the floor below. Players build the
+-- flight down, from the stairs item, beside three holes: on its right going
+-- down, so it leads down into them. The partner appears with it and goes
+-- with it. The core drill's shafts get pairs of their own, which can't be
+-- picked up (runtime/shaft.lua).
+--
+-- Players travel by walking along them: down past the middle of a flight
+-- down, or up past the middle of a flight up, to the middle of its partner,
+-- where they carry on the same way.
+local shaft_config = require("shared.shaft")
+local holes = require("runtime.holes")
+local layers = require("runtime.layers")
+local transfer = require("runtime.transfer")
+local tunnel = require("runtime.tunnel")
+
+local stairs = {}
+
+local down_name, up_name = shaft_config.stairs_name, shaft_config.stairs_up_name
+stairs.names = {down_name, up_name}
+local teleport_cooldown = 35
+
+-- A direction's unit step, along the stairs going down.
+local steps = {
+  [defines.direction.north] = {x = 0, y = -1},
+  [defines.direction.east] = {x = 1, y = 0},
+  [defines.direction.south] = {x = 0, y = 1},
+  [defines.direction.west] = {x = -1, y = 0}
+}
+
+local function down_step(entity)
+  return steps[entity.direction] or steps[defines.direction.north]
+end
+
+-- The direction going down from `high` to `low` (offsets of a stairway's end
+-- tiles, shared/shaft.lua).
+function stairs.direction(high, low)
+  local dx, dy = low.x - high.x, low.y - high.y
+  if math.abs(dx) > math.abs(dy) then
+    return dx > 0 and defines.direction.east or defines.direction.west
+  end
+  return dy > 0 and defines.direction.south or defines.direction.north
+end
+
+-- The tiles a flight leads down into: the row beside it on its right.
+function stairs.hole_tiles(position, direction)
+  local u = steps[direction] or steps[defines.direction.north]
+  local right = {x = -u.y, y = u.x}
+  local tiles = {}
+  for k = -1, 1 do
+    tiles[#tiles + 1] = {x = math.floor(position.x + right.x + u.x * k), y = math.floor(position.y + right.y + u.y * k)}
+  end
+  return tiles
+end
+
+local function floor_below(surface)
+  local below = layers.below(surface)
+  return below and game.surfaces[below.surface_name]
+end
+
+-- The partner up on `lower` for a flight down at `position`; nil if
+-- something there is in the way.
+local function make_partner(lower, position, direction, force)
+  tunnel.ensure_generated(lower, position)
+  local partner = lower.find_entity(up_name, position)
+  if partner then
+    return partner
+  end
+  if not lower.can_place_entity({name = up_name, position = position, direction = direction, force = force}) then
+    return nil
+  end
+  partner = lower.create_entity({name = up_name, position = position, direction = direction, force = force})
+  if partner then
+    partner.minable_flag = false
+    partner.destructible = false
+  end
+  return partner
+end
+
+-- A pair for a core drill's shaft: the flight down on `upper`, the partner
+-- on `lower`, made whatever is there (the shaft cleared both), neither one
+-- minable.
+function stairs.make_fixed(upper, lower, position, direction, force)
+  local down = upper.find_entity(down_name, position)
+    or upper.create_entity({name = down_name, position = position, direction = direction, force = force})
+  local up = lower.find_entity(up_name, position)
+    or lower.create_entity({name = up_name, position = position, direction = direction, force = force})
+  for _, entity in ipairs({down, up}) do
+    if entity then
+      entity.minable_flag = false
+      entity.destructible = false
+    end
+  end
+  return down, up
+end
+
+local function refuse(entity, player, reason)
+  local surface, position = entity.surface, entity.position
+  entity.destroy()
+  transfer.give_back(player, {name = down_name, count = 1}, surface, position)
+  if player then
+    player.create_local_flying_text({text = {"ttc." .. reason}, position = position})
+  end
+end
+
+-- A flight down built (by a player, a robot or a script that says so): it
+-- needs its three holes and room for its partner below. Returns false if it
+-- was refused.
+function stairs.on_built(entity, player)
+  if entity.name ~= down_name then
+    return true
+  end
+  local surface, position = entity.surface, entity.position
+  local lower = floor_below(surface)
+  if not lower then
+    refuse(entity, player, "stairs-no-floor-below")
+    return false
+  end
+  for _, tile in ipairs(stairs.hole_tiles(position, entity.direction)) do
+    if not holes.is_hole(surface, tile.x, tile.y) then
+      refuse(entity, player, "stairs-need-holes")
+      return false
+    end
+  end
+  if not make_partner(lower, position, entity.direction, entity.force) then
+    refuse(entity, player, "stairs-blocked-below")
+    return false
+  end
+  return true
+end
+
+-- A flight down mined or destroyed: its partner goes too.
+function stairs.on_removed(entity)
+  if entity.name ~= down_name then
+    return
+  end
+  local lower = floor_below(entity.surface)
+  local partner = lower and lower.find_entity(up_name, entity.position)
+  if partner then
+    partner.destroy()
+  end
+end
+
+-- Travel ---------------------------------------------------------------------
+
+local function walk_vector(direction)
+  local angle = direction / 16 * 2 * math.pi
+  return {x = math.sin(angle), y = -math.cos(angle)}
+end
+
+-- Where walking in `direction` at `position` on `surface` takes a player:
+-- the target surface and position, or nil.
+function stairs.travel_target(surface, position, direction)
+  local walk = walk_vector(direction)
+  for _, entity in pairs(surface.find_entities_filtered({name = stairs.names, position = position, radius = 2.5})) do
+    local going_down = entity.name == down_name
+    local other
+    if going_down then
+      other = floor_below(surface)
+    else
+      other = layers.above(surface)
+    end
+    if other then
+      local u = down_step(entity)
+      local n = {x = -u.y, y = u.x}
+      local dx, dy = position.x - entity.position.x, position.y - entity.position.y
+      -- From the middle: + towards the low end.
+      local along = dx * u.x + dy * u.y
+      local across = dx * n.x + dy * n.y
+      local heading = walk.x * u.x + walk.y * u.y
+      if math.abs(across) <= 0.5 then
+        local middle = {x = entity.position.x + n.x * across, y = entity.position.y + n.y * across}
+        if going_down and heading > 0.5 and along >= 0 and along <= 1.7 then
+          return other, middle
+        elseif not going_down and heading < -0.5 and along <= 0 and along >= -1.7 then
+          return other, middle
+        end
+      end
+    end
+  end
+end
+
+local function check_player(player)
+  local walking = player.walking_state
+  storage.ttc.last_teleport = storage.ttc.last_teleport or {}
+  if not walking.walking or not player.character
+    or game.tick - (storage.ttc.last_teleport[player.index] or 0) < teleport_cooldown then
+    return
+  end
+  local surface, position = stairs.travel_target(player.surface, player.position, walking.direction)
+  if not surface then
+    return
+  end
+  local target = surface.find_non_colliding_position("character", position, 2, 0.1) or position
+  if player.teleport(target, surface) then
+    storage.ttc.last_teleport[player.index] = game.tick
+  end
+end
+
+function stairs.check_travel()
+  for _, player in pairs(game.connected_players) do
+    check_player(player)
+  end
+end
+
+return stairs

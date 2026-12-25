@@ -31,9 +31,10 @@ for _, kind in pairs(transfer.kinds) do
 end
 for _, axis in ipairs(shaft.axes) do
   add("fixed_names", shaft.top_name(axis))
-  add("fixed_names", shaft.stair_blocker_name(axis))
   add("passive_names", shaft.bottom_name(axis))
 end
+add("fixed_names", shaft.stairs_name)
+add("fixed_names", shaft.stairs_up_name)
 add("passive_names", tunnel.wall_name)
 for _, vein_name in ipairs(tunnel.vein_names) do
   add("passive_names", tunnel.vein_name(vein_name))

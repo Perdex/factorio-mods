@@ -76,7 +76,10 @@ The loop on every floor:
   and platforms never move onto a bare one. A shaft's pit is a 5x5 hole once
   the core drill is through, fenced along its stairs (on a floor, all round:
   only the surface's can be jumped into). Back up is by the
-  stairs.
+  stairs. **Stairs** (3x1; 10 rock, 5 iron) are built along a row of three
+  holes, the holes on their right going down; their way back up appears
+  on the floor below. The core drill's are the same stairs, but can't be
+  picked up.
 
 ## Pollution underground
 
@@ -409,8 +412,8 @@ What that means upstream and downstream:
   drill head and hits 20 times as fast as a burner bore with it. The
   core drill is the factory's main sink for drill heads. With "Use
   loaders" ticked in its panel (off by default), a yellow loader on each
-  side without stairs carries its drops out (up to 30 a second), once that
-  side is dug out, like a bore's.
+  side without stairs carries its drops out (up to 30 a second), in the
+  landing's digs on those sides.
 
 ## Floor 1 — clay (hardness 10) ✔
 
@@ -418,9 +421,9 @@ What that means upstream and downstream:
   heads and the burner pusher only come with the first bore crafted, so the
   first shaft's clay can't all go into heads and leave none for the bore's
   bricks.
-- **Landing:** only the drill's spot, the stairs and one row beyond them are
-  open, as wide as the drill; each side is reached by its own stairs, the
-  rest has to be dug out.
+- **Landing:** only the drill's spot, the stairs' rows (as wide as the
+  drill) and two rows on each of the other two sides (room for a 2x2
+  bore) are open; the rest has to be dug out.
 - **Walls give per step:** ~6 clay, ~3 stone (rubble to get rid of — a
   central theme), ~4.4 biomass (fuel), ~1 sand. 0.8 clay heads and 20 s per step in a
   burner bore.

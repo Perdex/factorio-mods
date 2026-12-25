@@ -59,6 +59,7 @@ return {
     -- Holes from the surface down (the silo's shaft), and the silo's
     -- surface sections.
     ["ttc-hole-drill"] = true,
+    ["ttc-stairs"] = true,
     ["ttc-silo-walls-0"] = true,
     ["ttc-silo-fit-out-0"] = true,
     ["ttc-winnower"] = true,

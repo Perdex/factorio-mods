@@ -9,8 +9,8 @@ local shaft = {
   -- into odd layers use "ns" (north and south rims), even layers "we".
   axes = {"ns", "we"},
   -- Both are 7x7 around the 5x5 drill. The landing below opens only the
-  -- drill's spot and the stairs, plus `platform_margin` rows beyond them:
-  -- room for a 2x2 tunnel bore, since nothing can be built on the stairs.
+  -- drill's spot, the stairs' rows, and `platform_margin` rows on the other
+  -- two sides: room for a 2x2 tunnel bore.
   size = 7,
   platform_margin = 2
 }
@@ -28,28 +28,27 @@ function shaft.axis(layer_index)
   return layer_index % 2 == 1 and "ns" or "we"
 end
 
--- Stairs in shaft-local tile centres: walking from `high` to `low` descends.
--- "we" is "ns" turned a quarter clockwise.
+-- Stairs in shaft-local tile centres: walking from `high` to `low` descends,
+-- the pit's hole on the right. "we" is "ns" turned a quarter clockwise. Each
+-- is a pair of stairs entities (3x1, runtime/stairs.lua).
 shaft.stairs = {
   ns = {
-    {high = {x = -2, y = -3}, low = {x = 2, y = -3}},
-    {high = {x = 2, y = 3}, low = {x = -2, y = 3}}
+    {high = {x = -1, y = -3}, low = {x = 1, y = -3}},
+    {high = {x = 1, y = 3}, low = {x = -1, y = 3}}
   },
   we = {
-    {high = {x = 3, y = -2}, low = {x = 3, y = 2}},
-    {high = {x = -3, y = 2}, low = {x = -3, y = -2}}
+    {high = {x = 3, y = -1}, low = {x = 3, y = 1}},
+    {high = {x = -3, y = 1}, low = {x = -3, y = -1}}
   }
 }
 
+-- Stairs: the flight down (an item: built beside three holes) and its
+-- partner up on the floor below.
+shaft.stairs_name = "ttc-stairs"
+shaft.stairs_up_name = "ttc-stairs-up"
+
 -- The core drill is a furnace that takes the same drill heads as the tunnel
 -- bore (shared/bore.lua): one shaft dig recipe per head, any floor.
--- Invisible strips over each stairway that keep buildings (and tunnel bores)
--- off the stairs but let players walk: "ns" stairs run east-west, "we" stairs
--- north-south.
-function shaft.stair_blocker_name(axis)
-  return "ttc-stairs-" .. axis
-end
-
 -- Fences along a pit's hole where the stairs run, so the stairs don't lead
 -- into it; on the surface the other two sides are open, on a floor fenced
 -- too (runtime/shaft.lua).

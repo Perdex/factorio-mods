@@ -197,28 +197,6 @@ for _, axis in ipairs(shaft.axes) do
   })
 end
 
--- Stair blockers: they collide with buildings, belts, rails, vehicles and
--- items on the ground, but not with players (who collide on `player`,
--- `is_object` and `train` only).
-for _, axis in ipairs(shaft.axes) do
-  local long, short = 2.45, 0.45
-  data:extend({
-    {
-      type = "simple-entity",
-      name = shaft.stair_blocker_name(axis),
-      localised_name = {"entity-name.ttc-shaft-stairs"},
-      icon = icon,
-      icon_size = 64,
-      hidden = true,
-      flags = {"placeable-neutral", "not-on-map", "not-blueprintable", "not-deconstructable", "not-flammable"},
-      selectable_in_game = false,
-      collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
-      collision_mask = {layers = {object = true, floor = true, transport_belt = true, item = true, car = true}},
-      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
-    }
-  })
-end
-
 -- Shaft dig recipes, one per drill head, as for the tunnel bore: one craft is
 -- one head's life, and the shaft's drops come out per hit (runtime/wear.lua).
 -- Every possible shaft drop is listed as a product the game never makes itself

@@ -7,7 +7,7 @@
 --   The rates below are with the heads meant for each shaft (the core drill
 --   hits 20 times a second with clay heads, 60 with iron, 180 with reinforced).
 --   `unlocks`: technologies researched once a shaft is `progress` (0..1) of the
---   way down, with a `message` to the force.
+--   way down, with an optional `message` to the force.
 --   `fluid`: what the core drill needs piped in to dig it, `per_hit` a hit
 --   (runtime/shaft.lua); without it the drill stops. None for the first
 --   shafts: nothing can be piped underground before floor 3's floor pipe.
@@ -205,7 +205,7 @@ local layers = {
       -- Drilling mud (water and rock dust): 50 000 in all, 5 000 dust.
       fluid = {name = "ttc-drilling-mud", per_hit = 0.5},
       unlocks = {
-        {progress = 0.5, technology = "ttc-manhole", message = "ttc.manhole-realized"}
+        {progress = 0.5, technology = "ttc-manhole"}
       }
     },
     reached_unlocks = {"ttc-reach-floor-4"},

@@ -15,6 +15,7 @@ local radiation = require("runtime.radiation")
 local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
+local stairs = require("runtime.stairs")
 local transfer = require("runtime.transfer")
 local build_preview = require("runtime.build_preview")
 local low_pipe = require("runtime.low_pipe")
@@ -140,6 +141,11 @@ local function on_built(event)
   if not entity.valid then
     return
   end
+  -- Stairs go beside holes, their partner below (runtime/stairs.lua).
+  if entity.name == stairs.names[1] and not stairs.on_built(entity, event.player_index
+    and game.get_player(event.player_index)) then
+    return
+  end
 
   if entity.type == "entity-ghost" then
     transfer.on_ghost_built(entity, event.player_index and game.get_player(event.player_index))
@@ -194,6 +200,8 @@ local function on_removed(event)
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
     transfer.on_removed(entity, event.buffer)
+  elseif entity.name == stairs.names[1] then
+    stairs.on_removed(entity)
   else
     silo.on_removed(entity)
   end
@@ -212,6 +220,9 @@ local function on_rotated(event)
     bore.on_rotated(entity)
   elseif entity and entity.valid and transfer.handles(entity) then
     transfer.on_rotated(entity)
+  elseif entity and entity.valid and (entity.name == stairs.names[1] or entity.name == stairs.names[2]) then
+    -- Stairs keep the way they were built: their partner and holes match it.
+    entity.direction = event.previous_direction
   end
 end
 

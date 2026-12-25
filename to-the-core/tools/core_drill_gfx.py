@@ -7,18 +7,21 @@ Outputs into the given directory (64 px per tile, drawn at scale 0.5):
   core-drill-shadow.png   576x512 (9x8 tiles), the footprint centred across
                           and 1 tile below the middle, as the frames' is
   core-drill-icon.png     64x64
-  shaft-top-<axis>.png    512x512 (8x8 tiles, centred): 5x5 pit with stairs
-                          going down along two opposite rims; transparent
+  shaft-top-<axis>.png    512x512 (8x8 tiles, centred): the 5x5 pit and its
+                          curb; transparent elsewhere
+  shaft-bottom-<axis>.png 512x512: the 5x5 landing's floor; transparent
                           elsewhere
-  shaft-bottom-<axis>.png 512x512: 5x5 landing with the same stairs rising
-                          towards the ceiling; transparent elsewhere
-The core drill and shafts are modelled with render3d.py.
-axis "ns" has the stairs along the north and south edges, "we" along the west
-and east. Shafts alternate axes by depth, so a layer that is both reached by
-and dug from a shaft shows both without overlap: the top's pit covers the
-landing floor, and each one's stairs sit on different edges.
+  stairs-down-<dir>.png   256x256 (4x4 tiles, centred on the 3x1 stairs):
+                          three steps going down towards <dir>, the hole on
+                          their right, a handrail on their left
+  stairs-up-<dir>.png     256x256: the same steps rising from the floor below
+  stairs-icon.png         64x64
+The core drill, shafts and stairs are modelled with render3d.py. A shaft's
+stairs are stairs entities (runtime/stairs.lua) on its rims, drawn by
+themselves.
 
-Usage: python3 core_drill_gfx.py <output-dir>
+Usage: python3 core_drill_gfx.py <output-dir> [drill] [shaft] [stairs]
+(all three by default)
 """
 import math
 import random
@@ -124,14 +127,8 @@ def drill_model(frame):
 # --- shaft ------------------------------------------------------------------
 
 # Pits and landings, modelled with render3d.py on an 8x8-tile frame centred on
-# the shaft (7x7: the 5x5 hole or landing and a row of stairs on two opposite
-# sides). Stairs run between the tiles in shared/shaft.lua's `stairs`: from
-# high (u, v) to low (u, v), centre to centre.
+# the shaft (7x7: the 5x5 hole or landing, and the rims the stairs stand on).
 SHAFT_FRAME = 8
-STAIRWAYS = {
-    "ns": [((-2, -3), (2, -3)), ((2, 3), (-2, 3))],
-    "we": [((3, -2), (3, 2)), ((-3, 2), (-3, -2))],
-}
 STONE, STONE_DARK = (124, 112, 96), (92, 82, 70)
 TIMBER = (120, 84, 46)
 FLOOR = (138, 122, 98)
@@ -139,19 +136,19 @@ HOLE = 2.5     # half the hole's width
 WALL = 2.6     # tiles the pit's far wall shows going down
 
 
-def stairway(scene, high, low, descending):
-    """Five steps from the high tile to the low one, a brass arrow on each
-    pointing the way down, and an iron handrail on the outer side. Down into
-    a pit they stay flat (nothing below the ground can show), darkening, the
-    rail's posts sinking; up from a landing they rise towards the ceiling."""
+def stairway(scene, high, low, descending, rail):
+    """Steps from the high tile to the low one, centre to centre, a brass
+    arrow on each pointing the way down, and an iron handrail on the `rail`
+    side (a unit (u, v)). Going down they stay flat (nothing below the
+    ground can show), darkening, the rail's posts sinking; up from the floor
+    below they rise towards the ceiling."""
     (hu, hv), (lu, lv) = high, low
-    du, dv = (lu - hu) / 4, (lv - hv) / 4
-    across_u, across_v = (0, 1) if du else (1, 0)
-    # The rail's side: away from the shaft's middle.
-    outward = 1 if (hv if du else hu) > 0 else -1
-    for k in range(5):
+    count = int(abs(lu - hu) + abs(lv - hv)) + 1
+    du, dv = (lu - hu) / (count - 1), (lv - hv) / (count - 1)
+    ru, rv = rail
+    for k in range(count):
         cu, cv = hu + du * k, hv + dv * k
-        t = k / 4
+        t = k / (count - 1)
         if descending:
             height = 0.04
             shade = 1 - 0.6 * t
@@ -160,7 +157,7 @@ def stairway(scene, high, low, descending):
             shade = 0.75 + 0.25 * (1 - t)
         colour = tuple(c * shade for c in STONE)
         scene.box(cu - 0.48, cu + 0.48, cv - 0.48, cv + 0.48, 0, height, colour)
-        # Arrow along the stairs: down for a pit, up for a landing.
+        # Arrow along the stairs: down for a flight down, up for one up.
         su, sv = (du, dv) if descending else (-du, -dv)
         norm = math.hypot(su, sv)
         su, sv = su / norm, sv / norm
@@ -172,17 +169,30 @@ def stairway(scene, high, low, descending):
 
         scene.quad(at(0.18, 0), at(-0.1, 0.16), at(-0.02, 0), at(-0.1, -0.16), BRASS)
         # The handrail's post on this step.
-        pu_, pv_ = cu + across_u * outward * 0.42, cv + across_v * outward * 0.42
+        pu_, pv_ = cu + ru * 0.42, cv + rv * 0.42
         post = (0.55 - 0.4 * t) if descending else 0.5
         scene.box(pu_ - 0.04, pu_ + 0.04, pv_ - 0.04, pv_ + 0.04, height, height + post, IRON)
     # The rail along the post tops.
-    first = (hu + across_u * outward * 0.42, hv + across_v * outward * 0.42)
-    last = (lu + across_u * outward * 0.42, lv + across_v * outward * 0.42)
+    first = (hu + ru * 0.42, hv + rv * 0.42)
+    last = (lu + ru * 0.42, lv + rv * 0.42)
     if descending:
         top_high, top_low = 0.04 + 0.55, 0.04 + 0.15
     else:
         top_high, top_low = 0.66 + 0.5, 0.06 + 0.5
     scene.strut((first[0], first[1], top_high), (last[0], last[1], top_low), 0.035, BRASS_DARK)
+
+
+# Stairs entities: 3x1, pointing the way down; the hole on the right going
+# down, the rail on the left.
+STAIRS_FRAME = 4
+DOWN_STEPS = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
+
+
+def stairs(direction, descending):
+    du, dv = DOWN_STEPS[direction]
+    scene = render3d.Scene()
+    stairway(scene, (-du, -dv), (du, dv), descending, rail=(dv, -du))
+    return render3d.render(scene, STAIRS_FRAME, STAIRS_FRAME, STAIRS_FRAME / 2)
 
 
 def shaft_top_scenes(axis):
@@ -204,8 +214,6 @@ def shaft_top_scenes(axis):
     for u0, u1, v0, v1 in ((-2.6, 2.6, -2.6, -2.5), (-2.6, 2.6, 2.5, 2.6), (-2.6, -2.5, -2.5, 2.5),
                            (2.5, 2.6, -2.5, 2.5)):
         rim.box(u0, u1, v0, v1, 0, 0.1, STONE)
-    for high, low in STAIRWAYS[axis]:
-        stairway(rim, high, low, descending=True)
     return wall, rim
 
 
@@ -227,27 +235,32 @@ def shaft_top(axis):
 
 
 def shaft_bottom(axis):
-    """The landing: a flagstone floor where the shaft came through, the
-    stairs rising from it towards the ceiling."""
+    """The landing: a flagstone floor where the shaft came through."""
     scene = render3d.Scene()
     for i in range(5):
         for j in range(5):
             shade = 0.92 + 0.08 * ((i * 7 + j * 3) % 3) / 2
             scene.box(-2.5 + i + 0.02, -1.5 + i - 0.02, -2.5 + j + 0.02, -1.5 + j - 0.02, 0, 0.03,
                       tuple(c * shade for c in FLOOR))
-    for high, low in STAIRWAYS[axis]:
-        stairway(scene, high, low, descending=False)
     return render3d.render(scene, SHAFT_FRAME, SHAFT_FRAME, SHAFT_FRAME / 2)
 
 
-frames = [render3d.render(drill_model(f), DRILL_W, DRILL_H, GROUND) for f in range(FRAMES)]
-fw, fh = DRILL_W * TILE, DRILL_H * TILE
-sheet = Image.new("RGBA", (fw * FRAMES, fh), (0, 0, 0, 0))
-for i, f in enumerate(frames):
-    sheet.paste(f, (fw * i, 0))
-sheet.save(f"{out}/core-drill.png", optimize=True)
-render3d.shadow(drill_model(0), SHADOW_W, DRILL_H, GROUND).save(f"{out}/core-drill-shadow.png", optimize=True)
-render3d.icon(frames[0]).save(f"{out}/core-drill-icon.png", optimize=True)
-for axis in ("ns", "we"):
-    shaft_top(axis).save(f"{out}/shaft-top-{axis}.png", optimize=True)
-    shaft_bottom(axis).save(f"{out}/shaft-bottom-{axis}.png", optimize=True)
+parts = sys.argv[2:] or ["drill", "shaft", "stairs"]
+if "drill" in parts:
+    frames = [render3d.render(drill_model(f), DRILL_W, DRILL_H, GROUND) for f in range(FRAMES)]
+    fw, fh = DRILL_W * TILE, DRILL_H * TILE
+    sheet = Image.new("RGBA", (fw * FRAMES, fh), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        sheet.paste(f, (fw * i, 0))
+    sheet.save(f"{out}/core-drill.png", optimize=True)
+    render3d.shadow(drill_model(0), SHADOW_W, DRILL_H, GROUND).save(f"{out}/core-drill-shadow.png", optimize=True)
+    render3d.icon(frames[0]).save(f"{out}/core-drill-icon.png", optimize=True)
+if "shaft" in parts:
+    for axis in ("ns", "we"):
+        shaft_top(axis).save(f"{out}/shaft-top-{axis}.png", optimize=True)
+        shaft_bottom(axis).save(f"{out}/shaft-bottom-{axis}.png", optimize=True)
+if "stairs" in parts:
+    for direction in DOWN_STEPS:
+        stairs(direction, True).save(f"{out}/stairs-down-{direction}.png", optimize=True)
+        stairs(direction, False).save(f"{out}/stairs-up-{direction}.png", optimize=True)
+    render3d.icon(stairs("east", False)).save(f"{out}/stairs-icon.png", optimize=True)

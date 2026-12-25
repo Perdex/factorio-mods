@@ -13,7 +13,9 @@ for _, layer in ipairs(layers) do
     print("ttc-vein-name." .. vein.name)
   end
   for _, unlock in ipairs(layer.shaft and layer.shaft.unlocks or {}) do
-    print(unlock.message)
+    if unlock.message then
+      print(unlock.message)
+    end
   end
 end
 

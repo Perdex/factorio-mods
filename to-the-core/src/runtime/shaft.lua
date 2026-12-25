@@ -6,8 +6,8 @@
 -- same stairs arrive (shaft bottom), and the drill moves down onto the landing
 -- with everything in it, ready to dig the next, harder shaft.
 --
--- Players travel by walking along the stairs: down to their low end on a shaft
--- top to descend, up to their high end on a shaft bottom to ascend.
+-- The stairs are pairs of stairs entities (runtime/stairs.lua), down on the
+-- pit's floor and up on the landing's, that can't be picked up.
 local shaft_config = require("shared.shaft")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
@@ -16,23 +16,11 @@ local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
 local wear = require("runtime.wear")
 local signals = require("runtime.signals")
+local stairs = require("runtime.stairs")
 local entity_settings = require("runtime.entity_settings")
 
 local drill_name = shaft_config.drill_name
 local half = shaft_config.size / 2
-local teleport_cooldown = 35
-
--- Shaft entity name -> {top = is a top, axis = stair axis}.
-local shaft_kinds = {}
-local shaft_names = {}
-for _, axis in ipairs(shaft_config.axes) do
-  shaft_kinds[shaft_config.top_name(axis)] = {top = true, axis = axis}
-  shaft_kinds[shaft_config.bottom_name(axis)] = {top = false, axis = axis}
-end
-for name in pairs(shaft_kinds) do
-  shaft_names[#shaft_names + 1] = name
-end
-
 local shaft = {}
 
 -- Circuit network ---------------------------------------------------------------
@@ -98,51 +86,6 @@ end
 local function drills()
   storage.ttc.core_drills = storage.ttc.core_drills or {}
   return storage.ttc.core_drills
-end
-
--- Shaft links by "<surface index>:<x>:<y>": `down` is where a shaft top
--- there leads, `up` where a shaft bottom there leads. A floor's landing and
--- its next shaft share a spot, so one spot can have both.
-local links_version = 2
-
-local function links()
-  storage.ttc.shafts = storage.ttc.shafts or {}
-  return storage.ttc.shafts
-end
-
-local function link_key(surface, position)
-  return surface.index .. ":" .. position.x .. ":" .. position.y
-end
-
-local function link(surface, position)
-  local key = link_key(surface, position)
-  links()[key] = links()[key] or {}
-  return links()[key]
-end
-
-local function connect(upper, lower, position)
-  link(upper, position).down = lower.index
-  link(lower, position).up = upper.index
-end
-
--- Rebuilds every link from the shaft tops on the map: each shaft has one,
--- on the floor it was dug from.
-local function rebuild_links()
-  storage.ttc.shafts = {}
-  local top_names = {}
-  for _, axis in ipairs(shaft_config.axes) do
-    top_names[#top_names + 1] = shaft_config.top_name(axis)
-  end
-  for _, surface in pairs(game.surfaces) do
-    local below = layers.below(surface)
-    local lower = below and game.surfaces[below.surface_name]
-    if lower then
-      for _, top in pairs(surface.find_entities_filtered({name = top_names})) do
-        connect(surface, lower, top.position)
-      end
-    end
-  end
-  storage.ttc.shaft_links_version = links_version
 end
 
 local function set_status(entity, status_key, diode, ...)
@@ -273,7 +216,13 @@ local shaft_entity_names = {}
 for _, axis in ipairs(shaft_config.axes) do
   shaft_entity_names[shaft_config.top_name(axis)] = true
   shaft_entity_names[shaft_config.bottom_name(axis)] = true
-  shaft_entity_names[shaft_config.stair_blocker_name(axis)] = true
+end
+shaft_entity_names[shaft_config.stairs_up_name] = true
+
+-- What clearing a shaft's site leaves standing: the shafts, the landing's
+-- stairs up, and the shaft's own stairs down (which can't be picked up).
+local function stays(entity)
+  return shaft_entity_names[entity.name] or (entity.name == shaft_config.stairs_name and not entity.minable_flag)
 end
 
 -- Clears the square of `size` tiles around `position` for a shaft: whatever
@@ -287,7 +236,7 @@ local function clear_site(surface, position, size)
   for _, entity in pairs(surface.find_entities_filtered({
     area = {{position.x - half_size, position.y - half_size}, {position.x + half_size, position.y + half_size}}
   })) do
-    if entity.valid and not shaft_entity_names[entity.name]
+    if entity.valid and not stays(entity)
       and not tunnel.is_wall(entity) and entity.type ~= "resource" then
       if entity.type == "character" then
         local target = surface.find_non_colliding_position("character", beside, 10, 0.5)
@@ -356,24 +305,23 @@ local function open_pit(surface, position, axis)
   end
 end
 
--- The strips that keep buildings off a shaft's stairs.
-local function block_stairs(surface, position, axis)
-  local name = shaft_config.stair_blocker_name(axis)
+-- The shaft's stairs: a pair for each stairway, down on `upper`, up on
+-- `lower`.
+local function make_stairs(upper, lower, position, axis, force)
   for _, stair in ipairs(shaft_config.stairs[axis]) do
     local middle = {
       x = position.x + (stair.high.x + stair.low.x) / 2,
       y = position.y + (stair.high.y + stair.low.y) / 2
     }
-    if not surface.find_entity(name, middle) then
-      surface.create_entity({name = name, position = middle})
-    end
+    stairs.make_fixed(upper, lower, middle, stairs.direction(stair.high, stair.low), force)
   end
 end
 
--- Tile offsets from a shaft's centre tile: the drill's 5x5, plus for each
--- stairway its 5-tile strip and `platform_margin` rows beyond it, as wide as
--- the drill. The other two sides stay rock, so each side is reached by its
--- own stairs.
+-- Tile offsets from a shaft's centre tile: the drill's 5x5; on each stairs
+-- side, the row the stairs stand in, as wide as the drill; and on the other
+-- two sides `platform_margin` rows beyond the drill, reaching along to the
+-- stairs' rows so the stairs lead onto them: room for a 2x2 tunnel bore
+-- (and the drill's loaders) next to the drill.
 local function landing_tiles(axis)
   local offsets = {}
   for x = -2, 2 do
@@ -381,14 +329,21 @@ local function landing_tiles(axis)
       offsets[#offsets + 1] = {x = x, y = y}
     end
   end
-  local outer = 3 + shaft_config.platform_margin
-  for across = -2, 2 do
+  local outer = 2 + shaft_config.platform_margin
+  for _, side in ipairs({-1, 1}) do
+    for across = -2, 2 do
+      if axis == "ns" then
+        offsets[#offsets + 1] = {x = across, y = side * 3}
+      else
+        offsets[#offsets + 1] = {x = side * 3, y = across}
+      end
+    end
     for along = 3, outer do
-      for _, side in ipairs({-1, 1}) do
+      for across = -3, 3 do
         if axis == "ns" then
-          offsets[#offsets + 1] = {x = across, y = side * along}
-        else
           offsets[#offsets + 1] = {x = side * along, y = across}
+        else
+          offsets[#offsets + 1] = {x = across, y = side * along}
         end
       end
     end
@@ -421,24 +376,25 @@ local function ensure_pit_holes()
   end
 end
 
--- Saves from before stairs kept buildings off get their blockers once.
-local function ensure_stair_blockers()
-  if storage.ttc.stair_blockers then
+-- Saves from before stairs were entities (they were stretches of the shaft
+-- pictures, kept clear by blockers, now gone) get their pairs once.
+local function ensure_stairs()
+  if storage.ttc.stairs_entities then
     return
   end
-  storage.ttc.stair_blockers = true
-  local kinds = {}
+  storage.ttc.stairs_entities = true
+  storage.ttc.shafts = nil
+  storage.ttc.shaft_links_version = nil
+  storage.ttc.stair_blockers = nil
   for _, axis in ipairs(shaft_config.axes) do
-    kinds[shaft_config.top_name(axis)] = axis
-    kinds[shaft_config.bottom_name(axis)] = axis
-  end
-  local names = {}
-  for name in pairs(kinds) do
-    names[#names + 1] = name
-  end
-  for _, surface in pairs(game.surfaces) do
-    for _, entity in pairs(surface.find_entities_filtered({name = names})) do
-      block_stairs(surface, entity.position, kinds[entity.name])
+    for _, surface in pairs(game.surfaces) do
+      local below = layers.below(surface)
+      local lower = below and game.surfaces[below.surface_name]
+      if lower then
+        for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do
+          make_stairs(surface, lower, top.position, axis, game.forces.player)
+        end
+      end
     end
   end
 end
@@ -468,7 +424,6 @@ local function open_landing(surface, position, layer, axis)
   if not surface.find_entity(name, position) then
     surface.create_entity({name = name, position = position})
   end
-  block_stairs(surface, position, axis)
 end
 
 -- On a floor, the next shaft's stairs are cut into the rock beside its pit,
@@ -533,7 +488,7 @@ local function break_through(state, below, below_index)
   clear_site(surface, position, shaft_config.size)
   open_pit_stairs(surface, position, axis)
   surface.create_entity({name = shaft_config.top_name(axis), position = position})
-  block_stairs(surface, position, axis)
+  make_stairs(surface, lower, position, axis, force)
   open_pit(surface, position, axis)
 
   local moved = lower.create_entity({name = drill_name, position = position, force = force})
@@ -570,7 +525,6 @@ local function break_through(state, below, below_index)
   end
   attach_loaders(moved_state)
 
-  connect(surface, lower, position)
   for _, technology in ipairs(below.reached_unlocks or {}) do
     research.unlock(force, technology)
   end
@@ -648,7 +602,8 @@ local function update(state)
   end
 
   for _, unlock in ipairs(below.shaft.unlocks or {}) do
-    if state.hits >= unlock.progress * below.shaft.hits and research.unlock(drill.force, unlock.technology) then
+    if state.hits >= unlock.progress * below.shaft.hits and research.unlock(drill.force, unlock.technology)
+      and unlock.message then
       drill.force.print({unlock.message})
     end
   end
@@ -810,13 +765,6 @@ local function refresh_depth_panels()
   end
 end
 
--- Saves from before links were kept per direction get theirs rebuilt.
-local function ensure_links()
-  if storage.ttc.shaft_links_version ~= links_version then
-    rebuild_links()
-  end
-end
-
 -- A loader turned to take items in feeds the drill: drill heads into its
 -- input as usual (the game does that), anything else into its output, so
 -- what comes in on one side goes out on the other.
@@ -851,8 +799,7 @@ function shaft.feed_back()
 end
 
 function shaft.tick()
-  ensure_links()
-  ensure_stair_blockers()
+  ensure_stairs()
   ensure_pit_holes()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
@@ -908,84 +855,10 @@ function shaft.rescan()
   end
 end
 
--- Travel ---------------------------------------------------------------------
+-- Travel (runtime/stairs.lua) -------------------------------------------------
 
-local function sign(value)
-  return value > 0 and 1 or value < 0 and -1 or 0
-end
-
-local function walk_vector(direction)
-  local angle = direction / 16 * 2 * math.pi
-  return {x = math.sin(angle), y = -math.cos(angle)}
-end
-
--- Where walking in `direction` at `position` on `surface` takes a player:
--- returns the target surface and position, or nil. Walking down a top's
--- stairs past their middle, or up a bottom's, leads to the middle of the same
--- stairs on the other floor, where the player carries on the same way.
-function shaft.travel_target(surface, position, direction)
-  local walk = walk_vector(direction)
-  for _, entity in pairs(surface.find_entities_filtered({
-    name = shaft_names,
-    position = position,
-    radius = half + 1
-  })) do
-    local kind = shaft_kinds[entity.name]
-    local entry = links()[link_key(surface, entity.position)] or {}
-    local index = kind.top and entry.down or entry.up
-    local other = index and game.surfaces[index]
-    if other then
-      local center = entity.position
-      for _, stair in ipairs(shaft_config.stairs[kind.axis]) do
-        -- u runs down the stairs, n across them.
-        local u = {x = sign(stair.low.x - stair.high.x), y = sign(stair.low.y - stair.high.y)}
-        local n = {x = u.y, y = -u.x}
-        local length = math.abs(stair.low.x - stair.high.x) + math.abs(stair.low.y - stair.high.y)
-        local dx = position.x - center.x - stair.high.x
-        local dy = position.y - center.y - stair.high.y
-        local along = dx * u.x + dy * u.y
-        local across = dx * n.x + dy * n.y
-        local heading = walk.x * u.x + walk.y * u.y
-        if math.abs(across) <= 0.5 then
-          local half_way = length / 2
-          local middle = {
-            x = center.x + (stair.high.x + stair.low.x) / 2 + n.x * across,
-            y = center.y + (stair.high.y + stair.low.y) / 2 + n.y * across
-          }
-          if kind.top and heading > 0.5 and along >= half_way and along <= length + 0.7 then
-            return other, middle
-          elseif not kind.top and heading < -0.5 and along <= half_way and along >= -0.7 then
-            return other, middle
-          end
-        end
-      end
-    end
-  end
-end
-
-local function check_player(player)
-  local walking = player.walking_state
-  if not walking.walking or not player.character
-    or game.tick - (storage.ttc.last_teleport[player.index] or 0) < teleport_cooldown then
-    return
-  end
-
-  local surface, position = shaft.travel_target(player.surface, player.position, walking.direction)
-  if not surface then
-    return
-  end
-  local target = surface.find_non_colliding_position("character", position, 2, 0.1) or position
-  if player.teleport(target, surface) then
-    storage.ttc.last_teleport[player.index] = game.tick
-  end
-end
-
-function shaft.check_travel()
-  ensure_links()
-  for _, player in pairs(game.connected_players) do
-    check_player(player)
-  end
-end
+shaft.travel_target = stairs.travel_target
+shaft.check_travel = stairs.check_travel
 
 shaft.drill_name = drill_name
 
