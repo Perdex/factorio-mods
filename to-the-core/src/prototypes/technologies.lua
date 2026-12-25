@@ -245,6 +245,13 @@ data.raw.technology["automation-2"].effects = {}
 -- The same for walls, which come with military 0 (ttc-firearms).
 data.raw.technology["stone-wall"].effects = {}
 
+-- Mining productivity also adds to veins' drops (runtime/wear.lua): say so.
+for name, technology in pairs(data.raw.technology) do
+  if name:find("^mining%-productivity") then
+    technology.localised_description = {"technology-description.ttc-mining-productivity"}
+  end
+end
+
 -- Enabled from the start in the base game; here they come with iron
 -- (ttc-first-iron, ttc-firearms). The burner mining drill stays, but never
 -- unlocks: there is no ore to mine.

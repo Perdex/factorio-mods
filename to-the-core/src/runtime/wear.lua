@@ -71,14 +71,27 @@ function wear.update(state, entity, recipe_heads, floor)
 end
 
 -- Rolls `hits` hits' worth of drops: {name, chance, minimum, maximum} each.
-function wear.roll(state, drops, hits)
+-- `bonus` (veins: the force's mining productivity) adds that share on top
+-- of each drop, the fraction as a chance of one more.
+function wear.roll(state, drops, hits, bonus)
+  bonus = bonus or 0
   for _ = 1, hits do
     for _, drop in ipairs(drops) do
       if math.random() < drop.chance then
-        state.pending[drop.name] = (state.pending[drop.name] or 0) + math.random(drop.minimum, drop.maximum)
+        local amount = math.random(drop.minimum, drop.maximum) * (1 + bonus)
+        local count = math.floor(amount)
+        if math.random() < amount - count then
+          count = count + 1
+        end
+        state.pending[drop.name] = (state.pending[drop.name] or 0) + count
       end
     end
   end
+end
+
+-- What mining productivity adds to a vein's drops, for a force.
+function wear.vein_bonus(force)
+  return force.mining_drill_productivity_bonus
 end
 
 -- Moves pending drops into the output, counting them as produced. Returns

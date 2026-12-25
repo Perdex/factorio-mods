@@ -203,6 +203,7 @@ low pipes are drawn on the floor, in the shape of what they connect to
 low pipes join each other and a riser, not a normal pipe; the riser joins a normal pipe
 machines' fixed recipes stay out of the crafting menu
 mechanical inserters are slower, electric ones faster, builders as fast as electric ones
+mining productivity adds to a vein's drops
 mobile floor beside a core drill's landing moves
 moved drill keeps the shaft's clay and digs on
 moving the shafts' stairs again leaves them as they were

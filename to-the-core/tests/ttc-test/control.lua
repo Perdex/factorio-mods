@@ -60,6 +60,9 @@ end
 
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V, vein_tile
 local crusher, crush_tile
+-- A vein bore on a force with mining productivity, and what it brought up.
+local rich, rich_tile
+local rich_drops = {}
 local mud_mk3
 local hole_test
 local strand_test
@@ -1290,17 +1293,26 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     -- Find a stone vein out east and set a bore up facing it, with plain
     -- rock beside the vein on the other half of the face.
+    -- Four such spots, each well clear of the one before: the vein bore's,
+    -- the picky one's, the crusher's and the rich one's.
+    local last
     for x = 200, 400 do
       for y = -40, 40 do
-        if (not vein_tile or (not picky_tile and math.abs(x - vein_tile.x) > 6)
-          or (picky_tile and not crush_tile and math.abs(x - picky_tile.x) > 6))
+        if not rich_tile and (not last or math.abs(x - last.x) > 6)
           and remote.call("to-the-core", "vein_at", S.index, {x = x, y = y}) == "stone"
           and not remote.call("to-the-core", "vein_at", S.index, {x = x - 2, y = y})
           and not remote.call("to-the-core", "vein_at", S.index, {x = x - 1, y = y})
           and not remote.call("to-the-core", "vein_at", S.index, {x = x, y = y + 1}) then
-          crush_tile = picky_tile and {x = x, y = y}
-          picky_tile = picky_tile or (vein_tile and {x = x, y = y})
-          vein_tile = vein_tile or {x = x, y = y}
+          last = {x = x, y = y}
+          if not vein_tile then
+            vein_tile = last
+          elseif not picky_tile then
+            picky_tile = last
+          elseif not crush_tile then
+            crush_tile = last
+          else
+            rich_tile = last
+          end
         end
       end
     end
@@ -1343,6 +1355,23 @@ script.on_event(defines.events.on_tick, function(event)
       remote.call("to-the-core", "set_bore_options", crusher.unit_number, {crush_veins = true})
       local crushing = game.forces.player.technologies["ttc-vein-crushing"]
       crushing.researched = true
+    end
+    if rich_tile then
+      -- The vein bore's twin on its own force, with +900% mining
+      -- productivity: its vein hits bring up ten times the stone.
+      local force = game.forces["ttc-test-rich"] or game.create_force("ttc-test-rich")
+      force.mining_drill_productivity_bonus = 9
+      local room = {}
+      for dx = -2, -1 do
+        for dy = 0, 1 do
+          room[#room + 1] = {x = rich_tile.x + dx, y = rich_tile.y + dy}
+        end
+      end
+      tunnel.open(S, room, "dirt-7")
+      rich = S.create_entity({name = "ttc-mk1-bore", position = {rich_tile.x - 1, rich_tile.y + 1},
+        direction = east, force = force, raise_built = true})
+      rich.insert({name = "ttc-iron-drill-head", count = 5})
+      rich.insert({name = "coal", count = 10})
     end
     local clay = nil
     for x = 200, 400, 2 do
@@ -1514,6 +1543,12 @@ script.on_event(defines.events.on_tick, function(event)
         vein_drops[item.name] = (vein_drops[item.name] or 0) + item.count
       end
       V.get_output_inventory().clear()
+    end
+    if rich and rich.valid then
+      for _, item in pairs(rich.get_output_inventory().get_contents()) do
+        rich_drops[item.name] = (rich_drops[item.name] or 0) + item.count
+      end
+      rich.get_output_inventory().clear()
     end
   elseif tick == 12401 then
     for _, id in ipairs({defines.wire_connector_id.pole_copper, defines.wire_connector_id.circuit_red}) do
@@ -1822,6 +1857,10 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("each tile yields its own drops", (vein_drops.stone or 0) > 0 and wall_drops > 0,
       vein_drops)
+    -- Same face, same heads, same time: ten times the vein's stone, at the
+    -- least five.
+    check("mining productivity adds to a vein's drops", (vein_drops.stone or 0) > 0
+      and (rich_drops.stone or 0) >= 5 * vein_drops.stone, {vein_drops.stone, rich_drops.stone})
     local manhole_holes, stray_holes = 0, 0
     for _, offset in ipairs({{-1, -1}, {0, -1}, {-1, 0}, {0, 0}}) do
       if game.surfaces.nauvis.get_tile(71 + offset[1], 45 + offset[2]).name == "ttc-hole" then

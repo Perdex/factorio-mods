@@ -949,7 +949,8 @@ local function dig(state, layer, count)
       local damage = (target.vein and state.crush_veins and can_crush(entity.force)) and bore_config.crush_damage or 1
       local total = math.min(target.hits + damage, whole_hits(target))
       dealt[target.key] = total
-      wear.roll(state, target.drops, 1)
+      -- Mining productivity works on veins, as on base game ore.
+      wear.roll(state, target.drops, 1, target.vein and wear.vein_bonus(entity.force) or 0)
       if total >= target.needed - 0.001 then
         local records, key = broken_hits(state)
         records[key] = (records[key] or 0) + whole_hits(target)
@@ -1004,13 +1005,15 @@ function bore.drop_rates(entity, state, rock)
   -- The machine's own speed: modules and beacons count.
   local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
+  local vein_bonus = wear.vein_bonus(entity.force)
   for _, tile in ipairs(tiles) do
+    local bonus = tile.vein and vein_bonus or 0
     for _, drop in ipairs(tile.drops) do
       if not rates[drop.name] then
         order[#order + 1] = drop.name
       end
       rates[drop.name] = (rates[drop.name] or 0)
-        + hits_per_minute / #tiles * drop.chance * (drop.minimum + drop.maximum) / 2
+        + hits_per_minute / #tiles * drop.chance * (drop.minimum + drop.maximum) / 2 * (1 + bonus)
     end
   end
   return rates, order
