@@ -11,7 +11,8 @@ keeps the base art, moved:
   inner corners, ends (u) and lone tiles (o)  made of those sides, put
                      together: each edge's strip runs the whole cell, and a
                      lone hole is a small hole with all four edges, not the
-                     base's blot of dark in the ground.
+                     base's blot of dark in the ground; where two edges meet
+                     the hole's corner is rounded (ROUND).
 Which edges each cell has is read from the base masks.
 
 Output: hole-edges.png (3200x2368), into the given directory.
@@ -38,6 +39,7 @@ ROWS = {
 }
 CLIFF = 0.25   # a north cliff's height, as a share of the base's
 LIP = 0.55     # an edge's lip of ground, as a share of the base's
+ROUND = 0.17   # the hole's corners' radius, as a share of a tile
 
 
 def ground_sides(mask):
@@ -90,6 +92,29 @@ def squash(cell, north, south, east, west, vertical, horizontal, outside):
     return resample(cell, sy, sx, outside)
 
 
+def disk_filter(values, radius, pick):
+    """Each pixel's max or min (`pick`) over a disk round it, the cell's
+    edges carried on outwards."""
+    padded = np.pad(values, radius, mode="edge")
+    h, w = values.shape
+    result = values.copy()
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            if dx * dx + dy * dy <= radius * radius:
+                result = pick(result, padded[radius + dy:radius + dy + h, radius + dx:radius + dx + w])
+    return result
+
+
+def round_corners(mask):
+    """The ground closed round the hole's corners: a fillet of ROUND where
+    two edges' lips meet, the straight edges as they were."""
+    radius = round(ROUND * T)
+    ground = disk_filter(disk_filter(mask[..., 0], radius, np.maximum), radius, np.minimum)
+    rounded = mask.copy()
+    rounded[..., :3] = ground[..., None]
+    return rounded
+
+
 def over(top, bottom):
     """`top` laid over `bottom` (RGBA, 0..1)."""
     a = top[..., 3:4] + bottom[..., 3:4] * (1 - top[..., 3:4])
@@ -125,6 +150,7 @@ for name, (row_y, variants, rotations, back_tiles) in ROWS.items():
                         side_mask, side_back = sides[(side, v)]
                         new_mask[..., :3] = np.maximum(new_mask[..., :3], side_mask[..., :3])
                         new_back = over(side_back[:bh], new_back)
+                new_mask = round_corners(new_mask)
             else:
                 north = edges["n"] or corners["nw"] or corners["ne"]
                 south = edges["s"] or corners["sw"] or corners["se"]
