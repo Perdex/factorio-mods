@@ -80,3 +80,7 @@ data:extend({
     results = {{type = "item", name = holes.scaffolding, amount = 2}}
   }
 })
+
+-- What a character stranded below takes (runtime/stranded.lua): no armour
+-- resists it.
+data:extend({{type = "damage-type", name = holes.damage_type}})

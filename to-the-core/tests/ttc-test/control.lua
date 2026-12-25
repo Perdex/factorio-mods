@@ -62,6 +62,7 @@ local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, V,
 local crusher, crush_tile
 local mud_mk3
 local hole_test
+local strand_test
 local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, air_pump, drill_reader,
   pocket_egg_spot, chest_egg_spot
 local vein_drops = {}
@@ -2277,7 +2278,8 @@ script.on_event(defines.events.on_tick, function(event)
     rival_stake.destroy({raise_destroy = true})
     hole_test.rival_index = rival.index
     -- Hole drills, powered: one on floor 1 with reinforced heads (80 hits a
-    -- tile into floor 2), one on the surface over rock on floor 1.
+    -- tile into floor 2), one on the surface over rock on floor 1, which it
+    -- digs out.
     for _, surface in ipairs({nauvis, floor_1}) do
       surface.create_entity({name = "ttc-test-generator", position = {614.5, 598.5}, force = "player"})
       surface.create_entity({name = "ttc-test-pole", position = {614.5, 598.5}, force = "player"})
@@ -2452,8 +2454,52 @@ script.on_event(defines.events.on_tick, function(event)
     check("a hole drill breaks through the tile in front of it and waits", floor_1.get_tile(604, 603).name == "ttc-hole"
       and drill_label and drill_label[1] == "ttc-status.hole-through" and #output > 0, {drill_label, output})
     local rock_label = hole_test.rock_drill.custom_status and hole_test.rock_drill.custom_status.label
-    check("a hole drill over rock below says so", rock_label and rock_label[1] == "ttc-status.hole-rock-below"
-      and nauvis.get_tile(620, 603).name ~= "ttc-hole", rock_label)
+    check("a hole drill over rock digs the tile out below and breaks through", rock_label
+      and rock_label[1] == "ttc-status.hole-through" and nauvis.get_tile(620, 603).name == "ttc-hole"
+      and floor_1.get_tile(620, 603).name == "ttc-floor-1-ground", {rock_label, floor_1.get_tile(620, 603).name})
+  elseif tick == 20001 then
+    -- Stranded (runtime/stranded.lua): one character falls into a lone
+    -- tile dug out on floor 1, with no way up; another lands in a room with
+    -- stairs up.
+    local nauvis, floor_1 = game.surfaces.nauvis, game.surfaces["ttc-floor-1"]
+    tunnel.open_area(floor_1, {x = 700, y = 700}, {x = 700, y = 700}, "ttc-floor-1-ground")
+    tunnel.open_area(floor_1, {x = 720, y = 700}, {x = 726, y = 702}, "ttc-floor-1-ground")
+    remote.call("to-the-core", "open_holes", nauvis.index, {{700, 700}, {721, 701}, {722, 701}, {723, 701}, {725, 700}})
+    nauvis.create_entity({name = "ttc-stairs", position = {722.5, 701.5}, direction = defines.direction.east,
+      force = "player", raise_built = true})
+    strand_test = {}
+    strand_test.stuck = nauvis.create_entity({name = "character", position = {700.5, 700.5}, force = "player"})
+    strand_test.stuck.insert({name = "iron-plate", count = 7})
+    strand_test.free = nauvis.create_entity({name = "character", position = {725.5, 700.5}, force = "player"})
+    strand_test.landed = {remote.call("to-the-core", "fall", strand_test.stuck),
+      remote.call("to-the-core", "fall", strand_test.free)}
+    strand_test.free_state = remote.call("to-the-core", "stranded", strand_test.free)
+    -- (Armour after the fall: it softens falls, not desperation.)
+    strand_test.stuck.get_inventory(defines.inventory.character_armor).insert({name = "heavy-armor"})
+  elseif tick == 20590 then
+    -- 589 ticks in: still the grace.
+    local stuck = strand_test.stuck
+    strand_test.grace_health = stuck.valid and stuck.health
+    check("a character fallen where no stairs up can be reached is stranded; one that can reach them isn't",
+      strand_test.landed[1] == "ttc-floor-1" and strand_test.landed[2] == "ttc-floor-1"
+      and remote.call("to-the-core", "stranded", stuck) ~= nil and strand_test.free_state == nil,
+      {strand_test.landed, strand_test.free_state})
+    check("for 10 s the stranded take no harm but the fall's", strand_test.grace_health == 170,
+      strand_test.grace_health)
+  elseif tick == 20800 then
+    -- Hurting since tick 20610: 7 times 5.
+    local stuck = strand_test.stuck
+    local health = stuck.valid and stuck.health
+    check("then they take 10 damage a second, whatever their armour", health and strand_test.grace_health - health >= 30
+      and remote.call("to-the-core", "stranded", stuck).hurting, {strand_test.grace_health, health})
+    strand_test.position = stuck.position
+    stuck.die()
+    strand_test.free.destroy()
+  elseif tick == 21300 then
+    local floor_1 = game.surfaces["ttc-floor-1"]
+    local body = floor_1.find_entities_filtered({type = "character-corpse", position = strand_test.position, radius = 2})[1]
+    local held = body and body.get_inventory(defines.inventory.character_corpse).get_item_count("iron-plate")
+    check("a body below stays with its things", held == 7, held)
   elseif tick == 20500 then
     -- Pollution underground stays in the dug-out chunks (runtime/pollution.lua):
     -- in the tunnel the first bore dug, away from the shaft's stairs.

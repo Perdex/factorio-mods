@@ -15,6 +15,7 @@ a belt going down gets its outlet on the floor below
 a biter egg hatches into a hostile biter that goes on the attack
 a biter falls too, and takes the damage (less its resistance)
 a biter takes at most half its health falling: a small one survives
+a body below stays with its things
 a bore built from a blueprint turns its loaders that way
 a bore crushing veins gets through one ten times as fast
 a bore digs its face out, then waits for a pusher
@@ -44,6 +45,7 @@ a builder reaches wide buildings to the set side
 a builder's settings turn with a turned blueprint
 a building sticking out past the tiles blocks the platform, and is named
 a built pole takes on its neighbour's wires, and only those
+a character fallen where no stairs up can be reached is stranded; one that can reach them isn't
 a character on a hole falls through every hole below, 80 damage a floor
 a charged rotator waits with a full bar
 a clay head on floor 4 hits a quarter as fast, wearing as fast
@@ -66,7 +68,7 @@ a grinder grinds stone to gravel
 a half-open face takes half the hits
 a hole broken through locks the silo: its stake stays
 a hole drill breaks through the tile in front of it and waits
-a hole drill over rock below says so
+a hole drill over rock digs the tile out below and breaks through
 a hole under mobile floor waits as its hidden tile
 a kill goal counts enemies killed while it's chosen, not trees
 a kill goal finishes once met
@@ -180,6 +182,7 @@ floor 4 has no veins
 floor 6 hides caverns, magma pockets and gas fissures
 floors 5 and 6 start at evolution 0.55 and 0.85
 floors are named one by one, not as levels of one technology
+for 10 s the stranded take no harm but the fall's
 freeplay's intro is the mod's own story, as in the chat
 from floor 4 down, half of what walls give is stone
 fuel moved with the drill
@@ -279,6 +282,7 @@ the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it
 the survey stake stands the surface's radiation
+then they take 10 damage a second, whatever their armour
 tunnel survives generation
 tunnel walled on both sides and ahead
 turned off, a core drill's readings leave the wire

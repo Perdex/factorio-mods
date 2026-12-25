@@ -18,7 +18,17 @@ local holes = {
   -- Pollution each hole tile passes a second between its chunk and the same
   -- chunk below (both ways), and the most a chunk's holes pass together.
   vent_share = 0.001,
-  vent_cap = 0.5
+  vent_cap = 0.5,
+  -- Stranded (runtime/stranded.lua): a character fallen where no stairs up
+  -- can be walked to starts taking `stranded_damage` a second (a damage type
+  -- of its own, which no armour resists) `stranded_delay` ticks after
+  -- landing; it can't get out, so it dies and respawns. Searching for stairs
+  -- gives up after `stranded_search` tiles: that much floor isn't a pit.
+  stranded_damage = 10,
+  stranded_delay = 600,
+  stranded_search = 20000,
+  stranded_recheck = 300,
+  damage_type = "ttc-desperation"
 }
 
 return holes

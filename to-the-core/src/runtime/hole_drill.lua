@@ -1,9 +1,11 @@
 -- Hole drills (shared/hole_drill.lua): each breaks through the floor under
 -- the tile in front of its body, a twenty-fifth of the shaft dug from that
 -- floor (its hits, drops and fluid per hit), and opens a hole there
--- (runtime/holes.lua). Then it waits, burning no heads, until it's moved
--- over solid floor again; moved halfway through a tile, that tile's hits are
--- lost.
+-- (runtime/holes.lua), digging out the tile below first if it's rock (as a
+-- bore would: veins, caverns and all). Then it waits, burning no heads,
+-- until it's moved over solid floor again; moved halfway through a tile,
+-- that tile's hits are lost.
+local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
 local config = require("shared.hole_drill")
 local holes = require("runtime.holes")
@@ -100,12 +102,8 @@ local function update(state)
   end
   -- Count what the head dealt since last time, even if it stops now.
   local dealt, whole = wear.update(state, drill, config.recipe_heads, floor or 0)
-  if not holes.can_open(surface, tile.x, tile.y) then
-    if holes.is_hole(surface, tile.x, tile.y) then
-      set_status(drill, "hole-through", defines.entity_status_diode.red)
-    else
-      set_status(drill, "hole-rock-below", defines.entity_status_diode.red)
-    end
+  if holes.is_hole(surface, tile.x, tile.y) then
+    set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
   end
   state.hits = state.hits + dealt
@@ -124,6 +122,8 @@ local function update(state)
   end
   local needed = config.tile_hits(below)
   if state.hits + 0.001 >= needed then
+    -- Rock below: dug out first, so the hole opens onto it.
+    bore.break_rock(layers.surface(below), {{x = tile.x + 0.5, y = tile.y + 0.5}}, below)
     holes.open(surface, {tile})
     state.hits = 0
     set_status(drill, "hole-through", defines.entity_status_diode.red)

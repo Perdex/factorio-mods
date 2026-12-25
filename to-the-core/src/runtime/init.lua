@@ -16,6 +16,7 @@ local radar_config = require("shared.radar")
 local shaft = require("runtime.shaft")
 local signals = require("runtime.signals")
 local stairs = require("runtime.stairs")
+local stranded = require("runtime.stranded")
 local transfer = require("runtime.transfer")
 local build_preview = require("runtime.build_preview")
 local low_pipe = require("runtime.low_pipe")
@@ -295,6 +296,11 @@ remote.add_interface("to-the-core", {
   fall = function(entity)
     local target = holes.fall(entity)
     return target and target.name
+  end,
+  -- Whether a character is stranded below (runtime/stranded.lua), and
+  -- since when.
+  stranded = function(character)
+    return stranded.state(character)
   end,
   -- What loading a save does to its manholes: each becomes a 2x2 hole.
   migrate_manholes = function()
@@ -581,7 +587,9 @@ script.on_event(defines.events.on_rocket_launched, silo.on_rocket_launched)
 script.on_nth_tick(30, function()
   shaft.tick()
   holes.check_others()
+  stranded.tick(30)
 end)
+script.on_event(defines.events.on_character_corpse_expired, stranded.on_corpse_expired)
 script.on_nth_tick(6, function()
   shaft.check_travel()
   holes.check_players()

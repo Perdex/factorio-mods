@@ -43,7 +43,8 @@ the next stage.
 Each story goes through its stages by itself, as far as the rules below
 allow: a story's walls and fit-out can go in as soon as its own shaft is
 open, while the floors below are still being dug. The only link between
-stories is that a hole needs the floor below dug out under it.
+stories is that a hole opens onto the floor below (dug out under it, by the
+hole drill if need be).
 
 The stake comes partway through floor 4 (the silo survey technology: 4
 laser rangers crafted, one for each corner, after reaching floor 4 and
@@ -100,10 +101,12 @@ Holes are a general mechanic, anywhere, not just for the silo. They
   deep floors, the same fluid the shaft from that floor took, through a
   pipe connection at its back. Its drops come out of its output slots, to
   inserters at its sides or back.
-- It works only where the ground under its bit is solid floor and the
-  floor below is dug out there (as the manhole needs now), on any story
+- It works wherever the ground under its bit is solid floor, on any story
   with a floor below: the surface (it joins the surface's allowed
-  buildings) down to floor 5.
+  buildings) down to floor 5. Over rock below, it digs that tile out as
+  it breaks through (as a bore would). Falling into such a pit strands a
+  player: no stairs up to walk to, so after 10 s they take 10 damage a
+  second until they die and respawn (runtime/stranded.lua).
 - **What a tile takes and gives:** a twenty-fifth of the shaft dug from
   that floor (the core drill's shaft is 5x5): its hits, its fluid and its
   drops, per tile. The head rules are the core drill's: weak heads are

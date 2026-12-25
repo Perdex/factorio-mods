@@ -4,11 +4,13 @@
 --   Falling: whatever stands on a bare hole (no scaffolding, no mobile floor
 --   over it) drops to the floor below, at the same spot or the closest free
 --   one, and on through any bare hole it lands on. Characters and units take
---   `fall_damage` a floor; items on the ground none.
+--   `fall_damage` a floor; items on the ground none. A character landing
+--   with no stairs up to walk to is stranded (runtime/stranded.lua).
 --   Venting: each hole tile, bare or covered, passes `vent_share` a second of
 --   its chunk's pollution to the same chunk below and back.
 local config = require("shared.holes")
 local layers = require("runtime.layers")
+local stranded = require("runtime.stranded")
 local tunnel = require("runtime.tunnel")
 
 local holes = {}
@@ -195,6 +197,8 @@ function holes.fall(entity)
       entity.teleport(spot, target)
     end
     hurt(entity, floors)
+    -- Somewhere with no way back up?
+    stranded.landed(entity)
   elseif entity.type == "unit" then
     local spot = target.find_non_colliding_position(entity.name, position, 10, 0.1) or position
     local landed = target.create_entity({name = entity.name, position = spot, force = entity.force})

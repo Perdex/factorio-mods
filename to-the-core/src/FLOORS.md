@@ -68,11 +68,13 @@ The loop on every floor:
   end planned on the floor below until they're built.
 - **Holes** (halfway down the shaft to floor 4; SILO.md): a **hole drill**
   (1x2, electric) breaks through the floor under the tile in front of it,
-  where the floor below is dug out: a twenty-fifth of the shaft from that
-  floor (hits, rock and fluid) a tile. Anything stepping on a hole falls to
-  the floor below, 80 damage a floor (through holes below too; biters at
-  most half their health); items fall
-  as well. Only **scaffolding** goes over a hole (mined, it's open again),
+  digging that tile out below if it's rock: a twenty-fifth of the shaft
+  from that floor (hits, rock and fluid) a tile. Anything stepping on a
+  hole falls to the floor below, 80 damage a floor (through holes below
+  too; biters at most half their health); items fall
+  as well. A player who lands with no stairs up to walk to is stranded:
+  after 10 s they take 10 damage a second (no armour helps) until they die
+  and respawn; bodies below stay as long as they hold anything. Only **scaffolding** goes over a hole (mined, it's open again),
   and platforms never move onto a bare one. A shaft's pit is a plus (the
   5x5 but its corners) once the core drill is through, its stairs over the
   ends of two arms; on a floor the stairs up from the floor above take the
