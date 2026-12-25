@@ -148,8 +148,8 @@ bore not placeable over void
 bore placeable at edge facing rock
 bore placeable facing open ground
 bore placeable mid-platform
-bores and the core drill take their modules: speed, never productivity
 bores without coolant are too hot on floor 5
+bores, the core drill and grinders take their modules: speed, never productivity
 breaking into a cavern opens all of it, nests and big worms waking
 breaking into a gas vein leaves a gas fissure
 buildings in the pit's way are dropped on the ground

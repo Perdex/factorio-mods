@@ -347,10 +347,11 @@ return function(check, research_trigger)
   check("the one core drill can't be mined or crafted", prototypes.entity["ttc-core-drill"].mineable_properties.minable == false
     and prototypes.recipe["ttc-core-drill"] == nil)
 
-  -- Modules: each bore tier its slots, the core drill its own; speed but
-  -- never productivity (drops come per hit, by script).
+  -- Modules: each bore tier its slots, the core drill and the electric
+  -- grinder their own; speed but never productivity (drops come per hit, by
+  -- script; more gravel is no gain).
   local slots_ok, seen_slots = true, {}
-  local machines = {["ttc-core-drill"] = shaft.module_slots}
+  local machines = {["ttc-core-drill"] = shaft.module_slots, ["ttc-electric-grinder"] = 2, ["ttc-grinder"] = 0}
   for name, tier in pairs(bore.tiers) do
     machines[name] = tier.modules or 0
   end
@@ -361,7 +362,7 @@ return function(check, research_trigger)
     slots_ok = slots_ok and entity.module_inventory_size == slots and not effects.productivity
       and (slots == 0 or effects.speed == true)
   end
-  check("bores and the core drill take their modules: speed, never productivity", slots_ok, seen_slots)
+  check("bores, the core drill and grinders take their modules: speed, never productivity", slots_ok, seen_slots)
 
   -- Crafting menu rows.
   local head_rows = {}

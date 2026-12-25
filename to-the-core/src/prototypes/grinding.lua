@@ -3,6 +3,7 @@
 -- so the later steps need many more grinders. Winnowers, which only work under open sky,
 -- let the wind carry the dust away. Sprites from tools/grinding_gfx.py.
 local graphics = "__to-the-core__/graphics/"
+local bore = require("shared.bore")
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
 
 local function animation(name, width, height, shift)
@@ -152,6 +153,9 @@ data:extend({
     crafting_categories = {"ttc-grinding"},
     crafting_speed = 2,
     result_inventory_size = 3,
+    -- Modules as in the bores: speed, efficiency, pollution.
+    module_slots = 2,
+    allowed_effects = bore.module_effects,
     energy_usage = "150kW",
     energy_source = {
       type = "electric",
