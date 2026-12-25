@@ -120,7 +120,9 @@ local function needs_open_sky(entity, player)
   end
 end
 
-local function on_built(event)
+-- `from_below`: as built by a player building from below (for the engine
+-- test, which has no players).
+local function on_built(event, from_below)
   local entity = event.entity
   if not (entity and entity.valid) then
     return
@@ -146,7 +148,10 @@ local function on_built(event)
   -- Built from below, the flight up and its flight down above.
   if entity.name == stairs.names[1] then
     local player = event.player_index and game.get_player(event.player_index)
-    if not stairs.on_built(entity, player, by_hand and transfer.builds_from_below(player)) then
+    from_below = from_below or (by_hand and transfer.builds_from_below(player))
+    -- Built from below, what was placed makes way for the pair (made by
+    -- script): nothing more to do with it.
+    if not stairs.on_built(entity, player, from_below) or not entity.valid then
       return
     end
   end
@@ -292,7 +297,9 @@ remote.add_interface("to-the-core", {
   -- Placed stairs as a player building from below would have them (the
   -- flight up there, the flight down above): whether they were kept.
   build_stairs_up = function(entity)
-    return stairs.on_built(entity, nil, true)
+    local surface, position = entity.surface, entity.position
+    on_built({name = defines.events.on_built_entity, entity = entity}, true)
+    return surface.find_entity(stairs.names[2], position) ~= nil
   end,
   -- Opens holes at positions on a surface, as a hole drill would: the count
   -- opened.
