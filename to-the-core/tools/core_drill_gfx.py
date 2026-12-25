@@ -164,6 +164,7 @@ def stairway(scene, high, low, descending, rail):
     def top(t):
         return -DROP * t if descending else 0.06 + RISE_UP * (1 - t)
 
+    boxes = []
     for k in range(STEPS):
         t = k / (STEPS - 1)
         cu, cv = su0 + au * deep * (k + 0.5), sv0 + av * deep * (k + 0.5)
@@ -177,6 +178,7 @@ def stairway(scene, high, low, descending, rail):
         # Solid down to the flight's foot going down (the risers fill in as
         # the steps sink), to the floor going up.
         scene.box(u0, u1, v0, v1, -DROP - 0.15 if descending else 0, height, colour)
+        boxes.append((u0, u1, v0, height))
         # Arrow on the step's top: down for a flight down, up for one up.
         du, dv = (au, av) if descending else (-au, -av)
         pu, pv = -dv, du
@@ -189,11 +191,35 @@ def stairway(scene, high, low, descending, rail):
         # The handrail's post on this step.
         pu_, pv_ = cu + ru * 0.42, cv + rv * 0.42
         scene.box(pu_ - 0.04, pu_ + 0.04, pv_ - 0.04, pv_ + 0.04, height, height + 0.55, IRON)
+    if descending:
+        stairwell_wall(scene, boxes)
     # The rail along the post tops, from the first step to the last.
     first_t, last_t = 0.0, 1.0
     fu, fv = su0 + au * deep * 0.5 + ru * 0.42, sv0 + av * deep * 0.5 + rv * 0.42
     lu_, lv_ = su0 + au * deep * (STEPS - 0.5) + ru * 0.42, sv0 + av * deep * (STEPS - 0.5) + rv * 0.42
     scene.strut((fu, fv, top(first_t) + 0.55), (lu_, lv_, top(last_t) + 0.55), 0.035, BRASS_DARK)
+
+
+def stairwell_wall(scene, boxes):
+    """The stairwell's far (north) wall, the pit wall's stone, from the ground
+    down to each sunken step along the flight's north edge: what shows
+    between the steps and the top of the tiles. Coursed in bands, darker
+    deeper down, as the pit's wall is."""
+    north = min(v0 for _, _, v0, _ in boxes)
+    course = 0.1
+    for u0, u1, v0, height in boxes:
+        if abs(v0 - north) > 1e-6 or height >= 0:
+            continue
+        v = north - 0.001
+        z = 0.0
+        band = 0
+        while z > height + 1e-6:
+            z1 = max(height, z - course)
+            depth = -(z + z1) / 2
+            shade = (1 - depth / WALL) ** 2 * (1.0 if band % 2 == 0 else 0.88)
+            scene.quad((u0, v, z), (u1, v, z), (u1, v, z1), (u0, v, z1), tuple(c * shade for c in STONE_DARK))
+            z = z1
+            band += 1
 
 
 # Stairs entities: 3x1, pointing the way down; the hole on the right going

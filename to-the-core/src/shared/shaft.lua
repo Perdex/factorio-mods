@@ -46,6 +46,11 @@ shaft.stairs = {
 -- partner up on the floor below.
 shaft.stairs_name = "ttc-stairs"
 shaft.stairs_up_name = "ttc-stairs-up"
+-- Each one's picture among the buildings, at its top edge (runtime/stairs.lua).
+shaft.stairs_art_names = {
+  [shaft.stairs_name] = "ttc-stairs-art",
+  [shaft.stairs_up_name] = "ttc-stairs-up-art"
+}
 
 -- The core drill is a furnace that takes the same drill heads as the tunnel
 -- bore (shared/bore.lua): one shaft dig recipe per head, any floor.

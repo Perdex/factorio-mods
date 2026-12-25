@@ -218,6 +218,9 @@ for _, axis in ipairs(shaft_config.axes) do
   shaft_entity_names[shaft_config.bottom_name(axis)] = true
 end
 shaft_entity_names[shaft_config.stairs_up_name] = true
+for _, art in pairs(shaft_config.stairs_art_names) do
+  shaft_entity_names[art] = true
+end
 
 -- What clearing a shaft's site leaves standing: the shafts, the landing's
 -- stairs up, and the shaft's own stairs down (which can't be picked up).
@@ -809,6 +812,7 @@ end
 
 function shaft.tick()
   ensure_stairs()
+  stairs.ensure_art()
   ensure_pit_holes()
   ensure_fence_pictures()
   -- Over a copy: a drill breaking through registers itself again on the floor

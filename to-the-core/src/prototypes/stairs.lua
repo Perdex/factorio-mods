@@ -8,13 +8,16 @@ local graphics = "__to-the-core__/graphics/"
 local icon = {{icon = graphics .. "icons/stairs.png", icon_size = 64}}
 
 -- Rendered by tools/core_drill_gfx.py: 4x4-tile frames centred on the
--- stairs, one per direction.
-local function picture(kind)
-  local function frame(direction)
+-- stairs, one per direction. `from_top`: drawn from a point at the stairs'
+-- top edge (1.5 tiles above the middle going north or south, half a tile
+-- going east or west).
+local function picture(kind, from_top)
+  local function frame(direction, down)
     return {filename = graphics .. "entities/stairs-" .. kind .. "-" .. direction .. ".png", width = 256,
-      height = 256, scale = 0.5}
+      height = 256, scale = 0.5, shift = from_top and {0, down} or nil}
   end
-  return {north = frame("north"), east = frame("east"), south = frame("south"), west = frame("west")}
+  return {north = frame("north", 1.5), east = frame("east", 0.5), south = frame("south", 1.5),
+    west = frame("west", 0.5)}
 end
 
 local function stairs(name, kind, extra)
@@ -30,9 +33,10 @@ local function stairs(name, kind, extra)
     collision_mask = {layers = {object = true, floor = true, transport_belt = true, item = true, car = true}},
     selection_box = {{-0.5, -1.5}, {0.5, 1.5}},
     selection_priority = 40,
-    -- Among buildings, by position: a pit's near stairs in front of its
-    -- fence and the core drill, the far ones behind.
-    render_layer = "object",
+    -- Under buildings and characters: what shows the stairs among them is
+    -- their art (below); this is the same picture, and the one held to
+    -- build them.
+    render_layer = "lower-object",
     is_military_target = false,
     picture = picture(kind),
     map_color = {r = 0.55, g = 0.5, b = 0.42}
@@ -41,6 +45,27 @@ local function stairs(name, kind, extra)
     entity[key] = value
   end
   return entity
+end
+
+-- The stairs' pictures among buildings and characters, each placed at its
+-- stairs' top edge: the game draws what's further south in front, so a
+-- player anywhere on the stairs, or a building south of their top, is drawn
+-- in front of them; a pit's near stairs in front of its fence and the core
+-- drill, the far ones behind.
+for name, kind in pairs({[shaft.stairs_name] = "down", [shaft.stairs_up_name] = "up"}) do
+  data:extend({{
+    type = "simple-entity-with-owner",
+    name = shaft.stairs_art_names[name],
+    icons = icon,
+    hidden = true,
+    flags = {"placeable-neutral", "placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable",
+      "not-flammable"},
+    collision_box = {{-0.05, -0.05}, {0.05, 0.05}},
+    collision_mask = {layers = {}},
+    selectable_in_game = false,
+    render_layer = "object",
+    picture = picture(kind, true)
+  }})
 end
 
 data:extend({

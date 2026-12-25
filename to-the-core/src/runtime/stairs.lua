@@ -18,6 +18,7 @@ local stairs = {}
 
 local down_name, up_name = shaft_config.stairs_name, shaft_config.stairs_up_name
 stairs.names = {down_name, up_name}
+local art_names = shaft_config.stairs_art_names
 local teleport_cooldown = 35
 
 -- A direction's unit step, along the stairs going down.
@@ -40,6 +41,47 @@ function stairs.direction(high, low)
     return dx > 0 and defines.direction.east or defines.direction.west
   end
   return dy > 0 and defines.direction.south or defines.direction.north
+end
+
+-- Art ------------------------------------------------------------------------
+
+-- Where a stairs' art stands: the middle of its top edge.
+local function art_position(entity)
+  local vertical = entity.direction == defines.direction.north or entity.direction == defines.direction.south
+  return {x = entity.position.x, y = entity.position.y - (vertical and 1.5 or 0.5)}
+end
+
+local function find_art(entity)
+  return entity.surface.find_entities_filtered({name = art_names[entity.name], position = art_position(entity),
+    radius = 0.05})[1]
+end
+
+-- Gives stairs their picture among buildings, if they haven't one yet.
+local function add_art(entity)
+  if entity and entity.valid and art_names[entity.name] and not find_art(entity) then
+    entity.surface.create_entity({name = art_names[entity.name], position = art_position(entity),
+      direction = entity.direction, force = entity.force})
+  end
+end
+
+local function remove_art(entity)
+  local art = entity.valid and find_art(entity)
+  if art then
+    art.destroy()
+  end
+end
+
+-- Saves from before stairs had their art get it once.
+function stairs.ensure_art()
+  if storage.ttc.stairs_art then
+    return
+  end
+  storage.ttc.stairs_art = true
+  for _, surface in pairs(game.surfaces) do
+    for _, entity in pairs(surface.find_entities_filtered({name = stairs.names})) do
+      add_art(entity)
+    end
+  end
 end
 
 -- The tiles a flight leads down into: the row beside it on its right.
@@ -73,6 +115,7 @@ local function make_partner(lower, position, direction, force)
   if partner then
     partner.minable_flag = false
     partner.destructible = false
+    add_art(partner)
   end
   return partner
 end
@@ -89,6 +132,7 @@ function stairs.make_fixed(upper, lower, position, direction, force)
     if entity then
       entity.minable_flag = false
       entity.destructible = false
+      add_art(entity)
     end
   end
   return down, up
@@ -126,6 +170,7 @@ function stairs.on_built(entity, player)
     refuse(entity, player, "stairs-blocked-below")
     return false
   end
+  add_art(entity)
   return true
 end
 
@@ -134,9 +179,11 @@ function stairs.on_removed(entity)
   if entity.name ~= down_name then
     return
   end
+  remove_art(entity)
   local lower = floor_below(entity.surface)
   local partner = lower and lower.find_entity(up_name, entity.position)
   if partner then
+    remove_art(partner)
     partner.destroy()
   end
 end

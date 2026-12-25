@@ -821,6 +821,10 @@ script.on_event(defines.events.on_tick, function(event)
     local stair = {x = drill_position.x, y = drill_position.y - 3}
     local down_stairs = game.surfaces.nauvis.find_entity("ttc-stairs", stair)
     local up_stairs = S.find_entity("ttc-stairs-up", stair)
+    check("the shaft's stairs show among buildings from their top edge",
+      game.surfaces.nauvis.count_entities_filtered({name = "ttc-stairs-art", position = {stair.x, stair.y - 0.5},
+        radius = 0.1}) == 1 and S.count_entities_filtered({name = "ttc-stairs-up-art", position = {stair.x, stair.y - 0.5},
+        radius = 0.1}) == 1)
     check("the shaft's stairs are a pair of stairs, 3 long, that can't be picked up", down_stairs and up_stairs
       and not down_stairs.minable_flag and not up_stairs.minable_flag and down_stairs.direction == defines.direction.east
       and up_stairs.direction == defines.direction.east
@@ -2665,6 +2669,13 @@ script.on_event(defines.events.on_tick, function(event)
     check("stairs along three holes lead down, their partner up below", built_stairs and built_stairs.valid
       and built_stairs.minable_flag and partner and partner.direction == defines.direction.east
       and not partner.minable_flag, {built_stairs and built_stairs.valid, partner ~= nil})
+    -- Their pictures among the buildings stand at their top edge, so a
+    -- player on them is drawn in front.
+    local art = nauvis.find_entities_filtered({name = "ttc-stairs-art", position = {615.5, 603}, radius = 0.1})[1]
+    local partner_art = floor_1.find_entities_filtered({name = "ttc-stairs-up-art", position = {615.5, 603},
+      radius = 0.1})[1]
+    check("stairs and their partner show among buildings from their top edge", art and partner_art
+      and art.direction == defines.direction.east, {art ~= nil, partner_art ~= nil})
     local down = remote.call("to-the-core", "travel_target", nauvis.index, {x = 616.5, y = 603.5}, defines.direction.east)
     local up = remote.call("to-the-core", "travel_target", floor_1.index, {x = 614.5, y = 603.5}, defines.direction.west)
     check("built stairs lead down and back up", down and down.surface_index == floor_1.index
@@ -2683,7 +2694,9 @@ script.on_event(defines.events.on_tick, function(event)
     if built_stairs and built_stairs.valid then
       built_stairs.destroy({raise_destroy = true})
     end
-    check("stairs removed take their partner with them", not floor_1.find_entity("ttc-stairs-up", {615.5, 603.5}))
+    check("stairs removed take their partner with them, and their pictures",
+      not floor_1.find_entity("ttc-stairs-up", {615.5, 603.5}) and not (art and art.valid)
+      and not (partner_art and partner_art.valid))
     local stairs_recipe = prototypes.recipe["ttc-stairs"]
     local unlocked = false
     for _, effect in ipairs(prototypes.technology["ttc-manhole"].effects) do
