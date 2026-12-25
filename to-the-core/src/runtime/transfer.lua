@@ -188,6 +188,8 @@ local function builds_from_below(player)
   return player ~= nil and storage.ttc.build_from_below ~= nil
     and storage.ttc.build_from_below[player.index] == true
 end
+-- Stairs follow it too (runtime/stairs.lua).
+transfer.builds_from_below = builds_from_below
 
 -- What's in hand, swapped for its twin while building from below (and back
 -- otherwise): the hand shows the bottom end, as it will be built. A ghost in

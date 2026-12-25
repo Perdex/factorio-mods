@@ -7,6 +7,7 @@ Date: 2026-12-25
   Changes:
     - Radar: stands the surface's radiation unharmed.
     - Stairs: picked up from either end (the flight up too) and rebuilt, also over a pit below; biters attack them; either end lost, the pair goes.
+    - Stairs: built from below (the build-from-below toggle) they lead up, breaking through the floor above.
     - Shaft fences: go with the stairs they stand behind; the surface's can be mined.
     - Core drill: platforms can push it, on any floor; still can't be picked up.
     - Rocket silo: a round shaft (69 tiles); core drills may dig it, and holes there before the survey don't lock it.

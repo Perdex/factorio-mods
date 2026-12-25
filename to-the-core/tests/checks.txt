@@ -248,6 +248,7 @@ small biter eggs don't burn
 small biter eggs hatch on a floor, in a chest and in a pocket
 someone on stairs over holes doesn't fall
 stairs and their partner show among buildings from their top edge
+stairs built from below lead up, breaking through the floor above; refused under rock
 stairs off holes are refused and given back
 stairs over three holes lead down, their partner up below
 stairs removed take their partner with them, and their pictures, and leave their holes

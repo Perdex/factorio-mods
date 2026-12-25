@@ -3147,6 +3147,27 @@ script.on_event(defines.events.on_tick, function(event)
       "ttc-shaft-fence-short-we"}, position = drill_position, radius = 3})
     pit_test.fences_after = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns", position = drill_position,
       radius = 3})
+    -- Stairs built from below (stranded on floor 2): the flight up there,
+    -- the flight down on floor 1 over holes it breaks through; under rock
+    -- above, refused.
+    local stranded_floor = game.surfaces[remote.call("to-the-core", "floor_surface", 2)]
+    local up_spot = {x = 820.5, y = 600.5}
+    tunnel.open_area(stranded_floor, {x = 816, y = 596}, {x = 824, y = 604}, "ttc-floor-2-ground")
+    tunnel.open_area(floor_1, {x = 816, y = 596}, {x = 824, y = 604}, "ttc-floor-1-ground")
+    local placed_up = stranded_floor.create_entity({name = "ttc-stairs", position = up_spot, direction = defines.direction.east,
+      force = "player"})
+    local kept = remote.call("to-the-core", "build_stairs_up", placed_up)
+    local flights_down, problems_down = stairs_problems(floor_1, up_spot, 1)
+    local flights_up, problems_up = stairs_problems(stranded_floor, up_spot, 1)
+    local rock_spot = {x = 820.5, y = 640.5}
+    tunnel.open_area(stranded_floor, {x = 816, y = 636}, {x = 824, y = 644}, "ttc-floor-2-ground")
+    local under_rock = stranded_floor.create_entity({name = "ttc-stairs", position = rock_spot,
+      direction = defines.direction.east, force = "player"})
+    local rock_kept = remote.call("to-the-core", "build_stairs_up", under_rock)
+    pit_test.from_below = {kept = kept, flights = {flights_down, flights_up}, problems = {problems_down, problems_up},
+      stairwell = floor_1.get_tile(819, 600).name,
+      rock_kept = rock_kept, rock_stairs = stranded_floor.count_entities_filtered({name = {"ttc-stairs", "ttc-stairs-up"},
+        position = rock_spot, radius = 2})}
     -- A core drill may go in the silo's reserved shaft (floor 2's, under
     -- the stake): it can dig part of it.
     local floor_2 = game.surfaces[remote.call("to-the-core", "floor_surface", 2)]
@@ -3191,6 +3212,11 @@ script.on_event(defines.events.on_tick, function(event)
       pit_test.down_kind and pit_test.down_kind[1] and pit_test.down_kind[2] and pit_test.down_kind[3]
       and pit_test.up_destructible and not pit_test.partner_left and not pit_test.south_down_left
       and pit_test.hole_again == "ttc-hole", pit_test)
+    local from_below = pit_test.from_below
+    check("stairs built from below lead up, breaking through the floor above; refused under rock",
+      from_below.kept and from_below.flights[1] == 1 and from_below.flights[2] == 1 and #from_below.problems[1] == 0
+      and #from_below.problems[2] == 0 and from_below.stairwell == "ttc-stairwell" and from_below.rock_kept == false
+      and from_below.rock_stairs == 0, from_below)
     local up_mined = prototypes.entity["ttc-stairs-up"].mineable_properties
     check("stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up",
       pit_test.can_rebuild and pit_test.rebuilt and pit_test.up_minable and up_mined.minable

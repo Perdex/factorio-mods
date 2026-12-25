@@ -143,9 +143,12 @@ local function on_built(event)
     return
   end
   -- Stairs go beside holes, their partner below (runtime/stairs.lua).
-  if entity.name == stairs.names[1] and not stairs.on_built(entity, event.player_index
-    and game.get_player(event.player_index)) then
-    return
+  -- Built from below, the flight up and its flight down above.
+  if entity.name == stairs.names[1] then
+    local player = event.player_index and game.get_player(event.player_index)
+    if not stairs.on_built(entity, player, by_hand and transfer.builds_from_below(player)) then
+      return
+    end
   end
 
   if entity.type == "entity-ghost" then
@@ -285,6 +288,11 @@ remote.add_interface("to-the-core", {
   -- below would have it: its top end, returned, goes on the floor above.
   build_up = function(entity)
     return transfer.build_up(entity)
+  end,
+  -- Placed stairs as a player building from below would have them (the
+  -- flight up there, the flight down above): whether they were kept.
+  build_stairs_up = function(entity)
+    return stairs.on_built(entity, nil, true)
   end,
   -- Opens holes at positions on a surface, as a hole drill would: the count
   -- opened.

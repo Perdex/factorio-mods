@@ -6,6 +6,11 @@
 -- of the pit (runtime/shaft.lua), just the same: picked up, or destroyed
 -- (biters go for either end), a pair goes, and the pit's fence behind it.
 --
+-- Building from below (the player's toggle, runtime/transfer.lua), the
+-- stairs placed are the flight up, and the flight down goes on the floor
+-- above, breaking through its floor there: a way back up for a player
+-- stranded below.
+--
 -- Players travel by walking along them: down past the middle of a flight
 -- down, or up past the middle of a flight up, to the middle of its partner,
 -- where they carry on the same way.
@@ -240,12 +245,66 @@ local function refuse(entity, player, reason)
   end
 end
 
+-- Whether a flight down fits on `upper` at `position`, breaking through
+-- its floor: each of its tiles a hole already, or dug-out ground (no rock,
+-- no water) with nothing built on it.
+local function breaks_through(upper, position, direction)
+  tunnel.ensure_generated(upper, position)
+  for _, tile in ipairs(stairs.hole_tiles(position, direction)) do
+    if not holes.is_hole(upper, tile.x, tile.y) then
+      local ground = upper.get_tile(tile.x, tile.y)
+      if tunnel.is_void(upper, ground.position) or ground.collides_with("object")
+        or ground.collides_with("water_tile") then
+        return false
+      end
+    end
+  end
+  local u = steps[direction] or steps[defines.direction.north]
+  local along, across = 1.45, 0.45
+  local dx, dy = math.abs(u.x) * along + math.abs(u.y) * across, math.abs(u.y) * along + math.abs(u.x) * across
+  return upper.count_entities_filtered({area = {{position.x - dx, position.y - dy}, {position.x + dx, position.y + dy}},
+    collision_mask = {"object", "floor", "transport_belt", "item", "car"}}) == 0
+end
+
+-- Stairs built from below: the flight up here, the flight down on the floor
+-- above over holes it breaks there. Returns false if refused.
+local function build_up(entity, player)
+  local surface, position, direction, force = entity.surface, entity.position, entity.direction, entity.force
+  local upper = layers.above(surface)
+  if not upper then
+    refuse(entity, player, "stairs-no-floor-above")
+    return false
+  end
+  -- The flight down placed in hand makes way for the flight up.
+  entity.destroy()
+  if not partner_fits(surface, position, direction, force) then
+    transfer.give_back(player, {name = down_name, count = 1}, surface, position)
+    if player then
+      player.create_local_flying_text({text = {"ttc.stairs-blocked-here"}, position = position})
+    end
+    return false
+  end
+  if not breaks_through(upper, position, direction) then
+    transfer.give_back(player, {name = down_name, count = 1}, surface, position)
+    if player then
+      player.create_local_flying_text({text = {"ttc.stairs-blocked-above"}, position = position})
+    end
+    return false
+  end
+  holes.open(upper, stairs.hole_tiles(position, direction))
+  stairs.make_pair(upper, surface, position, position, direction, force)
+  return true
+end
+
 -- A flight down built (by a player, a robot or a script that says so): it
--- needs its three holes and room for its partner below. Returns false if it
--- was refused.
-function stairs.on_built(entity, player)
+-- needs its three holes and room for its partner below. Built from below,
+-- it's the flight up instead (above). Returns false if it was refused.
+function stairs.on_built(entity, player, from_below)
   if entity.name ~= down_name then
     return true
+  end
+  if from_below then
+    return build_up(entity, player)
   end
   local surface, position = entity.surface, entity.position
   local lower = floor_below(surface)
