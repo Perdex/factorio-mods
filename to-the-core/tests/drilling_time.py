@@ -534,26 +534,55 @@ def label(item):
     return {"fuel": "fuel (MJ)"}.get(item, item)
 
 
-def report(stages, verbose):
-    print("Each floor's time with the reference operation (STAGES and SUPPORT in tests/drilling_time.py)\n")
+class Style:
+    """ANSI styling, or none (piped output, NO_COLOR, --color never)."""
+
+    CODES = {"bold": "1", "dim": "2", "red": "1;31", "green": "32", "yellow": "33", "cyan": "1;36"}
+
+    def __init__(self, on):
+        self.on = on
+
+    def __getattr__(self, name):
+        code = self.CODES[name]
+        return lambda text: f"\033[{code}m{text}\033[0m" if self.on else str(text)
+
+
+def new_bores_text(stage):
+    """The stage's new bores, as a count per tier."""
+    counts = defaultdict(int)
+    for group, count in stage.new_bores:
+        counts[group["bore"]] += count
+    tiers = [MK1, MK2, MK3] + sorted(set(counts) - {MK1, MK2, MK3})
+    return ", ".join(f"{counts[t]} {BORE_NAME.get(t, t)}" for t in tiers if counts[t])
+
+
+def report(stages, verbose, s):
+    print(s.bold("Each floor's time with the reference operation") + s.dim(" (STAGES and SUPPORT in "
+                                                                            "tests/drilling_time.py)") + "\n")
     so_far = 0
     summary = []
     for stage in stages:
         so_far += stage.time
         what = "the rocket silo and its rocket" if stage.spec.get("silo") else f"the shaft to floor {stage.floor + 1}"
         bores = sum(g["count"] for g in stage.groups)
-        print(f"{stage.index}. Floor {stage.floor}, until {what}: {duration(stage.time)}"
-              f" (held up by {label(stage.limit())}); {duration(so_far)} so far")
-        print(f"   {bores} bores, {stage.hits:,.0f} hits a second:")
+        limit = stage.limit()
+        print(s.bold(f"{stage.index}. Floor {stage.floor}, until {what}: ") + s.cyan(duration(stage.time))
+              + ", held up by " + s.yellow(label(limit)) + s.dim(f"; {duration(so_far)} so far"))
+        print(f"   {s.bold(bores)} bores, {stage.hits:,.0f} hits a second:")
         for group in stage.groups:
             if group["count"]:
-                made = " (support: " + ", ".join(group["items"]) + ")" if group.get("items") else ""
-                print(f"     {group['count']:>4} {describe(group)}{made}")
+                line = f"     {group['count']:>4} {describe(group)}"
+                if group.get("items"):
+                    print(s.dim(line + " (support: " + ", ".join(group["items"]) + ")"))
+                else:
+                    print(line)
+        if stage.new_bores:
+            print("   " + s.bold("new bores built:") + " " + s.green(new_bores_text(stage)))
         if stage.short:
-            print("   DOESN'T BALANCE: the operation uses these faster than it digs them (a minute):")
+            print("   " + s.red("DOESN'T BALANCE: the operation uses these faster than it digs them (a minute):"))
             for item, rate in sorted(stage.short.items()):
-                print(f"     {label(item)}: {rate * 60:,.1f}")
-        print("   time for each:")
+                print(s.red(f"     {label(item)}: {rate * 60:,.1f}"))
+        print("   " + s.bold("time for each:"))
         every = dict(stage.bounds, **stage.times)
         for name, seconds in sorted(every.items(), key=lambda kv: -kv[1]):
             if name in stage.times:
@@ -563,8 +592,9 @@ def report(stages, verbose):
             else:
                 detail = ""
             if seconds >= stage.time * 0.25 or verbose:
-                print(f"     {duration(seconds):>8}  {label(name)}" + (f": {detail}" if detail else ""))
-        limit = stage.limit()
+                text = f"{duration(seconds):>8}  {label(name)}"
+                text = s.yellow(text) if name == limit else text
+                print("     " + text + (s.dim(f": {detail}") if detail else ""))
         users = sorted(((stage.group_used.get(key(g), {}).get(limit, 0), g) for g in stage.groups if g["count"]),
                        key=lambda pair: -pair[0])
         if users and users[0][0] > 0:
@@ -574,8 +604,8 @@ def report(stages, verbose):
             # Each part's share of the materials that take longest.
             slow = [i for i, _ in sorted(stage.times.items(), key=lambda kv: -kv[1])
                     if stage.times[i] >= stage.time * 0.05][:4]
-            print("   the silo, by part (hours of the spare digging each takes):")
-            print("     " + f"{'':<22}" + "".join(f"{label(i)[:16]:>18}" for i in slow))
+            print("   " + s.bold("the silo, by part") + s.dim(" (hours of the spare digging each takes):"))
+            print(s.dim("     " + f"{'':<22}" + "".join(f"{label(i)[:16]:>18}" for i in slow)))
             for part, needs in stage.silo_parts.items():
                 cells = []
                 for item in slow:
@@ -584,23 +614,21 @@ def report(stages, verbose):
                     cells.append(f"{amount:>10,.0f} {amount / rate / 3600 if rate > 0 else 0:>5.1f}h")
                 if any(needs.get(item, 0) >= 0.5 for item in slow):
                     print(f"     {part:<22}" + "".join(f"{c:>18}" for c in cells))
-        if stage.new_bores:
-            print("   new bores built: " + "; ".join(f"{n} {describe(g)}" + (" (support)" if g.get("items") else "")
-                                                     for g, n in stage.new_bores))
         if verbose:
             for name, needs in stage.needs.items():
                 if needs:
-                    print(f"   {name}: " + ", ".join(f"{label(i)} {a:,.0f}" for i, a in sorted(needs.items())
-                                                     if a >= 0.5))
-            print("   a minute, dug: " + ", ".join(f"{label(i)} {r * 60:,.1f}" for i, r in sorted(stage.dug.items())))
-            print("   a minute, used: " + ", ".join(f"{label(i)} {r * 60:,.1f}"
-                                                   for i, r in sorted(stage.used.items())))
+                    print(s.dim(f"   {name}: " + ", ".join(f"{label(i)} {a:,.0f}" for i, a in sorted(needs.items())
+                                                           if a >= 0.5)))
+            print(s.dim("   a minute, dug: " + ", ".join(f"{label(i)} {r * 60:,.1f}"
+                                                         for i, r in sorted(stage.dug.items()))))
+            print(s.dim("   a minute, used: " + ", ".join(f"{label(i)} {r * 60:,.1f}"
+                                                          for i, r in sorted(stage.used.items()))))
         print()
         summary.append((stage, so_far))
-    print("Floor  Bores  Time      So far")
+    print(s.bold("Floor  Bores  Time      So far   Held up by"))
     for stage, total in summary:
-        print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {duration(stage.time):>8}  "
-              f"{duration(total):>8}")
+        print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {s.cyan(f'{duration(stage.time):>8}')}  "
+              f"{duration(total):>8}   {s.yellow(label(stage.limit()))}")
 
 
 def main():
@@ -608,13 +636,17 @@ def main():
     parser.add_argument("--dump", required=True)
     parser.add_argument("--config", required=True)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--color", choices=["auto", "always", "never"], default="auto",
+                        help="bold and colours (auto: on a terminal, unless NO_COLOR is set)")
     args = parser.parse_args()
     with open(args.dump) as f:
         dump = json.load(f)
     with open(args.config) as f:
         config = json.load(f)
+    color = args.color == "always" or (args.color == "auto" and sys.stdout.isatty()
+                                       and not os.environ.get("NO_COLOR"))
     model = Model(Data(dump, config), config)
-    report(settle(model), args.verbose)
+    report(settle(model), args.verbose, Style(color))
 
 
 if __name__ == "__main__":
