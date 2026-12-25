@@ -200,8 +200,8 @@ on a vein counts ten, still bringing out one hit's drops, so a wide platform
 that runs into one isn't held up for long, at the cost of most of the vein.
 **Mining productivity** (floor 5 on) adds to everything a vein gives, as to
 base game ore; the walls' drops stay as they are. Its levels are researched
-by digging uranium ore: 200 000 for the first (~10 min of floor 5's
-reference operation, ~19 400 a minute), 400 000 and 800 000 (floor 6) for
+by digging uranium ore: 40 000 for the first (~10 min of floor 5's
+reference operation, ~4 300 a minute), 80 000 and 160 000 (floor 6) for
 the next. Set by hand, to retune from playtests. The walls themselves give no plain ore from floor 2 on, only
 iron- and copper-rich rock, which is ground (a gravel and 80% granules, 4 to
 a plate); iron-rich rock can also be sorted by hand (a stone and 80%
@@ -215,8 +215,8 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | 2 | 40 | 22.5 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 36 iron-rich rock, 10.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 small and 0.1 medium biter eggs | none: everything is in the walls |
-| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 51 200 ore; caverns |
-| 6 | 10 240 | 51 iron-rich rock, 51 copper-rich rock, 10 sulfur, 113 stone | iron and copper 409 600, 204 800 ore; caverns, magma pockets and gas fissures (plain rock's hardness) |
+| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400, 25 600 ore; caverns |
+| 6 | 10 240 | 51 iron-rich rock, 51 copper-rich rock, 10 sulfur, 113 stone | iron and copper 409 600, 102 400 ore; caverns, magma pockets and gas fissures (plain rock's hardness) |
 
 How often veins turn up and how much they hold. "Found within" is the
 average straight 2-wide tunnel before one shows on its walls, and the time
@@ -232,13 +232,13 @@ leans on:
 | 2 | stone | ~185 tiles (~2.1 h) | ~33 tiles | ~79 000 stone |
 | 3 | iron, copper | ~158 tiles (~2.4 h) | ~25 tiles | ~79 000 ore each (7.3 h) |
 | 3 | coal | ~168 tiles (~2.5 h) | ~20 tiles | ~65 000 coal |
-| 5 | uranium | ~197 tiles (~3.1 h) | ~8 tiles | ~420 000 ore |
-| 5 | iron, copper | ~200 tiles (~3.3 h) | ~13 tiles | ~670 000 ore each |
+| 5 | uranium | ~197 tiles (~3.1 h) | ~8 tiles | ~210 000 ore |
+| 5 | iron, copper | ~200 tiles (~3.3 h) | ~13 tiles | ~335 000 ore each |
 | 5 | cavern | one in every ~13 600 tiles of rock | ~250 tiles | nests |
 | 6 | cavern | one in every ~11 700 tiles of rock | ~400 tiles | nests |
 | 6 | magma pocket | one in every ~3 200 tiles | ~45 tiles | heat |
 | 6 | gas fissure | one in every ~2 600 tiles | ~5 tiles | one fissure |
-| 6 | iron, copper | one in every ~2 200 tiles each | ~13 tiles | ~2.7 million ore each |
+| 6 | iron, copper | one in every ~2 200 tiles each | ~13 tiles | ~1.35 million ore each |
 
 ## Drill heads
 
@@ -258,7 +258,7 @@ by its belts instead.
 | Iron-tipped clay | 25 | 3 | 1 clay head, 2 gears (4 iron plates, 0.16 a hit) | first iron plate (floor 2) |
 | Steel | 120 | 3 | 2 steel, 4 iron sticks, 2 electronic circuits (14 iron plates, 3 copper: 0.12 and 0.025 a hit) | electronics (floor 3) |
 | Reinforced | 300 | 9 | 6 steel, 1 sulfur, 3 advanced circuits | floor 4 |
-| Depleted uranium | 3000 | 12 | 5 steel, 2 uranium-238, 1 advanced circuit | uranium processing (floor 5) |
+| Depleted uranium | 3000 | 12 | 6 steel, 2 uranium-238, 3 advanced circuits | uranium processing (floor 5) |
 
 Each floor is mostly dug with the heads of the floor above: clay heads from
 floor 1 dig floor 2, where automation has to start, so they keep coming down
@@ -374,7 +374,7 @@ each side; two always face the stairs, two can be reached.
 | 2 → 3 | 30 000 | 1 200 clay | 6 000 clay (+ ~85 coal to fire them) | ~115 coal | 25 min | ~12 000 stone, ~300 iron-rich rock |
 | 3 → 4 | 100 000 | 834 steel | 1 668 steel, 3 336 iron sticks, 1 668 electronic circuits (11 700 iron plates, 2 500 copper) | ~125 coal | 28 min | ~8 300 hardened stone |
 | 4 → 5 | 400 000 | 1 334 reinforced | 8 000 steel, 1 334 sulfur, 4 000 advanced circuits | ~170 coal | 37 min | ~33 300 hardened stone |
-| 5 → 6 | 1 500 000 | 500 depleted uranium | 2 500 steel, 1 000 uranium-238 (~10 100 uranium ore), 500 advanced circuits | ~470 coal | 1.7 h | ~41 700 hardened stone |
+| 5 → 6 | 1 500 000 | 500 depleted uranium | 3 000 steel, 1 000 uranium-238 (~10 100 uranium ore), 1 500 advanced circuits | ~470 coal | 1.7 h | ~41 700 hardened stone |
 
 What that means upstream and downstream:
 
@@ -414,11 +414,31 @@ by then; the core drill uses them for the shaft):
 
 Bores on floors 5 and 6 carry speed modules (3 in a large bore), and mining
 productivity is at level 1 on floor 5, 2 on floor 6 (+10% a level). Iron and
-copper come from floor 3's veins: a vein hit gives 0.5 ore on every floor
-(2 hits an ore on floors 3, 5 and 6 alike; the deeper veins only hold more a
-tile), and floor 3's take no coolant. The walls give less with depth: 9 hits
-an iron plate on floor 2, 22 on floor 3, 250 on floor 4, 333 on floor 5,
-1 000 on floor 6.
+copper come from floor 3's veins in the script: a vein hit gives 0.5 ore
+there, 0.25 on floors 5 and 6 (whose veins hold far more a tile), and floor
+3's take no coolant. In play floor 3's veins (~79 000 ore) run out fast, and
+moving deeper costs little: what a bore uses up as it goes, for 100 iron
+ore,
+
+| Vein bore | Ore a minute | Iron | Copper | Oily rock | Uranium ore |
+|---|---|---|---|---|---|
+| Floor 3, electric, steel heads | 180 | 23 | 5 | 0 | 0 |
+| Floor 3, electric, reinforced | 540 | 24 | 10 | 1.4 | 0 |
+| Floor 3, electric, depleted uranium | 720 | 2.4 | 1 | 0.1 | 1.3 |
+| Floor 5 or 6, large, reinforced, speed modules | 1 080 | 48 | 20 | 6 | 0 |
+| Floor 5 or 6, large, depleted uranium, speed modules | 1 440 | 4.8 | 2 | 2.5 | 2.7 |
+
+(plus, for a large bore, ~28 stone ground to dust for its coolant). Every
+vein pays for itself; reinforced heads on deep veins only just (half the
+iron back). Depleted uranium heads last ten times as long, so they cost a
+tenth as much a hit; the iron and copper support is sized on floor 4, when
+every bore wears reinforced heads: their steel and circuits are what to
+cheapen to need fewer bores (3 steel instead of 6 saves ~11; 2 advanced
+circuits instead of 3, ~14). Moving the iron and copper support to floor 5
+from there costs only ~4 more bores.
+
+The walls give less with depth: 9 hits an iron plate on floor 2, 22 on
+floor 3, 250 on floor 4, 333 on floor 5, 1 000 on floor 6.
 
 **Support bores** are sized by the script: the clay drills (floor 1's
 clay veins) as many as keep clay from holding a stage up; the rest (coal,
@@ -624,8 +644,8 @@ the first are built before the rest dig, so the figure is a little short.)
 - **Caverns:** hollows in the rock, full of biter nests and worms (see
   Caverns). The floor's enemies start at evolution 0.55: medium biters and
   spitters, a big one now and then.
-- **Shaft to floor 6:** 1 500 000 hits — 500 depleted uranium heads (2 500
-  steel, 1 000 uranium-238, 500 advanced circuits), and 37 500 lubricant,
+- **Shaft to floor 6:** 1 500 000 hits — 500 depleted uranium heads (3 000
+  steel, 1 000 uranium-238, 1 500 advanced circuits), and 37 500 lubricant,
   about 1.7 hours: hardened stone at ~7 a second (~41 700).
 
 ## Floor 6 — magma and gas (hardness 10 240), the deepest for now

@@ -192,7 +192,7 @@ make_recipe("ttc-reinforced-drill-head", false, 4,
   {{"steel-plate", 6}, {"sulfur", 1}, {"advanced-circuit", 3}}, {{"ttc-reinforced-drill-head", 1}})
 -- Depleted uranium heads use floor 5's uranium-238 (uranium processing).
 make_recipe("ttc-depleted-uranium-drill-head", false, 5,
-  {{"steel-plate", 5}, {"uranium-238", 2}, {"advanced-circuit", 1}}, {{"ttc-depleted-uranium-drill-head", 1}})
+  {{"steel-plate", 6}, {"uranium-238", 2}, {"advanced-circuit", 3}}, {{"ttc-depleted-uranium-drill-head", 1}})
 
 -- The stone furnace is bulky: 5 to a stack. Steel and electric furnaces stack
 -- to 50, as in the base game.

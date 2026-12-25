@@ -5,13 +5,14 @@ Date: ????
     - Hole drill: works over rock too, digging the tile out below.
     - Stranded: fallen with no stairs up to reach, a player takes 10 damage a second after 10 s; bodies below keep their items.
     - Module slots: electric bore 2, large bore 3, core drill 4 (speed, efficiency; no productivity).
-    - Mining productivity adds to veins' drops; its levels take digging 200 000, 400 000 and 800 000 uranium ore.
+    - Mining productivity adds to veins' drops; its levels take digging 40 000, 80 000 and 160 000 uranium ore.
   Changes:
     - Rocket silo: the floors needn't be dug out first (the hole drill digs through); floor 6's section needs
       only its 9x9 dug out, not the 13x13.
   Balancing:
     - Shafts: to floor 5 400 000 hits (was 500 000), to floor 6 1.5 million (was 2 million).
-    - Depleted uranium drill head: 12 hits a second (was 27).
+    - Depleted uranium drill head: 12 hits a second (was 27); 6 steel, 2 uranium-238, 3 advanced circuits.
+    - Floors 5 and 6: uranium, iron and copper veins give half as much a hit.
     - Bores hit no faster than two tiles of the rock in front of them a second (soft rock).
     - Recipes: oil sand separation (100 crude oil, was 25), reinforced drill head (1 sulfur, was 4).
     - Technologies: modules, speed, efficiency and productivity modules on reaching floor 4 (was 5).
