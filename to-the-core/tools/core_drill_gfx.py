@@ -12,7 +12,7 @@ Outputs into the given directory (64 px per tile, drawn at scale 0.5):
   shaft-bottom-<axis>.png 512x512: the 5x5 landing's floor; transparent
                           elsewhere
   stairs-down-<dir>.png   256x256 (4x4 tiles, centred on the 3x1 stairs):
-                          three steps going down towards <dir>, the hole on
+                          five steps going down towards <dir>, the hole on
                           their right, a handrail on their left
   stairs-up-<dir>.png     256x256: the same steps rising from the floor below
   stairs-icon.png         64x64
@@ -136,50 +136,60 @@ HOLE = 2.5     # half the hole's width
 WALL = 2.6     # tiles the pit's far wall shows going down
 
 
+STEPS = 5     # steps in a flight: wider (a tile) than deep
+DROP = 0.4    # how far a flight down sinks over its length
+RISE_UP = 0.6  # how far a flight up climbs over its length
+
+
 def stairway(scene, high, low, descending, rail):
-    """Steps from the high tile to the low one, centre to centre, a brass
+    """A flight of STEPS steps over the tiles from the high one to the low one
+    (centre to centre), each a tile wide and shallower than that, a brass
     arrow on each pointing the way down, and an iron handrail on the `rail`
-    side (a unit (u, v)). Going down they stay flat (nothing below the
-    ground can show), darkening, the rail's posts sinking; up from the floor
-    below they rise towards the ceiling."""
+    side (a unit (u, v)). Going down they sink (DROP over the flight),
+    darkening; up from the floor below they climb towards the ceiling. Each
+    arrow sits on its step's top, and the rail follows the steps."""
     (hu, hv), (lu, lv) = high, low
-    count = int(abs(lu - hu) + abs(lv - hv)) + 1
-    du, dv = (lu - hu) / (count - 1), (lv - hv) / (count - 1)
+    tiles = int(abs(lu - hu) + abs(lv - hv)) + 1
+    # Unit along the flight, from the high end down.
+    au, av = (lu - hu) / (tiles - 1), (lv - hv) / (tiles - 1)
+    deep = tiles / STEPS
+    # The flight's high edge.
+    su0, sv0 = hu - au * 0.5, hv - av * 0.5
     ru, rv = rail
-    for k in range(count):
-        cu, cv = hu + du * k, hv + dv * k
-        t = k / (count - 1)
-        if descending:
-            height = 0.04
-            shade = 1 - 0.6 * t
-        else:
-            height = 0.06 + 0.6 * (1 - t)
-            shade = 0.75 + 0.25 * (1 - t)
+    across_u, across_v = abs(av), abs(au)
+
+    def top(t):
+        return -DROP * t if descending else 0.06 + RISE_UP * (1 - t)
+
+    for k in range(STEPS):
+        t = k / (STEPS - 1)
+        cu, cv = su0 + au * deep * (k + 0.5), sv0 + av * deep * (k + 0.5)
+        height = top(t)
+        shade = (1 - 0.6 * t) if descending else (0.75 + 0.25 * (1 - t))
         colour = tuple(c * shade for c in STONE)
-        scene.box(cu - 0.48, cu + 0.48, cv - 0.48, cv + 0.48, 0, height, colour)
-        # Arrow along the stairs: down for a flight down, up for one up.
-        su, sv = (du, dv) if descending else (-du, -dv)
-        norm = math.hypot(su, sv)
-        su, sv = su / norm, sv / norm
-        pu, pv = -sv, su
+        half_along = deep / 2 - 0.02
+        u0, u1 = cu - abs(au) * half_along - across_u * 0.48, cu + abs(au) * half_along + across_u * 0.48
+        v0, v1 = cv - abs(av) * half_along - across_v * 0.48, cv + abs(av) * half_along + across_v * 0.48
+        # Down, a slab (its riser shows where the next one sinks); up, solid
+        # to the floor.
+        scene.box(u0, u1, v0, v1, height - 0.15 if descending else 0, height, colour)
+        # Arrow on the step's top: down for a flight down, up for one up.
+        du, dv = (au, av) if descending else (-au, -av)
+        pu, pv = -dv, du
         z = height + 0.01
 
         def at(along, side):
-            return (cu + su * along + pu * side, cv + sv * along + pv * side, z)
+            return (cu + du * along + pu * side, cv + dv * along + pv * side, z)
 
-        scene.quad(at(0.18, 0), at(-0.1, 0.16), at(-0.02, 0), at(-0.1, -0.16), BRASS)
+        scene.quad(at(0.15, 0), at(-0.09, 0.15), at(-0.02, 0), at(-0.09, -0.15), BRASS)
         # The handrail's post on this step.
         pu_, pv_ = cu + ru * 0.42, cv + rv * 0.42
-        post = (0.55 - 0.4 * t) if descending else 0.5
-        scene.box(pu_ - 0.04, pu_ + 0.04, pv_ - 0.04, pv_ + 0.04, height, height + post, IRON)
-    # The rail along the post tops.
-    first = (hu + ru * 0.42, hv + rv * 0.42)
-    last = (lu + ru * 0.42, lv + rv * 0.42)
-    if descending:
-        top_high, top_low = 0.04 + 0.55, 0.04 + 0.15
-    else:
-        top_high, top_low = 0.66 + 0.5, 0.06 + 0.5
-    scene.strut((first[0], first[1], top_high), (last[0], last[1], top_low), 0.035, BRASS_DARK)
+        scene.box(pu_ - 0.04, pu_ + 0.04, pv_ - 0.04, pv_ + 0.04, height, height + 0.55, IRON)
+    # The rail along the post tops, from the first step to the last.
+    first_t, last_t = 0.0, 1.0
+    fu, fv = su0 + au * deep * 0.5 + ru * 0.42, sv0 + av * deep * 0.5 + rv * 0.42
+    lu_, lv_ = su0 + au * deep * (STEPS - 0.5) + ru * 0.42, sv0 + av * deep * (STEPS - 0.5) + rv * 0.42
+    scene.strut((fu, fv, top(first_t) + 0.55), (lu_, lv_, top(last_t) + 0.55), 0.035, BRASS_DARK)
 
 
 # Stairs entities: 3x1, pointing the way down; the hole on the right going
