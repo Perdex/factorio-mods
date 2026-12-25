@@ -283,17 +283,26 @@ script.on_event(defines.events.on_tick, function(event)
       and ridden == rider_pusher.position.x - 30.5 and rider.position.y == 12.5,
       {rider.position, rider_pusher.position})
   elseif tick == 20 then
-    -- A laser ranger on open ground, water 5 tiles east and 3 west.
-    s.set_tiles({{name = "water", position = {5, 18}}, {name = "water", position = {-3, 18}}})
-    -- Nothing solid south of it within range, whatever the map: grass all
-    -- the way down.
+    -- A laser ranger on open ground, a wall 5 tiles east and a chest 3 west;
+    -- water between it and the wall, and south of it, which it doesn't see.
     s.request_to_generate_chunks({1, 50}, 3)
     s.force_generate_chunk_requests()
+    for _, area in ipairs({{{-10, 18}, {10, 19}}, {{1, 19}, {2, 90}}}) do
+      for _, found in pairs(s.find_entities_filtered({area = area})) do
+        if found.type ~= "character" then
+          found.destroy()
+        end
+      end
+    end
     local open = {}
     for y = 19, 90 do
       open[#open + 1] = {name = "grass-1", position = {1, y}}
     end
+    open[#open + 1] = {name = "water", position = {1, 25}}
+    open[#open + 1] = {name = "water", position = {3, 18}}
     s.set_tiles(open)
+    local wall = s.create_entity({name = "stone-wall", position = {5.5, 18.5}, force = "player"})
+    local chest = s.create_entity({name = "wooden-chest", position = {-2.5, 18.5}, force = "player"})
     local laser = s.create_entity({name = "ttc-laser-ranger", position = {0.5, 18.5}, direction = east,
       force = "player", raise_built = true})
     local function measured()
@@ -310,7 +319,7 @@ script.on_event(defines.events.on_tick, function(event)
     local moved_reading = measured()
     laser.direction = defines.direction.south
     local south_reading, south_output = measured(), output()
-    check("a laser ranger reads the distance to solid ground the way it's turned, as signal R", east_reading == 5
+    check("a laser ranger reads the distance to the nearest building the way it's turned, as signal R, not seeing water", east_reading == 5
       and east_output == 5 and west_reading == 3 and moved_reading == 4 and south_reading == nil
       and south_output == nil, {east_reading, east_output, west_reading, moved_reading, south_reading})
     check("the laser ranger unlocks with the electric pusher and rotator", (function()
@@ -322,6 +331,8 @@ script.on_event(defines.events.on_tick, function(event)
       return false
     end)())
     laser.destroy({raise_destroy = true})
+    wall.destroy()
+    chest.destroy()
   elseif tick == 200 then
     local chest_case, furnace_case = deconstructions[1], deconstructions[2]
     check("a deconstructor marks the building for deconstruction as it starts emptying it",

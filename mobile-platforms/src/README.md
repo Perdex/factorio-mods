@@ -28,10 +28,12 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   building for deconstruction as it starts, which stops it working and lets
   robots finish the job if they get there first. Fluids are lost.
 - **Laser ranger**: looks the way it's turned and puts the distance to the
-  nearest solid ground that way (rock, water, the edge of the map) on the
-  circuit network as signal R, in tiles (1 right beside it; no signal when
+  nearest thing standing on the ground that way (never the ground itself)
+  on the circuit network as signal R, in tiles (1 right beside it; no signal when
   there's none within 64), with a red line drawn to it. It moves and turns
   with its platform, so a platform can tell how far it is from a wall.
+  Buildings, trees, rocks, players and vehicles stop it; tiles (water,
+  the edge of the map), ghosts and items on the ground don't.
 
 Some things never move, so a pusher facing one, or a platform with one on
 it, stays put: trees, rocks, cliffs, the crash site's wreckage, rails and
@@ -50,7 +52,8 @@ after electronics (red and green).
 
 Other mods tell platforms about their own entities through the `mod-data`
 prototype `mobile-platforms` (see `prototypes/base.lua`): entities that never
-move, entities that neither move nor block, companions that their owner moves
+move, entities that neither move nor block (and which of those laser rangers
+see all the same), companions that their owner moves
 itself, the ground left behind per surface, and remote interfaces to call
 before and after each moved entity (`mobile_platforms_before_move`,
 `mobile_platforms_after_move`, `mobile_platforms_carried`). The remote

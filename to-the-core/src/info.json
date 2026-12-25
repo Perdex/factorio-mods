@@ -8,7 +8,7 @@
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.23",
-    "mobile-platforms >= 0.1.6"
+    "mobile-platforms >= 0.1.7"
   ],
   "spoiling_required": true,
   "expansion_shaders_required": true

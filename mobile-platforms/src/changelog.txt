@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.7
+Date: 2026-12-25
+  Changes:
+    - Laser ranger sees anything standing on the ground (buildings, trees, rocks, players), never tiles.
+    - Mod data: ranger_seen_names, passive entities laser rangers see all the same.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.6
 Date: 2026-12-25
   Features:

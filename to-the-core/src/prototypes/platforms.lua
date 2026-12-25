@@ -4,7 +4,7 @@
 --   floor below (the core drill moves, its loaders with it, as a bore's);
 -- - neither moving nor in the way: rock walls and vein ore, shaft landings
 --   (only their stairs and the drill are in the way) and the bores' signal
---   combinators;
+--   combinators; laser rangers see the rock walls all the same;
 -- - companions: the bores' loaders, which their bores take along themselves
 --   (runtime/init.lua answers the hooks);
 -- - each floor's ground, left where mobile floor moves off;
@@ -41,6 +41,7 @@ for _, rail in pairs(shaft.rail_names) do
   add("passive_names", rail)
 end
 add("passive_names", tunnel.wall_name)
+add("ranger_seen_names", tunnel.wall_name)
 for _, vein_name in ipairs(tunnel.vein_names) do
   add("passive_names", tunnel.vein_name(vein_name))
 end

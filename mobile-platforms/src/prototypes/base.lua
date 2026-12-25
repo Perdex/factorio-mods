@@ -4,6 +4,9 @@
 --   fixed_names    entities that never move: a platform with one on it can't
 --   passive_names  entities that neither move with a platform nor block it
 --                  (e.g. what a mod puts back itself after a move)
+--   ranger_seen_names passive entities a laser ranger sees all the same
+--                  (e.g. a rock wall drawn where there's no ground); it sees
+--                  anything else on the ground that isn't passive
 --   companion_names entities that don't move with a platform (their owner
 --                  puts them back) but block it unless their owner moves too,
 --                  as listed by mobile_platforms_carried
@@ -41,6 +44,7 @@ data:extend({
   {
     type = "mod-data",
     name = config.mod_data,
-    data = {fixed_names = {}, passive_names = {}, companion_names = {}, ground_tiles = {}, blocked_tiles = {}, hook_interfaces = {}}
+    data = {fixed_names = {}, passive_names = {}, ranger_seen_names = {}, companion_names = {}, ground_tiles = {},
+      blocked_tiles = {}, hook_interfaces = {}}
   }
 })

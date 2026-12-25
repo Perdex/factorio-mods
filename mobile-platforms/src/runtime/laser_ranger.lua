@@ -1,11 +1,14 @@
 -- Laser rangers (shared/laser_ranger.lua): each looks the way it's turned and
--- puts the distance to the nearest solid tile that way on its wires, as
+-- puts the distance to the nearest thing standing on the ground that way (never
+-- a tile) on its wires, as
 -- `config.signal` (1 for one right beside it; none within range, no signal),
 -- with a red line drawn to it. Measured every few ticks, and at once when
 -- built, turned or pasted onto. A ranger on a platform keeps measuring as it
 -- moves and turns with it. Nothing else can be set on it: it opens no window,
 -- and whatever is put on it like on a combinator is undone.
 local config = require("shared.laser_ranger")
+local platform = require("runtime.platform")
+local pusher_config = require("shared.pusher")
 
 local ranger = {}
 
@@ -28,24 +31,58 @@ function ranger.handles(entity)
   return entity.name == config.name
 end
 
--- Solid: a tile a character can't walk on, or ground not made yet.
-local function solid(surface, x, y)
-  if not surface.is_chunk_generated({x = math.floor(x / 32), y = math.floor(y / 32)}) then
-    return true
-  end
-  return surface.get_tile(x, y).collides_with("player")
+-- Not seen: what lies flat or isn't really there (effects, corpses, ore,
+-- hidden helpers: what platforms treat as passive; ghosts, items on the
+-- ground), except what other mods name in the mod-data (prototypes/base.lua).
+local unseen_types = {["entity-ghost"] = true, ["item-entity"] = true}
+local seen_names = {}
+for _, name in ipairs(prototypes.mod_data[pusher_config.mod_data].data.ranger_seen_names or {}) do
+  seen_names[name] = true
 end
 
--- The distance to the nearest solid tile the way the ranger looks, and the
--- point where the laser meets it; nil if none within range.
+local function seen(entity, found)
+  if found == entity or unseen_types[found.type] then
+    return false
+  end
+  return seen_names[found.name] or not platform.passive(found)
+end
+
+-- The distance to the nearest thing standing on the ground the way the
+-- ranger looks (1 right beside it), and the point where the laser meets it;
+-- nil if none within range. Tiles don't count, whatever they are.
 function ranger.measure(entity)
   local step = steps[entity.direction] or steps[defines.direction.north]
   local x, y = math.floor(entity.position.x), math.floor(entity.position.y)
-  for distance = 1, config.range do
-    local tx, ty = x + step.x * distance, y + step.y * distance
-    if solid(entity.surface, tx, ty) then
-      return distance, {x = tx + 0.5 - step.x * 0.5, y = ty + 0.5 - step.y * 0.5}
+  -- The line through the middle of the tiles 1 to range away, not quite
+  -- reaching the ranger's own tile.
+  local near = {x = x + 0.5 + step.x * 0.6, y = y + 0.5 + step.y * 0.6}
+  local far = {x = x + 0.5 + step.x * (config.range + 0.4), y = y + 0.5 + step.y * (config.range + 0.4)}
+  local area = {{math.min(near.x, far.x) - 0.1, math.min(near.y, far.y) - 0.1},
+    {math.max(near.x, far.x) + 0.1, math.max(near.y, far.y) + 0.1}}
+  local nearest
+  for _, found in pairs(entity.surface.find_entities_filtered({area = area})) do
+    if seen(entity, found) then
+      -- The first tile of it along the line.
+      local box = found.bounding_box
+      local distance
+      if step.x > 0 then
+        distance = math.floor(box.left_top.x + 0.01) - x
+      elseif step.x < 0 then
+        distance = x - math.floor(box.right_bottom.x - 0.01)
+      elseif step.y > 0 then
+        distance = math.floor(box.left_top.y + 0.01) - y
+      else
+        distance = y - math.floor(box.right_bottom.y - 0.01)
+      end
+      distance = math.max(distance, 1)
+      if distance <= config.range and (not nearest or distance < nearest) then
+        nearest = distance
+      end
     end
+  end
+  if nearest then
+    local tx, ty = x + step.x * nearest, y + step.y * nearest
+    return nearest, {x = tx + 0.5 - step.x * 0.5, y = ty + 0.5 - step.y * 0.5}
   end
 end
 
