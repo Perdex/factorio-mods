@@ -14,7 +14,8 @@ Date: ????
       resource radar.
     - Caverns of biter nests on floors 5 and 6, opened whole when a bore breaks in; enemy evolution per
       floor (0.55 and 0.85).
-    - Holes through a floor: anything on one falls to the floor below (80 damage a floor, biters at most
+    - Holes through a floor: anything on one falls to the floor below, on through holes and stairs down
+      (80 damage a floor, biters at most
       half their health); they vent.
       Scaffolding goes over them; the hole drill makes them, one tile at a time. Holes show as a dark pit with a thin ground lip and a stone face; lone and one-wide holes stay open.
     - Silo survey stake (silo survey: 4 laser rangers, floor 4): marks the silo's shaft through

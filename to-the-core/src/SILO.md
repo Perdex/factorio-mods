@@ -166,7 +166,9 @@ the player's puzzle; there are many ways.
   refuses tiles that block players).
 - **Falling.** Whatever is on a bare hole falls to the floor below, landing
   at the same spot or, if that's taken (a building, the core drill), the
-  **closest open tile**; landing on another bare hole, it falls on.
+  **closest open tile**; landing on another bare hole, it falls on, and
+  landing on stairs going down, on to the floor they lead to (jumping into
+  the surface's pit lands on floor 2).
   - **Characters:** 80 physical damage a floor fallen (armor resists as
     usual): a one-floor drop is 80, three floors (240) is nearly all of a
     character's 250 health without armor, and the surface to floor 6 (480)

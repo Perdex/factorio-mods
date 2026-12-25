@@ -146,7 +146,14 @@ local function bare_hole(surface, position)
 end
 
 -- Where something falling from `surface` at `position` lands: the first floor
--- down without a bare hole there, and how many floors that is.
+-- down without a bare hole or stairs down there, and how many floors that is.
+-- Whether stairs going down stand there: landing on them, a fall goes on to
+-- the floor they lead to, the lower of the two they join.
+local function stairs_down(surface, position)
+  return surface.count_entities_filtered({name = stairs_name, area = {{position.x - 0.01, position.y - 0.01},
+    {position.x + 0.01, position.y + 0.01}}}) > 0
+end
+
 local function landing(surface, position)
   local target, floors = surface, 0
   repeat
@@ -155,7 +162,7 @@ local function landing(surface, position)
       break
     end
     target, floors = below, floors + 1
-  until not bare_hole(target, position)
+  until not bare_hole(target, position) and not stairs_down(target, position)
   return target, floors
 end
 

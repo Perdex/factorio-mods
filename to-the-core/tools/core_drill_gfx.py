@@ -7,10 +7,6 @@ Outputs into the given directory (64 px per tile, drawn at scale 0.5):
   core-drill-<facing>-shadow.png  640x576 (10x9 tiles), the footprint centred
                           across and 1 tile below the middle, as the frames' is
   core-drill-icon.png     64x64
-  shaft-top-<axis>.png    512x512 (8x8 tiles, centred): the 5x5 pit and its
-                          curb; transparent elsewhere
-  shaft-bottom-<axis>.png 512x512: the 5x5 landing's floor; transparent
-                          elsewhere
   stairs-down-<dir>.png   256x256 (4x4 tiles, centred on the 3x1 stairs):
                           five steps going down towards <dir>, the hole and
                           a handrail on their right
@@ -26,8 +22,8 @@ The core drill, shafts and stairs are modelled with render3d.py. A shaft's
 stairs are stairs entities (runtime/stairs.lua) on its rims, drawn by
 themselves.
 
-Usage: python3 core_drill_gfx.py <output-dir> [drill] [shaft] [stairs] [fence]
-(all four by default)
+Usage: python3 core_drill_gfx.py <output-dir> [drill] [stairs] [fence]
+(all three by default; the pit and landing are drawn by their tiles)
 """
 import math
 import random
@@ -146,16 +142,12 @@ def drill_model(frame, facing="north"):
     return scene
 
 
-# --- shaft ------------------------------------------------------------------
+# --- stairs and fences --------------------------------------------------------
 
-# Pits and landings, modelled with render3d.py on an 8x8-tile frame centred on
-# the shaft (7x7: the 5x5 hole or landing, and the rims the stairs stand on).
-SHAFT_FRAME = 8
+# The shaft's pit and landing are their tiles (holes, stairwell, the floor's
+# ground); what's drawn here stands on them. The stone is the shaft wall's.
 STONE, STONE_DARK = (124, 112, 96), (92, 82, 70)
-TIMBER = (120, 84, 46)
-FLOOR = (138, 122, 98)
-HOLE = 2.5     # half the hole's width
-WALL = 2.6     # tiles the pit's far wall shows going down
+WALL = 2.6     # tiles a wall's shading takes to fade to dark
 
 
 STEPS = 5     # steps in a flight: wider (a tile) than deep
@@ -268,56 +260,6 @@ def stairs(direction, descending):
     return image
 
 
-def shaft_top_scenes(axis):
-    """The pit: its far (north) wall going down into the dark, with timber
-    shoring, as one scene shown only inside the hole; the curb round the rim
-    and the stairs down as another."""
-    wall = render3d.Scene()
-    bands = 8
-    for b in range(bands):
-        z0, z1 = -WALL * b / bands, -WALL * (b + 1) / bands
-        shade = (1 - (b + 0.5) / bands) ** 2
-        wall.quad((-HOLE, -HOLE, z0), (HOLE, -HOLE, z0), (HOLE, -HOLE, z1), (-HOLE, -HOLE, z1),
-                  tuple(c * shade for c in STONE_DARK))
-    for u in (-1.8, -0.6, 0.6, 1.8):
-        wall.strut((u, -HOLE + 0.05, 0), (u, -HOLE + 0.05, -WALL * 0.7), 0.07, TIMBER)
-    for z in (-0.4, -1.1):
-        wall.strut((-HOLE, -HOLE + 0.1, z), (HOLE, -HOLE + 0.1, z), 0.05, TIMBER)
-    rim = render3d.Scene()
-    for u0, u1, v0, v1 in ((-2.6, 2.6, -2.6, -2.5), (-2.6, 2.6, 2.5, 2.6), (-2.6, -2.5, -2.5, 2.5),
-                           (2.5, 2.6, -2.5, 2.5)):
-        rim.box(u0, u1, v0, v1, 0, 0.1, STONE)
-    return wall, rim
-
-
-def shaft_top(axis):
-    wall, rim = shaft_top_scenes(axis)
-    size = SHAFT_FRAME * TILE
-    hole = Image.new("L", (size, size), 0)
-    middle = size / 2
-    ImageDraw.Draw(hole).rectangle([middle - HOLE * TILE, middle - HOLE * TILE, middle + HOLE * TILE,
-                                    middle + HOLE * TILE], fill=255)
-    image = Image.new("RGBA", (size, size), (8, 7, 6, 255))
-    image.putalpha(hole)
-    inside = render3d.render(wall, SHAFT_FRAME, SHAFT_FRAME, SHAFT_FRAME / 2)
-    clipped = Image.new("RGBA", inside.size, (0, 0, 0, 0))
-    clipped.paste(inside, (0, 0), Image.composite(inside.split()[3], Image.new("L", inside.size, 0), hole))
-    image.alpha_composite(clipped)
-    image.alpha_composite(render3d.render(rim, SHAFT_FRAME, SHAFT_FRAME, SHAFT_FRAME / 2))
-    return image
-
-
-def shaft_bottom(axis):
-    """The landing: a flagstone floor where the shaft came through."""
-    scene = render3d.Scene()
-    for i in range(5):
-        for j in range(5):
-            shade = 0.92 + 0.08 * ((i * 7 + j * 3) % 3) / 2
-            scene.box(-2.5 + i + 0.02, -1.5 + i - 0.02, -2.5 + j + 0.02, -1.5 + j - 0.02, 0, 0.03,
-                      tuple(c * shade for c in FLOOR))
-    return render3d.render(scene, SHAFT_FRAME, SHAFT_FRAME, SHAFT_FRAME / 2)
-
-
 # The pit's fences: iron posts a tile apart, a brass top rail and a lower
 # one, as the stairs' handrail. The long one runs along a stairs' inner side
 # and the corners beside it, drawn only at the corners (the stairs' own
@@ -345,7 +287,7 @@ def shaft_fence(axis, length, gap=0):
     return render3d.render(scene, width, height, height / 2)
 
 
-parts = sys.argv[2:] or ["drill", "shaft", "stairs", "fence"]
+parts = sys.argv[2:] or ["drill", "stairs", "fence"]
 if "drill" in parts:
     for facing in FACINGS:
         frames = [render3d.render(drill_model(f, facing), DRILL_W, DRILL_H, GROUND) for f in range(FRAMES)]
@@ -358,10 +300,6 @@ if "drill" in parts:
             f"{out}/core-drill-{facing}-shadow.png", optimize=True)
         if facing == "north":
             render3d.icon(frames[0]).save(f"{out}/core-drill-icon.png", optimize=True)
-if "shaft" in parts:
-    for axis in ("ns", "we"):
-        shaft_top(axis).save(f"{out}/shaft-top-{axis}.png", optimize=True)
-        shaft_bottom(axis).save(f"{out}/shaft-bottom-{axis}.png", optimize=True)
 if "stairs" in parts:
     for direction in DOWN_STEPS:
         stairs(direction, True).save(f"{out}/stairs-down-{direction}.png", optimize=True)

@@ -2710,6 +2710,16 @@ script.on_event(defines.events.on_tick, function(event)
     check("built stairs lead down and back up", down and down.surface_index == floor_1.index
       and down.position.x == 615.5 and down.position.y == 603.5 and up and up.surface_index == nauvis.index,
       {down, up})
+    -- Falling onto stairs down goes on to the floor they lead to: from the
+    -- surface through a hole onto floor 1's stairs, down to floor 2.
+    tunnel.open_area(floor_2, {x = 613, y = 601}, {x = 618, y = 606}, "ttc-floor-2-ground")
+    remote.call("to-the-core", "open_holes", floor_1.index, {{614, 605}, {615, 605}, {616, 605}})
+    floor_1.create_entity({name = "ttc-stairs", position = {615.5, 605.5}, direction = defines.direction.east,
+      force = "player", raise_built = true})
+    remote.call("to-the-core", "open_holes", nauvis.index, {{615, 605}})
+    local jumper = nauvis.create_entity({name = "character", position = {615.5, 605.5}, force = "player"})
+    local jumped_to = remote.call("to-the-core", "fall", jumper)
+    check("falling onto stairs goes on to the floor they lead to", jumped_to == "ttc-floor-2", jumped_to)
     local wrong = nauvis.create_entity({name = "ttc-stairs", position = {615.5, 601.5},
       direction = defines.direction.east, force = "player", raise_built = true})
     local given_back = 0

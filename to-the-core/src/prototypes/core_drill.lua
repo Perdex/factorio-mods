@@ -39,16 +39,6 @@ local function drill_animation(facing)
   }
 end
 
--- 8x8-tile frames centred on the 7x7 shaft (render3d.py): room for the
--- landing's stairs to rise.
-local function shaft_picture(name)
-  return {
-    filename = graphics .. "entities/" .. name .. ".png",
-    width = 512,
-    height = 512,
-    scale = 0.5
-  }
-end
 
 local half = shaft.size / 2
 
@@ -176,7 +166,9 @@ for _, axis in ipairs(shaft.axes) do
       collision_mask = {layers = {}},
       selectable_in_game = false,
       render_layer = "floor",
-      picture = shaft_picture("shaft-bottom-" .. axis),
+      -- Nothing drawn: the landing is its tiles, and once the floor's own
+      -- pit opens, its holes.
+      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1},
       map_color = {r = 0.45, g = 0.4, b = 0.33}
     }
   })
