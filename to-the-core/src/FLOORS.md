@@ -457,11 +457,11 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 | Floor | Bores (support) | Bore share | Buildings (new) | Time | Held up by | So far | In play | So far |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 1.3 h | 1.3 h |
-| 2 | 11 (5) | 36% | 9 (8) | 25 min | the core drill (4 clay drills) | 44 min | 3.1 h | 4.4 h |
-| 3 | 20 (11) | 43% | 52 (50) | 28 min | the core drill | 1.2 h | 6.7 h | 11.1 h |
-| 4 | 30 (17) | 47% | 251 (199) | 37 min | the core drill | 1.8 h | 13.7 h | 24.8 h |
-| 5 | 41 (26) | 51% | 188 (71) | 1.7 h | the core drill | 3.5 h | 9.4 h | 34.2 h |
-| 6 | 48 (31) | 53% | 261 (40) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 10.2 h | 44.4 h |
+| 2 | 11 (5) | 36% | 4 (3) | 25 min | the core drill (4 clay drills) | 44 min | 2.6 h | 3.8 h |
+| 3 | 20 (11) | 43% | 17 (16) | 28 min | the core drill | 1.2 h | 4.4 h | 8.2 h |
+| 4 | 30 (17) | 47% | 53 (36) | 37 min | the core drill | 1.8 h | 6.5 h | 14.6 h |
+| 5 | 41 (26) | 51% | 74 (32) | 1.7 h | the core drill | 3.5 h | 7.0 h | 21.6 h |
+| 6 | 48 (31) | 53% | 130 (52) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 10.2 h | 31.8 h |
 
 **In play:** what the player does is build, and builds run in parallel:
 30 min times the square root of the stage's new processing buildings
@@ -469,19 +469,19 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 those with modules counting twice (the bores on floors 5 and 6); in the
 time the bores leave them: they take 8% of it for one bore, 8% more each
 time their number quadruples (24% at 4, 40% at 16, 56% at 64). A stage
-takes at least three times its own time. The buildings are those that keep
-up with what the bores use up (heads, coolant), make the stage's one-off
-needs within its play time (so the two are settled together) and grind the
-spare stone to dust and winnow it away; buildings stay from stage to stage.
-The script also counts the veins each stage digs out: by floor 6, ~11 of
-floor 3's iron veins and ~6 of its copper ones, ~6 of floor 5's uranium
-veins.
+takes at least three times its own time. The buildings do all the stage's
+production over its play time, at 80% of the time: what the bores use up
+in the stage's own time of digging (spread over the play time, so the bores
+dig slower), its one-off needs, and grinding its spare stone to dust and
+winnowing it away. More time needs fewer buildings, which take less time to
+build: the two are settled together (10 rounds, halfway each time).
+Buildings stay from stage to stage. The script also counts the veins each
+stage digs out: by floor 6, ~11 of floor 3's iron veins and ~6 of its
+copper ones, ~6 of floor 5's uranium veins.
 
-So far that comes to ~44 h, a little over the 20–40 h target, floor 4 the
-most: its bores all wear reinforced heads and dig all the time, which takes
-~130 steel furnaces and ~44 assemblers to keep up; about a quarter of the
-buildings from floor 4 on grind and winnow rock. The figures lean on the
-bores digging flat out whether their output is wanted or not.
+That comes to ~32 h, within the 20–40 h target. Floor 6 is at its least
+(three times its own time: the silo's holes); the others are building time,
+floor 4's heads (steel furnaces) and floor 5-6's grinding the most.
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads

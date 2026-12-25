@@ -37,12 +37,16 @@ stage doesn't balance and says so.
 BORE_UPKEEP, MIN_PLAY_FACTOR): the player builds the stage's new processing
 buildings and bores, in time growing with the square root of their number
 (builds run in parallel; with modules they count twice), in the share of
-their time the bores leave; at least a multiple of the stage's own time. The buildings (by FACTORIES, per recipe
-category) keep up with what the bores use up, make the stage's one-off needs
-within its play time (settled together), and grind spare stone to dust and
-winnow it away (from floor 2); they stay from stage to stage. Each stage
-also says how many whole veins its bores dig out, by floor (a vein's average
-size from its radius range). The bores dig all the time, wanted or not.
+their time the bores leave; at least a multiple of the stage's own time.
+The buildings (by FACTORIES, per recipe category, working DUTY_CYCLE of the
+time) do all the stage's production over its play time: what the bores use
+up in the stage's own time of digging (spread over the play time, the bores
+digging slower), its one-off needs, and grinding spare stone to dust and
+winnowing it away (from floor 2). Fewer buildings for a longer stage, which
+takes less time to build: the two are settled together over
+PLAY_ITERATIONS rounds. They stay from stage to stage. Each stage also says
+how many whole veins its bores dig out, by floor (a vein's average size
+from its radius range).
 
 Fuel is counted in MJ (coal 4, biomass 1); electricity as the coal its
 boilers burn. Not counted: crafting (assumes enough factories, and their
@@ -90,6 +94,12 @@ BUILD_MINUTES = 30
 MODULED_WEIGHT = 2
 BORE_UPKEEP = 0.08
 MIN_PLAY_FACTOR = 3
+# Processing buildings work this share of the time (waiting on inputs, full
+# outputs, power): the production takes that much more of them.
+DUTY_CYCLE = 0.8
+# Rounds of sizing a stage's buildings for its play time and its play time
+# for its buildings (settle_play).
+PLAY_ITERATIONS = 10
 # The machine for each recipe category, by floor (None: by hand). Floor 1
 # has no grinders (its stone is stored); winnowers come with them, electric
 # dusters with electric engines (lubricant, floor 4), so from floor 5.
@@ -297,7 +307,7 @@ class Model:
                 continue
             speed = self.speed(machine) if machine in self.data.raw.get("assembling-machine", {}) or \
                 machine in self.data.raw.get("furnace", {}) else 1
-            out[machine] += rate / speed
+            out[machine] += rate / speed / DUTY_CYCLE
         return {machine: math.ceil(count - 1e-9) for machine, count in out.items() if count > 1e-9}
 
     def raw_all(self, items, floor):
@@ -577,20 +587,26 @@ class Stage:
         return self
 
     def count_buildings(self, duration):
-        """The processing buildings the stage needs over `duration` seconds:
-        to keep up with what the bores use up, to make its one-off needs in
-        that time, and (from floor 2, with grinders) to grind its spare stone,
-        and the shaft's hardened stone, to dust and winnow it away. Sets
-        buildings_needed and production_buildings (those not for rock)."""
+        """The processing buildings the stage needs to do all its production
+        over `duration` seconds (its play time): what the bores use up over
+        the stage's own time (the bores dig that long in all, spread over
+        the play time), its one-off needs, and (from floor 2, with grinders)
+        its spare stone and the shaft's hardened stone ground to dust and
+        winnowed away. Sets buildings_needed and production_buildings (those
+        not for rock)."""
         model = self.model
-        if duration in (0, math.inf):
+        if duration in (0, math.inf) or self.time in (0, math.inf):
             self.buildings_needed = self.production_buildings = {}
             return
-        rate = defaultdict(float, self.running_crafts)
+        # The share of the play time the bores' digging fills.
+        spread = min(1, self.time / duration)
+        rate = defaultdict(float)
+        add(rate, self.running_crafts, spread)
         add(rate, self.once_crafts, 1 / duration)
         waste = defaultdict(float)
         if self.floor >= 2:
-            spare = self.net.get("stone", 0) - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0)) / duration
+            spare = (self.net.get("stone", 0) * self.time
+                     - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0))) / duration
             hardened = self.hardened / duration
             # Each step turns 3 into 2: a stone makes 8/27 dust; a hardened
             # stone grinds to a gravel, a stone and a half's worth.
@@ -615,7 +631,8 @@ class Stage:
         share = self.bore_share()
         floor_time = MIN_PLAY_FACTOR * self.time
         duration = floor_time
-        for _ in range(60):
+        self.play_trace = []
+        for _ in range(PLAY_ITERATIONS):
             self.count_buildings(duration)
             self.new_buildings = {m: c - most.get(m, 0) for m, c in self.buildings_needed.items()
                                   if c > most.get(m, 0)}
@@ -628,6 +645,7 @@ class Stage:
                 self.play = math.inf
                 return
             wanted = max(floor_time, BUILD_MINUTES * 60 * math.sqrt(self.weighted_built) / (1 - share))
+            self.play_trace.append((duration, self.built, wanted))
             if abs(wanted - duration) <= 0.005 * duration:
                 break
             # Halfway each time: more time needs fewer buildings.
@@ -825,6 +843,9 @@ def report(stages, verbose, s):
                     cells.append(f"{amount:>10,.0f} {amount / rate / 3600 if rate > 0 else 0:>5.1f}h")
                 if any(needs.get(item, 0) >= 0.5 for item in slow):
                     print(f"     {part:<22}" + "".join(f"{c:>18}" for c in cells))
+        if verbose and getattr(stage, "play_trace", None):
+            print(s.dim("   play time, round by round (sized for -> new buildings -> takes): " + "; ".join(
+                f"{duration(a)} -> {b} -> {duration(c)}" for a, b, c in stage.play_trace)))
         if verbose:
             for name, needs in stage.needs.items():
                 if needs:
