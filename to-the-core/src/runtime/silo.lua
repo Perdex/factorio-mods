@@ -179,8 +179,10 @@ end
 
 -- Progress ------------------------------------------------------------------------
 
--- Each story's progress: tiles dug out of the 13x13 (floors only), holes in
--- the 9x9 (all but the bottom).
+-- Each story's progress: holes in the 9x9 (all but the bottom); the bottom
+-- floor, its 9x9 dug out (by the holes above it, or bores). The apron needn't
+-- be dug: only for room to feed the section, or drills on several floors at
+-- once.
 function silo.progress(record)
   local result = {}
   for _, story in ipairs(stories(record)) do
@@ -197,10 +199,10 @@ function silo.progress(record)
       end
     end
     local surface = story.surface
-    if story.index > 0 then
-      entry.dug, entry.dug_total = 0, config.cleared_size ^ 2
+    if story.index == config.bottom_floor then
+      entry.dug, entry.dug_total = 0, config.shaft_size ^ 2
       if surface then
-        local left_top, right_bottom = config.square(record.position, config.cleared_size)
+        local left_top, right_bottom = config.square(record.position, config.shaft_size)
         for x = left_top.x, right_bottom.x do
           for y = left_top.y, right_bottom.y do
             if tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
@@ -230,7 +232,7 @@ end
 
 -- Sections ------------------------------------------------------------------------
 -- Once a story's shaft is open (its 9x9 all bare holes, nothing standing in
--- it; floor 6: its 13x13 dug out), its section appears: walls, then fit-out,
+-- it; floor 6: its 9x9 dug out), its section appears: walls, then fit-out,
 -- then making its rocket segment, each a fixed-recipe machine swapped for the
 -- next as its recipe finishes. Each story goes ahead on its own.
 
@@ -268,9 +270,8 @@ local function shaft_open(record, story, surface)
       end
     end
   else
-    local cleared_left_top, cleared_right_bottom = config.square(record.position, config.cleared_size)
-    for x = cleared_left_top.x, cleared_right_bottom.x do
-      for y = cleared_left_top.y, cleared_right_bottom.y do
+    for x = left_top.x, right_bottom.x do
+      for y = left_top.y, right_bottom.y do
         if not tunnel.is_open(surface, {x = x + 0.5, y = y + 0.5}) then
           return false
         end

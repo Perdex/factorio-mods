@@ -28,10 +28,13 @@ the next stage.
 
 - **Shaft:** 9x9, the same spot on every story. The building only ever
   takes these 9x9 tiles.
-- **Apron:** a 2-tile ring around it, 13x13 in all. It must be **dug out**
-  on every floor, but stays **buildable**: it's where the inserters,
-  loaders, pipes and poles that feed the section go. The outline shows it
-  as "dig this", not as "keep clear".
+- **Apron:** a 2-tile ring around it, 13x13 in all. Digging it out is up
+  to the player, not required: the hole drill digs the rock under the
+  shaft as it breaks through, so the floors needn't be dug out first. Dug
+  out, the apron stays **buildable**: it's where the inserters, loaders,
+  pipes and poles that feed the section go, and digging the floors out
+  ahead lets hole drills work on several floors at once. The outline shows
+  it as room to use, not as "keep clear".
 - On the surface the 9x9 just has to be land (no water) and free of
   buildings; the surface isn't dug, and its apron is ordinary ground.
 - **No magma** anywhere in the 13x13 on floor 6 (or any floor that has
@@ -67,21 +70,20 @@ they are.
    checks nothing below: it's a plan. One silo at a time. Mining the stake
    cancels the whole silo, until the first hole in it is broken; from then
    on the stake can't be removed.
-2. **Clear.** Dig the 13x13 out on floors 1–6 with tunnel bores.
-3. **Break through the floors** (S–5; floor 6 keeps its floor) with **hole drills**,
+2. **Break through the floors** (S–5; floor 6 keeps its floor) with **hole drills**,
    one tile at a time, on the player's own platforms (see "Holes, hole
    drills and scaffolding" below). Nothing about this is special to the
    silo: it's 81 holes side by side, on six stories.
-4. **The section appears** on a story once its whole 9x9 is open: every
+3. **The section appears** on a story once its whole 9x9 is open: every
    tile broken through and no scaffolding left over it (pulling the
    scaffolding out is the last step), nothing standing there. Floor 6's
-   appears once its 13x13 is dug out. A section is an assembling machine
+   appears once its 9x9 is dug out (by floor 5's holes, or bores). A section is an assembling machine
    with a fixed recipe, like every stage after it, and stands over the
    hole (holes don't block it).
-5. **Walls.** Line the shaft: a recipe per floor, its material by depth
+4. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    floor 6). Once a story's section stands, nobody can walk into its hole.
-6. **Fit out.** Each story's own machinery (roles below). When this is done
+5. **Fit out.** Each story's own machinery (roles below). When this is done
    a floor's section starts making its **rocket segment**, and the surface
    section turns into the real rocket silo (the base game's entity, kept
    because it does the launch). A rocket needs every floor's segment, so
@@ -287,7 +289,7 @@ window shows all seven, one row each, top to bottom: the story's name and
 where it's at:
 
 - not reached yet;
-- digging out (tiles dug out of 169), breaking through (holes out of 81),
+- breaking through (holes out of 81; floor 6: its 9x9 dug out from above),
   or clearing the shaft (no scaffolding, nothing standing in it);
 - a stage (walls, fit-out, segment) and its recipe's progress;
 - once fitted out: its segment's progress and whether one is waiting; for

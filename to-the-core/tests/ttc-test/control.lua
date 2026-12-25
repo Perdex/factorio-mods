@@ -2222,7 +2222,8 @@ script.on_event(defines.events.on_tick, function(event)
       and stairs_recipe.ingredients[2].name == "iron-plate" and stairs_recipe.ingredients[2].amount == 5)
     floor_1.set_pollution({600, 600}, 10000)
     floor_2.set_pollution({600, 600}, 0)
-    -- A silo survey: a stake on the surface with floor 1's 13x13 dug out; a
+    -- A silo survey: a stake on the surface (floor 1's 13x13 dug out, for the
+    -- chests round it; the silo needs no digging out but floor 6's 9x9); a
     -- second stake refused; a chest in the reserved shaft (surface and floor
     -- 1) refused, one in the ring around it and a hole drill in it let be;
     -- a hole broken through locks it. Another force's stake, mined before
@@ -2412,7 +2413,8 @@ script.on_event(defines.events.on_tick, function(event)
     local floor_1_story = before and before.stories[2]
     check("a silo stake surveys the silo: one at a time, each story's progress", before
       and before.position.x == 640.5 and not (hole_test.second_stake and hole_test.second_stake.valid) and #before.stories == 7
-      and floor_1_story.dug == 169 and floor_1_story.holes == 0 and before.stories[7].holes == nil,
+      and floor_1_story.dug == nil and floor_1_story.holes == 0 and before.stories[7].holes == nil
+      and before.stories[7].dug == 0 and before.stories[7].dug_total == 81,
       {before and before.position, hole_test.second_stake ~= nil, floor_1_story})
     local reserved = hole_test.reserved
     check("the silo's shaft is reserved on every story, but not the ring around it, nor for drills",
