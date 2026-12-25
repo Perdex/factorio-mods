@@ -341,7 +341,7 @@ storage-tank ttc-pipe-down-outlet-plan: health 100
 technology advanced-combinators: goal craft advanced-circuit 50; after advanced-circuit, circuit-network, sulfur-processing; unlocks selector-combinator
 technology advanced-material-processing: goal craft steel-plate 200; after steel-processing; unlocks steel-furnace
 technology advanced-material-processing-2: goal reach floor 5; after advanced-circuit, advanced-material-processing, sulfur-processing, ttc-reach-floor-5; unlocks electric-furnace
-technology advanced-oil-processing: goal craft plastic-bar 500; after advanced-circuit, sulfur-processing; unlocks advanced-oil-processing, heavy-oil-cracking, light-oil-cracking, solid-fuel-from-heavy-oil, solid-fuel-from-light-oil
+technology advanced-oil-processing: goal craft plastic-bar 500; after advanced-circuit, sulfur-processing; unlocks advanced-oil-processing, heavy-oil-cracking, light-oil-cracking, solid-fuel-from-heavy-oil, solid-fuel-from-light-oil, heavy-oil-barrel, empty-heavy-oil-barrel, light-oil-barrel, empty-light-oil-barrel
 technology artillery: goal reach floor 6; after concrete, military-4, radar, tank, ttc-reach-floor-6; unlocks artillery-wagon, artillery-turret, artillery-shell
 technology artillery-shell-range-1: hidden
 technology artillery-shell-speed-1: hidden
@@ -384,7 +384,7 @@ technology fast-inserter: goal craft electronic-circuit 100; after electronics; 
 technology fission-reactor-equipment: goal craft uranium-fuel-cell 50; after low-density-structure, military-2, nuclear-power, power-armor, processing-unit, robotics, ttc-firearms; unlocks fission-reactor-equipment
 technology flamethrower: goal reach floor 4; after flammables, military-2, ttc-firearms, ttc-reach-floor-4; unlocks flamethrower, flamethrower-ammo, flamethrower-turret
 technology flammables: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks nothing
-technology fluid-handling: goal craft engine-unit 10; after engine, ttc-electric-machinery, ttc-reach-floor-4; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, sulfuric-acid-barrel, empty-sulfuric-acid-barrel, crude-oil-barrel, empty-crude-oil-barrel, heavy-oil-barrel, empty-heavy-oil-barrel, light-oil-barrel, empty-light-oil-barrel, petroleum-gas-barrel, empty-petroleum-gas-barrel, lubricant-barrel, empty-lubricant-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
+technology fluid-handling: goal craft engine-unit 10; after engine, ttc-electric-machinery; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel
 technology follower-robot-count-3: goal reach floor 5; after advanced-circuit, follower-robot-count-2, sulfur-processing, ttc-reach-floor-5; unlocks maximum-following-robots-count
 technology follower-robot-count-5: hidden
 technology gate: goal craft stone-wall 100; after military-2, ttc-firearms; unlocks gate
@@ -422,7 +422,7 @@ technology logistics: goal craft transport-belt 10; after ttc-first-iron; unlock
 technology logistics-2: goal craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, ttc-fast-underground-belt-up, fast-splitter
 technology logistics-3: goal craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway, ttc-reach-floor-5; unlocks express-transport-belt, ttc-express-underground-belt-down, ttc-express-underground-belt-up, express-splitter
 technology low-density-structure: goal craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
-technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant
+technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant, lubricant-barrel, empty-lubricant-barrel
 technology military: goal reach floor 2; after ttc-reach-floor-2; unlocks submachine-gun, shotgun, shotgun-shell
 technology military-2: goal craft steel-plate 50; after military, steel-processing; unlocks piercing-rounds-magazine, grenade
 technology military-3: goal reach floor 4; after advanced-circuit, military-2, sulfur-processing, ttc-firearms, ttc-reach-floor-4; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
@@ -438,8 +438,8 @@ technology modular-armor: goal reach floor 5; after advanced-circuit, heavy-armo
 technology modules: goal reach floor 5; after advanced-circuit, ttc-reach-floor-5; unlocks nothing
 technology night-vision-equipment: goal reach floor 5; after solar-panel-equipment, ttc-reach-floor-5; unlocks night-vision-equipment
 technology nuclear-fuel-reprocessing: goal craft uranium-fuel-cell 100; after advanced-material-processing-2, nuclear-power, productivity-module, railway; unlocks nuclear-fuel-reprocessing
-technology oil-gathering: goal reach floor 4; after fluid-handling, ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand
-technology oil-processing: goal fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum
+technology oil-gathering: goal reach floor 4; after fluid-handling, ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand, crude-oil-barrel, empty-crude-oil-barrel
+technology oil-processing: goal fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum, petroleum-gas-barrel, empty-petroleum-gas-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
 technology personal-laser-defense-equipment: goal reach floor 5; after laser-turret, low-density-structure, military-3, power-armor, solar-panel-equipment, ttc-reach-floor-5; unlocks personal-laser-defense-equipment
 technology personal-roboport-equipment: goal reach floor 5; after construction-robotics, solar-panel-equipment, ttc-reach-floor-5; unlocks personal-roboport-equipment
 technology personal-roboport-mk2-equipment: goal reach floor 6; after low-density-structure, personal-roboport-equipment, processing-unit, robotics, ttc-reach-floor-6; unlocks personal-roboport-mk2-equipment
@@ -486,7 +486,7 @@ technology stronger-explosives-4: goal craft cluster-grenade 100; after low-dens
 technology stronger-explosives-5: goal kill 2500; after stronger-explosives-4, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-6: goal kill 5000; after stronger-explosives-5, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-7: hidden
-technology sulfur-processing: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks sulfuric-acid, sulfur
+technology sulfur-processing: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks sulfuric-acid, sulfur, sulfuric-acid-barrel, empty-sulfuric-acid-barrel
 technology tank: goal reach floor 5; after automobilism, explosives, military-3, ttc-reach-floor-5; unlocks tank, cannon-shell, explosive-cannon-shell
 technology toolbelt: goal reach floor 3; after ttc-reach-floor-3; unlocks character-inventory-slots-bonus
 technology ttc-builder-inserter: goal craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter

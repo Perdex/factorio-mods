@@ -691,8 +691,8 @@ machines, hand crafting and what bores dig all count. Examples:
 | Reach floor 3 | radar, toolbelt, steel |
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
-| Craft steel / engines / plastic | engines, railways, advanced circuits |
-| Reach floor 4 | oil gathering (oil separator), plastics, sulfur, fluid handling (once 10 engines are crafted) |
+| Craft steel / engines / plastic | engines, fluid handling (10 engines), railways, advanced circuits |
+| Reach floor 4 | oil gathering (oil separator), plastics, sulfur |
 | Craft 20 copper plates (floor 3) | gun turrets |
 | Kill 50 enemies (while researching) | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |

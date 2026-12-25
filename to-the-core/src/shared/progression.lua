@@ -126,9 +126,7 @@ return {
     ["solar-energy"] = {craft = "steel-plate", count = 100},
     ["advanced-material-processing"] = {craft = "steel-plate", count = 200},
     ["concrete"] = {craft = "stone-brick", count = 200},
-    -- Its barrels are for floor 4's oil, though engines come with floor 3's
-    -- steel.
-    ["fluid-handling"] = {craft = "engine-unit", count = 10, after = {"ttc-reach-floor-4"}},
+    ["fluid-handling"] = {craft = "engine-unit", count = 10},
     ["automobilism"] = {craft = "engine-unit", count = 20},
     ["railway"] = {craft = "engine-unit", count = 50},
     ["automated-rail-transportation"] = {build = "locomotive"},

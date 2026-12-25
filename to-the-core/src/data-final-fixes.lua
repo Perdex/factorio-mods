@@ -26,6 +26,37 @@ for type_name, names in pairs({
 end
 -- Most buildings off the surface: once every entity is known.
 require("prototypes.surface")
+-- Fluid handling comes on floor 3; floor 4's fluids are barrelled from the
+-- technology that first makes each of them (the barrel recipes are made in
+-- the base game's data-updates).
+do
+  local barrelled_by = {
+    ["crude-oil"] = "oil-gathering",
+    ["petroleum-gas"] = "oil-processing",
+    ["ttc-coolant"] = "oil-processing",
+    ["heavy-oil"] = "advanced-oil-processing",
+    ["light-oil"] = "advanced-oil-processing",
+    ["lubricant"] = "lubricant",
+    ["sulfuric-acid"] = "sulfur-processing"
+  }
+  local fluid_handling = data.raw.technology["fluid-handling"]
+  local effects = fluid_handling and fluid_handling.effects or {}
+  local kept = {}
+  for _, effect in ipairs(effects) do
+    local recipe = effect.recipe or ""
+    local fluid = recipe:match("^empty%-(.+)%-barrel$") or recipe:match("^(.+)%-barrel$")
+    local technology = fluid and data.raw.technology[barrelled_by[fluid]]
+    if technology then
+      technology.effects = technology.effects or {}
+      table.insert(technology.effects, effect)
+    else
+      table.insert(kept, effect)
+    end
+  end
+  if fluid_handling then
+    fluid_handling.effects = kept
+  end
+end
 -- A technology lists only what can be had: no recipe hidden here or by the
 -- base game (the lab, which electronics unlocked).
 for _, technology in pairs(data.raw.technology) do
