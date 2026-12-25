@@ -2,7 +2,9 @@
 -- of it: buildings, and tiles (mobile floor too, on natural ground only). The script sets its filter to the first such item at its pickup spot
 -- (and holds it still if there is none); it drops into a hidden chest on the
 -- tile in front, and the script builds from that. Settings: the rotation to
--- build at, and which side a wide building reaches to. A pole it builds carries
+-- build at, which side a wide building reaches to, and long-handed: picking up
+-- two tiles behind and building two tiles in front, as a long-handed inserter
+-- reaches, over the square in between. A pole it builds carries
 -- on the red and green wires of the poles it connects to.
 -- The settings also live on its ghosts and in blueprints
 -- (runtime/entity_settings.lua).
@@ -32,7 +34,7 @@ local rotations = {
 function builder.register(entity)
   -- Still until the first update has picked a filter, or it grabs anything.
   entity.disabled_by_script = true
-  builders()[entity.unit_number] = {entity = entity, rotation = 1, side = "left"}
+  builders()[entity.unit_number] = {entity = entity, rotation = 1, side = "left", reach = 1}
 end
 
 function builder.adopt(entity)
@@ -57,7 +59,8 @@ entity_settings.register(tag_key, {
     -- In tags: the rotation as quarter turns from the inserter's own facing,
     -- so it turns with a turned blueprint. Older tags have `rotation`.
     turn = entity_settings.one_of(0, 1, 2, 3),
-    side = entity_settings.one_of("left", "right")
+    side = entity_settings.one_of("left", "right"),
+    long = entity_settings.boolean
   },
   from_tags = function(entity, settings)
     if settings.turn then
@@ -67,7 +70,7 @@ entity_settings.register(tag_key, {
     return settings
   end,
   to_tags = function(entity, settings)
-    local tags = {side = settings.side}
+    local tags = {side = settings.side, long = settings.long}
     if settings.rotation then
       tags.turn = (settings.rotation - 1 - facing(entity)) % 4
     end
@@ -75,14 +78,10 @@ entity_settings.register(tag_key, {
   end,
   get = function(entity)
     local state = builders()[entity.unit_number]
-    return state and {rotation = state.rotation, side = state.side}
+    return state and {rotation = state.rotation, side = state.side, long = state.reach == 2}
   end,
   set = function(entity, settings)
-    local state = builders()[entity.unit_number]
-    if state then
-      state.rotation = settings.rotation or state.rotation
-      state.side = settings.side or state.side
-    end
+    builder.set_options(entity.unit_number, settings)
   end
 })
 
@@ -110,6 +109,39 @@ function builder.unregister(entity, buffer)
   end
 end
 
+-- The prototype's hand vector (facing north) for a builder facing `entity`'s
+-- way, a tile longer for each extra tile of reach.
+local function hand_vector(entity, vector, reach)
+  local x, y = vector.x or vector[1], vector.y or vector[2]
+  if math.abs(x) > math.abs(y) then
+    x = x + (x > 0 and 1 or -1) * (reach - 1)
+  else
+    y = y + (y > 0 and 1 or -1) * (reach - 1)
+  end
+  for _ = 1, facing(entity) do
+    x, y = -y, x
+  end
+  return {x = entity.position.x + x, y = entity.position.y + y}
+end
+
+local function near(a, b)
+  return math.abs(a.x - b.x) < 0.01 and math.abs(a.y - b.y) < 0.01
+end
+
+-- Its hand reaches as far as set: set again whenever it was turned or moved.
+local function hold_reach(state)
+  local entity = state.entity
+  local prototype = entity.prototype
+  local pickup = hand_vector(entity, prototype.inserter_pickup_position, state.reach or 1)
+  local drop = hand_vector(entity, prototype.inserter_drop_position, state.reach or 1)
+  if not near(entity.pickup_position, pickup) then
+    entity.pickup_position = pickup
+  end
+  if not near(entity.drop_position, drop) then
+    entity.drop_position = drop
+  end
+end
+
 -- Unit vector from the inserter to where it drops.
 local function drop_vector(entity)
   local dx, dy = entity.drop_position.x - entity.position.x, entity.drop_position.y - entity.position.y
@@ -119,12 +151,20 @@ local function drop_vector(entity)
   return {x = 0, y = dy > 0 and 1 or -1}
 end
 
--- The hidden chest on the tile in front, kept there as the builder moves or
--- turns.
-local function chest_of(state)
+-- Where it builds: the square in front, or two in front when long-handed.
+local function build_spot(state)
   local entity = state.entity
   local vector = drop_vector(entity)
-  local spot = {x = entity.position.x + vector.x, y = entity.position.y + vector.y}
+  local reach = state.reach or 1
+  return {x = entity.position.x + vector.x * reach, y = entity.position.y + vector.y * reach}, vector, reach
+end
+
+-- The hidden chest on the square it builds on, kept there as the builder
+-- moves or turns.
+local function chest_of(state)
+  local entity = state.entity
+  hold_reach(state)
+  local spot = build_spot(state)
   local chest = state.chest
   if not (chest and chest.valid) then
     -- One already there (a builder from an older save) is taken over.
@@ -145,11 +185,12 @@ end
 -- (its condition and tile condition), but only over natural ground: never in
 -- place of a placed tile (one that can be mined, or mobile floor), so no tile
 -- is lost, and never under a building that would collide with it.
-local function tile_placement(entity, item)
+local function tile_placement(state, item)
+  local entity = state.entity
   local result = item.place_as_tile_result
   local tile = result.result
-  local vector = drop_vector(entity)
-  local x, y = math.floor(entity.position.x + vector.x), math.floor(entity.position.y + vector.y)
+  local spot = build_spot(state)
+  local x, y = math.floor(spot.x), math.floor(spot.y)
   local surface = entity.surface
   local current = surface.get_tile(x, y)
   if not current.valid or current.name == tile.name or current.name == pusher_config.floor_tile
@@ -197,13 +238,13 @@ local function placement(state, name)
   local entity = state.entity
   local item = prototypes.item[name]
   if item and item.place_as_tile_result then
-    return tile_placement(entity, item)
+    return tile_placement(state, item)
   end
   local result = item and item.place_result
   if not result then
     return nil
   end
-  local vector = drop_vector(entity)
+  local spot, vector = build_spot(state)
   local direction = rotations[state.rotation]
   local width, height = result.tile_width, result.tile_height
   if direction == defines.direction.east or direction == defines.direction.west then
@@ -217,8 +258,8 @@ local function placement(state, name)
   local spec = {
     name = result.name,
     position = {
-      x = entity.position.x + vector.x * (1 + (along - 1) / 2) + side.x * (across - 1) / 2,
-      y = entity.position.y + vector.y * (1 + (along - 1) / 2) + side.y * (across - 1) / 2
+      x = spot.x + vector.x * (along - 1) / 2 + side.x * (across - 1) / 2,
+      y = spot.y + vector.y * (along - 1) / 2 + side.y * (across - 1) / 2
     },
     direction = direction,
     force = entity.force
@@ -366,10 +407,16 @@ local function show_panel(player, entity)
     frame.add({type = "drop-down", name = "ttc-builder-side", items = {{"mobile-platforms.builder-left"}, {"mobile-platforms.builder-right"}},
       selected_index = 1})
   end
+  if not frame["ttc-builder-long"] then
+    -- Missing from panels made before it existed.
+    frame.add({type = "checkbox", name = "ttc-builder-long", state = false, caption = {"mobile-platforms.builder-long"},
+      tooltip = {"mobile-platforms.builder-long-tooltip"}})
+  end
   local settings = entity_settings.get(entity)
   if settings then
     frame["ttc-builder-rotation"].selected_index = settings.rotation or 1
     frame["ttc-builder-side"].selected_index = settings.side == "right" and 2 or 1
+    frame["ttc-builder-long"].state = settings.long == true
   end
 end
 
@@ -396,12 +443,37 @@ function builder.on_selection_changed(event)
   end
 end
 
--- For scenarios and the engine test: options = {rotation = 1..4, side}.
+function builder.on_gui_changed(event)
+  local element = event.element
+  if not (element.valid and element.name == "ttc-builder-long") then
+    return
+  end
+  local opened = entity_settings.opened(game.get_player(event.player_index), tag_key)
+  if opened then
+    entity_settings.set(opened, {long = element.state})
+  end
+end
+
+-- Rotated by a player: its hand turns back to the set reach.
+function builder.on_rotated(entity)
+  local state = entity.valid and builders()[entity.unit_number]
+  if state then
+    chest_of(state)
+  end
+end
+
+-- For scenarios and the engine test: options = {rotation = 1..4, side, long}.
 function builder.set_options(unit_number, options)
   local state = builders()[unit_number]
   if state then
     state.rotation = options.rotation or state.rotation
     state.side = options.side or state.side
+    if options.long ~= nil then
+      state.reach = options.long and 2 or 1
+      if state.entity.valid then
+        chest_of(state)
+      end
+    end
   end
 end
 

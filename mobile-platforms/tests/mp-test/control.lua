@@ -20,6 +20,7 @@ local deconstructions = {}
 local tile_builders = {}
 local tile_takers = {}
 local grower, grower_source
+local long_builder
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -150,7 +151,8 @@ script.on_event(defines.events.on_tick, function(event)
     -- A builder inserter through a blueprint.
     local builder = s.create_entity({name = "ttc-builder-inserter", position = {30.5, 0.5},
       direction = defines.direction.west, force = "player", raise_built = true})
-    remote.call("mobile-platforms", "set_builder_options", builder.unit_number, {rotation = 3, side = "right"})
+    remote.call("mobile-platforms", "set_builder_options", builder.unit_number, {rotation = 3, side = "right",
+      long = true})
     local inventory = game.create_inventory(1)
     inventory.insert({name = "blueprint"})
     local mapping = inventory[1].create_blueprint({surface = s, force = "player", area = {{30, 0}, {31, 1}}})
@@ -160,7 +162,7 @@ script.on_event(defines.events.on_tick, function(event)
     local _, built = ghost.revive({raise_revive = true})
     local settings = built and remote.call("mobile-platforms", "get_settings", built)
     check("a builder's settings go through a blueprint", settings and settings.rotation == 3
-      and settings.side == "right", settings)
+      and settings.side == "right" and settings.long == true, settings)
     inventory.destroy()
     -- Builders with tiles: stone bricks onto grass and onto concrete (a
     -- placed tile: left alone), landfill onto grass (refused, as by hand) and
@@ -231,6 +233,12 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     grower_source = s.create_entity({name = "iron-chest", position = layer.pickup_position, force = "player"})
     grower_source.insert({name = "ttc-mobile-floor", count = 20})
+    -- A long-handed builder: picks up two tiles behind, builds two in front.
+    long_builder = s.create_entity({name = "ttc-builder-inserter", position = {24.5, -6.5}, direction = defines.direction.west,
+      force = "player", raise_built = true})
+    remote.call("mobile-platforms", "set_builder_options", long_builder.unit_number, {long = true})
+    local long_source = s.create_entity({name = "iron-chest", position = long_builder.pickup_position, force = "player"})
+    long_source.insert({name = "wooden-chest", count = 1})
     -- A player standing where a pusher pushes a chest, and one riding a
     -- platform.
     local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
@@ -328,6 +336,12 @@ script.on_event(defines.events.on_tick, function(event)
         tile == case.expect and t.source.get_item_count(case.item) == 5 - case.used,
         {tile, t.source.get_item_count(case.item)})
     end
+    local reach = math.abs(long_builder.pickup_position.x - long_builder.position.x)
+    check("a long-handed builder picks up two tiles behind and builds two tiles in front", reach == 2
+      and s.find_entity("wooden-chest", {26.5, -6.5}) ~= nil and s.find_entity("wooden-chest", {25.5, -6.5}) == nil,
+      {long_builder.pickup_position, s.count_entities_filtered({area = {{25, -7}, {28, -6}}, name = "wooden-chest"})})
+    -- Turned: its hand keeps its reach.
+    long_builder.direction = defines.direction.north
     for _, t in ipairs(tile_takers) do
       local case = t.case
       local tile = s.get_tile(t.pickup.x, t.pickup.y).name
@@ -348,6 +362,10 @@ script.on_event(defines.events.on_tick, function(event)
           and d.into.get_item_count(d.case.name) == 1,
         {d.building.valid, d.into.get_inventory(defines.inventory.chest).get_contents()})
     end
+  elseif tick == 230 then
+    local pickup, drop = long_builder.pickup_position, long_builder.drop_position
+    check("a long-handed builder keeps its reach when turned", pickup.x == 24.5 and pickup.y == -8.5
+      and math.abs(drop.y - long_builder.position.y) > 2, {pickup, drop})
   elseif tick == 460 then
     check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
       {rival_chest.position, rival_floor_chest.position})

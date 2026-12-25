@@ -29,6 +29,8 @@ local function tinted_inserter(name, colour)
 end
 
 local builder = tinted_inserter(pusher.builder, tint)
+-- Long-handed is a setting: the script moves its hand out a tile.
+builder.allow_custom_vectors = true
 local deconstructor = tinted_inserter(pusher.deconstructor, deconstructor_tint)
 
 local function tinted(item_name, colour)

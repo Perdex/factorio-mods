@@ -13,6 +13,8 @@ a deconstructor over stone-path leaves grass-1
 a deconstructor over ttc-mobile-floor leaves grass-1
 a deconstructor over ttc-mobile-floor under another force's chest leaves ttc-mobile-floor
 a laser ranger reads the distance to solid ground the way it's turned, as signal R
+a long-handed builder keeps its reach when turned
+a long-handed builder picks up two tiles behind and builds two tiles in front
 a platform with a tree on it doesn't move
 a player a chest is pushed onto is nudged free
 a player riding a platform goes along, not nudged

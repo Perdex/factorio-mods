@@ -90,7 +90,7 @@ remote.add_interface("mobile-platforms", {
   set_pusher_options = function(unit_number, options)
     pusher.set_options(unit_number, options)
   end,
-  -- What a builder inserter's panel sets: options = {rotation = 1..4, side}.
+  -- What a builder inserter's panel sets: options = {rotation = 1..4, side, long}.
   set_builder_options = function(unit_number, options)
     builder.set_options(unit_number, options)
   end,
@@ -149,6 +149,7 @@ script.on_event({
   defines.events.on_gui_elem_changed
 }, function(event)
   pusher.on_gui_changed(event)
+  builder.on_gui_changed(event)
   deconstructor.on_gui_changed(event)
 end)
 script.on_event(defines.events.on_gui_selection_state_changed, builder.on_selection_changed)
@@ -159,6 +160,7 @@ script.on_event(defines.events.on_entity_settings_pasted, function(event)
 end)
 script.on_event(defines.events.on_player_rotated_entity, function(event)
   laser_ranger.on_entity_changed(event.entity)
+  builder.on_rotated(event.entity)
 end)
 script.on_event(defines.events.on_player_setup_blueprint, entity_settings.on_player_setup_blueprint)
 script.on_event({
