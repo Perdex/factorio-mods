@@ -24,6 +24,8 @@ Date: ????
     - Technologies: modules, speed, efficiency and productivity modules on reaching floor 4 (was 5).
     - Technologies: fluid handling (no longer needs floor 4; floor 4's fluid barrels come with oil gathering,
       oil processing, advanced oil processing, lubricant and sulfur processing).
+  Graphics:
+    - Buildings re-rendered in Blender: real shadows and shading, smoother edges.
   Bugfixes:
     - Space science pack hidden, with the other science packs.
     - Electronics no longer lists the (removed) lab among its unlocks.

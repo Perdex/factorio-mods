@@ -243,8 +243,13 @@ def low_pipe(sides, window=False):
             start = -FLAT - ROUND if len(sides) > 1 else -0.15
             arm(part, start, 0.5, caps=(len(sides) == 1, False))
             scenes.append(part)
-    for part in scenes:
-        scene.triangles.extend(part.triangles)
+    for index, part in enumerate(scenes):
+        # Each arm a hair higher than the last, so where they overlap in the
+        # middle one top is the top: tops in one plane shade each other black
+        # in Blender.
+        lift = 0.002 * index
+        for a, b, c, *rest in part.triangles:
+            scene.triangles.append((*((p[0], p[1], p[2] + lift) for p in (a, b, c)), *rest))
     return scene
 
 

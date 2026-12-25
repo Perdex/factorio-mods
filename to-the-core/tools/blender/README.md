@@ -43,9 +43,32 @@ same frame as the base game's `pipe-straight-horizontal.png`, to compare.
 `name=value` pairs override the light (e.g. `sun_strength=6 key=-0.3,-0.3,1`)
 or the metal colour (`metal=r,g,b`) for a try.
 
+## render3d models render here too
+
+The `tools/*_gfx.py` scripts still build their models with `tools/render3d.py`,
+but its `render()` and `shadow()` now hand the scene to Blender
+(`render3d_scene.py`): the triangles become one mesh, with corners shared,
+smooth where render3d gave corner normals, and render3d's colours. So every
+script works as before, with the same command lines and outputs, and gains
+real shadows, occlusion and anti-aliasing. `RENDER3D_BACKEND=numpy` renders
+the old way instead, to compare against.
+
+There are two looks, picked by what the scene is made of:
+
+- Plain colours use render3d's own lighting numbers (a sky of 0.55 all
+  round, the west sun 0.6 at full facing). It's worked out on the sRGB values,
+  as render3d did, with Raw colour management, so colours tuned for render3d
+  come out the same. Freestyle draws the outlines render3d drew where parts
+  stand in front of each other: 1 px at 60% black.
+- Scenes in `render3d.Material` (the pipe look, `pipe_parts.py`) get
+  `BASE_LIGHT` and a Principled surface from the material's shine and grain.
+
+A shadow is the sun's alone, blurred half as much as render3d's, since the
+sun's own soft edge does the rest.
+
 ## Moving a model over from render3d
 
-Port the scene's parts to `factorio.py`'s helpers (`box`, `cylinder`,
-`ring_of`, or any bpy/bmesh geometry), keeping its frame sizes so the
-prototype only changes its filenames, then compare the old and new sprites in
-place. Models still on render3d: everything else in `tools/*_gfx.py`.
+To do more than the bridge allows (bevels, textures, real materials), port
+the scene's parts to `factorio.py`'s helpers (`box`, `cylinder`, `ring_of`, or
+any bpy/bmesh geometry). Keep its frame sizes so the prototype only changes
+its filenames, then compare the old and new sprites in place.

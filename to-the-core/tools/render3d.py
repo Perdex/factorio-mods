@@ -7,11 +7,22 @@ tiles, with (0, 0, 0) on the ground at the middle of the footprint.
 The camera is the game's: a tile on the ground is a square on the screen, and
 height slides things up it. The sun stands to the west, as the game's does, so
 shadows fall straight east. Change those here and everything follows.
+
+render() and shadow() go to Blender (tools/blender/render3d_scene.py): the
+same camera, sun and colours, with real shadows and occlusion, smooth
+surfaces and outlines. RENDER3D_BACKEND=numpy renders here instead, the way
+it was before Blender.
 """
+import json
 import math
+import os
+import subprocess
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageFilter
+
+BACKEND = os.environ.get("RENDER3D_BACKEND", "blender")
 
 TILE = 64
 SS = 4
@@ -201,9 +212,49 @@ def fill(triangle, width, height, want_depth=False, want_weights=False):
     return row, col, depth
 
 
+def _blender(scene, mode, width, height, ground, outline=True):
+    """The scene rendered in Blender: the sprite, or the shadow's mask."""
+    import blender_render
+    here = os.path.dirname(os.path.abspath(__file__))
+    keys, specs = {}, []
+    points, normals, smooth, material = [], [], [], []
+    for a, b, c, colour, glow, mat, corner in scene.triangles:
+        key = (tuple(int(round(v)) for v in colour), bool(glow), id(mat) if mat else None)
+        if key not in keys:
+            keys[key] = len(specs)
+            specs.append({"colour": list(key[0]), "glow": key[1], "material": None if mat is None else {
+                "ambient": mat.ambient, "diffuse": mat.diffuse, "shine": mat.shine,
+                "exponent": mat.exponent, "grain": mat.grain, "sun": list(mat.sun)}})
+        points.append((a, b, c))
+        normals.append(corner if corner else ((0, 0, 0),) * 3)
+        smooth.append(corner is not None)
+        material.append(keys[key])
+    look = "base" if any(spec["material"] for spec in specs) else "render3d"
+    with tempfile.TemporaryDirectory() as work:
+        np.savez(f"{work}/scene.npz", points=np.array(points, dtype=float).reshape(-1, 3, 3),
+                 normals=np.array(normals, dtype=float).reshape(-1, 3, 3), smooth=np.array(smooth),
+                 material=np.array(material, dtype=np.int32))
+        with open(f"{work}/scene.json", "w") as handle:
+            json.dump({"mode": mode, "width": width, "height": height, "ground": ground, "look": look,
+                       "outline": outline, "materials": specs}, handle)
+        command = [blender_render.find_blender(), "--background", "--factory-startup", "--python-exit-code", "1",
+                   "--python-expr", f"import sys; sys.path.insert(0, {os.path.join(here, 'blender')!r})",
+                   "--python", os.path.join(here, "blender", "render3d_scene.py"), "--",
+                   f"{work}/scene.npz", f"{work}/scene.json", f"{work}/out.png"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode:
+            raise RuntimeError(f"Blender failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}")
+        image = Image.open(f"{work}/out.png").convert("RGBA")
+        image.load()
+    size = (round(width * TILE), round(height * TILE))
+    return image if image.size == size else image.resize(size, Image.LANCZOS)
+
+
 def render(scene, width, height, ground):
     """The scene as an RGBA image `width` x `height` tiles, with the middle of
     the footprint `ground` tiles down from the top."""
+    if BACKEND == "blender":
+        return _blender(scene, "sprite", width, height, ground)
     scale = TILE * SS
     w, h = width * scale, height * scale
     colours = np.zeros((h, w, 3))
@@ -270,6 +321,13 @@ def render(scene, width, height, ground):
 
 def shadow(scene, width, height, ground, blur=1.5):
     """The scene's shadow on the ground, same size as render()'s."""
+    if BACKEND == "blender":
+        alpha = _blender(scene, "shadow", width, height, ground).split()[3]
+        # The sun's own soft edge does most of what the blur did.
+        alpha = alpha.filter(ImageFilter.GaussianBlur(blur / 2))
+        result = Image.new("LA", alpha.size, (0, 0))
+        result.putalpha(alpha)
+        return result
     scale = TILE * SS
     w, h = width * scale, height * scale
     mask = np.zeros((h, w), dtype=bool)

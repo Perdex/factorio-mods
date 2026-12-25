@@ -195,10 +195,14 @@ def srgb(colour):
 
 
 def material(name, colour, metallic=0.0, roughness=0.5, grain=0.0, grain_scale=40.0, bump=0.0, tint=None,
-             tint_amount=0.0, tint_scale=6.0, emission=0.0, specular=0.5):
+             tint_amount=0.0, tint_scale=6.0, emission=0.0, specular=0.5, raw=False):
     """A Principled surface: `colour` (0-255 sRGB); `grain` mottles it (a
     fraction of brightness), `tint` blotches a second colour in (rust on
-    metal), `bump` roughens the surface; `emission` makes it glow its colour."""
+    metal), `bump` roughens the surface; `emission` makes it glow its colour.
+    `raw`: the sRGB numbers as they are, for Raw colour management."""
+    def rgba(c):
+        return (*(v / 255 for v in c), 1.0) if raw else srgb(c)
+
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
@@ -207,7 +211,7 @@ def material(name, colour, metallic=0.0, roughness=0.5, grain=0.0, grain_scale=4
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Specular IOR Level"].default_value = specular
     base = nodes.new("ShaderNodeRGB")
-    base.outputs[0].default_value = srgb(colour)
+    base.outputs[0].default_value = rgba(colour)
     out = base.outputs[0]
     coords = nodes.new("ShaderNodeTexCoord")
     if tint is not None and tint_amount > 0:
@@ -220,7 +224,7 @@ def material(name, colour, metallic=0.0, roughness=0.5, grain=0.0, grain_scale=4
         ramp.inputs["From Max"].default_value = 0.75 - tint_amount * 0.3
         links.new(blotch.outputs["Fac"], ramp.inputs["Value"])
         other = nodes.new("ShaderNodeRGB")
-        other.outputs[0].default_value = srgb(tint)
+        other.outputs[0].default_value = rgba(tint)
         mix = nodes.new("ShaderNodeMix")
         mix.data_type = "RGBA"
         links.new(ramp.outputs["Result"], mix.inputs["Factor"])
