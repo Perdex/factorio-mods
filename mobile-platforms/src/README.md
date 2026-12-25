@@ -19,7 +19,11 @@ vanilla, and is what To the Core's tunnelling platforms are built from.
   builds it, at the rotation (and for wide buildings the side) set in its
   window: a platform can lay its own belts, pipes and poles behind it. Tiles
   too (stone bricks, concrete, landfill…), the way they're placed by hand,
-  but only over natural ground: never over a tile already placed.
+  but only over natural ground: never over a tile already placed. A pole it
+  builds, when it or the pole is on a platform, takes over the wires
+  (copper, red, green) between the platform's poles and poles off it that it
+  can reach: they run through the new pole instead, so the platform stays
+  linked to the last pole it laid.
 - **Deconstructor inserter**: the builder's opposite. It takes apart the
   building it picks up from and drops the pieces where it drops (a belt, a
   chest, the ground). It empties the building first, a handful a swing:

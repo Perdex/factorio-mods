@@ -21,6 +21,7 @@ local tile_builders = {}
 local tile_takers = {}
 local grower, grower_source
 local long_builder
+local reroute
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -239,6 +240,29 @@ script.on_event(defines.events.on_tick, function(event)
     remote.call("mobile-platforms", "set_builder_options", long_builder.unit_number, {long = true})
     local long_source = s.create_entity({name = "iron-chest", position = long_builder.pickup_position, force = "player"})
     long_source.insert({name = "wooden-chest", count = 1})
+    -- A builder on a platform laying a pole just off it, between pole A on
+    -- the platform and pole B off it, wired copper and red: the wires go
+    -- through the new pole. B's wire to F, off the platform, stays.
+    for _, found in pairs(s.find_entities_filtered({area = {{40, -23}, {55, -17}}})) do
+      if found.type ~= "character" then
+        found.destroy()
+      end
+    end
+    floor(50, -21, 52, -19)
+    local wiring = s.create_entity({name = "ttc-builder-inserter", position = {50.5, -20.5}, direction = east,
+      force = "player", raise_built = true})
+    local pole_source = s.create_entity({name = "iron-chest", position = wiring.pickup_position, force = "player"})
+    pole_source.insert({name = "small-electric-pole", count = 1})
+    reroute = {drop = wiring.drop_position}
+    for key, x in pairs({a = 52.5, b = 46.5, f = 42.5}) do
+      reroute[key] = s.create_entity({name = "small-electric-pole", position = {x, key == "a" and -19.5 or -20.5},
+        force = "player"})
+    end
+    for _, id in ipairs({defines.wire_connector_id.pole_copper, defines.wire_connector_id.circuit_red}) do
+      for _, pair in ipairs({{"a", "b"}, {"b", "f"}}) do
+        reroute[pair[1]].get_wire_connector(id, true).connect_to(reroute[pair[2]].get_wire_connector(id, true), false)
+      end
+    end
     -- A player standing where a pusher pushes a chest, and one riding a
     -- platform.
     local pushing = s.create_entity({name = "ttc-burner-pusher", position = {30.5, 8.5}, direction = east,
@@ -374,6 +398,23 @@ script.on_event(defines.events.on_tick, function(event)
         {d.building.valid, d.into.get_inventory(defines.inventory.chest).get_contents()})
     end
   elseif tick == 230 then
+    local drop_x, drop_y = math.floor(reroute.drop.x), math.floor(reroute.drop.y)
+    local built = s.find_entities_filtered({name = "small-electric-pole",
+      area = {{drop_x, drop_y}, {drop_x + 1, drop_y + 1}}})[1]
+    local function wired(x, y, id)
+      return x and y and x.valid and y.valid
+        and x.get_wire_connector(id, true).is_connected_to(y.get_wire_connector(id, true)) or false
+    end
+    local states = {}
+    for name, id in pairs({copper = defines.wire_connector_id.pole_copper, red = defines.wire_connector_id.circuit_red}) do
+      states[name] = {a_b = wired(reroute.a, reroute.b, id), a_new = wired(reroute.a, built, id),
+        new_b = wired(built, reroute.b, id), b_f = wired(reroute.b, reroute.f, id)}
+    end
+    local function rerouted(st)
+      return not st.a_b and st.a_new and st.new_b and st.b_f
+    end
+    check("a pole a builder lays off its platform takes the wires from the platform's poles to the poles off it",
+      built ~= nil and rerouted(states.copper) and rerouted(states.red), {reroute.drop, built ~= nil, states})
     local pickup, drop = long_builder.pickup_position, long_builder.drop_position
     check("a long-handed builder keeps its reach when turned", pickup.x == 24.5 and pickup.y == -8.5
       and math.abs(drop.y - long_builder.position.y) > 2, {pickup, drop})

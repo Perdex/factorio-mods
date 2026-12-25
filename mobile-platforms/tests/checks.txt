@@ -18,6 +18,7 @@ a long-handed builder picks up two tiles behind and builds two tiles in front
 a platform with a tree on it doesn't move
 a player a chest is pushed onto is nudged free
 a player riding a platform goes along, not nudged
+a pole a builder lays off its platform takes the wires from the platform's poles to the poles off it
 a pusher can't push a tree, and says so
 a pusher can't push cliff
 a pusher can't push crash-site-spaceship-wreck-small-1
