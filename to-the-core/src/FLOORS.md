@@ -515,7 +515,7 @@ are built before the rest dig, so the figures are a little short.)
   near. Below ground there is none.
 - **Building:** what the surface is needed for stands it: belts (and belt
   ends), inserters, chests, pipes, pumps and offshore pumps, power poles (and
-  power connectors), lamps, winnowers, floor pipes, the core drill, turrets,
+  power connectors), lamps, radars, winnowers, floor pipes, the core drill, turrets,
   walls and gates, and the rocket silo (only up here: it needs open sky, as
   winnowers do; space may yet be a way out). Anything else can be built
   there too, with a notice, but loses 1 health a second until it breaks

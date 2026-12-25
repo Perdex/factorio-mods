@@ -294,7 +294,7 @@ tunnel walled on both sides and ahead
 turned off, a core drill's readings leave the wire
 turned things face the turned way, belts keep their items
 turning one belt end turns both
-turrets, walls and gates stand the surface
+turrets, walls, gates and radars stand the surface
 two bores on a platform wait for each other
 underground absorbs no pollution: not the rock, not the tunnels' ground
 underground, pollution stays in the dug-out chunks

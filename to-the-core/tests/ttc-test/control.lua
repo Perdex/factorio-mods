@@ -2959,7 +2959,7 @@ script.on_event(defines.events.on_tick, function(event)
     local belt = nauvis.create_entity({name = "transport-belt", position = belt_spot, force = "player"})
     local kept = not remote.call("to-the-core", "built_on_surface", belt) and belt.valid
     local defences = {}
-    for i, name in ipairs({"gun-turret", "stone-wall", "gate"}) do
+    for i, name in ipairs({"gun-turret", "stone-wall", "gate", "radar"}) do
       local spot = nauvis.find_non_colliding_position(name, {30 + i * 5, -150}, 50, 1)
       local built = nauvis.create_entity({name = name, position = spot, force = "player"})
       defences[name] = built and not remote.call("to-the-core", "built_on_surface", built)
@@ -2987,8 +2987,8 @@ script.on_event(defines.events.on_tick, function(event)
     check("on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes",
       harmed and furnace.valid and math.abs(furnace_lost - 2) < 1e-6 and kept and belt.health == belt_health
       and fine_below, {harmed, furnace_lost, kept, fine_below})
-    check("turrets, walls and gates stand the surface", defences["gun-turret"] and defences["stone-wall"]
-      and defences["gate"], defences)
+    check("turrets, walls, gates and radars stand the surface", defences["gun-turret"] and defences["stone-wall"]
+      and defences["gate"] and defences["radar"], defences)
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
