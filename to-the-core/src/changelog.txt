@@ -16,7 +16,7 @@ Date: ????
       floor (0.55 and 0.85).
     - Holes through a floor: anything on one falls to the floor below (80 damage a floor, biters at most
       half their health); they vent.
-      Scaffolding goes over them; the hole drill makes them, one tile at a time.
+      Scaffolding goes over them; the hole drill makes them, one tile at a time. Holes show as a dark pit.
     - Silo survey stake (silo survey: 4 laser rangers, floor 4): marks the silo's shaft through
       every floor down to floor 6, reserved for it; never over floor 6's magma (shown red while held).
       Each story's open shaft gets a section: walls, fit-out, then a rocket segment; one window shows all.

@@ -1,5 +1,5 @@
 -- Holes and scaffolding (runtime/holes.lua, shared/holes.lua). A hole is the
--- out-of-map tile's black, with a mask that keeps buildings, belts, paths and
+-- dark pit (its own texture, over the ground), with a mask that keeps buildings, belts, paths and
 -- landfill off it but lets characters, units and items onto it. Scaffolding
 -- is a stone path's copy that only goes over holes.
 local holes = require("shared.holes")
@@ -10,7 +10,14 @@ hole.order = "z[other]-t[ttc-hole]"
 hole.subgroup = nil
 hole.collision_mask = {layers = {ground_tile = true, water_tile = true, resource = true, floor = true, object = true,
   doodad = true}}
-hole.layer = 1
+-- Its own picture over the ground (tools/hole_tile_gfx.py): out-of-map's
+-- layer group is drawn under everything, so a copy of it barely shows.
+hole.layer_group = "ground-artificial"
+hole.layer = 12
+hole.variants = {
+  main = {{picture = "__to-the-core__/graphics/terrain/hole.png", count = 4, size = 1, scale = 0.5}},
+  empty_transitions = true
+}
 hole.map_color = {r = 0.02, g = 0.02, b = 0.02}
 hole.absorptions_per_second = {pollution = 0}
 hole.minable = nil
