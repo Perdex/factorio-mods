@@ -189,7 +189,7 @@ make_recipe("ttc-iron-drill-head", false, 2,
 -- Reinforced heads take floor 4's sulfur, and advanced circuits made with its
 -- plastic, on top of steel.
 make_recipe("ttc-reinforced-drill-head", false, 4,
-  {{"steel-plate", 6}, {"sulfur", 2}, {"advanced-circuit", 3}}, {{"ttc-reinforced-drill-head", 1}})
+  {{"steel-plate", 6}, {"sulfur", 1}, {"advanced-circuit", 3}}, {{"ttc-reinforced-drill-head", 1}})
 -- Depleted uranium heads use floor 5's uranium-238 (uranium processing).
 make_recipe("ttc-depleted-uranium-drill-head", false, 5,
   {{"steel-plate", 5}, {"uranium-238", 2}, {"advanced-circuit", 1}}, {{"ttc-depleted-uranium-drill-head", 1}})

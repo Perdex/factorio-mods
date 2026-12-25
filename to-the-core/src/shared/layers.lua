@@ -210,14 +210,14 @@ local layers = {
     },
     reached_unlocks = {"ttc-reach-floor-4"},
     hits_per_tile = 640,
-    -- Per step: ~26 iron-rich, ~26 copper-rich and ~26 oily rock, ~31
-    -- sulfur, ~108 stone, ~1 small biter egg and now and then a medium one.
+    -- Per step: ~26 iron-rich, ~26 copper-rich and ~26 oily rock, ~10
+    -- sulfur, ~87 stone, ~1 small biter egg and now and then a medium one.
     drops = {
       {name = "ttc-iron-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-copper-rich-rock", chance = 0.02, minimum = 1, maximum = 1},
       {name = "ttc-oily-rock", chance = 0.02, minimum = 1, maximum = 1},
-      {name = "sulfur", chance = 0.024, minimum = 1, maximum = 1},
-      {name = "stone", chance = 0.084, minimum = 1, maximum = 1},
+      {name = "sulfur", chance = 0.008, minimum = 1, maximum = 1},
+      {name = "stone", chance = 0.068, minimum = 1, maximum = 1},
       -- Small ones about every other tile; medium ones every ~10 tiles, as
       -- often as floor 3's small ones.
       {name = "ttc-biter-egg", chance = 0.0008, minimum = 1, maximum = 1},

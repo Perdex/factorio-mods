@@ -23,11 +23,12 @@ are the net rates. A stage's time is the longest of:
 - for each dug material, what the stage needs of it once over its net rate:
   the shaft's heads, fluid and the drill's fuel; the next stage's new bores
   and their pushers; on floor 6 the silo (every story's stages and the
-  rocket, the holes through floors S-5 and floor 6's 9x9 dug out). What
+  rocket, the holes through floors S-5 and the 9x9 dug out on floors 1-6). What
   the next stage's bores take that can't be had yet (copper before floor 3)
   waits for that stage;
 - on floor 6, the silo's own digging: its holes, one platform of HOLE_DRILLS
-  hole drills going down the stories, and floor 6's 9x9, dug by its bores.
+  hole drills going down the stories, and each floor's 9x9, dug by that
+  floor's bores.
 
 A material the operation uses faster than it digs never catches up: the
 stage doesn't balance and says so.
@@ -134,7 +135,11 @@ MORE_RECIPES = {
     "stone-brick": "stone-brick",
 }
 # Dug, never crafted. Sand and gravel only until grinders come (floor 2).
-DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-oily-rock", "sulfur",
+# Sulfur is made from petroleum too; what the walls give counts as the oil
+# it saves.
+MORE_RECIPES["sulfur"] = "sulfur"
+MADE_TOO = {"sulfur"}
+DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-oily-rock",
        "iron-ore", "copper-ore", "uranium-ore", "ttc-hardened-stone"}
 FREE = {"water", "wood"}
 FUEL_MJ = {"coal": 4, "ttc-biomass": 1}
@@ -246,6 +251,9 @@ class Model:
         for item, rate in drops.items():
             if item in FUEL_MJ:
                 dug["fuel"] += rate * hits * FUEL_MJ[item]
+            elif item in MADE_TOO:
+                # Dug, it saves what making it takes.
+                add(dug, self.raw(item, rate * hits, group["floor"]))
             elif item not in WASTE or item in ("stone", "ttc-sand", "ttc-gravel"):
                 dug[item] += rate * hits
         used = defaultdict(float)
@@ -275,9 +283,9 @@ class Model:
 
     def silo_needs(self, floor, groups):
         """Everything the silo takes once, by part (each story's stages, the
-        rocket, the holes through each floor, floor 6 dug out),
+        rocket, the holes through each floor, the 9x9 dug out on each floor),
         and the seconds its own digging needs (holes by one hole drill
-        platform, the bottom floor dug out by its bores)."""
+        platform, each floor's 9x9 by that floor's bores)."""
         parts = {}
         for name, recipe in sorted(self.data.recipes.items()):
             if name.startswith(("ttc-silo-walls-", "ttc-silo-fit-out-", "ttc-silo-segment-")):
@@ -305,11 +313,12 @@ class Model:
             if fluid:
                 add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
             parts[f"holes {story} -> {story + 1}"] = needs
-        # Only the bottom story is dug out: its 9x9 (the apron is optional).
+        # Only the bottom story has to be dug out, but players dig the 9x9
+        # out on the floors above too (the apron is optional).
         cleared = self.silo["shaft_size"] ** 2
         clear_seconds = 0
         clear_hits = 0
-        for dug_floor in [self.silo["bottom_floor"]]:
+        for dug_floor in range(1, self.silo["bottom_floor"] + 1):
             hits = cleared * self.data.layer(dug_floor)["hits_per_tile"]
             clear_hits += hits
             head, factor = self.head(SILO_HEAD, dug_floor)

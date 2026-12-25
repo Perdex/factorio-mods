@@ -278,7 +278,7 @@ recipe ttc-pipe-down: time 0.5; in crafting; from pipe 5, iron-plate 3; makes tt
 recipe ttc-pollution-monitor: time 2; in crafting; from iron-plate 5, ttc-glass 2, stone-brick 2; makes ttc-pollution-monitor 1
 recipe ttc-power-connector: time 2; in crafting; from medium-electric-pole 2, copper-cable 20, stone-brick 10; makes ttc-power-connector 1
 recipe ttc-pump-air: time 1; in ttc-air-pumping; from nothing; makes ttc-compressed-air 200; not hand-craftable
-recipe ttc-reinforced-drill-head: time 4; in crafting; from steel-plate 6, sulfur 2, advanced-circuit 3; makes ttc-reinforced-drill-head 1
+recipe ttc-reinforced-drill-head: time 4; in crafting; from steel-plate 6, sulfur 1, advanced-circuit 3; makes ttc-reinforced-drill-head 1
 recipe ttc-resource-radar: time 10; in crafting; from stone-brick 50, ttc-glass 25, wood 10; makes ttc-resource-radar 1
 recipe ttc-resource-radar-2: time 10; in crafting; from iron-plate 80, iron-gear-wheel 20, ttc-glass 20; makes ttc-resource-radar-2 1
 recipe ttc-resource-radar-3: time 10; in crafting; from electronic-circuit 12, copper-cable 25, steel-plate 20; makes ttc-resource-radar-3 1
