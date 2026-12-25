@@ -414,6 +414,9 @@ by then; the core drill uses them for the shaft):
 | 5 | 2 large bores on uranium veins | depleted uranium |
 | 6 | 2 large bores on floor 6's walls; 9 hole drills | depleted uranium |
 
+Where a stage's bores are all on veins (floors 3 and 5), it also has 2
+bores of its tier digging room on the new floor's walls all along.
+
 Bores on floors 5 and 6 carry speed modules (3 in a large bore), and mining
 productivity is at level 1 on floor 5, 2 on floor 6 (+10% a level). Iron and
 copper come from floor 3's veins in the script: a vein hit gives 0.5 ore
@@ -458,10 +461,10 @@ stage's own new bores and pushers, on floor 6 the silo with its holes and the
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 1.3 h | 1.3 h |
 | 2 | 11 (5) | 36% | 4 (3) | 25 min | the core drill (4 clay drills) | 44 min | 2.6 h | 3.8 h |
-| 3 | 20 (11) | 43% | 17 (16) | 28 min | the core drill | 1.2 h | 4.4 h | 8.2 h |
-| 4 | 30 (17) | 47% | 53 (36) | 37 min | the core drill | 1.8 h | 6.5 h | 14.6 h |
-| 5 | 41 (26) | 51% | 74 (32) | 1.7 h | the core drill | 3.5 h | 7.0 h | 21.6 h |
-| 6 | 48 (31) | 53% | 130 (52) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 10.2 h | 31.8 h |
+| 3 | 22 (11) | 44% | 17 (16) | 32 min | iron ore (the room bores' steel heads) | 1.3 h | 4.6 h | 8.5 h |
+| 4 | 34 (19) | 49% | 55 (38) | 37 min | the core drill | 1.9 h | 6.9 h | 15.4 h |
+| 5 | 51 (32) | 53% | 82 (38) | 1.7 h | the core drill | 3.6 h | 8.4 h | 23.7 h |
+| 6 | 58 (37) | 55% | 163 (78) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 7.0 h | 10.3 h | 34.1 h |
 
 **In play:** what the player does is build, and builds run in parallel:
 30 min times the square root of the stage's new processing buildings
@@ -479,7 +482,7 @@ Buildings stay from stage to stage. The script also counts the veins each
 stage digs out: by floor 6, ~11 of floor 3's iron veins and ~6 of its
 copper ones, ~6 of floor 5's uranium veins.
 
-That comes to ~32 h, within the 20–40 h target. Floor 6 is at its least
+That comes to ~34 h, within the 20–40 h target. Floor 6 is at its least
 (three times its own time: the silo's holes); the others are building time,
 floor 4's heads (steel furnaces) and floor 5-6's grinding the most.
 

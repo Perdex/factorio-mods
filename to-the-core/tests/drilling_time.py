@@ -155,6 +155,10 @@ STAGES = [
         bores(6, 2, MK3)]},
 ]
 
+# Each stage also digs room on its new floor all along: this many bores on
+# its walls, of the stage's tier, where its own bores are all on veins.
+ROOM_BORES = 2
+
 # Bores the script adds where the reference operation runs short.
 SUPPORT = [
     # The clay drills: floor 1's clay veins keep up with the clay heads.
@@ -689,7 +693,12 @@ def settle(model):
     reference = []
     plans = []
     for index, spec in enumerate(STAGES, 1):
-        for group in spec["bores"]:
+        added = list(spec["bores"])
+        # Room on the new floor: ROOM_BORES on its walls, of the stage's
+        # tier, unless the stage already digs them.
+        if added and not any(g["floor"] == spec["floor"] and not g["vein"] for g in added):
+            added.append(bores(spec["floor"], ROOM_BORES, added[0]["bore"]))
+        for group in added:
             match = next((g for g in reference if key(g) == key(group)), None)
             if match:
                 match["count"] += group["count"]
