@@ -26,5 +26,16 @@ for type_name, names in pairs({
 end
 -- Most buildings off the surface: once every entity is known.
 require("prototypes.surface")
+-- A technology lists only what can be had: no recipe hidden here or by the
+-- base game (the lab, which electronics unlocked).
+for _, technology in pairs(data.raw.technology) do
+  local effects = technology.effects or {}
+  for index = #effects, 1, -1 do
+    local recipe = effects[index].type == "unlock-recipe" and data.raw.recipe[effects[index].recipe]
+    if recipe and recipe.hidden then
+      table.remove(effects, index)
+    end
+  end
+end
 -- Last: turns the milestone technologies into ones to select.
 require("prototypes.milestones")

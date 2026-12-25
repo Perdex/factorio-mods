@@ -14,7 +14,9 @@ for _, name in ipairs(progression.removed) do
 end
 
 for _, name in ipairs(progression.removed_items) do
-  for _, prototype in ipairs({data.raw.recipe[name], data.raw.item[name] or data.raw.tool[name]}) do
+  -- pairs, not ipairs: a pack with no recipe (the space science pack) still
+  -- has its item hidden.
+  for _, prototype in pairs({recipe = data.raw.recipe[name], item = data.raw.item[name] or data.raw.tool[name]}) do
     if prototype then
       prototype.hidden = true
       if prototype.type == "recipe" then

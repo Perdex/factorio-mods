@@ -65,6 +65,7 @@ item logistic-science-pack: stack 200; hidden
 item military-science-pack: stack 200; hidden
 item pipe-to-ground: stack 50; places pipe-to-ground; hidden
 item production-science-pack: stack 200; hidden
+item space-science-pack: stack 2000; hidden
 item stone: stack 20
 item stone-furnace: stack 5; places stone-furnace
 item ttc-air-discharge: stack 10; places ttc-air-discharge
@@ -373,7 +374,7 @@ technology electric-energy-accumulators: goal reach floor 5; after battery, elec
 technology electric-energy-distribution-1: goal craft steel-plate 10; after steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
 technology electric-energy-distribution-2: goal reach floor 5; after advanced-circuit, electric-energy-distribution-1, sulfur-processing, ttc-reach-floor-5; unlocks substation
 technology electric-mining-drill: hidden
-technology electronics: goal craft copper-plate 10; after ttc-reach-floor-3; unlocks copper-cable, electronic-circuit, lab, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
+technology electronics: goal craft copper-plate 10; after ttc-reach-floor-3; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
 technology energy-shield-equipment: goal reach floor 4; after military-2, solar-panel-equipment, ttc-firearms, ttc-reach-floor-4; unlocks energy-shield-equipment
 technology energy-shield-mk2-equipment: goal reach floor 5; after energy-shield-equipment, low-density-structure, military-3, power-armor, ttc-reach-floor-5; unlocks energy-shield-mk2-equipment
 technology engine: goal craft steel-plate 100; after steel-processing; unlocks engine-unit
