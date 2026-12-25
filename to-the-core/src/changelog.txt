@@ -9,6 +9,7 @@ Date: ????
     - Mining productivity adds to veins' drops; its levels take digging 40 000, 80 000 and 160 000 uranium ore.
     - Electric duster: a winnower with an electric fan, ten times as fast (winnower, electric engine unit, 10 steel,
       advanced circuit; electric engines).
+    - Landing pad: built under a hole, no fall damage landing on it (20 biomass, 20 sand, 10 iron sticks; holes).
   Changes:
     - Rocket silo: the floors needn't be dug out first (the hole drill digs through); floor 6's section needs
       only its 9x9 dug out, not the 13x13.

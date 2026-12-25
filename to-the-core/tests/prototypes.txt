@@ -110,6 +110,7 @@ item ttc-iron-drill-head: stack 100
 item ttc-iron-granules: stack 100
 item ttc-iron-rich-rock: stack 50
 item ttc-iron-tipped-clay-drill-head: stack 100
+item ttc-landing-pad: stack 10; places ttc-landing-pad
 item ttc-lane-bore: stack 10; places ttc-lane-bore; hidden
 item ttc-laser-ranger: stack 50; places ttc-laser-ranger
 item ttc-low-pipe: stack 100; places ttc-low-pipe
@@ -268,6 +269,7 @@ recipe ttc-hole-drill: time 5; in crafting; from steel-plate 10, iron-gear-wheel
 recipe ttc-iron-drill-head: time 2; in crafting; from steel-plate 2, iron-stick 4, electronic-circuit 2; makes ttc-iron-drill-head 1
 recipe ttc-iron-plate-from-granules: time 3.2; in smelting; from ttc-iron-granules 4; makes iron-plate 1
 recipe ttc-iron-tipped-clay-drill-head: time 1; in crafting; from ttc-clay-drill-head 1, iron-gear-wheel 2; makes ttc-iron-tipped-clay-drill-head 1
+recipe ttc-landing-pad: time 2; in crafting; from ttc-biomass 20, ttc-sand 20, iron-stick 10; makes ttc-landing-pad 1
 recipe ttc-laser-ranger: time 2; in crafting; from electronic-circuit 5, iron-plate 5, copper-cable 5; makes ttc-laser-ranger 1
 recipe ttc-low-pipe: time 0.5; in crafting; from iron-plate 1, copper-plate 1; makes ttc-low-pipe 1
 recipe ttc-low-pipe-riser: time 0.5; in crafting; from ttc-low-pipe 1, pipe 1; makes ttc-low-pipe-riser 2
@@ -333,6 +335,7 @@ recipe underground-belt: time 1; in crafting; from iron-plate 10, transport-belt
 recipe utility-science-pack: time 21; in crafting; from low-density-structure 3, processing-unit 2, flying-robot-frame 1; makes utility-science-pack 3; hidden
 rocket-silo ttc-rocket-silo: energy electric 250kW; crafts ttc-rocket; speed 1; fixed ttc-rocket; health 5000
 simple-entity-with-owner ttc-air-vent: health 300
+simple-entity-with-owner ttc-landing-pad: health 200
 simple-entity-with-owner ttc-manhole: health 200
 simple-entity-with-owner ttc-silo-stake: health 100
 simple-entity-with-owner ttc-stairs: health 300
@@ -501,7 +504,7 @@ technology ttc-electric-machinery: goal craft steam-engine 1; after electronics,
 technology ttc-firearms: goal craft iron-plate 20; after ttc-first-iron; unlocks firearm-magazine, light-armor, stone-wall
 technology ttc-first-iron: goal craft iron-plate 1; after ttc-reach-floor-2; unlocks transport-belt, burner-inserter, ttc-iron-tipped-clay-drill-head
 technology ttc-iron-discovery: goal discover ttc-iron-rich-rock 1; after ttc-reach-floor-1; unlocks ttc-sort-iron-rich-rock
-technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs
+technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs, ttc-landing-pad
 technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
 technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-grinder, ttc-iron-plate-from-granules, ttc-resource-radar-2, ttc-pollution-monitor
 technology ttc-reach-floor-3: trigger ["ttc-trigger.ttc-reach-floor-3"]; after ttc-reach-floor-2; unlocks ttc-copper-plate-from-granules, ttc-resource-radar-3, ttc-low-pipe, ttc-low-pipe-riser

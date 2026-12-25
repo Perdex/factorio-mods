@@ -73,6 +73,7 @@ a hole drill over rock digs the tile out below and breaks through
 a hole under mobile floor waits as its hidden tile
 a kill goal counts enemies killed while it's chosen, not trees
 a kill goal finishes once met
+a landing pad under a hole: falling onto it does no harm
 a lane bore moves itself, laying 2 belts a tile, until it runs out
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6

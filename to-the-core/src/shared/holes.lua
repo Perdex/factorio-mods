@@ -15,6 +15,9 @@ local holes = {
   -- Biters and other units take at most this share of their health, so a
   -- small biter survives a fall.
   unit_fall_cap = 0.5,
+  -- A 3x3 cushion built on the floor below a hole: whatever lands on it
+  -- takes no fall damage (prototypes/landing_pad.lua).
+  landing_pad = "ttc-landing-pad",
   -- Pollution each hole tile passes a second between its chunk and the same
   -- chunk below (both ways), and the most a chunk's holes pass together.
   vent_share = 0.001,

@@ -2560,6 +2560,18 @@ script.on_event(defines.events.on_tick, function(event)
     strand_test.landed = {remote.call("to-the-core", "fall", strand_test.stuck),
       remote.call("to-the-core", "fall", strand_test.free)}
     strand_test.free_state = remote.call("to-the-core", "stranded", strand_test.free)
+    -- A landing pad (prototypes/landing_pad.lua) under a hole: falling onto
+    -- it does no harm.
+    tunnel.open_area(floor_1, {x = 740, y = 700}, {x = 744, y = 704}, "ttc-floor-1-ground")
+    remote.call("to-the-core", "open_holes", nauvis.index, {{742, 702}})
+    local pad = floor_1.create_entity({name = "ttc-landing-pad", position = {742.5, 702.5}, force = "player",
+      raise_built = true})
+    local cushioned = nauvis.create_entity({name = "character", position = {742.5, 702.5}, force = "player"})
+    local cushioned_to = remote.call("to-the-core", "fall", cushioned)
+    check("a landing pad under a hole: falling onto it does no harm", pad and pad.valid
+      and cushioned_to == "ttc-floor-1" and cushioned.valid and cushioned.health == cushioned.max_health,
+      {pad ~= nil, cushioned_to, cushioned.valid and cushioned.health})
+    cushioned.destroy()
     -- (Armour after the fall: it softens falls, not desperation.)
     strand_test.stuck.get_inventory(defines.inventory.character_armor).insert({name = "heavy-armor"})
   elseif tick == 20590 then

@@ -4,7 +4,8 @@
 --   Falling: whatever stands on a bare hole (no scaffolding, no mobile floor
 --   over it) drops to the floor below, at the same spot or the closest free
 --   one, and on through any bare hole it lands on. Characters and units take
---   `fall_damage` a floor; items on the ground none. A character landing
+--   `fall_damage` a floor, none landing on a landing pad; items on the
+--   ground none. A character landing
 --   with no stairs up to walk to is stranded (runtime/stranded.lua).
 --   Venting: each hole tile, bare or covered, passes `vent_share` a second of
 --   its chunk's pollution to the same chunk below and back.
@@ -168,10 +169,16 @@ local function landing(surface, position)
   return target, floors
 end
 
+-- Whether a landing pad covers the spot: a fall onto one does no harm.
+local function on_pad(surface, position)
+  return surface.count_entities_filtered({name = config.landing_pad, area = {{position.x - 0.01, position.y - 0.01},
+      {position.x + 0.01, position.y + 0.01}}}) > 0
+end
+
 -- Units take at most `unit_fall_cap` of their health, however far they fall
--- (before resistances).
+-- (before resistances); nothing landing on a landing pad is hurt.
 local function hurt(entity, floors)
-  if entity and entity.valid and floors > 0 then
+  if entity and entity.valid and floors > 0 and not on_pad(entity.surface, entity.position) then
     local damage = config.fall_damage * floors
     if entity.type == "unit" then
       damage = math.min(damage, config.unit_fall_cap * entity.max_health)
