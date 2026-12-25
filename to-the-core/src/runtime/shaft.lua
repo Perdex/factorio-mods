@@ -267,7 +267,6 @@ end
 -- stairs. On the surface the other two lead straight into the hole; on a
 -- floor they're where the stairs up from the landing arrive, so they're
 -- fenced too.
-local fence_colour = {r = 0.55, g = 0.45, b = 0.3}
 local pit_reach = 2
 
 local function fence_pit(surface, position, axis)
@@ -277,16 +276,7 @@ local function fence_pit(surface, position, axis)
     local spot = axis == "ns" and {x = position.x, y = position.y + side * edge}
       or {x = position.x + side * edge, y = position.y}
     if not surface.find_entity(name, spot) then
-      local fence = surface.create_entity({name = name, position = spot})
-      local from = axis == "ns" and {-edge, 0} or {0, -edge}
-      local to = axis == "ns" and {edge, 0} or {0, edge}
-      rendering.draw_line({color = fence_colour, width = 4, from = {entity = fence, offset = from},
-        to = {entity = fence, offset = to}, surface = surface})
-      for step = 0, 5 do
-        local offset = axis == "ns" and {-edge + step, 0} or {0, -edge + step}
-        rendering.draw_circle({color = fence_colour, radius = 0.08, filled = true,
-          target = {entity = fence, offset = offset}, surface = surface})
-      end
+      surface.create_entity({name = name, position = spot})
     end
   end
 end
@@ -372,6 +362,25 @@ local function ensure_pit_holes()
       for _, top in pairs(surface.find_entities_filtered({name = shaft_config.top_name(axis)})) do
         open_pit(surface, top.position, axis)
       end
+    end
+  end
+end
+
+-- Saves from before fences had their own picture: the lines drawn for them
+-- go.
+local function ensure_fence_pictures()
+  if storage.ttc.fence_pictures then
+    return
+  end
+  storage.ttc.fence_pictures = true
+  local function on_fence(target)
+    local entity = target and target.entity
+    return entity and entity.valid and entity.name:find("^ttc%-shaft%-fence%-") ~= nil
+  end
+  for _, object in pairs(rendering.get_all_objects(script.mod_name)) do
+    if object.valid and ((object.type == "line" and on_fence(object.from))
+      or (object.type == "circle" and on_fence(object.target))) then
+      object.destroy()
     end
   end
 end
@@ -801,6 +810,7 @@ end
 function shaft.tick()
   ensure_stairs()
   ensure_pit_holes()
+  ensure_fence_pictures()
   -- Over a copy: a drill breaking through registers itself again on the floor
   -- below, and a table can't gain keys while pairs() walks it.
   local states = {}

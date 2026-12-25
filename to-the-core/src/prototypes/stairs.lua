@@ -1,5 +1,5 @@
 -- Stairs (runtime/stairs.lua): 3x1, turned to point the way down, built
--- beside three holes (on their right going down). Each pair is a flight
+-- beside three holes (on their right going down, the handrail's side). Each pair is a flight
 -- down on the floor above and its hidden partner up on the floor below; the
 -- core drill's shafts get pairs of their own that can't be picked up.
 local shaft = require("shared.shaft")
@@ -30,7 +30,9 @@ local function stairs(name, kind, extra)
     collision_mask = {layers = {object = true, floor = true, transport_belt = true, item = true, car = true}},
     selection_box = {{-0.5, -1.5}, {0.5, 1.5}},
     selection_priority = 40,
-    render_layer = "lower-object",
+    -- Among buildings, by position: a pit's near stairs in front of its
+    -- fence and the core drill, the far ones behind.
+    render_layer = "object",
     is_military_target = false,
     picture = picture(kind),
     map_color = {r = 0.55, g = 0.5, b = 0.42}

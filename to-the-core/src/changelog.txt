@@ -26,7 +26,7 @@ Date: ????
       their items scaffolding.
     - A shaft's pit is a 5x5 hole once the drill is through, fenced along its stairs (all round on floors); it vents 2.5%.
     - Stairs (holes: 10 stone, 5 iron plates): 3x1, built along three holes, leading down and back up.
-      The core drill's stairs are these, 3 long, and can't be picked up.
+      The core drill's stairs are these, 3 long, and can't be picked up. Pit fences have posts and rails.
   Changes:
     - Recipes: low pipe riser (makes 2), reinforced drill head (6 steel, 4 sulfur, 3 advanced circuits).
     - Technologies: red belts (200 yellow belts), concrete (200 bricks), physical projectile damage and

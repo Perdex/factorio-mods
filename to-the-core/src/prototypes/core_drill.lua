@@ -175,8 +175,9 @@ for _, axis in ipairs(shaft.axes) do
   })
 end
 
--- Fences along the pit's hole on the stairs' sides: they stop characters and
--- units (both collide on `player`), drawn as a rail (runtime/shaft.lua).
+-- Fences along the pit's hole on the stairs' sides (all round on a floor):
+-- they stop characters and units (both collide on `player`). Posts and rails
+-- like the stairs' handrail (tools/core_drill_gfx.py).
 for _, axis in ipairs(shaft.axes) do
   local long, short = 2.5, 0.1
   data:extend({
@@ -192,7 +193,9 @@ for _, axis in ipairs(shaft.axes) do
       selectable_in_game = false,
       collision_box = axis == "ns" and {{-long, -short}, {long, short}} or {{-short, -long}, {short, long}},
       collision_mask = {layers = {player = true}},
-      picture = {filename = "__core__/graphics/empty.png", width = 1, height = 1}
+      render_layer = "object",
+      picture = {filename = graphics .. "entities/shaft-fence-" .. axis .. ".png",
+        width = axis == "ns" and 384 or 192, height = axis == "ns" and 192 or 384, scale = 0.5}
     }
   })
 end
