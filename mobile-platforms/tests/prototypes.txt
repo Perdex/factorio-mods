@@ -1,0 +1,30 @@
+assembling-machine ttc-burner-pusher: energy burner 67kW; crafts ttc-pushing; speed 1; fixed ttc-burner-pusher-push; health 200
+assembling-machine ttc-electric-pusher: energy electric 300kW; crafts ttc-pushing; speed 1; fixed ttc-electric-pusher-push; health 200
+assembling-machine ttc-rotator: energy electric 300kW; crafts ttc-rotating; speed 1; fixed ttc-rotator-turn; health 200
+constant-combinator ttc-laser-ranger: health 120
+constant-combinator ttc-platform-signals: health 120
+container ttc-builder-chest: slots 1
+container ttc-deconstructor-chest: slots 1
+inserter ttc-builder-inserter: energy electric 5kJ; turns 0.014; reaches 0.035; health 150
+inserter ttc-deconstructor-inserter: energy electric 5kJ; turns 0.014; reaches 0.035; health 150
+item ttc-builder-inserter: stack 50; places ttc-builder-inserter
+item ttc-burner-pusher: stack 20; places ttc-burner-pusher
+item ttc-deconstructor-inserter: stack 50; places ttc-deconstructor-inserter
+item ttc-deconstructor-nothing: stack 1; hidden
+item ttc-electric-pusher: stack 20; places ttc-electric-pusher
+item ttc-laser-ranger: stack 50; places ttc-laser-ranger
+item ttc-mobile-floor: stack 100
+item ttc-push: stack 1; hidden
+item ttc-rotator: stack 20; places ttc-rotator
+recipe ttc-builder-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-builder-inserter 1
+recipe ttc-burner-pusher: time 3; in crafting; from wood 5, stone-brick 5; makes ttc-burner-pusher 1
+recipe ttc-burner-pusher-push: time 5; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
+recipe ttc-deconstructor-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-deconstructor-inserter 1
+recipe ttc-electric-pusher: time 3; in crafting; from stone-brick 5, electronic-circuit 3, iron-gear-wheel 5; makes ttc-electric-pusher 1
+recipe ttc-electric-pusher-push: time 1; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
+recipe ttc-laser-ranger: time 2; in crafting; from electronic-circuit 5, iron-plate 5, copper-cable 5; makes ttc-laser-ranger 1
+recipe ttc-mobile-floor: time 1; in crafting; from stone-brick 4, iron-plate 2; makes ttc-mobile-floor 1
+recipe ttc-rotator: time 3; in crafting; from ttc-electric-pusher 1, iron-gear-wheel 10, electronic-circuit 5; makes ttc-rotator 1
+recipe ttc-rotator-turn: time 1; in ttc-rotating; from nothing; makes ttc-push 0; enabled; not hand-craftable
+technology mobile-platforms: costs 50 x (automation-science-pack 1); after automation, electronics; unlocks ttc-mobile-floor, ttc-burner-pusher, ttc-builder-inserter, ttc-deconstructor-inserter
+technology mobile-platforms-2: costs 100 x (automation-science-pack 1, logistic-science-pack 1); after electronics, logistic-science-pack, mobile-platforms; unlocks ttc-electric-pusher, ttc-rotator, ttc-laser-ranger

@@ -6,12 +6,18 @@
 # - every sprite or sound path that names a missing mod or file
 #   (mobile-platforms/tests/check_files.py);
 # - every recipe that unlocks before its ingredients can be had
-#   (tests/check_unlocks.py).
+#   (tests/check_unlocks.py);
+# - any change to the recipes, technologies, items and buildings' numbers
+#   since tests/prototypes.txt was recorded (mobile-platforms/tests/snapshot.py).
 # Uses its own write-data directories, so the normal Factorio profile is
 # untouched.
 #
-# Usage: tests/static.sh   (FACTORIO_BIN overrides the game binary)
+# Usage: tests/static.sh [--update]   (FACTORIO_BIN overrides the game binary)
+#   --update: record the prototypes as they are now, after changing them on
+#   purpose; `git diff tests/prototypes.txt` shows what changed.
 set -euo pipefail
+update=()
+if [ "${1:-}" = "--update" ]; then update=(--update); fi
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 game_data="$(cd "$(dirname "$factorio")/../../data" && pwd)"
 v1="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,4 +62,9 @@ lua "$v1/tests/progression_export.lua" "$v1/src" > "$work/config.json"
 python3 -I "$v1/tests/check_unlocks.py" \
   --dump "$work/mod/write/script-output/data-raw-dump.json" \
   --config "$work/config.json" || status=1
+
+python3 -I "$v1/../mobile-platforms/tests/snapshot.py" \
+  --dump "$work/mod/write/script-output/data-raw-dump.json" \
+  --baseline "$work/base/write/script-output/data-raw-dump.json" \
+  --snapshot "$v1/tests/prototypes.txt" "${update[@]}" || status=1
 exit "$status"

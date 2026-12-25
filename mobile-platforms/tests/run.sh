@@ -11,10 +11,11 @@
 #
 # Usage: tests/run.sh [--accept]   (FACTORIO_BIN overrides the game binary)
 #   --accept: record this run's checks in tests/checks.txt even if some of the
-#   recorded ones are gone (after removing or renaming checks on purpose).
+#   recorded ones are gone (after removing or renaming checks on purpose), and
+#   the prototypes in tests/prototypes.txt after changing them on purpose.
 set -euo pipefail
-accept=()
-if [ "${1:-}" = "--accept" ]; then accept=(--accept); fi
+accept=() update=()
+if [ "${1:-}" = "--accept" ]; then accept=(--accept); update=(--update); fi
 factorio="${FACTORIO_BIN:-/mnt/games/SteamLibrary/steamapps/common/Factorio/bin/x64/factorio}"
 game_data="$(cd "$(dirname "$factorio")/../../data" && pwd)"
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -53,6 +54,12 @@ python3 -I "$ttc_tests/check_locale.py" \
   --sources "$here/src" \
   --runtime-keys "$work/no-keys.txt" \
   --status-section mobile-platforms-status
+# Any change to its recipes, technologies, items and buildings' numbers since
+# tests/prototypes.txt was recorded.
+python3 -I "$here/tests/snapshot.py" \
+  --dump "$work/mod/write/script-output/data-raw-dump.json" \
+  --baseline "$work/base/write/script-output/data-raw-dump.json" \
+  --snapshot "$here/tests/prototypes.txt" "${update[@]}"
 
 setup "$work/game" true true
 run "$work/game" --create "$work/test.zip" | grep -iA6 "error" && exit 1

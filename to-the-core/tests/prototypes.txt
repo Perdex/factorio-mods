@@ -1,0 +1,526 @@
+armor ttc-radiation-shielding: stack 1
+assembling-machine assembling-machine-1: energy burner 75kW; crafts advanced-crafting/crafting; speed 0.5; health 300
+assembling-machine ttc-air-exchanger: energy electric 100kW; crafts ttc-air-exchange; speed 1; fixed ttc-exchange-air; health 300
+assembling-machine ttc-air-pump: energy electric 150kW; crafts ttc-air-pumping; speed 1; fixed ttc-pump-air; health 300
+assembling-machine ttc-burner-pusher: energy burner 67kW; crafts ttc-pushing; speed 1; fixed ttc-burner-pusher-push; health 200
+assembling-machine ttc-electric-pusher: energy electric 300kW; crafts ttc-pushing; speed 1; fixed ttc-electric-pusher-push; health 200
+assembling-machine ttc-oil-separator: energy electric 200kW; crafts ttc-oil-separation; speed 1; fixed ttc-separate-oil-sand; health 300
+assembling-machine ttc-rotator: energy electric 300kW; crafts ttc-rotating; speed 1; fixed ttc-rotator-turn; health 200
+assembling-machine ttc-silo-fit-out-0: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-0; health 5000
+assembling-machine ttc-silo-fit-out-1: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-1; health 5000
+assembling-machine ttc-silo-fit-out-2: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-2; health 5000
+assembling-machine ttc-silo-fit-out-3: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-3; health 5000
+assembling-machine ttc-silo-fit-out-4: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-4; health 5000
+assembling-machine ttc-silo-fit-out-5: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-5; health 5000
+assembling-machine ttc-silo-fit-out-6: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-6; health 5000
+assembling-machine ttc-silo-segment-1: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-1; health 5000
+assembling-machine ttc-silo-segment-2: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-2; health 5000
+assembling-machine ttc-silo-segment-3: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-3; health 5000
+assembling-machine ttc-silo-segment-4: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-4; health 5000
+assembling-machine ttc-silo-segment-5: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-5; health 5000
+assembling-machine ttc-silo-segment-6: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-6; health 5000
+assembling-machine ttc-silo-walls-0: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-0; health 5000
+assembling-machine ttc-silo-walls-1: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-1; health 5000
+assembling-machine ttc-silo-walls-2: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-2; health 5000
+assembling-machine ttc-silo-walls-3: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-3; health 5000
+assembling-machine ttc-silo-walls-4: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-4; health 5000
+assembling-machine ttc-silo-walls-5: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-5; health 5000
+assembling-machine ttc-silo-walls-6: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-6; health 5000
+capsule ttc-resource-radar: stack 10
+capsule ttc-resource-radar-2: stack 10
+capsule ttc-resource-radar-3: stack 10
+capsule ttc-resource-radar-5: stack 10
+capsule ttc-resource-radar-6: stack 10
+constant-combinator ttc-bore-signals: health 120
+constant-combinator ttc-laser-ranger: health 120
+constant-combinator ttc-platform-signals: health 120
+constant-combinator ttc-pollution-monitor: health 50
+container ttc-builder-chest: slots 1
+container ttc-clay-pot: slots 24; health 150
+container ttc-deconstructor-chest: slots 1
+electric-pole ttc-power-connector: health 100
+electric-pole ttc-power-connector-from-below: health 100
+electric-pole ttc-power-connector-outlet: health 100
+electric-pole ttc-power-connector-outlet-plan: health 100
+furnace ttc-core-drill: energy burner 300kW; crafts ttc-shaft; speed 20; health 1000
+furnace ttc-electric-grinder: energy electric 150kW; crafts ttc-grinding; speed 2; health 250
+furnace ttc-grinder: energy burner 90kW; crafts ttc-grinding; speed 1; health 250
+furnace ttc-hole-drill: energy electric 200kW; crafts ttc-hole-dig; speed 5; health 300
+furnace ttc-lane-bore: energy electric 300kW; crafts ttc-dig; speed 2; health 400
+furnace ttc-mk1-bore: energy burner 150kW; crafts ttc-dig; speed 1; health 400
+furnace ttc-mk2-bore: energy electric 300kW; crafts ttc-dig; speed 2; health 400
+furnace ttc-mk3-bore: energy electric 750kW; crafts ttc-dig; speed 5; health 400
+furnace ttc-winnower: energy void 1kW; crafts ttc-winnowing; speed 1; health 250
+inserter burner-inserter: energy void 50kJ; turns 0.01105; reaches 0.02975; health 100
+inserter inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
+inserter ttc-builder-inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
+inserter ttc-deconstructor-inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
+item automation-science-pack: stack 200; hidden
+item chemical-science-pack: stack 200; hidden
+item electric-mining-drill: stack 50; places electric-mining-drill; hidden
+item express-underground-belt: stack 50; places express-underground-belt; hidden
+item fast-underground-belt: stack 50; places fast-underground-belt; hidden
+item lab: stack 10; places lab; hidden
+item logistic-science-pack: stack 200; hidden
+item military-science-pack: stack 200; hidden
+item pipe-to-ground: stack 50; places pipe-to-ground; hidden
+item production-science-pack: stack 200; hidden
+item stone: stack 20
+item stone-furnace: stack 5; places stone-furnace
+item ttc-air-discharge: stack 10; places ttc-air-discharge
+item ttc-air-exchanger: stack 10; places ttc-air-exchanger
+item ttc-air-pump: stack 10; places ttc-air-pump
+item ttc-air-vent: stack 10; places ttc-air-vent
+item ttc-biomass: stack 50; fuel 1MJ
+item ttc-biter-egg: stack 10; spoils in 10800
+item ttc-builder-inserter: stack 50; places ttc-builder-inserter
+item ttc-burner-pusher: stack 20; places ttc-burner-pusher
+item ttc-clay: stack 100
+item ttc-clay-drill-head: stack 100
+item ttc-clay-pot: stack 50; places ttc-clay-pot
+item ttc-coolant-barrel: stack 10
+item ttc-copper-granules: stack 100
+item ttc-copper-rich-rock: stack 50
+item ttc-core-drill: stack 1; places ttc-core-drill
+item ttc-deconstructor-inserter: stack 50; places ttc-deconstructor-inserter
+item ttc-deconstructor-nothing: stack 1; hidden
+item ttc-depleted-uranium-drill-head: stack 50
+item ttc-drilling-mud-barrel: stack 10
+item ttc-dust: stack 50
+item ttc-electric-grinder: stack 20; places ttc-electric-grinder
+item ttc-electric-pusher: stack 20; places ttc-electric-pusher
+item ttc-express-underground-belt-down: stack 50; places ttc-express-underground-belt-down
+item ttc-express-underground-belt-down-from-below: stack 50; places ttc-express-underground-belt-down-from-below; hidden
+item ttc-express-underground-belt-up: stack 50; places ttc-express-underground-belt-up
+item ttc-express-underground-belt-up-from-below: stack 50; places ttc-express-underground-belt-up-from-below; hidden
+item ttc-fast-underground-belt-down: stack 50; places ttc-fast-underground-belt-down
+item ttc-fast-underground-belt-down-from-below: stack 50; places ttc-fast-underground-belt-down-from-below; hidden
+item ttc-fast-underground-belt-up: stack 50; places ttc-fast-underground-belt-up
+item ttc-fast-underground-belt-up-from-below: stack 50; places ttc-fast-underground-belt-up-from-below; hidden
+item ttc-gas-extractor: stack 20; places ttc-gas-extractor
+item ttc-glass: stack 100
+item ttc-gravel: stack 40
+item ttc-grinder: stack 20; places ttc-grinder
+item ttc-hardened-stone: stack 1
+item ttc-hole-drill: stack 20; places ttc-hole-drill
+item ttc-iron-drill-head: stack 100
+item ttc-iron-granules: stack 100
+item ttc-iron-rich-rock: stack 50
+item ttc-iron-tipped-clay-drill-head: stack 100
+item ttc-lane-bore: stack 10; places ttc-lane-bore; hidden
+item ttc-laser-ranger: stack 50; places ttc-laser-ranger
+item ttc-low-pipe: stack 100; places ttc-low-pipe
+item ttc-low-pipe-riser: stack 100; places ttc-low-pipe-riser
+item ttc-magma-tap: stack 10; places ttc-magma-tap
+item ttc-medium-biter-egg: stack 10; spoils in 10800
+item ttc-mk1-bore: stack 10; places ttc-mk1-bore
+item ttc-mk2-bore: stack 10; places ttc-mk2-bore
+item ttc-mk3-bore: stack 10; places ttc-mk3-bore
+item ttc-mobile-floor: stack 100
+item ttc-oil-sand: stack 100
+item ttc-oil-separator: stack 20; places ttc-oil-separator
+item ttc-oily-rock: stack 50
+item ttc-pipe-down: stack 50; places ttc-pipe-down
+item ttc-pipe-down-from-below: stack 50; places ttc-pipe-down-from-below; hidden
+item ttc-pollution-monitor: stack 50; places ttc-pollution-monitor
+item ttc-power-connector: stack 20; places ttc-power-connector
+item ttc-power-connector-from-below: stack 20; places ttc-power-connector-from-below; hidden
+item ttc-push: stack 1; hidden
+item ttc-reinforced-drill-head: stack 100
+item ttc-rocket-segment-1: stack 1
+item ttc-rocket-segment-2: stack 1
+item ttc-rocket-segment-3: stack 1
+item ttc-rocket-segment-4: stack 1
+item ttc-rocket-segment-5: stack 1
+item ttc-rocket-segment-6: stack 1
+item ttc-rotator: stack 20; places ttc-rotator
+item ttc-sand: stack 50
+item ttc-scaffolding: stack 100
+item ttc-silo-stage-done: stack 1; hidden
+item ttc-silo-stake: stack 1; places ttc-silo-stake
+item ttc-stairs: stack 20; places ttc-stairs
+item ttc-transfer-plan: stack 1; hidden
+item ttc-underground-belt-down: stack 50; places ttc-underground-belt-down
+item ttc-underground-belt-down-from-below: stack 50; places ttc-underground-belt-down-from-below; hidden
+item ttc-underground-belt-up: stack 50; places ttc-underground-belt-up
+item ttc-underground-belt-up-from-below: stack 50; places ttc-underground-belt-up-from-below; hidden
+item ttc-unfired-clay-drill-head: stack 100
+item ttc-unfired-clay-pot: stack 50
+item ttc-winnower: stack 20; places ttc-winnower
+item ttc-wooden-drill-head: stack 100
+item underground-belt: stack 50; places underground-belt; hidden
+item utility-science-pack: stack 200; hidden
+lab ttc-milestone-lab: energy electric 60kW; health 150
+linked-belt ttc-express-underground-belt-down: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-down-from-below: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-down-outlet: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-down-outlet-plan: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-up: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-up-from-below: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-up-inlet: belt speed 0.09375; health 170
+linked-belt ttc-express-underground-belt-up-inlet-plan: belt speed 0.09375; health 170
+linked-belt ttc-fast-underground-belt-down: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-down-from-below: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-down-outlet: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-down-outlet-plan: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-up: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-up-from-below: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-up-inlet: belt speed 0.0625; health 160
+linked-belt ttc-fast-underground-belt-up-inlet-plan: belt speed 0.0625; health 160
+linked-belt ttc-underground-belt-down: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-down-from-below: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-down-outlet: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-down-outlet-plan: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-up: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-up-from-below: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-up-inlet: belt speed 0.03125; health 150
+linked-belt ttc-underground-belt-up-inlet-plan: belt speed 0.03125; health 150
+loader-1x1 ttc-fast-loader: belt speed 0.0625; health 170
+loader-1x1 ttc-loader: belt speed 0.03125; health 170
+mining-drill ttc-gas-extractor: energy electric 90kW; health 200
+pipe ttc-low-pipe: health 100
+pipe-to-ground ttc-low-pipe-riser: health 150
+pipe-to-ground ttc-pipe-down: health 150
+reactor ttc-magma-tap: energy void; health 500
+recipe assembling-machine-1: time 0.5; in crafting; from iron-gear-wheel 5, iron-plate 9, stone-brick 5; makes assembling-machine-1 1
+recipe automation-science-pack: time 5; in crafting; from copper-plate 1, iron-gear-wheel 1; makes automation-science-pack 1; hidden
+recipe boiler: time 0.5; in crafting; from stone-furnace 1, pipe 4, stone-brick 5; makes boiler 1
+recipe burner-inserter: time 0.5; in crafting; from iron-plate 1, iron-gear-wheel 1; makes burner-inserter 1
+recipe burner-mining-drill: time 2; in crafting; from iron-gear-wheel 3, stone-furnace 1, iron-plate 3; makes burner-mining-drill 1
+recipe chemical-science-pack: time 24; in crafting; from engine-unit 2, advanced-circuit 3, sulfur 1; makes chemical-science-pack 2; hidden
+recipe electric-mining-drill: time 2; in crafting; from electronic-circuit 3, iron-gear-wheel 5, iron-plate 10; makes electric-mining-drill 1; hidden
+recipe empty-ttc-coolant-barrel: time 0.2; in crafting-with-fluid; from ttc-coolant-barrel 1; makes ttc-coolant 50, barrel 1; not hand-craftable
+recipe empty-ttc-drilling-mud-barrel: time 0.2; in crafting-with-fluid; from ttc-drilling-mud-barrel 1; makes ttc-drilling-mud 50, barrel 1; not hand-craftable
+recipe express-underground-belt: time 2; in crafting-with-fluid; from iron-gear-wheel 80, fast-underground-belt 2, lubricant 40; makes express-underground-belt 2; hidden
+recipe fast-underground-belt: time 2; in crafting; from iron-gear-wheel 40, underground-belt 2; makes fast-underground-belt 2; hidden
+recipe firearm-magazine: time 1; in crafting; from iron-plate 4; makes firearm-magazine 1
+recipe lab: time 2; in crafting; from electronic-circuit 10, iron-gear-wheel 10, transport-belt 4; makes lab 1; hidden
+recipe light-armor: time 3; in crafting; from iron-plate 40; makes light-armor 1
+recipe logistic-science-pack: time 6; in crafting; from inserter 1, transport-belt 1; makes logistic-science-pack 1; hidden
+recipe military-science-pack: time 10; in crafting; from piercing-rounds-magazine 1, grenade 1, stone-wall 2; makes military-science-pack 2; hidden
+recipe pipe: time 0.5; in crafting; from iron-plate 1, ttc-glass 1; makes pipe 1
+recipe pipe-to-ground: time 0.5; in crafting; from pipe 10, iron-plate 5; makes pipe-to-ground 2; hidden
+recipe poison-capsule: time 8; in crafting-with-fluid; from steel-plate 3, electronic-circuit 3, coal 10, ttc-compressed-air 1000 minimum_temperature=100; makes poison-capsule 1
+recipe production-science-pack: time 21; in crafting; from electric-furnace 1, productivity-module 1, rail 30; makes production-science-pack 3; hidden
+recipe rocket-silo: time 30; in crafting; from steel-plate 1000, concrete 1000, pipe 100, processing-unit 200, electric-engine-unit 200; makes rocket-silo 1; hidden
+recipe shotgun: time 10; in crafting; from iron-plate 25, iron-gear-wheel 5, wood 5; makes shotgun 1
+recipe shotgun-shell: time 3; in crafting; from iron-plate 4; makes shotgun-shell 1
+recipe slowdown-capsule: time 8; in crafting-with-fluid; from steel-plate 2, electronic-circuit 2, coal 5, ttc-compressed-air 500 minimum_temperature=100; makes slowdown-capsule 1
+recipe small-lamp: time 0.5; in crafting; from electronic-circuit 1, copper-cable 3, iron-plate 1, ttc-glass 1; makes small-lamp 1
+recipe steam-engine: time 0.5; in crafting; from iron-gear-wheel 8, pipe 5, iron-plate 10, stone-brick 5; makes steam-engine 1
+recipe stone-brick: time 3.2; in smelting; from ttc-clay 4; makes stone-brick 1; enabled
+recipe submachine-gun: time 10; in crafting; from iron-gear-wheel 10, iron-plate 15; makes submachine-gun 1
+recipe transport-belt: time 0.5; in crafting; from iron-plate 1, iron-gear-wheel 1; makes transport-belt 2
+recipe ttc-air-discharge: time 5; in crafting; from pipe 10, stone-brick 10, iron-plate 5; makes ttc-air-discharge 1
+recipe ttc-air-exchanger: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, electronic-circuit 10, pipe 10; makes ttc-air-exchanger 1
+recipe ttc-air-pump: time 5; in crafting; from iron-plate 20, iron-gear-wheel 10, electronic-circuit 5, pipe 5; makes ttc-air-pump 1
+recipe ttc-air-vent: time 5; in crafting; from iron-plate 10, stone-brick 20, iron-gear-wheel 5; makes ttc-air-vent 1
+recipe ttc-builder-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-builder-inserter 1
+recipe ttc-burner-pusher: time 3; in crafting; from wood 5, stone-brick 5; makes ttc-burner-pusher 1
+recipe ttc-burner-pusher-push: time 5; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
+recipe ttc-clay-drill-head: time 3.2; in smelting; from ttc-unfired-clay-drill-head 1; makes ttc-clay-drill-head 1
+recipe ttc-clay-pot: time 6.4; in smelting; from ttc-unfired-clay-pot 1; makes ttc-clay-pot 1
+recipe ttc-coolant-barrel: time 0.2; in crafting-with-fluid; from ttc-coolant 50, barrel 1; makes ttc-coolant-barrel 1; not hand-craftable
+recipe ttc-coolant-from-lubricant: time 2; in chemistry; from water 100, lubricant 4, ttc-dust 2; makes ttc-coolant 100
+recipe ttc-coolant-from-petroleum: time 2; in chemistry; from water 100, petroleum-gas 20, ttc-dust 2; makes ttc-coolant 100
+recipe ttc-copper-plate-from-granules: time 3.2; in smelting; from ttc-copper-granules 4; makes copper-plate 1
+recipe ttc-deconstructor-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-deconstructor-inserter 1
+recipe ttc-depleted-uranium-drill-head: time 5; in crafting; from steel-plate 5, uranium-238 2, advanced-circuit 1; makes ttc-depleted-uranium-drill-head 1
+recipe ttc-dig-clay: time 25; in ttc-dig; from ttc-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-depleted_uranium: time 111.111; in ttc-dig; from ttc-depleted-uranium-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-iron: time 40; in ttc-dig; from ttc-iron-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-iron_tipped_clay: time 8.33333; in ttc-dig; from ttc-iron-tipped-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-reinforced: time 33.3333; in ttc-dig; from ttc-reinforced-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-unfired_clay: time 1; in ttc-dig; from ttc-unfired-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-wooden: time 30; in ttc-dig; from ttc-wooden-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-drilling-mud: time 1; in crafting-with-fluid; from water 100, ttc-dust 10; makes ttc-drilling-mud 100
+recipe ttc-drilling-mud-barrel: time 0.2; in crafting-with-fluid; from ttc-drilling-mud 50, barrel 1; makes ttc-drilling-mud-barrel 1; not hand-craftable
+recipe ttc-electric-grinder: time 5; in crafting; from ttc-grinder 1, electronic-circuit 5, iron-gear-wheel 10, steel-plate 5; makes ttc-electric-grinder 1
+recipe ttc-electric-pusher: time 3; in crafting; from stone-brick 5, electronic-circuit 3, iron-gear-wheel 5; makes ttc-electric-pusher 1
+recipe ttc-electric-pusher-push: time 1; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
+recipe ttc-exchange-air: time 1; in ttc-air-exchange; from ttc-compressed-air 200; makes ttc-compressed-air 200; not hand-craftable
+recipe ttc-express-underground-belt-down: time 2; in crafting-with-fluid; from iron-gear-wheel 40, ttc-fast-underground-belt-down 1, lubricant 20; makes ttc-express-underground-belt-down 1
+recipe ttc-express-underground-belt-up: time 2; in crafting-with-fluid; from iron-gear-wheel 40, ttc-fast-underground-belt-up 1, lubricant 20; makes ttc-express-underground-belt-up 1
+recipe ttc-fast-underground-belt-down: time 2; in crafting; from iron-gear-wheel 20, ttc-underground-belt-down 1; makes ttc-fast-underground-belt-down 1
+recipe ttc-fast-underground-belt-up: time 2; in crafting; from iron-gear-wheel 20, ttc-underground-belt-up 1; makes ttc-fast-underground-belt-up 1
+recipe ttc-gas-extractor: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, advanced-circuit 5, pipe 10; makes ttc-gas-extractor 1
+recipe ttc-glass: time 3.2; in smelting; from ttc-sand 2; makes ttc-glass 1
+recipe ttc-grind-copper-rich-rock: time 1; in ttc-grinding; from ttc-copper-rich-rock 1; makes ttc-gravel 1, ttc-copper-granules 1; enabled; not hand-craftable
+recipe ttc-grind-gravel: time 3; in ttc-grinding; from ttc-gravel 3; makes ttc-sand 2; enabled; not hand-craftable
+recipe ttc-grind-hardened-stone: time 5; in ttc-grinding; from ttc-hardened-stone 1; makes ttc-gravel 1; enabled; not hand-craftable
+recipe ttc-grind-iron-rich-rock: time 1; in ttc-grinding; from ttc-iron-rich-rock 1; makes ttc-gravel 1, ttc-iron-granules 1; enabled; not hand-craftable
+recipe ttc-grind-oily-rock: time 1; in ttc-grinding; from ttc-oily-rock 1; makes ttc-gravel 1, ttc-oil-sand 1; enabled; not hand-craftable
+recipe ttc-grind-sand: time 9; in ttc-grinding; from ttc-sand 3; makes ttc-dust 2; enabled; not hand-craftable
+recipe ttc-grind-stone: time 1; in ttc-grinding; from stone 3; makes ttc-gravel 2; enabled; not hand-craftable
+recipe ttc-grinder: time 5; in crafting; from iron-plate 10, iron-gear-wheel 10, stone 20, stone-brick 5; makes ttc-grinder 1
+recipe ttc-hole-dig-clay: time 25; in ttc-hole-dig; from ttc-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-depleted_uranium: time 111.111; in ttc-hole-dig; from ttc-depleted-uranium-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-iron: time 40; in ttc-hole-dig; from ttc-iron-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-iron_tipped_clay: time 8.33333; in ttc-hole-dig; from ttc-iron-tipped-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-reinforced: time 33.3333; in ttc-hole-dig; from ttc-reinforced-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-unfired_clay: time 1; in ttc-hole-dig; from ttc-unfired-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-dig-wooden: time 30; in ttc-hole-dig; from ttc-wooden-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-hole-drill: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, electronic-circuit 5, pipe 2; makes ttc-hole-drill 1
+recipe ttc-iron-drill-head: time 2; in crafting; from steel-plate 2, iron-stick 4, electronic-circuit 2; makes ttc-iron-drill-head 1
+recipe ttc-iron-plate-from-granules: time 3.2; in smelting; from ttc-iron-granules 4; makes iron-plate 1
+recipe ttc-iron-tipped-clay-drill-head: time 1; in crafting; from ttc-clay-drill-head 1, iron-gear-wheel 2; makes ttc-iron-tipped-clay-drill-head 1
+recipe ttc-laser-ranger: time 2; in crafting; from electronic-circuit 5, iron-plate 5, copper-cable 5; makes ttc-laser-ranger 1
+recipe ttc-low-pipe: time 0.5; in crafting; from iron-plate 1, copper-plate 1; makes ttc-low-pipe 1
+recipe ttc-low-pipe-riser: time 0.5; in crafting; from ttc-low-pipe 1, pipe 1; makes ttc-low-pipe-riser 2
+recipe ttc-magma-tap: time 10; in crafting; from steel-plate 50, heat-pipe 10, concrete 50, processing-unit 10; makes ttc-magma-tap 1
+recipe ttc-mk1-bore: time 8; in crafting; from wood 10, stone-brick 10, ttc-glass 10; makes ttc-mk1-bore 1
+recipe ttc-mk2-bore: time 8; in crafting; from iron-plate 20, iron-gear-wheel 10, stone-brick 10, ttc-glass 10, electronic-circuit 5; makes ttc-mk2-bore 1
+recipe ttc-mk3-bore: time 8; in crafting; from ttc-mk2-bore 1, steel-plate 50, iron-gear-wheel 40, electronic-circuit 20, pipe 20; makes ttc-mk3-bore 1
+recipe ttc-mobile-floor: time 1; in crafting; from stone-brick 4, iron-plate 2; makes ttc-mobile-floor 1
+recipe ttc-oil-separator: time 5; in crafting; from steel-plate 10, pipe 10, electronic-circuit 5, stone-brick 10; makes ttc-oil-separator 1
+recipe ttc-pipe-down: time 0.5; in crafting; from pipe 5, iron-plate 3; makes ttc-pipe-down 1
+recipe ttc-pollution-monitor: time 2; in crafting; from iron-plate 5, ttc-glass 2, stone-brick 2; makes ttc-pollution-monitor 1
+recipe ttc-power-connector: time 2; in crafting; from medium-electric-pole 2, copper-cable 20, stone-brick 10; makes ttc-power-connector 1
+recipe ttc-pump-air: time 1; in ttc-air-pumping; from nothing; makes ttc-compressed-air 200; not hand-craftable
+recipe ttc-reinforced-drill-head: time 4; in crafting; from steel-plate 6, sulfur 4, advanced-circuit 3; makes ttc-reinforced-drill-head 1
+recipe ttc-resource-radar: time 10; in crafting; from stone-brick 50, ttc-glass 25, wood 10; makes ttc-resource-radar 1
+recipe ttc-resource-radar-2: time 10; in crafting; from iron-plate 80, iron-gear-wheel 20, ttc-glass 20; makes ttc-resource-radar-2 1
+recipe ttc-resource-radar-3: time 10; in crafting; from electronic-circuit 12, copper-cable 25, steel-plate 20; makes ttc-resource-radar-3 1
+recipe ttc-resource-radar-5: time 10; in crafting; from processing-unit 10, advanced-circuit 20, steel-plate 50; makes ttc-resource-radar-5 1
+recipe ttc-resource-radar-6: time 10; in crafting; from processing-unit 20, low-density-structure 10, steel-plate 50; makes ttc-resource-radar-6 1
+recipe ttc-rocket: time 30; in ttc-rocket; from ttc-rocket-segment-1 1, ttc-rocket-segment-2 1, ttc-rocket-segment-3 1, ttc-rocket-segment-4 1, ttc-rocket-segment-5 1, ttc-rocket-segment-6 1, low-density-structure 100; makes rocket-part 1; enabled; hidden
+recipe ttc-rotator: time 3; in crafting; from ttc-electric-pusher 1, iron-gear-wheel 10, electronic-circuit 5; makes ttc-rotator 1
+recipe ttc-rotator-turn: time 1; in ttc-rotating; from nothing; makes ttc-push 0; enabled; not hand-craftable
+recipe ttc-scaffolding: time 1; in crafting; from steel-plate 1, iron-stick 4; makes ttc-scaffolding 2
+recipe ttc-separate-oil-sand: time 2; in ttc-oil-separation; from ttc-oil-sand 1; makes crude-oil 25, ttc-sand 1
+recipe ttc-shaft-clay: time 25; in ttc-shaft; from ttc-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-depleted_uranium: time 111.111; in ttc-shaft; from ttc-depleted-uranium-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-iron: time 40; in ttc-shaft; from ttc-iron-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-iron_tipped_clay: time 8.33333; in ttc-shaft; from ttc-iron-tipped-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-reinforced: time 33.3333; in ttc-shaft; from ttc-reinforced-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-unfired_clay: time 1; in ttc-shaft; from ttc-unfired-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-shaft-wooden: time 30; in ttc-shaft; from ttc-wooden-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, stone 0, stone 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
+recipe ttc-silo-fit-out-0: time 120; in ttc-silo; from steel-plate 200, low-density-structure 50, electric-engine-unit 20; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-1: time 120; in ttc-silo; from steel-plate 100, advanced-circuit 100, electric-engine-unit 10; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-2: time 120; in ttc-silo; from steel-plate 100, storage-tank 4, pump 10; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-3: time 120; in ttc-silo; from steel-plate 150, electric-engine-unit 20, advanced-circuit 50; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-4: time 120; in ttc-silo; from steel-plate 150, storage-tank 8, pump 20; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-5: time 120; in ttc-silo; from steel-plate 200, storage-tank 8, heat-exchanger 4; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-fit-out-6: time 120; in ttc-silo; from steel-plate 300, refined-concrete 200, pump 20; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-segment-1: time 60; in ttc-silo; from processing-unit 200, copper-cable 400; makes ttc-rocket-segment-1 1; enabled; hidden
+recipe ttc-silo-segment-2: time 60; in ttc-silo; from rocket-fuel 150, low-density-structure 100; makes ttc-rocket-segment-2 1; enabled; hidden
+recipe ttc-silo-segment-3: time 60; in ttc-silo; from explosives 100, steel-plate 100; makes ttc-rocket-segment-3 1; enabled; hidden
+recipe ttc-silo-segment-4: time 60; in ttc-silo; from rocket-fuel 350; makes ttc-rocket-segment-4 1; enabled; hidden
+recipe ttc-silo-segment-5: time 60; in ttc-silo; from low-density-structure 100, steel-plate 100; makes ttc-rocket-segment-5 1; enabled; hidden
+recipe ttc-silo-segment-6: time 60; in ttc-silo; from engine-unit 100, processing-unit 50, low-density-structure 200; makes ttc-rocket-segment-6 1; enabled; hidden
+recipe ttc-silo-stake: time 2; in crafting; from steel-plate 5, iron-stick 10; makes ttc-silo-stake 1
+recipe ttc-silo-walls-0: time 60; in ttc-silo; from concrete 400, steel-plate 100; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-1: time 60; in ttc-silo; from concrete 400, steel-plate 100; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-2: time 60; in ttc-silo; from concrete 400, steel-plate 100; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-3: time 60; in ttc-silo; from concrete 400, steel-plate 150; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-4: time 60; in ttc-silo; from refined-concrete 400, steel-plate 150; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-5: time 60; in ttc-silo; from refined-concrete 400, steel-plate 400; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-silo-walls-6: time 60; in ttc-silo; from refined-concrete 400, steel-plate 400; makes ttc-silo-stage-done 1; enabled; hidden
+recipe ttc-sort-iron-rich-rock: time 1; in hand-crafting; from ttc-iron-rich-rock 1; makes ttc-iron-granules 1, stone 1
+recipe ttc-stairs: time 2; in crafting; from stone 10, iron-plate 5; makes ttc-stairs 1
+recipe ttc-underground-belt-down: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-down 1
+recipe ttc-underground-belt-up: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-up 1
+recipe ttc-unfired-clay-drill-head: time 1; in crafting; from ttc-clay 5; makes ttc-unfired-clay-drill-head 1
+recipe ttc-unfired-clay-pot: time 1; in crafting; from ttc-clay 8; makes ttc-unfired-clay-pot 1
+recipe ttc-winnow-dust: time 27; in ttc-winnowing; from ttc-dust 3; makes nothing; enabled; not hand-craftable
+recipe ttc-winnower: time 5; in crafting; from stone-brick 20, iron-gear-wheel 10, iron-plate 5; makes ttc-winnower 1
+recipe ttc-wooden-drill-head: time 1; in crafting; from wood 2, stone 1; makes ttc-wooden-drill-head 1; enabled
+recipe underground-belt: time 1; in crafting; from iron-plate 10, transport-belt 5; makes underground-belt 2; hidden
+recipe utility-science-pack: time 21; in crafting; from low-density-structure 3, processing-unit 2, flying-robot-frame 1; makes utility-science-pack 3; hidden
+rocket-silo ttc-rocket-silo: energy electric 250kW; crafts ttc-rocket; speed 1; fixed ttc-rocket; health 5000
+simple-entity-with-owner ttc-air-vent: health 300
+simple-entity-with-owner ttc-manhole: health 200
+simple-entity-with-owner ttc-silo-stake: health 100
+simple-entity-with-owner ttc-stairs: health 300
+simple-entity-with-owner ttc-stairs-up: health 300
+storage-tank ttc-air-discharge: health 150
+storage-tank ttc-pipe-down-from-below: health 100
+storage-tank ttc-pipe-down-outlet: health 100
+storage-tank ttc-pipe-down-outlet-plan: health 100
+technology advanced-combinators: goal craft advanced-circuit 50; after advanced-circuit, circuit-network, sulfur-processing; unlocks selector-combinator
+technology advanced-material-processing: goal craft steel-plate 200; after steel-processing; unlocks steel-furnace
+technology advanced-material-processing-2: goal reach floor 5; after advanced-circuit, advanced-material-processing, sulfur-processing, ttc-reach-floor-5; unlocks electric-furnace
+technology advanced-oil-processing: goal craft plastic-bar 500; after advanced-circuit, sulfur-processing; unlocks advanced-oil-processing, heavy-oil-cracking, light-oil-cracking, solid-fuel-from-heavy-oil, solid-fuel-from-light-oil
+technology artillery: goal reach floor 6; after concrete, military-4, radar, tank, ttc-reach-floor-6; unlocks artillery-wagon, artillery-turret, artillery-shell
+technology artillery-shell-range-1: hidden
+technology artillery-shell-speed-1: hidden
+technology atomic-bomb: goal craft uranium-235 500; after kovarex-enrichment-process, military-4, rocketry, ttc-reach-floor-6; unlocks atomic-bomb
+technology automation: goal craft ttc-grinder 1; after ttc-reach-floor-2; unlocks assembling-machine-1, ttc-mobile-floor, ttc-air-vent
+technology automation-2: hidden
+technology automation-3: goal craft speed-module 50; after advanced-material-processing-2, electric-engine, productivity-module, railway, speed-module; unlocks assembling-machine-3
+technology automation-science-pack: hidden
+technology battery: goal reach floor 5; after sulfur-processing, ttc-reach-floor-5; unlocks battery
+technology battery-equipment: goal reach floor 5; after battery, solar-panel-equipment, ttc-reach-floor-5; unlocks battery-equipment
+technology battery-mk2-equipment: goal reach floor 5; after battery-equipment, low-density-structure, power-armor, ttc-reach-floor-5; unlocks battery-mk2-equipment
+technology belt-immunity-equipment: goal reach floor 5; after solar-panel-equipment, ttc-reach-floor-5; unlocks belt-immunity-equipment
+technology braking-force-1: goal craft locomotive 5; after advanced-circuit, railway, sulfur-processing; unlocks train-braking-force-bonus
+technology braking-force-3: goal craft locomotive 40; after advanced-material-processing-2, braking-force-2, productivity-module, railway; unlocks train-braking-force-bonus
+technology braking-force-5: goal reach floor 6; after braking-force-4, ttc-reach-floor-6; unlocks train-braking-force-bonus
+technology braking-force-6: goal reach floor 6; after braking-force-5, low-density-structure, processing-unit, robotics, ttc-reach-floor-6; unlocks train-braking-force-bonus
+technology braking-force-7: goal reach floor 6; after braking-force-6, ttc-reach-floor-6; unlocks train-braking-force-bonus
+technology bulk-inserter: goal reach floor 5; after advanced-circuit, fast-inserter, logistics-2, ttc-reach-floor-5; unlocks bulk-inserter, bulk-inserter-capacity-bonus
+technology chemical-science-pack: hidden
+technology circuit-network: goal craft electronic-circuit 20; after electronics; unlocks unlock-circuit-network, arithmetic-combinator, decider-combinator, constant-combinator, power-switch, programmable-speaker, display-panel, iron-stick, ttc-laser-ranger
+technology coal-liquefaction: goal fluid heavy-oil 10000; after advanced-material-processing-2, advanced-oil-processing, productivity-module, railway, ttc-reach-floor-5; unlocks coal-liquefaction
+technology concrete: goal craft stone-brick 200; after advanced-material-processing, ttc-electric-machinery; unlocks concrete, hazard-concrete, refined-concrete, refined-hazard-concrete, iron-stick
+technology defender: goal craft piercing-rounds-magazine 200; after military-2, ttc-firearms; unlocks defender-capsule, maximum-following-robots-count
+technology discharge-defense-equipment: goal reach floor 5; after laser-turret, military-3, power-armor, solar-panel-equipment, ttc-reach-floor-5; unlocks discharge-defense-equipment
+technology distractor: goal reach floor 5; after defender, laser, military-3, ttc-reach-floor-5; unlocks distractor-capsule
+technology effect-transmission: goal reach floor 6; after advanced-material-processing-2, processing-unit, productivity-module, railway, ttc-reach-floor-6; unlocks beacon
+technology efficiency-module: goal reach floor 5; after modules, ttc-reach-floor-5; unlocks efficiency-module
+technology efficiency-module-3: goal craft efficiency-module-2 100; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway, ttc-reach-floor-6; unlocks efficiency-module-3
+technology electric-energy-accumulators: goal reach floor 5; after battery, electric-energy-distribution-1, ttc-reach-floor-5; unlocks accumulator
+technology electric-energy-distribution-1: goal craft steel-plate 10; after steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
+technology electric-energy-distribution-2: goal reach floor 5; after advanced-circuit, electric-energy-distribution-1, sulfur-processing, ttc-reach-floor-5; unlocks substation
+technology electric-mining-drill: hidden
+technology electronics: goal craft copper-plate 10; after ttc-reach-floor-3; unlocks copper-cable, electronic-circuit, lab, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
+technology energy-shield-equipment: goal reach floor 4; after military-2, solar-panel-equipment, ttc-firearms, ttc-reach-floor-4; unlocks energy-shield-equipment
+technology energy-shield-mk2-equipment: goal reach floor 5; after energy-shield-equipment, low-density-structure, military-3, power-armor, ttc-reach-floor-5; unlocks energy-shield-mk2-equipment
+technology engine: goal craft steel-plate 100; after steel-processing; unlocks engine-unit
+technology exoskeleton-equipment: goal reach floor 5; after electric-engine, processing-unit, solar-panel-equipment, ttc-reach-floor-5; unlocks exoskeleton-equipment
+technology explosive-rocketry: goal reach floor 5; after military-3, rocketry, ttc-reach-floor-5; unlocks explosive-rocket
+technology fast-inserter: goal craft electronic-circuit 100; after electronics; unlocks fast-inserter
+technology fission-reactor-equipment: goal craft uranium-fuel-cell 50; after low-density-structure, military-2, nuclear-power, power-armor, processing-unit, robotics, ttc-firearms; unlocks fission-reactor-equipment
+technology flamethrower: goal reach floor 4; after flammables, military-2, ttc-firearms, ttc-reach-floor-4; unlocks flamethrower, flamethrower-ammo, flamethrower-turret
+technology flammables: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks nothing
+technology fluid-handling: goal craft engine-unit 10; after engine, ttc-electric-machinery, ttc-reach-floor-4; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, sulfuric-acid-barrel, empty-sulfuric-acid-barrel, crude-oil-barrel, empty-crude-oil-barrel, heavy-oil-barrel, empty-heavy-oil-barrel, light-oil-barrel, empty-light-oil-barrel, petroleum-gas-barrel, empty-petroleum-gas-barrel, lubricant-barrel, empty-lubricant-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
+technology follower-robot-count-3: goal reach floor 5; after advanced-circuit, follower-robot-count-2, sulfur-processing, ttc-reach-floor-5; unlocks maximum-following-robots-count
+technology follower-robot-count-5: hidden
+technology gate: goal craft stone-wall 100; after military-2, ttc-firearms; unlocks gate
+technology gun-turret: goal craft copper-plate 20; after ttc-reach-floor-3; unlocks gun-turret
+technology inserter-capacity-bonus-1: goal reach floor 5; after bulk-inserter, ttc-reach-floor-5; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-2: goal reach floor 5; after inserter-capacity-bonus-1, ttc-reach-floor-5; unlocks inserter-stack-size-bonus, bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-3: goal reach floor 5; after advanced-circuit, inserter-capacity-bonus-2, sulfur-processing, ttc-reach-floor-5; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-4: goal craft bulk-inserter 100; after advanced-material-processing-2, inserter-capacity-bonus-3, productivity-module, railway; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-5: goal reach floor 6; after inserter-capacity-bonus-4, ttc-reach-floor-6; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-6: goal reach floor 6; after inserter-capacity-bonus-5, ttc-reach-floor-6; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-7: goal craft bulk-inserter 500; after inserter-capacity-bonus-6, low-density-structure, processing-unit, robotics, ttc-reach-floor-6; unlocks inserter-stack-size-bonus, bulk-inserter-capacity-bonus
+technology kovarex-enrichment-process: goal craft uranium-235 40; after advanced-material-processing-2, productivity-module, railway, rocket-fuel, uranium-processing; unlocks kovarex-enrichment-process, nuclear-fuel
+technology lamp: goal craft electronic-circuit 25; after electronics; unlocks small-lamp
+technology land-mine: goal craft explosives 100; after explosives, military-2, ttc-firearms; unlocks land-mine
+technology landfill: goal reach floor 6; after ttc-reach-floor-6; unlocks landfill
+technology laser: goal craft battery 100; after advanced-circuit, battery, sulfur-processing; unlocks nothing
+technology laser-shooting-speed-1: goal reach floor 5; after laser, military-2, ttc-firearms, ttc-reach-floor-5; unlocks gun-speed
+technology laser-shooting-speed-2: goal reach floor 5; after laser-shooting-speed-1, ttc-reach-floor-5; unlocks gun-speed
+technology laser-shooting-speed-3: goal reach floor 5; after laser-shooting-speed-2, ttc-reach-floor-5; unlocks gun-speed
+technology laser-shooting-speed-4: goal reach floor 5; after laser-shooting-speed-3, ttc-reach-floor-5; unlocks gun-speed
+technology laser-shooting-speed-5: goal kill 1500; after laser-shooting-speed-4, low-density-structure, processing-unit, robotics, ttc-reach-floor-5; unlocks gun-speed
+technology laser-shooting-speed-6: goal kill 2500; after laser-shooting-speed-5, ttc-reach-floor-6; unlocks gun-speed
+technology laser-shooting-speed-7: goal kill 5000; after laser-shooting-speed-6, ttc-reach-floor-6; unlocks gun-speed
+technology laser-turret: goal craft battery 300; after laser, military-2, ttc-firearms; unlocks laser-turret
+technology laser-weapons-damage-1: goal reach floor 5; after laser, military-2, ttc-firearms, ttc-reach-floor-5; unlocks ammo-damage
+technology laser-weapons-damage-2: goal reach floor 5; after laser-weapons-damage-1, ttc-reach-floor-5; unlocks ammo-damage
+technology laser-weapons-damage-3: goal reach floor 5; after laser-weapons-damage-2, ttc-reach-floor-5; unlocks ammo-damage
+technology laser-weapons-damage-4: goal reach floor 5; after laser-weapons-damage-3, ttc-reach-floor-5; unlocks ammo-damage
+technology laser-weapons-damage-5: goal kill 1500; after laser-weapons-damage-4, low-density-structure, processing-unit, robotics, ttc-reach-floor-5; unlocks ammo-damage, ammo-damage
+technology laser-weapons-damage-6: goal kill 2500; after laser-weapons-damage-5, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
+technology laser-weapons-damage-7: hidden
+technology logistic-science-pack: hidden
+technology logistic-system: goal reach floor 6; after logistic-robotics, low-density-structure, processing-unit, robotics, ttc-reach-floor-6; unlocks active-provider-chest, requester-chest, buffer-chest, vehicle-logistics
+technology logistics: goal craft transport-belt 10; after ttc-first-iron; unlocks ttc-underground-belt-down, ttc-underground-belt-up
+technology logistics-2: goal craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, ttc-fast-underground-belt-up, fast-splitter
+technology logistics-3: goal craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway, ttc-reach-floor-5; unlocks express-transport-belt, ttc-express-underground-belt-down, ttc-express-underground-belt-up, express-splitter
+technology low-density-structure: goal craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
+technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant
+technology military: goal reach floor 2; after ttc-reach-floor-2; unlocks submachine-gun, shotgun, shotgun-shell
+technology military-2: goal craft steel-plate 50; after military, steel-processing; unlocks piercing-rounds-magazine, grenade
+technology military-3: goal reach floor 4; after advanced-circuit, military-2, sulfur-processing, ttc-firearms, ttc-reach-floor-4; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
+technology military-4: goal kill 1000; after explosives, low-density-structure, military-3, processing-unit, robotics, ttc-reach-floor-5; unlocks cluster-grenade, combat-shotgun
+technology military-science-pack: hidden
+technology mining-productivity-1: goal reach floor 5; after advanced-circuit, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
+technology mining-productivity-2: goal reach floor 5; after advanced-circuit, mining-productivity-1, sulfur-processing, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
+technology mining-productivity-3: goal reach floor 6; after advanced-material-processing-2, low-density-structure, mining-productivity-2, processing-unit, productivity-module, railway, robotics, ttc-reach-floor-6; unlocks mining-drill-productivity-bonus
+technology mining-productivity-4: hidden
+technology mobile-platforms: hidden
+technology mobile-platforms-2: hidden
+technology modular-armor: goal reach floor 5; after advanced-circuit, heavy-armor, ttc-reach-floor-5; unlocks modular-armor
+technology modules: goal reach floor 5; after advanced-circuit, ttc-reach-floor-5; unlocks nothing
+technology night-vision-equipment: goal reach floor 5; after solar-panel-equipment, ttc-reach-floor-5; unlocks night-vision-equipment
+technology nuclear-fuel-reprocessing: goal craft uranium-fuel-cell 100; after advanced-material-processing-2, nuclear-power, productivity-module, railway; unlocks nuclear-fuel-reprocessing
+technology oil-gathering: goal reach floor 4; after fluid-handling, ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand
+technology oil-processing: goal fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum
+technology personal-laser-defense-equipment: goal reach floor 5; after laser-turret, low-density-structure, military-3, power-armor, solar-panel-equipment, ttc-reach-floor-5; unlocks personal-laser-defense-equipment
+technology personal-roboport-equipment: goal reach floor 5; after construction-robotics, solar-panel-equipment, ttc-reach-floor-5; unlocks personal-roboport-equipment
+technology personal-roboport-mk2-equipment: goal reach floor 6; after low-density-structure, personal-roboport-equipment, processing-unit, robotics, ttc-reach-floor-6; unlocks personal-roboport-mk2-equipment
+technology physical-projectile-damage-1: goal kill 50; after gun-turret; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-2: goal kill 250; after physical-projectile-damage-1; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-3: goal craft piercing-rounds-magazine 300; after military-2, physical-projectile-damage-2, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-5: goal reach floor 5; after advanced-circuit, physical-projectile-damage-4, sulfur-processing, ttc-reach-floor-5; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology physical-projectile-damage-6: goal kill 1500; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics, ttc-reach-floor-5; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology physical-projectile-damage-7: hidden
+technology plastics: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks plastic-bar
+technology power-armor: goal reach floor 5; after electric-engine, modular-armor, processing-unit, ttc-reach-floor-5; unlocks power-armor
+technology power-armor-mk2: goal reach floor 6; after efficiency-module-2, military-4, power-armor, speed-module-2, ttc-reach-floor-6; unlocks power-armor-mk2
+technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
+technology production-science-pack: hidden
+technology productivity-module: goal reach floor 5; after modules, ttc-reach-floor-5; unlocks productivity-module
+technology productivity-module-3: goal craft productivity-module-2 100; after advanced-material-processing-2, productivity-module, productivity-module-2, railway, ttc-reach-floor-6; unlocks productivity-module-3
+technology radar: goal reach floor 3; after ttc-reach-floor-3; unlocks radar
+technology refined-flammables-3: goal reach floor 5; after advanced-circuit, refined-flammables-2, sulfur-processing, ttc-reach-floor-5; unlocks ammo-damage, turret-attack
+technology refined-flammables-4: goal kill 1000; after low-density-structure, processing-unit, refined-flammables-3, robotics, ttc-reach-floor-5; unlocks ammo-damage, turret-attack
+technology refined-flammables-5: goal kill 2500; after refined-flammables-4, ttc-reach-floor-6; unlocks ammo-damage, turret-attack
+technology refined-flammables-6: goal kill 5000; after refined-flammables-5, ttc-reach-floor-6; unlocks ammo-damage, turret-attack
+technology refined-flammables-7: hidden
+technology repair-pack: goal craft electronic-circuit 50; after electronics; unlocks repair-pack
+technology research-speed-1: hidden
+technology research-speed-2: hidden
+technology research-speed-3: hidden
+technology research-speed-4: hidden
+technology research-speed-5: hidden
+technology research-speed-6: hidden
+technology rocket-silo: goal reach floor 6; after concrete, electric-energy-accumulators, low-density-structure, processing-unit, productivity-module-3, radar, robotics, rocket-fuel, solar-energy, speed-module-3, ttc-reach-floor-6; unlocks rocket-part, cargo-landing-pad, satellite
+technology rocketry: goal craft explosives 200; after explosives, flammables, military-2, ttc-firearms; unlocks rocket-launcher, rocket
+technology solar-energy: goal craft steel-plate 100; after steel-processing; unlocks solar-panel
+technology solar-panel-equipment: goal reach floor 5; after modular-armor, solar-energy, ttc-reach-floor-5; unlocks solar-panel-equipment
+technology space-science-pack: hidden
+technology speed-module: goal reach floor 5; after modules, ttc-reach-floor-5; unlocks speed-module
+technology speed-module-3: goal craft speed-module-2 100; after advanced-material-processing-2, productivity-module, railway, speed-module-2, ttc-reach-floor-6; unlocks speed-module-3
+technology spidertron: goal reach floor 6; after efficiency-module-3, exoskeleton-equipment, fission-reactor-equipment, military-4, radar, rocketry, ttc-reach-floor-6; unlocks spidertron
+technology steam-power: goal discover ttc-copper-rich-rock 1; after ttc-reach-floor-3; unlocks boiler, steam-engine
+technology steel-processing: goal reach floor 3; after ttc-reach-floor-3; unlocks steel-plate, steel-chest
+technology stone-wall: hidden
+technology stronger-explosives-2: goal craft grenade 200; after military-2, stronger-explosives-1, ttc-firearms; unlocks ammo-damage, ammo-damage
+technology stronger-explosives-3: goal reach floor 5; after advanced-circuit, stronger-explosives-2, sulfur-processing, ttc-reach-floor-5; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-4: goal craft cluster-grenade 100; after low-density-structure, processing-unit, robotics, stronger-explosives-3; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-5: goal kill 2500; after stronger-explosives-4, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-6: goal kill 5000; after stronger-explosives-5, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-7: hidden
+technology sulfur-processing: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks sulfuric-acid, sulfur
+technology tank: goal reach floor 5; after automobilism, explosives, military-3, ttc-reach-floor-5; unlocks tank, cannon-shell, explosive-cannon-shell
+technology toolbelt: goal reach floor 3; after ttc-reach-floor-3; unlocks character-inventory-slots-bonus
+technology ttc-builder-inserter: goal craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter
+technology ttc-burner-pusher: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-burner-pusher
+technology ttc-clay-drill-head: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-unfired-clay-drill-head, ttc-clay-drill-head
+technology ttc-clay-pot: goal craft ttc-clay-drill-head 1; after ttc-clay-drill-head; unlocks ttc-unfired-clay-pot, ttc-clay-pot
+technology ttc-electric-machinery: goal craft steam-engine 1; after electronics, steam-power, steel-processing; unlocks ttc-electric-grinder, ttc-mk2-bore, assembling-machine-2, ttc-rotator, ttc-drilling-mud
+technology ttc-firearms: goal craft iron-plate 20; after ttc-first-iron; unlocks firearm-magazine, light-armor, stone-wall
+technology ttc-first-iron: goal craft iron-plate 1; after ttc-reach-floor-2; unlocks transport-belt, burner-inserter, ttc-iron-tipped-clay-drill-head
+technology ttc-iron-discovery: goal discover ttc-iron-rich-rock 1; after ttc-reach-floor-1; unlocks ttc-sort-iron-rich-rock
+technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs
+technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
+technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-grinder, ttc-iron-plate-from-granules, ttc-resource-radar-2, ttc-pollution-monitor
+technology ttc-reach-floor-3: trigger ["ttc-trigger.ttc-reach-floor-3"]; after ttc-reach-floor-2; unlocks ttc-copper-plate-from-granules, ttc-resource-radar-3, ttc-low-pipe, ttc-low-pipe-riser
+technology ttc-reach-floor-4: trigger ["ttc-trigger.ttc-reach-floor-4"]; after ttc-reach-floor-3; unlocks ttc-reinforced-drill-head
+technology ttc-reach-floor-5: trigger ["ttc-trigger.ttc-reach-floor-5"]; after ttc-reach-floor-4; unlocks nothing
+technology ttc-reach-floor-6: trigger ["ttc-trigger.ttc-reach-floor-6"]; after ttc-reach-floor-5; unlocks ttc-magma-tap, heat-pipe, heat-exchanger, steam-turbine, ttc-gas-extractor, ttc-resource-radar-6
+technology ttc-resource-radar-5: goal craft processing-unit 10; after processing-unit, ttc-reach-floor-5; unlocks ttc-resource-radar-5
+technology ttc-silo-survey: goal craft ttc-laser-ranger 4; after ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
+technology ttc-splitter: goal craft transport-belt 50; after logistics; unlocks splitter
+technology ttc-vein-crushing: goal craft copper-plate 100; after ttc-reach-floor-3; unlocks nothing
+technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machinery; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge
+technology ttc-water-pipes: goal craft iron-plate 50; after ttc-first-iron; unlocks pipe, ttc-pipe-down, offshore-pump
+technology ttc-winnower: goal craft ttc-grinder 2; after ttc-reach-floor-2; unlocks ttc-winnower
+technology uranium-mining: hidden
+technology uranium-processing: goal discover uranium-ore 1; after ttc-reach-floor-5; unlocks centrifuge, uranium-processing, ttc-depleted-uranium-drill-head
+technology utility-science-pack: hidden
+technology weapon-shooting-speed-1: goal kill 50; after gun-turret; unlocks gun-speed, gun-speed
+technology weapon-shooting-speed-2: goal kill 250; after weapon-shooting-speed-1; unlocks gun-speed, gun-speed
+technology weapon-shooting-speed-3: goal craft piercing-rounds-magazine 300; after military-2, ttc-firearms, weapon-shooting-speed-2; unlocks gun-speed, gun-speed, gun-speed
+technology weapon-shooting-speed-5: goal reach floor 5; after advanced-circuit, sulfur-processing, ttc-reach-floor-5, weapon-shooting-speed-4; unlocks gun-speed, gun-speed, gun-speed, gun-speed
+technology weapon-shooting-speed-6: goal kill 1500; after low-density-structure, processing-unit, robotics, ttc-reach-floor-5, weapon-shooting-speed-5; unlocks gun-speed, gun-speed, gun-speed, gun-speed
+technology worker-robots-speed-3: goal craft logistic-robot 400; after low-density-structure, processing-unit, robotics, worker-robots-speed-2; unlocks worker-robot-speed
+technology worker-robots-speed-5: goal reach floor 6; after advanced-material-processing-2, productivity-module, railway, ttc-reach-floor-6, worker-robots-speed-4; unlocks worker-robot-speed
+technology worker-robots-speed-6: hidden
+technology worker-robots-storage-2: goal craft logistic-robot 300; after advanced-material-processing-2, productivity-module, railway, worker-robots-storage-1; unlocks worker-robot-storage
+technology worker-robots-storage-3: goal reach floor 6; after low-density-structure, processing-unit, robotics, ttc-reach-floor-6, worker-robots-storage-2; unlocks worker-robot-storage
+tool ttc-milestone: stack 1
