@@ -91,9 +91,19 @@ local bottom_picture = {
 -- its height from the window), and nothing but the riser covers it, so it
 -- must be no wider than the window (0.3 tiles): 0.28. The base pipe's are a
 -- tile wide. The flow shows a 32 px wide slice of its sprite, so its scale
--- is its width in tiles. No gas animation: its frames don't fit; a gas still
--- fills the window in its colour.
+-- is its width in tiles. A gas is drawn with gas_flow alone, at its own
+-- size: the base steam cut to the window, on an opaque fill
+-- (tools/gas_window_gfx.py), else the ground shows through the glass.
 local fluid_width = 0.28
+
+local bottom_gas = {
+  filename = graphics .. "entities/floor-pipe-bottom-gas.png",
+  priority = "extra-high",
+  width = 18, height = 44,
+  line_length = 10,
+  frame_count = 60,
+  scale = 0.5
+}
 
 local bottom_fluid = {
   filename = base_pipe.pictures.fluid_background.filename,
@@ -133,7 +143,8 @@ local function storage_tank(name, item, icons)
       picture = bottom_picture,
       window_background = bottom_sprite("floor-pipe-bottom-window.png", 32, 56),
       fluid_background = bottom_fluid,
-      flow_sprite = bottom_flow
+      flow_sprite = bottom_flow,
+      gas_flow = bottom_gas
     },
     impact_category = "metal"
   }
