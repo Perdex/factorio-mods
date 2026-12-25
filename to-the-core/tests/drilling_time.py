@@ -33,11 +33,15 @@ are the net rates. A stage's time is the longest of:
 A material the operation uses faster than it digs never catches up: the
 stage doesn't balance and says so.
 
-"In play" estimates real play time from that (PLAY_FACTOR, BORE_UPKEEP):
-twice the time, over the share of the player's time the bores leave. Each
-stage also says how many whole veins its bores dig out, by floor (a vein's
-average size from its radius range; the bores dig all the time, wanted or
-not).
+"In play" estimates real play time (BUILDING_MINUTES, BORE_UPKEEP,
+MIN_PLAY_FACTOR): the player builds the stage's new processing buildings, a
+set time each, in the share of their time the bores leave; at least a
+multiple of the stage's own time. The buildings (by FACTORIES, per recipe
+category) keep up with what the bores use up, make the stage's one-off needs
+within its play time (settled together), and grind spare stone to dust and
+winnow it away (from floor 2); they stay from stage to stage. Each stage
+also says how many whole veins its bores dig out, by floor (a vein's average
+size from its radius range). The bores dig all the time, wanted or not.
 
 Fuel is counted in MJ (coal 4, biomass 1); electricity as the coal its
 boilers burn. Not counted: crafting (assumes enough factories, and their
@@ -58,7 +62,8 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pollution_estimate import RECIPES, Data, power_kw  # noqa: E402
+from pollution_estimate import (BURNER_FACTORY, ELECTRIC_FACTORY, HAND_AND_STONE, RECIPES, Data,  # noqa: E402
+                                 power_kw)
 
 MK1, MK2, MK3 = "ttc-mk1-bore", "ttc-mk2-bore", "ttc-mk3-bore"
 PUSHER = {MK1: "ttc-burner-pusher", MK2: "ttc-electric-pusher", MK3: "ttc-electric-pusher"}
@@ -72,12 +77,22 @@ SILO_HEAD = "depleted_uranium"
 # Modules in every slot of the bores digging these floors (from the stage
 # they're first dug).
 MODULES = {5: "speed-module", 6: "speed-module"}
-# Play time from the calculated time (2026-12-25, the user's estimate): set
-# up, the machinery runs about half the time, so twice as long; and the
-# bores take a share of the player's time, BORE_UPKEEP times the square root
-# of their number (half of it at 25 bores, all of it at 100).
-PLAY_FACTOR = 2
-BORE_UPKEEP = 0.1
+# Play time (2026-12-25, the user's estimate): what the player does is
+# build, BUILDING_MINUTES a new processing building (grinders, furnaces,
+# assemblers, winnowers...), while the bores take a share of their time,
+# BORE_UPKEEP for one and as much again each time their number quadruples
+# (8% for 1, 24% for 4, 40% for 16, 56% for 64). The machinery's own time,
+# MIN_PLAY_FACTOR times the calculated time, is the least a stage takes.
+BUILDING_MINUTES = 10
+BORE_UPKEEP = 0.08
+MIN_PLAY_FACTOR = 3
+# The machine for each recipe category, by floor (None: by hand). Floor 1
+# has no grinders (its stone is stored); winnowers come with them.
+FACTORIES = [HAND_AND_STONE,
+             dict(BURNER_FACTORY, **{"ttc-winnowing": "ttc-winnower"}),
+             dict(ELECTRIC_FACTORY, **{"ttc-winnowing": "ttc-winnower", "centrifuging": "centrifuge"})]
+# Not processing buildings: the silo's own sections.
+NOT_BUILT = {"ttc-silo", "ttc-rocket"}
 # Items a second a bore's two output loaders carry: yellow for the electric
 # bore, red for the large one. A burner bore has none (inserters).
 BELT_ITEMS = {MK2: 2 * 15, MK3: 2 * 30}
@@ -203,6 +218,7 @@ class Model:
         self.data_config = config["bore"]
         self.hole = config["hole_drill"]
         self.memo = {}
+        self.tally = None
 
     # Recipes ----------------------------------------------------------------
 
@@ -215,6 +231,14 @@ class Model:
             return {"fuel": count * FUEL_MJ[item]}
         if item in DUG or item == "fuel" or (floor < 2 and item in ("ttc-sand", "ttc-gravel")):
             return {item: count}
+        per_one, seconds = self.expand(item, floor)
+        if self.tally is not None:
+            add(self.tally, seconds, count)
+        return {name: amount * count for name, amount in per_one.items()}
+
+    def expand(self, item, floor):
+        """One of an item: what it takes down to what digging gives, and the
+        crafting seconds (at speed 1) by recipe category on the way."""
         cache = (item, floor)
         if cache not in self.memo:
             overrides = dict(MORE_RECIPES)
@@ -228,10 +252,46 @@ class Model:
             if not made:
                 raise KeyError(f"{name} makes no {item}")
             per_one = defaultdict(float)
+            seconds = defaultdict(float)
+            category = (recipe.get("categories") or [recipe.get("category", "crafting")])[0]
+            seconds[category] += recipe.get("energy_required", 0.5) / made
+            tally, self.tally = self.tally, None
             for ingredient in recipe.get("ingredients", []):
-                add(per_one, self.raw(ingredient["name"], ingredient["amount"] / made, floor))
-            self.memo[cache] = dict(per_one)
-        return {name: amount * count for name, amount in self.memo[cache].items()}
+                share = ingredient["amount"] / made
+                name_in = ingredient["name"]
+                add(per_one, self.raw(name_in, share, floor))
+                if not (name_in in FREE or name_in in FUEL_MJ or name_in in DUG
+                        or (floor < 2 and name_in in ("ttc-sand", "ttc-gravel"))):
+                    add(seconds, self.expand(name_in, floor)[1], share)
+            self.tally = tally
+            self.memo[cache] = (dict(per_one), dict(seconds))
+        return self.memo[cache]
+
+    def crafting(self, compute):
+        """Runs `compute` and returns its result and the crafting seconds by
+        recipe category of everything it expanded."""
+        self.tally = defaultdict(float)
+        try:
+            result = compute()
+            return result, dict(self.tally)
+        finally:
+            self.tally = None
+
+    def buildings(self, seconds_per_second, floor):
+        """Machines a stage needs to keep up: recipe category seconds a second
+        over the machine's speed, by machine (hand crafting needs none)."""
+        machines = FACTORIES[min(floor, len(FACTORIES)) - 1]
+        out = defaultdict(float)
+        for category, rate in seconds_per_second.items():
+            if category in NOT_BUILT:
+                continue
+            machine = machines.get(category, category)
+            if machine is None:
+                continue
+            speed = self.speed(machine) if machine in self.data.raw.get("assembling-machine", {}) or \
+                machine in self.data.raw.get("furnace", {}) else 1
+            out[machine] += rate / speed
+        return {machine: math.ceil(count - 1e-9) for machine, count in out.items() if count > 1e-9}
 
     def raw_all(self, items, floor):
         out = defaultdict(float)
@@ -282,6 +342,13 @@ class Model:
     def group_rates(self, group, count=None):
         """A group's hits a second, what it digs a second and what it uses up
         a second (items before crafting, fuel in MJ)."""
+        tally, self.tally = self.tally, None
+        try:
+            return self._group_rates(group, count)
+        finally:
+            self.tally = tally
+
+    def _group_rates(self, group, count):
         count = group["count"] if count is None else count
         head, factor = self.head(group["head"], group["floor"])
         slow = 0.5 if group["bore"] == MK3 and group["coolant"] != "ttc-coolant" else 1
@@ -419,13 +486,15 @@ class Stage:
             # Grinders: sand and gravel are ground from stone.
             for item in ("ttc-sand", "ttc-gravel"):
                 add(self.dug, model.raw(item, self.dug.pop(item, 0), self.floor))
-        self.used = model.raw_all(used, self.floor)
+        # What it uses up as it goes, and the crafting that takes a second.
+        self.used, self.running_crafts = model.crafting(lambda: model.raw_all(used, self.floor))
         self.net = defaultdict(float, self.dug)
         add(self.net, self.used, -1)
 
-        # What the stage needs once.
+        # What the stage needs once (and the crafting it takes in all).
         self.needs = {}
         self.bounds = {}
+        model.tally = defaultdict(float)
         if self.spec.get("silo"):
             self.silo_parts, digging = model.silo_needs(self.floor, self.groups)
             self.needs["the silo"] = defaultdict(float)
@@ -439,9 +508,12 @@ class Stage:
             self.shaft_hits = hits
             self.needs["the shaft"] = shaft
             self.bounds["core drill"] = seconds
+        once_crafts = model.tally
+        model.tally = None
         # Stock: what the stage's shaft brings up (the first stage also has
         # the shaft into floor 1's). Hardened stone grinds to gravel.
         self.stock = defaultdict(float)
+        self.hardened = 0
         shafts = [] if self.spec.get("silo") else [self.floor + 1]
         if self.floor == 1:
             shafts.append(1)
@@ -450,6 +522,7 @@ class Stage:
             for item, rate in drop_rates(shaft["drops"]).items():
                 amount = rate * shaft["hits"]
                 if item == "ttc-hardened-stone":
+                    self.hardened += amount
                     item = "ttc-gravel"
                 if self.floor >= 2 and item in ("ttc-gravel", "ttc-sand"):
                     add(self.stock, model.raw(item, amount, self.floor))
@@ -472,7 +545,8 @@ class Stage:
                     setup[module] += (group["count"] - before) * slots
         for item, count in self.spec.get("build", {}).items():
             setup[item] += count
-        self.needs["the stage's new bores"] = model.raw_all(setup, self.floor)
+        self.needs["the stage's new bores"], setup_crafts = model.crafting(lambda: model.raw_all(setup, self.floor))
+        add(once_crafts, setup_crafts)
 
         # Time for each material.
         self.times = {}
@@ -492,7 +566,61 @@ class Stage:
             else:
                 self.times[item] = need / rate if rate > 1e-9 else math.inf
         self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
+        self.once_crafts = once_crafts
         return self
+
+    def count_buildings(self, duration):
+        """The processing buildings the stage needs over `duration` seconds:
+        to keep up with what the bores use up, to make its one-off needs in
+        that time, and (from floor 2, with grinders) to grind its spare stone,
+        and the shaft's hardened stone, to dust and winnow it away. Sets
+        buildings_needed and production_buildings (those not for rock)."""
+        model = self.model
+        if duration in (0, math.inf):
+            self.buildings_needed = self.production_buildings = {}
+            return
+        rate = defaultdict(float, self.running_crafts)
+        add(rate, self.once_crafts, 1 / duration)
+        waste = defaultdict(float)
+        if self.floor >= 2:
+            spare = self.net.get("stone", 0) - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0)) / duration
+            hardened = self.hardened / duration
+            # Each step turns 3 into 2: a stone makes 8/27 dust; a hardened
+            # stone grinds to a gravel, a stone and a half's worth.
+            dust = (max(0, spare) + 1.5 * hardened) * 8 / 27
+            _, grinding = model.crafting(lambda: model.raw("ttc-dust", dust, self.floor))
+            add(waste, grinding)
+            grind_hardened = model.data.recipes["ttc-grind-hardened-stone"]
+            waste["ttc-grinding"] += hardened * grind_hardened.get("energy_required", 0.5)
+            winnow = model.data.recipes["ttc-winnow-dust"]
+            waste["ttc-winnowing"] += dust / winnow["ingredients"][0]["amount"] * winnow.get("energy_required", 0.5)
+        self.production_buildings = model.buildings(rate, self.floor)
+        add(rate, waste)
+        self.buildings_needed = model.buildings(rate, self.floor)
+
+    def settle_play(self, most):
+        """The stage's play time and buildings, settled together: its
+        buildings are sized for its play time, which is the time it takes the
+        player to build them (over the share the bores leave), and at least
+        MIN_PLAY_FACTOR times the stage's own time. `most`: the most of each
+        building any stage before needed (they stay)."""
+        share = self.bore_share()
+        floor_time = MIN_PLAY_FACTOR * self.time
+        duration = floor_time
+        for _ in range(60):
+            self.count_buildings(duration)
+            self.new_buildings = {m: c - most.get(m, 0) for m, c in self.buildings_needed.items()
+                                  if c > most.get(m, 0)}
+            self.built = sum(self.new_buildings.values())
+            if share >= 1 or duration == math.inf:
+                self.play = math.inf
+                return
+            wanted = max(floor_time, BUILDING_MINUTES * 60 * self.built / (1 - share))
+            if abs(wanted - duration) <= 0.005 * duration:
+                break
+            # Halfway each time: more time needs fewer buildings.
+            duration = (duration + wanted) / 2
+        self.play = max(duration, wanted)
 
     def veins_dug(self):
         """(floor, vein) -> how many whole veins the stage's bores dig out."""
@@ -505,12 +633,14 @@ class Stage:
                                                         / self.model.vein_tiles(group["floor"], group["vein"]))
         return dug
 
+    def bore_share(self):
+        """The share of the player's time the stage's bores take."""
+        count = sum(g["count"] for g in self.groups)
+        return BORE_UPKEEP * (1 + math.log2(count)) if count else 0
+
     def play_time(self):
-        """The stage in play: twice the time (the machinery runs about half
-        of it), stretched by the share of the player's time the bores take,
-        BORE_UPKEEP a bore's square root (all of it at 100 bores)."""
-        share = BORE_UPKEEP * math.sqrt(sum(g["count"] for g in self.groups))
-        return math.inf if share >= 1 else PLAY_FACTOR * self.time / (1 - share)
+        """The stage in play (settle_play)."""
+        return self.play
 
     def limit(self):
         every = dict(self.bounds, **self.times)
@@ -569,6 +699,13 @@ def settle(model):
                 break
         stages.append(stage)
         previous_groups = stage.groups
+    # Buildings stay once built: a stage builds what it needs over the most
+    # any stage before it needed.
+    most = {}
+    for stage in stages:
+        stage.settle_play(most)
+        for machine, count in stage.buildings_needed.items():
+            most[machine] = max(most.get(machine, 0), count)
     return stages
 
 
@@ -629,6 +766,13 @@ def report(stages, verbose, s):
                     print(line)
         if stage.new_bores:
             print("   " + s.bold("new bores built:") + " " + s.green(new_bores_text(stage)))
+        if stage.buildings_needed:
+            waste = sum(stage.buildings_needed.values()) - sum(stage.production_buildings.values())
+            print("   " + s.bold("processing buildings:") + " " + ", ".join(
+                f"{count} {machine}" + (s.green(f" (+{stage.new_buildings[machine]})")
+                                        if stage.new_buildings.get(machine) else "")
+                for machine, count in sorted(stage.buildings_needed.items(), key=lambda kv: -kv[1]))
+                + s.dim(f"; {waste} of them for getting rid of rock"))
         veins = stage.veins_dug()
         if veins:
             print("   " + s.bold("veins dug out:") + " " + ", ".join(
@@ -680,15 +824,18 @@ def report(stages, verbose, s):
                                                           for i, r in sorted(stage.used.items()))))
         print()
         summary.append((stage, so_far))
-    print(s.bold("Floor  Bores  Time      So far     In play  So far     Held up by"))
+    print(s.bold("Floor  Bores  Buildings (new)  Bore share  Time      So far     In play  So far     Held up by"))
     played = 0
     for stage, total in summary:
         played += stage.play_time()
-        print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {s.cyan(f'{duration(stage.time):>8}')}  "
+        buildings = f"{sum(stage.buildings_needed.values())} ({stage.built})"
+        print(f"{stage.floor:>5}  {sum(g['count'] for g in stage.groups):>5}  {buildings:>15}  "
+              f"{stage.bore_share():>10.0%}  {s.cyan(f'{duration(stage.time):>8}')}  "
               f"{duration(total):>8}  {s.cyan(f'{duration(stage.play_time()):>8}')}  {duration(played):>8}"
               f"   {s.yellow(label(stage.limit()))}")
-    print(s.dim(f"In play: twice the time (the machinery runs about half of it), over the share of the player's time "
-                f"left from the bores ({BORE_UPKEEP:.0%} times the square root of their number)."))
+    print(s.dim(f"In play: {BUILDING_MINUTES} min a new processing building, over the share of the player's time the "
+                f"bores leave ({BORE_UPKEEP:.0%} for one, {BORE_UPKEEP:.0%} more each time they quadruple); at least "
+                f"{MIN_PLAY_FACTOR} times the stage's time."))
 
 
 def main():

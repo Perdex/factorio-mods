@@ -452,21 +452,33 @@ material, what the stage needs once (the shaft's heads, fluid and fuel, the
 stage's own new bores and pushers, on floor 6 the silo with its holes and the
 9x9 dug out on every floor) over what's spare of it a minute. As of 0.1.1:
 
-| Floor | Bores (support) | Time | Held up by | So far | In play | So far |
-|---|---|---|---|---|---|---|
-| 1 | 3 | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 46 min | 46 min |
-| 2 | 11 (5) | 25 min | the core drill (4 clay drills) | 44 min | 1.2 h | 2 h |
-| 3 | 20 (11) | 28 min | the core drill | 1.2 h | 1.7 h | 3.7 h |
-| 4 | 30 (17) | 37 min | the core drill | 1.8 h | 2.7 h | 6.4 h |
-| 5 | 41 (26) | 1.7 h | the core drill | 3.5 h | 9.7 h | 16.1 h |
-| 6 | 48 (31) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 22.1 h | 38.1 h |
+| Floor | Bores (support) | Bore share | Buildings (new) | Time | Held up by | So far | In play | So far |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 3 | 21% | 1 (1) | 19 min | clay (400 for the shaft's heads, bricks for its 3 bores) | 19 min | 57 min | 57 min |
+| 2 | 11 (5) | 36% | 11 (10) | 25 min | the core drill (4 clay drills) | 44 min | 2.6 h | 3.5 h |
+| 3 | 20 (11) | 43% | 55 (51) | 28 min | the core drill | 1.2 h | 14.8 h | 18.3 h |
+| 4 | 30 (17) | 47% | 273 (218) | 37 min | the core drill | 1.8 h | 68.9 h | 87.2 h |
+| 5 | 41 (26) | 51% | 264 (94) | 1.7 h | the core drill | 3.5 h | 31.9 h | 119.1 h |
+| 6 | 48 (31) | 53% | 340 (48) | 3.4 h | the silo's holes (one platform of 9 hole drills) | 6.9 h | 16.9 h | 136.0 h |
 
-**In play:** set up, the machinery runs about half the time, so twice as
-long; and the bores take a share of the player's time, 10% times the square
-root of their number (half of it at 25 bores, all of it at 100), which
-stretches the rest. The script also counts the veins each stage digs out:
-by floor 6, ~11 of floor 3's iron veins and ~6 of its copper ones, ~6 of
-floor 5's uranium veins.
+**In play:** what the player does is build: 10 min a new processing
+building (furnaces, assemblers, grinders, winnowers, refineries...), in the
+time the bores leave them: they take 8% of it for one bore, 8% more each
+time their number quadruples (24% at 4, 40% at 16, 56% at 64). A stage
+takes at least three times its own time. The buildings are those that keep
+up with what the bores use up (heads, coolant), make the stage's one-off
+needs within its play time (so the two are settled together) and grind the
+spare stone to dust and winnow it away; buildings stay from stage to stage.
+The script also counts the veins each stage digs out: by floor 6, ~11 of
+floor 3's iron veins and ~6 of its copper ones, ~6 of floor 5's uranium
+veins.
+
+So far that comes to ~136 h, over the 20–40 h target, mostly floor 4: its
+bores all wear reinforced heads and dig all the time, which takes ~128 steel
+furnaces and ~43 assemblers to keep up, and about half the buildings from
+floor 4 on grind and winnow rock (a winnower takes 27 s for 3 dust). The
+model is most sensitive to the 10 min a building (5 min: ~71 h) and to
+bores digging flat out whether their output is wanted or not.
 
 What set the numbers (0.1.1): with every bore on the best heads, the heads'
 running costs decide how many support bores there are, and reinforced heads
@@ -478,11 +490,8 @@ now an oil sand separates into 100 crude oil (36 petroleum an oily rock),
 and reinforced heads take 1 sulfur. The large bore's coolant matters less:
 at 30 a second instead of 100 it would save ~7 bores.
 
-Pace: ~38 h in play is within the 20–40 h target, floor 6 more than half
-of it. Its time is the silo's holes, through floors 4-5 mostly, and the
-bores' upkeep (48 bores take 69% of the player's time). (Each stage builds
-its own bores from what they all dig, though the first are built before the
-rest dig, so the figures are a little short.)
+(Each stage builds its own bores from what they all dig, though the first
+are built before the rest dig, so the figures are a little short.)
 
 ## Surface (no ore, radioactive)
 
