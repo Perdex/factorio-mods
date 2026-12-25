@@ -86,6 +86,26 @@ local bottom_picture = {
     bottom_sprite("floor-pipe-bottom-shadow.png", 320, 128, {0, 0}, {draw_as_shadow = true})
   }
 }
+
+-- The fluid in the window. The engine takes its width from the sprite (only
+-- its height from the window), and nothing but the riser covers it, so it
+-- must be no wider than the window (0.3 tiles): 0.28. The base pipe's are a
+-- tile wide. The flow shows a 32 px wide slice of its sprite, so its scale
+-- is its width in tiles. No gas animation: its frames don't fit; a gas still
+-- fills the window in its colour.
+local fluid_width = 0.28
+
+local bottom_fluid = {
+  filename = base_pipe.pictures.fluid_background.filename,
+  priority = "extra-high",
+  width = math.floor(fluid_width * 64 + 0.5),
+  height = 40,
+  scale = 0.5
+}
+
+local bottom_flow = table.deepcopy(base_pipe.pictures.low_temperature_flow)
+bottom_flow.scale = fluid_width
+
 local function storage_tank(name, item, icons)
   return {
     type = "storage-tank",
@@ -112,9 +132,8 @@ local function storage_tank(name, item, icons)
     pictures = {
       picture = bottom_picture,
       window_background = bottom_sprite("floor-pipe-bottom-window.png", 32, 56),
-      fluid_background = base_pipe.pictures.fluid_background,
-      flow_sprite = base_pipe.pictures.low_temperature_flow,
-      gas_flow = base_pipe.pictures.gas_flow
+      fluid_background = bottom_fluid,
+      flow_sprite = bottom_flow
     },
     impact_category = "metal"
   }
