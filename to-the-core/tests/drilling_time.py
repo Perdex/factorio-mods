@@ -155,8 +155,9 @@ STAGES = [
         bores(6, 2, MK3)]},
 ]
 
-# Each stage also digs room on its new floor all along: this many bores on
-# its walls, of the stage's tier, where its own bores are all on veins.
+# Each stage also digs room on its new floor while it's the lowest: this
+# many bores on its walls, of the stage's tier, where its own bores are all
+# on veins. They stop at the next floor (the room is dug).
 ROOM_BORES = 2
 
 # Bores the script adds where the reference operation runs short.
@@ -694,17 +695,18 @@ def settle(model):
     plans = []
     for index, spec in enumerate(STAGES, 1):
         added = list(spec["bores"])
-        # Room on the new floor: ROOM_BORES on its walls, of the stage's
-        # tier, unless the stage already digs them.
-        if added and not any(g["floor"] == spec["floor"] and not g["vein"] for g in added):
-            added.append(bores(spec["floor"], ROOM_BORES, added[0]["bore"]))
         for group in added:
             match = next((g for g in reference if key(g) == key(group)), None)
             if match:
                 match["count"] += group["count"]
             else:
                 reference.append(dict(group))
-        plans.append([dict(g) for g in reference])
+        plan = [dict(g) for g in reference]
+        # Room on the new floor, while it's the lowest: ROOM_BORES on its
+        # walls, of the stage's tier, unless the stage already digs them.
+        if added and not any(g["floor"] == spec["floor"] and not g["vein"] for g in added):
+            plan.append(dict(bores(spec["floor"], ROOM_BORES, added[0]["bore"]), room=True))
+        plans.append(plan)
     previous_groups = []
     own = dict(support_counts)
     for index, spec in enumerate(STAGES):
@@ -798,7 +800,7 @@ def report(stages, verbose, s):
         print(f"   {s.bold(bores)} bores, {stage.hits:,.0f} hits a second:")
         for group in stage.groups:
             if group["count"]:
-                line = f"     {group['count']:>4} {describe(group)}"
+                line = f"     {group['count']:>4} {describe(group)}" + (" (room)" if group.get("room") else "")
                 if group.get("items"):
                     print(s.dim(line + " (support: " + ", ".join(group["items"]) + ")"))
                 else:
