@@ -79,9 +79,11 @@ data:extend({
     minable = {mining_time = 0.5, result = shaft.stairs_name},
     placeable_by = {item = shaft.stairs_name, count = 1}
   }),
+  -- Picked up from either end: the pair goes, and it's one stairs item.
   stairs(shaft.stairs_up_name, "up", {
     hidden = true,
-    flags = {"placeable-neutral", "not-blueprintable", "not-deconstructable", "not-flammable"}
+    flags = {"placeable-neutral", "not-blueprintable", "not-flammable"},
+    minable = {mining_time = 0.5, result = shaft.stairs_name}
   }),
   {
     type = "item",

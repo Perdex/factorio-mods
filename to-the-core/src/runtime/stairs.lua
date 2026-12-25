@@ -172,6 +172,29 @@ local function floor_below(surface)
   return below and game.surfaces[below.surface_name]
 end
 
+-- Whether a flight up fits on `lower` at `position`: on open ground, or
+-- over holes (a pit's arm on that floor, its stairs taken up), which the
+-- game's check refuses, as holes keep buildings off; so then nothing that
+-- keeps buildings off may stand there, and the rest is open ground.
+local function partner_fits(lower, position, direction, force)
+  if lower.can_place_entity({name = up_name, position = position, direction = direction, force = force}) then
+    return true
+  end
+  for _, tile in ipairs(stairs.hole_tiles(position, direction)) do
+    if not holes.is_hole(lower, tile.x, tile.y) then
+      local ground = lower.get_tile(tile.x, tile.y)
+      if ground.collides_with("object") or tunnel.is_void(lower, ground.position) then
+        return false
+      end
+    end
+  end
+  local u = steps[direction] or steps[defines.direction.north]
+  local along, across = 1.45, 0.45
+  local dx, dy = math.abs(u.x) * along + math.abs(u.y) * across, math.abs(u.y) * along + math.abs(u.x) * across
+  return lower.count_entities_filtered({area = {{position.x - dx, position.y - dy}, {position.x + dx, position.y + dy}},
+    collision_mask = {"object", "floor", "transport_belt", "item", "car"}}) == 0
+end
+
 -- The partner up on `lower` for a flight down at `position`; nil if
 -- something there is in the way.
 local function make_partner(lower, position, direction, force)
@@ -180,7 +203,7 @@ local function make_partner(lower, position, direction, force)
   if partner then
     return partner
   end
-  if not lower.can_place_entity({name = up_name, position = position, direction = direction, force = force}) then
+  if not partner_fits(lower, position, direction, force) then
     return nil
   end
   partner = lower.create_entity({name = up_name, position = position, direction = direction, force = force})
@@ -277,16 +300,17 @@ function stairs.ensure_up_cover()
   end
 end
 
--- Saves from when the shafts' stairs couldn't be picked up or destroyed:
--- now they can, as any.
+-- Saves from when the shafts' stairs, or any flight up, couldn't be picked
+-- up or destroyed: now they can, from either end.
 function stairs.ensure_mineable()
-  if storage.ttc.stairs_mineable then
+  if storage.ttc.stairs_mineable_both then
     return
   end
   storage.ttc.stairs_mineable = true
+  storage.ttc.stairs_mineable_both = true
   for _, surface in pairs(game.surfaces) do
     for _, entity in pairs(surface.find_entities_filtered({name = stairs.names})) do
-      entity.minable_flag = entity.name == down_name
+      entity.minable_flag = true
       entity.destructible = true
     end
   end

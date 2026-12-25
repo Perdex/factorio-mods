@@ -6,7 +6,7 @@ Date: 2026-12-25
     - Recipes: core drill (100 iron gears, 200 iron plates, 100 bricks, 100 glass): a new one on any floor.
   Changes:
     - Radar: stands the surface's radiation unharmed.
-    - Shaft stairs: can be picked up and rebuilt, and biters attack them; either end lost, the pair goes.
+    - Stairs: picked up from either end (the flight up too) and rebuilt, also over a pit below; biters attack them; either end lost, the pair goes.
     - Shaft fences: go with the stairs they stand behind; the surface's can be mined.
     - Core drill: platforms can push it, on any floor; still can't be picked up.
     - Rocket silo: a round shaft (69 tiles); core drills may dig it, and holes there before the survey don't lock it.

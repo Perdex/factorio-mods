@@ -252,6 +252,7 @@ stairs off holes are refused and given back
 stairs over three holes lead down, their partner up below
 stairs removed take their partner with them, and their pictures, and leave their holes
 stairs take 10 rock and 5 iron, with holes
+stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up
 switching away keeps what a counted goal had, and what's made meanwhile doesn't count
 switching off a bore's left loader leaves its right one
 technologies keep what the science packs needed
@@ -284,7 +285,7 @@ the radar finds a vein through the rock
 the radar looks past a vein a tunnel has reached
 the radar says which way the vein is
 the resource radar does nothing above ground
-the shaft's stairs are a pair of stairs, 3 long, the flight down picked up as any
+the shaft's stairs are a pair of stairs, 3 long, picked up from either end
 the shaft's stairs show among buildings from their top edge
 the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo

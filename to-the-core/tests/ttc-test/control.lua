@@ -895,8 +895,8 @@ script.on_event(defines.events.on_tick, function(event)
       game.surfaces.nauvis.count_entities_filtered({name = "ttc-stairs-art", position = {stair_top.x, stair_top.y - 0.5},
         radius = 0.1}) == 1 and S.count_entities_filtered({name = "ttc-stairs-up-art", position = {stair.x, stair.y - 0.5},
         radius = 0.1}) == 1)
-    check("the shaft's stairs are a pair of stairs, 3 long, the flight down picked up as any", down_stairs and up_stairs
-      and down_stairs.minable_flag and not up_stairs.prototype.mineable_properties.minable
+    check("the shaft's stairs are a pair of stairs, 3 long, picked up from either end", down_stairs and up_stairs
+      and down_stairs.minable_flag and up_stairs.minable_flag and up_stairs.prototype.mineable_properties.minable
       and down_stairs.direction == defines.direction.east
       and up_stairs.direction == defines.direction.east
       and down_stairs.bounding_box.right_bottom.x - down_stairs.bounding_box.left_top.x > 2.8,
@@ -2258,7 +2258,7 @@ script.on_event(defines.events.on_tick, function(event)
         floor_1.get_tile(615, 603).name})
     check("stairs over three holes lead down, their partner up below", built_stairs and built_stairs.valid
       and built_stairs.minable_flag and partner and partner.direction == defines.direction.east
-      and not partner.prototype.mineable_properties.minable, {built_stairs and built_stairs.valid, partner ~= nil})
+      and partner.prototype.mineable_properties.minable, {built_stairs and built_stairs.valid, partner ~= nil})
     -- Their pictures among the buildings stand at their top edge, so a
     -- player on them is drawn in front.
     local art = nauvis.find_entities_filtered({name = "ttc-stairs-art", position = {615.5, 603}, radius = 0.1})[1]
@@ -3121,6 +3121,19 @@ script.on_event(defines.events.on_tick, function(event)
       down.die()
     end
     pit_test.partner_left = floor_1.find_entity("ttc-stairs-up", north) ~= nil
+    -- Built back by a player: the partner below goes over floor 1's pit
+    -- arm, holes now its stairs are gone.
+    pit_test.can_rebuild = nauvis.can_place_entity({name = "ttc-stairs", position = north,
+      direction = defines.direction.east, force = "player", build_check_type = defines.build_check_type.manual})
+    local rebuilt = nauvis.create_entity({name = "ttc-stairs", position = north, direction = defines.direction.east,
+      force = "player", raise_built = true})
+    local rebuilt_up = floor_1.find_entity("ttc-stairs-up", north)
+    pit_test.rebuilt = rebuilt and rebuilt.valid and rebuilt_up ~= nil
+      and floor_1.get_tile(north.x - 1, north.y).name == "ttc-stairwell"
+    pit_test.up_minable = rebuilt_up and rebuilt_up.minable_flag
+    if rebuilt and rebuilt.valid then
+      rebuilt.die()
+    end
     pit_test.north_fence = nauvis.count_entities_filtered({name = "ttc-shaft-fence-ns",
       position = {drill_position.x, drill_position.y - 1.5}, radius = 0.1})
     pit_test.hole_again = nauvis.get_tile(drill_position.x - 1, drill_position.y - 2).name
@@ -3178,6 +3191,11 @@ script.on_event(defines.events.on_tick, function(event)
       pit_test.down_kind and pit_test.down_kind[1] and pit_test.down_kind[2] and pit_test.down_kind[3]
       and pit_test.up_destructible and not pit_test.partner_left and not pit_test.south_down_left
       and pit_test.hole_again == "ttc-hole", pit_test)
+    local up_mined = prototypes.entity["ttc-stairs-up"].mineable_properties
+    check("stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up",
+      pit_test.can_rebuild and pit_test.rebuilt and pit_test.up_minable and up_mined.minable
+      and up_mined.products[1].name == "ttc-stairs",
+      {pit_test.can_rebuild, pit_test.rebuilt, pit_test.up_minable})
     check("a pit's fence goes with the stairs it stands behind; the surface's can be taken down by itself",
       pit_test.fences_before == 2 and pit_test.north_fence == 0 and pit_test.fences_after == 0
       and pit_test.floor_fences_before == 4 and pit_test.floor_fences_after == 2
