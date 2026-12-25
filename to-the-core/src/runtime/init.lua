@@ -276,9 +276,9 @@ end
 
 -- Lets other mods (and the engine test) ask where shaft stairs lead.
 remote.add_interface("to-the-core", {
-  -- Turns ore veins on or off (the "ttc-veins" setting), e.g. for scenarios.
+  -- Turns ore veins on or off, e.g. for tests and scenarios.
   set_veins = function(enabled)
-    settings.global["ttc-veins"] = {value = enabled}
+    storage.veins_off = not enabled or nil
   end,
   -- A placed through-floor piece (or its ghost) as a player building from
   -- below would have it: its top end, returned, goes on the floor above.

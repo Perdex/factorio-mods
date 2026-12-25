@@ -1,9 +1,11 @@
 data:extend({
   {
+    -- For testing: drill heads last ten times the hits and hit ten times as
+    -- fast (shared/bore.lua).
     type = "bool-setting",
-    name = "ttc-veins",
-    setting_type = "runtime-global",
-    default_value = true,
-    order = "b"
+    name = "ttc-developer-mode",
+    setting_type = "startup",
+    default_value = false,
+    order = "a"
   }
 })

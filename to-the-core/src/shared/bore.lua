@@ -82,6 +82,16 @@ local bore = {
   }
 }
 
+-- Developer mode (shared/developer.lua): every head lasts this many times
+-- the hits and hits this many times as fast, in every drill.
+bore.developer_factor = 10
+if require("shared.developer") then
+  for _, head in pairs(bore.heads) do
+    head.durability = head.durability * bore.developer_factor
+    head.hit_time = head.hit_time / bore.developer_factor
+  end
+end
+
 bore.weak_factor = 0.25
 
 -- A bore set to crush veins (its wall panel) counts each hit on a vein as

@@ -317,4 +317,24 @@ local layers = {
   }
 }
 
+-- Developer mode (shared/developer.lua): stone and hardened stone drop this
+-- many times less often, from every wall, vein and shaft. A drop has a
+-- `minimum`; a vein's own `chance` is how often it shows up, left alone.
+layers.developer_stone_divisor = 5
+local developer_stone = {["stone"] = true, ["ttc-hardened-stone"] = true}
+local function thin_stone(value)
+  if type(value) ~= "table" then
+    return
+  end
+  if value.minimum and value.chance and developer_stone[value.name] then
+    value.chance = value.chance / layers.developer_stone_divisor
+  end
+  for _, child in pairs(value) do
+    thin_stone(child)
+  end
+end
+if require("shared.developer") then
+  thin_stone(layers)
+end
+
 return layers

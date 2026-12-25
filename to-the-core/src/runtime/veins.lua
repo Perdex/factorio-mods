@@ -31,9 +31,10 @@ local function seed()
   return cached_seed
 end
 
+-- Always on in play; the remote set_veins (runtime/init.lua) turns them off
+-- for tests and scenarios.
 local function enabled()
-  local setting = settings.global["ttc-veins"]
-  return not setting or setting.value
+  return not storage.veins_off
 end
 
 local function salt_of(index, vein_index)

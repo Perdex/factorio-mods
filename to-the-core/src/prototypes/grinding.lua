@@ -64,6 +64,10 @@ local function machine(name, size, extra)
   if extra.icons then
     entity.icon = nil
   end
+  -- Developer mode (shared/developer.lua): twice as fast.
+  if require("shared.developer") then
+    entity.crafting_speed = entity.crafting_speed * 2
+  end
   return entity
 end
 
