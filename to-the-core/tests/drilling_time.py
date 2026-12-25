@@ -6,13 +6,16 @@ Run through tests/drilling_time.sh, which hands it the prototype dump
 
 One stage a floor: from arriving on floor N until the shaft to floor N+1 is
 through; on floor 6, until the rocket silo stands and its rocket is made.
-Each stage keeps every bore of the stages before it digging and adds its own
-(STAGES), so the operation grows floor by floor; all of them dig with the
-stage's drill heads, the best by then. SUPPORT bores are sized by
-the script, never fewer than the stage before had: most dig what the whole
-operation uses up as it goes (fuel, the heads' iron, coolant's oil), so the
-reference bores' digging all goes to the stage's needs; the clay drills
-(floor 1's clay veins) are as many as keep clay from holding a stage up.
+Each stage keeps every bore of the stages before it digging (but those
+taken down after their `until` stage: floors 1 and 2's walls after floor 2)
+and adds its own (STAGES), so the operation grows floor by floor; all of
+them dig with the stage's drill heads, the best by then. SUPPORT bores are
+sized by the script: most, never fewer than the stage before had, dig what
+the whole operation uses up as it goes (fuel, the heads' iron, coolant's
+oil), so the reference bores' digging all goes to the stage's needs; the
+clay drills (floor 1's clay veins), sized afresh each stage, are as many as
+keep clay from holding it up, and dig only as long as it's needed. What a
+stage has left at its end (but rock: WASTE) carries over to the next.
 
 Every bore digs all the time at its full rate: its drops a second, less
 what the operation uses up as it goes (drill heads, fuel or power, a large
@@ -115,20 +118,23 @@ NOT_BUILT = {"ttc-silo", "ttc-rocket"}
 BELT_ITEMS = {MK2: 2 * 15, MK3: 2 * 30}
 
 
-def bores(floor, count, bore, vein=None, coolant="ttc-coolant"):
+def bores(floor, count, bore, vein=None, coolant="ttc-coolant", until=None):
     """`count` bores of a tier digging `floor`'s walls (or veins named
     `vein`), with the stage's drill heads. A large bore needs coolant; on
-    drilling mud it runs at half speed."""
-    return {"floor": floor, "count": count, "bore": bore, "vein": vein, "coolant": coolant}
+    drilling mud it runs at half speed. `until`: the last stage they dig in
+    (they're taken down after it)."""
+    return {"floor": floor, "count": count, "bore": bore, "vein": vein, "coolant": coolant, "until": until}
 
 
-def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="running"):
+def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="running", until=None):
     """Bores sized by the script in the stages listed in `grow` (after those
     they keep their count). "running": they dig what the whole operation
     uses up of `items` as it goes (heads, fuel, coolant), so the reference
-    bores' digging is all for the stage's own needs. "keep up": as many as
-    keep `items` from holding the stage up."""
-    group = bores(floor, 0, bore, vein, coolant)
+    bores' digging is all for the stage's own needs; never fewer than the
+    stage before had. "keep up": as many as keep `items` from holding the
+    stage up, counting what earlier stages left over; sized afresh each
+    stage, so they may stop."""
+    group = bores(floor, 0, bore, vein, coolant, until)
     group.update(items=[items] if isinstance(items, str) else items, grow=set(grow), mode=mode)
     return group
 
@@ -142,8 +148,9 @@ def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="ru
 # `productivity`: mining productivity on veins' drops, by then (one level
 # researched on floor 5, two on floor 6: +10% each).
 STAGES = [
-    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 3, MK1)]},
-    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 3, MK1)]},
+    # Floors 1 and 2's walls aren't worth keeping up after floor 2.
+    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 3, MK1, until=2)]},
+    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 3, MK1, until=2)]},
     {"floor": 3, "head": "iron", "shaft_head": "iron", "bores": [
         bores(3, 2, MK2, vein="iron-ore"),
         bores(3, 1, MK2, vein="copper-ore")]},
@@ -170,7 +177,7 @@ SUPPORT = [
     # The heads' iron and copper, rock to grind into dust (drilling mud,
     # coolant), the large bores' coolant (petroleum from oily rock) and
     # uranium for depleted uranium heads.
-    support("ttc-iron-rich-rock", 2, MK1, grow=[2]),
+    support("ttc-iron-rich-rock", 2, MK1, grow=[2], until=2),
     support("iron-ore", 3, MK2, vein="iron-ore", grow=range(3, 7)),
     support("copper-ore", 3, MK2, vein="copper-ore", grow=range(3, 7)),
     support("stone", 3, MK2, grow=range(3, 7)),
@@ -479,8 +486,9 @@ class Model:
 class Stage:
     """One stage, its bore counts settled."""
 
-    def __init__(self, model, index, spec, groups, previous_groups):
+    def __init__(self, model, index, spec, groups, previous_groups, carried=None):
         self.model = model
+        self.carried = carried or {}
         self.index = index
         self.spec = spec
         self.floor = spec["floor"]
@@ -534,7 +542,7 @@ class Stage:
         model.tally = None
         # Stock: what the stage's shaft brings up (the first stage also has
         # the shaft into floor 1's). Hardened stone grinds to gravel.
-        self.stock = defaultdict(float)
+        self.stock = defaultdict(float, self.carried)
         self.hardened = 0
         shafts = [] if self.spec.get("silo") else [self.floor + 1]
         if self.floor == 1:
@@ -589,6 +597,21 @@ class Stage:
                 self.times[item] = need / rate if rate > 1e-9 else math.inf
         self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
         self.once_crafts = once_crafts
+        # "keep up" bores dig only as long as their items are needed, then
+        # wait (their share of the stage's time; the heads and fuel they'd
+        # use waiting aren't taken off).
+        self.duty = {}
+        for group in self.groups:
+            if group.get("mode") == "keep up" and group["count"] and 0 < self.time < math.inf:
+                own = self.group_dug.get(key(group), {})
+                share = 0
+                for item in group["items"]:
+                    dug = own.get(item, 0) * self.time
+                    others = (self.net.get(item, 0) - own.get(item, 0)) * self.time
+                    wanted = total.get(item, 0) - self.stock.get(item, 0) - others
+                    if dug > 0:
+                        share = max(share, wanted / dug)
+                self.duty[key(group)] = min(1, max(0, share))
         return self
 
     def count_buildings(self, duration):
@@ -664,7 +687,7 @@ class Stage:
             hits = self.group_hits.get(key(group), 0)
             if group["vein"] and hits:
                 tile_hits, _ = self.model.data.dig_rock({"floor": group["floor"], "vein": group["vein"]})
-                dug[(group["floor"], group["vein"])] += (hits * self.time / tile_hits
+                dug[(group["floor"], group["vein"])] += (hits * self.time * self.duty.get(key(group), 1) / tile_hits
                                                         / self.model.vein_tiles(group["floor"], group["vein"]))
         return dug
 
@@ -686,6 +709,23 @@ class Stage:
         return max([0] + list(self.bounds.values()) +
                    [t for item, t in self.times.items() if item not in targeted])
 
+    def leftover(self):
+        """What the stage has left at its end for the next: its stock and
+        what it dug over its time, less its needs. Not rock ground and
+        winnowed away (WASTE)."""
+        if self.time == math.inf:
+            return {}
+        left = {}
+        for item in set(self.stock) | set(self.net):
+            if item in WASTE:
+                continue
+            idle = sum((1 - duty) * self.group_dug.get(k, {}).get(item, 0) for k, duty in self.duty.items())
+            amount = (self.stock.get(item, 0) + (max(0, self.net.get(item, 0)) - idle) * self.time
+                      - self.total.get(item, 0))
+            if amount > 1e-9:
+                left[item] = amount
+        return left
+
 
 def settle(model):
     """Bore counts for every stage, support groups grown as needed."""
@@ -701,26 +741,31 @@ def settle(model):
                 match["count"] += group["count"]
             else:
                 reference.append(dict(group))
-        plan = [dict(g) for g in reference]
+        plan = [dict(g) for g in reference if not g["until"] or index <= g["until"]]
         # Room on the new floor, while it's the lowest: ROOM_BORES on its
         # walls, of the stage's tier, unless the stage already digs them.
         if added and not any(g["floor"] == spec["floor"] and not g["vein"] for g in added):
             plan.append(dict(bores(spec["floor"], ROOM_BORES, added[0]["bore"]), room=True))
         plans.append(plan)
     previous_groups = []
+    carried = {}
     own = dict(support_counts)
     for index, spec in enumerate(STAGES):
         floor = spec["floor"]
 
         def groups_for(counts):
             groups = plans[index] + [dict(g, count=counts[key(g)]) for g in SUPPORT
-                                     if counts[key(g)] or index + 1 in g["grow"]]
+                                     if (counts[key(g)] or index + 1 in g["grow"])
+                                     and not (g["until"] and index + 1 > g["until"])]
             return [dict(g, head=spec["head"], productivity=spec.get("productivity", 0)) for g in groups]
 
         growing = [g for g in SUPPORT if index + 1 in g["grow"] and g["floor"] <= floor]
         targeted = {item for g in growing for item in g["items"]}
+        for group in growing:
+            if group["mode"] == "keep up":
+                own[key(group)] = 0
         for _ in range(5000):
-            stage = Stage(model, index + 1, spec, groups_for(own), previous_groups).evaluate()
+            stage = Stage(model, index + 1, spec, groups_for(own), previous_groups, carried).evaluate()
             rest = stage.rest_time(targeted)
             grew = False
             for group in growing:
@@ -740,6 +785,7 @@ def settle(model):
                 break
         stages.append(stage)
         previous_groups = stage.groups
+        carried = stage.leftover()
     # Buildings stay once built: a stage builds what it needs over the most
     # any stage before it needed.
     most = {}
@@ -805,6 +851,9 @@ def report(stages, verbose, s):
                     print(s.dim(line + " (support: " + ", ".join(group["items"]) + ")"))
                 else:
                     print(line)
+        if verbose and stage.carried:
+            print(s.dim("   left over from before: " + ", ".join(
+                f"{label(i)} {a:,.0f}" for i, a in sorted(stage.carried.items()))))
         if stage.new_bores:
             print("   " + s.bold("new bores built:") + " " + s.green(new_bores_text(stage)))
         if stage.buildings_needed:
