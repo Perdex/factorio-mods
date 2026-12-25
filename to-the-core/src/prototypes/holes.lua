@@ -1,7 +1,7 @@
--- Holes and scaffolding (runtime/holes.lua, shared/holes.lua). A hole is the
--- dark pit (its own texture, over the ground), with a mask that keeps buildings, belts, paths and
--- landfill off it but lets characters, units and items onto it. Scaffolding
--- is a stone path's copy that only goes over holes.
+-- Holes and scaffolding (runtime/holes.lua, shared/holes.lua). A hole is a
+-- dark pit, with a mask that keeps buildings, belts, paths and landfill off
+-- it but lets characters, units and items onto it. Scaffolding is a stone
+-- path's copy that only goes over holes.
 local holes = require("shared.holes")
 
 local hole = table.deepcopy(data.raw.tile["out-of-map"])
@@ -10,10 +10,12 @@ hole.order = "z[other]-t[ttc-hole]"
 hole.subgroup = nil
 hole.collision_mask = {layers = {ground_tile = true, water_tile = true, resource = true, floor = true, object = true,
   doodad = true}}
--- Its own picture over the ground (tools/hole_tile_gfx.py): out-of-map's
--- layer group is drawn under everything, so a copy of it barely shows.
-hole.layer_group = "ground-artificial"
-hole.layer = 12
+-- Under every ground, as out-of-map is, so the ground around draws its edge
+-- going down into it (the transitions base draws towards the void, sent to
+-- holes instead: prototypes/void_edges.lua); inside, a dark texture
+-- (tools/hole_tile_gfx.py).
+hole.layer_group = "zero"
+hole.layer = 1
 hole.variants = {
   main = {{picture = "__to-the-core__/graphics/terrain/hole.png", count = 4, size = 1, scale = 0.5}},
   empty_transitions = true
