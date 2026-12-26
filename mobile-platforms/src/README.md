@@ -75,4 +75,5 @@ a short map with the `mp-test` mod, failing on a FAIL or on a check in
 `tests/checks.txt` that no longer runs (`--accept` records both after changing
 them on purpose). `package.sh` builds
 `dist/mobile-platforms_<version>.zip`. The sprites are rendered by
-`to-the-core/tools/pusher_gfx.py` and `rotator_gfx.py`.
+the Blender models `to-the-core/tools/blender/pusher.py`, `rotator.py` and
+`laser_ranger.py`.

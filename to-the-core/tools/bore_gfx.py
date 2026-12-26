@@ -26,7 +26,7 @@ import render3d
 
 out = sys.argv[1]
 FRAMES = 8
-# (forward, right) on the ground for each direction, as in pusher_gfx.py.
+# (forward, right) on the ground for each direction, as in blender/factorio.py's facing().
 FACINGS = {
     "north": ((0, -1), (1, 0)),
     "east": ((1, 0), (0, 1)),

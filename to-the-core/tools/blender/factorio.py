@@ -19,6 +19,7 @@ coordinates: `to_blender` flips y (Blender's y points north).
 import math
 import os
 import sys
+import tempfile
 
 import bpy
 import bmesh
@@ -551,6 +552,38 @@ def sheet(paths, out, columns):
     for image in images:
         bpy.data.images.remove(image)
     bpy.data.images.remove(result)
+
+
+# The game's four directions, and the turn (Blender's, about z) that faces a
+# model built facing east (+x) that way.
+FACINGS = (("north", math.pi / 2), ("east", 0.0), ("south", -math.pi / 2), ("west", math.pi))
+
+
+def facing(local, direction):
+    """Game point `local` (x forward, y to the right, z up) of a model built
+    facing east, in game coordinates once it faces `direction`."""
+    x, y, z = local
+    forward, right = {"north": ((0, -1), (1, 0)), "east": ((1, 0), (0, 1)),
+                      "south": ((0, 1), (-1, 0)), "west": ((-1, 0), (0, -1))}[direction]
+    return (x * forward[0] + y * right[0], x * forward[1] + y * right[1], z)
+
+
+def four_ways(scene, root, out, width, height, ground):
+    """Render a model built facing east, hung from `root` (pivot()), facing
+    each of the game's four ways: `out`.png with a column each, north, east,
+    south, west, and `out`-shadow.png the same; the model is left facing
+    east."""
+    with tempfile.TemporaryDirectory() as frames:
+        sprites, shadows = [], []
+        for name, turn in FACINGS:
+            root.matrix_world = Matrix.Rotation(turn, 4, "Z")
+            sprites.append(os.path.join(frames, name + ".png"))
+            shadows.append(os.path.join(frames, name + "-shadow.png"))
+            render(scene, sprites[-1], width, height, ground)
+            shadow(scene, shadows[-1], width, height, ground)
+        sheet(sprites, out + ".png", 4)
+        sheet(shadows, out + "-shadow.png", 4)
+    root.matrix_world = Matrix.Identity(4)
 
 
 def icon(scene, path, size, ground):
