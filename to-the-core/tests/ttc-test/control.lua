@@ -2431,12 +2431,58 @@ script.on_event(defines.events.on_tick, function(event)
     }
     hole_test.progress_before = remote.call("to-the-core", "silo", game.forces.player.index)
     remote.call("to-the-core", "open_holes", nauvis.index, {{638, 598}})
+    -- Another force's stake, on a floor this time (any story will do): every
+    -- story gets the shaft and the apron round it outlined along the tiles'
+    -- edges.
     local rival = game.create_force("silo-rival")
     remote.call("to-the-core", "set_veins", false)
-    local rival_stake = nauvis.create_entity({name = "ttc-silo-stake", position = {700.5, 600.5}, force = rival,
+    local rival_stake = floor_1.create_entity({name = "ttc-silo-stake", position = {700.5, 600.5}, force = rival,
       raise_built = true})
     remote.call("to-the-core", "set_veins", true)
-    hole_test.rival_had = remote.call("to-the-core", "silo", rival.index) ~= nil
+    local rival_silo = remote.call("to-the-core", "silo", rival.index)
+    hole_test.rival_had = rival_silo ~= nil
+    local function perimeter(radius)
+      local inside, edges = {}, 0
+      for dx = -7, 7 do
+        for dy = -7, 7 do
+          inside[dx .. "," .. dy] = dx * dx + dy * dy <= radius * radius
+        end
+      end
+      for dx = -7, 7 do
+        for dy = -7, 7 do
+          if inside[dx .. "," .. dy] then
+            for _, d in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do
+              if not inside[(dx + d[1]) .. "," .. (dy + d[2])] then
+                edges = edges + 1
+              end
+            end
+          end
+        end
+      end
+      return edges
+    end
+    local outline = {floor_1 = 0, nauvis = 0, on_grid = true}
+    for _, object in pairs(rendering.get_all_objects("to-the-core")) do
+      local mine = false
+      for _, force in pairs(object.forces or {}) do
+        mine = mine or force.name == "silo-rival"
+      end
+      if mine and object.type == "line" then
+        local from, to = object.from.position, object.to.position
+        local key = object.surface.name == "ttc-floor-1" and "floor_1"
+          or object.surface.name == "nauvis" and "nauvis"
+        if key then
+          outline[key] = outline[key] + math.abs(to.x - from.x) + math.abs(to.y - from.y)
+        end
+        outline.on_grid = outline.on_grid and (from.x == to.x or from.y == to.y)
+          and from.x % 1 == 0 and from.y % 1 == 0 and to.x % 1 == 0 and to.y % 1 == 0
+      end
+    end
+    local expected = perimeter(4.5) + perimeter(6.5)
+    check("a survey stake goes on any floor; every story outlines the shaft and apron along the tiles' edges",
+      rival_silo and rival_silo.stake_story == 1 and rival_stake.valid and outline.on_grid
+      and outline.floor_1 == expected and outline.nauvis == expected,
+      {rival_silo and rival_silo.stake_story, outline, expected})
     rival_stake.destroy({raise_destroy = true})
     hole_test.rival_index = rival.index
     -- Hole drills, powered: one on floor 1 with reinforced heads (80 hits a

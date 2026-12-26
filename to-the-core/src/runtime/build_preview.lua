@@ -54,9 +54,9 @@ local function fit_test(player, item, surface, force)
       return transfer.fits_other_floor(player, kind, surface, position, force)
     end
   end
-  -- The silo's stake: red over magma on the floors below (its 13x13 must
-  -- have none).
-  if item == silo_config.stake and not layers.of_surface(surface) then
+  -- The silo's stake, on any story: red over magma on any floor (its 13x13
+  -- must have none).
+  if item == silo_config.stake then
     return function(position)
       return not silo.magma_at(position)
     end

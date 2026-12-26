@@ -61,11 +61,14 @@ they are. The technologies after it ("The way to the silo" below)
 unlock the stages.
 
 1. **Survey.** A *silo survey stake* (cheap, 1x1, allowed on the
-   radioactive surface: `shared/radiation.lua`) placed on the surface marks
-   the shaft. It's refused, and given back, where floor 6 has magma in the
-   round 13: while one is held, its outline on the surface shows red where
-   that is (`runtime/build_preview.lua`). Every floor gets the two circles
-   drawn and the shaft **reserved**: no other building can be placed there
+   radioactive surface: `shared/radiation.lua`) placed on any story, the
+   surface or a floor, marks the shaft, at the same spot on every story.
+   It's refused, and given back, where floor 6 has magma in the
+   round 13: while one is held, its outline shows red where
+   that is (`runtime/build_preview.lua`). Every story gets the shaft (red)
+   and the apron round it (yellow) outlined along the tiles' edges, so the
+   tiles to dig out or break through show one by one, and the shaft
+   **reserved**: no other building can be placed there
    (refused and given back, as the surface refuses buildings, rather than
    by collision), except what digs it out: tunnel bores, hole drills,
    core drills, pushers, rotators, builder and deconstructor inserters,

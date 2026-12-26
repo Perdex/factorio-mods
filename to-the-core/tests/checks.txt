@@ -125,6 +125,7 @@ a stake mined before that calls its silo off
 a stake over floor 6's magma is refused, and shows red while held
 a story broken through waits for silo shaft lining, researched once one is and its prerequisites are
 a story's open shaft gets its section; walls done, it's fitted out next
+a survey stake goes on any floor; every story outlines the shaft and apron along the tiles' edges
 a turned builder builds turned the same way
 a vein takes 40 times the hits
 a waiting bore burns no head

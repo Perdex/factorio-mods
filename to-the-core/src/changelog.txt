@@ -13,6 +13,7 @@ Date: 2026-12-26
     - Technologies: rare-earth processing (dig up rare-earth rock; after sulfur and advanced oil processing).
     - Recipes: grind rare-earth rock (grinder: gravel and 0.8 concentrate); rare-earth oxide (chemical plant: 5 concentrate, 50 sulfuric acid, 20 light oil to 2); neodymium (furnace: 2 oxide); magnet (neodymium, 2 iron plates to 4).
     - Silo: each stage waits for its technology (2/3: the walls; 3/3: its story's fit-out and segment); the silo window says which, with a button to it.
+    - Silo survey stake: goes on any floor as well as the surface; every story outlines the shaft and apron tile by tile.
   Changes:
     - Technologies: rocket silo, now 3/3 surface (100 low density structures, after the lining; was floor 6): the surface's fit-out and the rocket.
     - Recipes: silo fit-out floor 5 (pumps, not heat exchangers); silo segment floor 5 (+1000 bore coolant, piped in).

@@ -1,7 +1,8 @@
 -- The rocket silo through the floors (SILO.md, shared/silo.lua). So far: the
--- survey. A stake on the surface marks the shaft (never over magma on the
--- floors below, within its round 13); every story (the surface
--- and floors 1 to the bottom one) gets its outline drawn, and the round
+-- survey. A stake on any story (the surface or a floor) marks the shaft, at
+-- the same spot on every story (never over magma, within its round 13);
+-- every story (the surface and floors 1 to the bottom one) gets its outline
+-- drawn along the tiles to dig or break through, and the round
 -- shaft (9 across, shared/silo.lua) reserved: players and robots can't build
 -- there, except what digs it out (bores, hole drills, core drills and
 -- platform pieces); what builder inserters build is let through. Mining the
@@ -161,18 +162,72 @@ end
 
 -- Outlines ------------------------------------------------------------------------
 
+-- The outline of a set of tiles (offsets from the middle tile, `inside`
+-- says whether one is in), along the tiles' own edges: each run of edges
+-- between a tile in and one out, as one line {from, to} in offsets from the
+-- middle tile's left top corner.
+local function tile_outline(radius)
+  local inside = {}
+  for _, offset in ipairs(config.disc(radius)) do
+    inside[offset.x .. "," .. offset.y] = true
+  end
+  local function is_in(x, y)
+    return inside[x .. "," .. y] == true
+  end
+  local reach = math.floor(radius) + 1
+  local lines = {}
+  -- Horizontal edges: the line at y between rows y - 1 and y.
+  for y = -reach, reach + 1 do
+    local start
+    for x = -reach, reach + 1 do
+      local edge = is_in(x, y - 1) ~= is_in(x, y)
+      if edge and not start then
+        start = x
+      elseif not edge and start then
+        lines[#lines + 1] = {{start, y}, {x, y}}
+        start = nil
+      end
+    end
+  end
+  -- Vertical edges: the line at x between columns x - 1 and x.
+  for x = -reach, reach + 1 do
+    local start
+    for y = -reach, reach + 1 do
+      local edge = is_in(x - 1, y) ~= is_in(x, y)
+      if edge and not start then
+        start = y
+      elseif not edge and start then
+        lines[#lines + 1] = {{x, start}, {x, y}}
+        start = nil
+      end
+    end
+  end
+  return lines
+end
+local shaft_outline = tile_outline(config.shaft_radius)
+local cleared_outline = tile_outline(config.cleared_radius)
+silo.shaft_outline = shaft_outline
+
+-- How the outlines are drawn: saves drawn another way are drawn again.
+local outline_style = 2
+
+-- Every story's outline: the shaft to dig or break through, tile by tile
+-- (red), and the apron round it (yellow), room for what feeds it.
 local function draw(record, surface)
   record.drawn = record.drawn or {}
   if record.drawn[surface.index] then
     return
   end
   local ids = {}
-  for _, circle in ipairs({{radius = config.cleared_radius, colour = outline_colours.cleared},
-    {radius = config.shaft_radius, colour = outline_colours.shaft}}) do
-    local object = rendering.draw_circle({color = circle.colour, width = 3, filled = false,
-      radius = circle.radius, target = {record.position.x, record.position.y},
-      surface = surface, draw_on_ground = true, forces = {record.force_index}})
-    ids[#ids + 1] = object.id
+  local x, y = math.floor(record.position.x), math.floor(record.position.y)
+  for _, outline in ipairs({{lines = cleared_outline, colour = outline_colours.cleared},
+    {lines = shaft_outline, colour = outline_colours.shaft}}) do
+    for _, line in ipairs(outline.lines) do
+      local object = rendering.draw_line({color = outline.colour, width = 3, surface = surface,
+        from = {x + line[1][1], y + line[1][2]}, to = {x + line[2][1], y + line[2][2]},
+        draw_on_ground = true, forces = {record.force_index}})
+      ids[#ids + 1] = object.id
+    end
   end
   local label = rendering.draw_text({text = {"ttc.silo-outline"}, surface = surface,
     target = {record.position.x, record.position.y}, color = outline_colours.shaft, scale = 2,
@@ -386,7 +441,7 @@ local function tend_sections(record)
       if not unlocked(record, "walls", story.index) then
         record.waiting[story.index] = config.lining
       else
-        if story.index == 0 and record.stake and record.stake.valid then
+        if story.index == (record.stake_story or 0) and record.stake and record.stake.valid then
           record.stake.destroy()
           record.stake = nil
         end
@@ -475,9 +530,12 @@ local function refuse(entity, player, reason)
   end
 end
 
+-- A stake goes on any story, the surface or a floor down to the bottom one:
+-- the shaft is at the same spot on all of them.
 local function place_stake(entity, player)
-  if layers.of_surface(entity.surface) then
-    refuse(entity, player, "silo-stake-surface-only")
+  local _, floor = layers.of_surface(entity.surface)
+  if (floor and floor > config.bottom_floor) or (not floor and entity.surface ~= game.surfaces.nauvis) then
+    refuse(entity, player, "silo-stake-stories-only")
     return
   end
   if silo.magma_in(entity.position) then
@@ -490,7 +548,10 @@ local function place_stake(entity, player)
     return
   end
   local position = {x = math.floor(entity.position.x) + 0.5, y = math.floor(entity.position.y) + 0.5}
-  local record = {force_index = force.index, surface_index = entity.surface.index, position = position, stake = entity}
+  -- surface_index: the top story's (the starting surface); stake_story:
+  -- the story the stake stands on (0 for the surface).
+  local record = {force_index = force.index, surface_index = game.surfaces.nauvis.index, stake_story = floor or 0,
+    position = position, stake = entity, outline = outline_style}
   -- Holes already there (a core drill's pit) don't lock it.
   record.holes_before = {}
   for _, entry in ipairs(silo.progress(record)) do
@@ -559,7 +620,12 @@ function silo.tick()
       erase(record)
       records()[force_index] = nil
     else
-      for _, story in ipairs(stories(record)) do
+      if record.outline ~= outline_style then
+        erase(record)
+        record.outline = outline_style
+      end
+      local list = stories(record)
+      for _, story in ipairs(list) do
         if story.surface then
           draw(record, story.surface)
         end
@@ -574,8 +640,11 @@ function silo.tick()
       end
       tend_sections(record)
       research_lining(record)
-      if record.locked and not (record.stake and record.stake.valid) and not (record.sections or {})[0] then
-        record.stake = surface.create_entity({name = config.stake, position = record.position,
+      local stake_story = record.stake_story or 0
+      local stake_surface = list[stake_story + 1].surface
+      if record.locked and stake_surface and not (record.stake and record.stake.valid)
+        and not (record.sections or {})[stake_story] then
+        record.stake = stake_surface.create_entity({name = config.stake, position = record.position,
           force = game.forces[force_index]})
         if record.stake then
           lock(record)

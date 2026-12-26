@@ -371,7 +371,8 @@ remote.add_interface("to-the-core", {
   -- story's progress.
   silo = function(force_index)
     local record = silo.of_force(game.forces[force_index])
-    return record and {position = record.position, locked = record.locked == true, stories = silo.progress(record)}
+    return record and {position = record.position, locked = record.locked == true,
+      stake_story = record.stake_story or 0, stories = silo.progress(record)}
   end,
   vein_at = function(surface_index, position)
     local vein = veins.at(game.surfaces[surface_index], position)
