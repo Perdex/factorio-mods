@@ -43,7 +43,7 @@ SAMPLES = 128
 LIGHT = dict(f.BASE_LIGHT, sun_strength=4.5)
 
 # The base underground's: rusty brown steel frames, grey chevrons.
-FRAME_STEEL, BOOT, DARK = (98, 90, 82), (86, 88, 92), (66, 64, 62)
+FRAME_STEEL, BOOT, DARK = (98, 90, 82), (128, 122, 116), (66, 64, 62)
 PAINT, CHEVRON = (226, 226, 226), (84, 90, 96)
 DIRT, RUST = (54, 46, 38), (112, 62, 34)
 
@@ -53,11 +53,11 @@ HALF_W, R, TUBE_Y = 0.38, 0.19, -0.25
 BOOT_TOP, TOP = 0.36, 1.9
 # The boot: its half width and its back.
 BOOT_W, BOOT_BACK = 0.44, -0.5
-# A low footplate under it, a little wider, running a little under the belt
-# in front. Toward the camera (south in the picture: the east and west
-# frames' sides, the south frame's back) it reaches REACH, a little below
-# the belt's lower edge, hiding the half belt's cut-off end.
-FOOT_W, FOOT_FRONT, FOOT_TOP, REACH = 0.5, 0.1, 0.05, 0.68
+# Seen with a side toward the camera (the east, west and south frames), the
+# boot reaches DROP below the floor: that side runs on down in the picture,
+# to a little below the belt's lower edge, hiding the half belt's cut-off
+# end. Only the side toward the camera shows it.
+DROP = 0.35
 RINGS = ((BOOT_TOP, 0.07), (1.08, 0.06), (TOP - 0.07, 0.07))   # z, height
 CHEVRON_FREQ, CHEVRON_SLOPE = 4.0, 0.9                         # a tile up; rise across
 
@@ -112,10 +112,10 @@ class Nodes:
         return coords.outputs["Object"], split
 
 
-def weathered(name, colour, metallic, roughness, dirt=0.6, rust=0.35):
+def weathered(name, colour, metallic, roughness, dirt=0.6, rust=0.35, floor=0.0):
     """A surface with dirt and rust in its hidden corners (ambient
     occlusion), rust blotches and streaks running down, and grime near the
-    floor. `dirt`, `rust`: how much of each."""
+    floor (at height `floor`). `dirt`, `rust`: how much of each."""
     mat = f.material(name, colour, metallic=metallic, roughness=roughness, grain=0.06, grain_scale=24)
     g = Nodes(mat)
     bsdf = g.nodes["Principled BSDF"]
@@ -128,8 +128,11 @@ def weathered(name, colour, metallic, roughness, dirt=0.6, rust=0.35):
     # Grime splashed up from the floor, ragged at its top.
     ragged = g.node("ShaderNodeTexNoise", Scale=9.0, Detail=6.0)
     g.links.new(where, ragged.inputs["Vector"])
-    height = g.maths("ADD", split.outputs["Z"], g.remap(ragged.outputs["Fac"], 0, 1, -0.12, 0.12), clamp=False)
-    low = g.remap(height, 0.5, 0.05)
+    world = g.node("ShaderNodeNewGeometry")
+    world_z = g.node("ShaderNodeSeparateXYZ")
+    g.links.new(world.outputs["Position"], world_z.inputs[0])
+    height = g.maths("ADD", world_z.outputs["Z"], g.remap(ragged.outputs["Fac"], 0, 1, -0.06, 0.06), clamp=False)
+    low = g.remap(height, floor + 0.22, floor)
     # Rust: blotches, and streaks running down (noise stretched along z).
     blotch = g.node("ShaderNodeTexNoise", Scale=7.0, Detail=8.0, Roughness=0.65)
     g.links.new(where, blotch.inputs["Vector"])
@@ -184,6 +187,7 @@ def materials(up):
         "frame": weathered("frame", FRAME_STEEL, 0.3, 0.6, dirt=0.5, rust=0.8),
         "lid": weathered("lid", DARK, 0.2, 0.7, dirt=0.6, rust=0.7),
         "boot": weathered("boot", BOOT, 0.4, 0.45, dirt=0.75, rust=0.6),
+        "deep boot": weathered("deep boot", BOOT, 0.4, 0.45, dirt=0.75, rust=0.6, floor=-DROP),
         "dark": weathered("dark", DARK, 0.5, 0.5, dirt=0.6, rust=0.6),
         "slot": f.material("slot", (14, 13, 12), roughness=0.9),
     }
@@ -265,24 +269,17 @@ def rivets(name, z, grow, mat, spacing=0.1):
     return ob
 
 
-def footplates(m):
-    """The footplate for each frame (N E S W), as the model is turned for
-    it: reaching REACH on the side that faces the camera."""
-    x0, x1, y0, y1 = -FOOT_W, FOOT_W, BOOT_BACK - 0.06, FOOT_FRONT
-    sizes = [
-        (x0, x1, y0, y1),
-        (x0, REACH, y0, y1),          # east: the model's east side faces south
-        (x0, x1, -REACH, y1),         # south: its back does
-        (-REACH, x1, y0, y1),         # west: its west side does
-    ]
-    return [f.box(f"footplate {k}", *size, 0, FOOT_TOP, m["frame"], bevel=0.012) for k, size in enumerate(sizes)]
+def boots(m):
+    """The boot as the north frame shows it (standing on the floor, its slot
+    toward the camera), and as the others do (reaching DROP below it). Its
+    top a little under its cap's, never in one plane with it (light and
+    occlusion rays caught between the two come out black)."""
+    return [f.box(f"boot {i}", -BOOT_W, BOOT_W, BOOT_BACK, -0.02, -drop, BOOT_TOP - 0.02, m[mat], bevel=0.03)
+            for i, (drop, mat) in enumerate(((0.0, "boot"), (DROP, "deep boot")))]
 
 
 def model(m):
     parts = [
-        # The boot's top a little under its cap's, never in one plane with
-        # it (light and occlusion rays caught between the two come out black).
-        f.box("boot", -BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP - 0.02, m["boot"], bevel=0.03),
         f.box("boot cap", -BOOT_W - 0.02, BOOT_W + 0.02, BOOT_BACK - 0.02, 0.0, BOOT_TOP - 0.04, BOOT_TOP, m["frame"],
               bevel=0.01),
         oblong("tube", BOOT_TOP, TOP, 0, m["paint"]),
@@ -307,16 +304,16 @@ def render(way, out):
     # The weathering's occlusion is noisy at these samples.
     scene.cycles.use_denoising = True
     m = materials(way == "up")
-    plates = footplates(m)
-    turn = f.pivot("turn", model(m) + plates)
+    shallow, deep = boots(m)
+    turn = f.pivot("turn", model(m) + [shallow, deep])
     holdout = f.holdout_material()
     passes = {"": [], "-band": [], "-shadow": []}
     with tempfile.TemporaryDirectory() as frames:
         for k, facing in enumerate(("north", "east", "south", "west")):
             # North's model turned clockwise (seen from above) a quarter a step.
             turn.matrix_world = Matrix.Rotation(-k * math.pi / 2, 4, "Z")
-            for i, plate in enumerate(plates):
-                plate.hide_render = i != k
+            shallow.hide_render = k != 0
+            deep.hide_render = k == 0
             sprite = os.path.join(frames, f"{facing}.png")
             f.render(scene, sprite, *FRAME)
             passes[""].append(sprite)
