@@ -93,7 +93,8 @@ def goal_text(goal):
         return f"kill {goal['count']}"
     if kind == "craft-all":
         return "craft " + ", ".join(f"{part['name']} {part['count']}" for part in goal["parts"])
-    return f"{kind} {goal.get('name', '')} {goal.get('count', 1)}".strip()
+    text = f"{kind} {goal.get('name', '')} {goal.get('count', 1)}".strip()
+    return text + ", doubling each level" if goal.get("doubling") else text
 
 
 def trigger_text(trigger):

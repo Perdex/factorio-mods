@@ -410,7 +410,7 @@ technology military-science-pack: hidden
 technology mining-productivity-1: goal craft iron-ore 20000; after ttc-reach-floor-3; unlocks mining-drill-productivity-bonus
 technology mining-productivity-2: goal craft ttc-oily-rock 20000; after mining-productivity-1, ttc-reach-floor-4; unlocks mining-drill-productivity-bonus
 technology mining-productivity-3: goal craft uranium-ore 50000; after mining-productivity-2, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
-technology mining-productivity-4: hidden
+technology mining-productivity-4: goal craft uranium-ore 100000, doubling each level; after mining-productivity-3; unlocks mining-drill-productivity-bonus
 technology mobile-platforms: hidden
 technology mobile-platforms-2: hidden
 technology night-vision-equipment: goal craft small-lamp 100; after lamp, solar-panel-equipment; unlocks night-vision-equipment

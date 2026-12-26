@@ -89,6 +89,9 @@ local function goal_text(goal)
     or goal.kind == "build" and "[entity=" .. goal.name .. "]"
     or "[item=" .. goal.name .. "]"
   local verb = goal.kind == "build" and "build" or "produce"
+  if goal.doubling then
+    return {"ttc-goal.produce-doubling", tostring(goal.count), icon}
+  end
   return {"ttc-goal." .. verb, tostring(goal.count), icon}
 end
 
@@ -106,6 +109,12 @@ for name, technology in pairs(data.raw.technology) do
     -- First of a kind, or a condition: counts all along, and stays a
     -- trigger technology.
     goal.steer = goal.kind == "floor" or goal.kind == "discover" or (goal.kind ~= "fluid" and goal.count == 1)
+    -- An endless technology: its count doubles each level, from the level
+    -- it starts at (the number its name ends in).
+    if (progression.triggers[name] or {}).doubling then
+      goal.doubling = true
+      goal.level = tonumber(name:match("%-(%d+)$")) or 1
+    end
     goals[name] = goal
     if not goal.steer then
       technology.research_trigger = nil

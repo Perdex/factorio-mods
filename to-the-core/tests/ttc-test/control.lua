@@ -60,6 +60,7 @@ local function research_trigger(name)
   return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
 end
 
+local endless_test
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, pit_neighbour, V, vein_tile
 local crusher, crush_tile
 -- A vein bore on a force with mining productivity, and what it brought up.
@@ -3378,6 +3379,38 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     remote.call("to-the-core", "set_veins", true)
     pit_test.pit_force = pit_force.index
+  elseif tick == 21600 then
+    -- Endless mining productivity: 100000 uranium ore for level 4, twice as
+    -- much for each level after.
+    local force = game.forces.player
+    local technology = force.technologies["mining-productivity-4"]
+    for _, prerequisite in pairs(technology.prerequisites) do
+      prerequisite.researched = true
+    end
+    endless_test = {bonus = force.mining_drill_productivity_bonus, level = technology.level}
+    force.research_queue = {"mining-productivity-4"}
+  elseif tick == 21602 then
+    game.forces.player.get_item_production_statistics(game.surfaces.nauvis).on_flow("uranium-ore", 100000)
+  elseif tick == 21670 then
+    local force = game.forces.player
+    local technology = force.technologies["mining-productivity-4"]
+    check("endless mining productivity: a level done goes on to the next, its bonus given",
+      endless_test.level == 4 and technology.level == 5 and not technology.researched
+      and math.abs(force.mining_drill_productivity_bonus - endless_test.bonus - 0.1) < 1e-6,
+      {technology.level, technology.researched, force.mining_drill_productivity_bonus, endless_test.bonus})
+    force.research_queue = {"mining-productivity-4"}
+  elseif tick == 21672 then
+    game.forces.player.get_item_production_statistics(game.surfaces.nauvis).on_flow("uranium-ore", 150000)
+  elseif tick == 21740 then
+    local force = game.forces.player
+    local technology = force.technologies["mining-productivity-4"]
+    check("the next level takes twice the uranium ore",
+      technology.level == 5 and math.abs(force.research_progress - 0.75) < 0.01,
+      {technology.level, force.research_progress})
+    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("uranium-ore", 50000)
+  elseif tick == 21810 then
+    check("and is done once it's met", game.forces.player.technologies["mining-productivity-4"].level == 6,
+      game.forces.player.technologies["mining-productivity-4"].level)
   elseif tick == 21560 and pit_test then
     pit_test.loaders_before = pit_test.deep_surface.count_entities_filtered({name = "ttc-fast-loader",
       position = pit_test.deep_spot, radius = 3.5})

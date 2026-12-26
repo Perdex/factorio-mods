@@ -11,6 +11,8 @@
 --   {build = entity}           the game's own build-entity trigger
 --   {craft_all = {{item, n}, ...}}  produce each item, so many of it, once
 --                              the technology is available (runtime/progression.lua)
+--   doubling = true            (with a count, on an endless technology) the
+--                              count doubles with each level after the first
 --   {kill = n}                 kill n enemies (biters, spitters, their nests
 --                              and worms) once the technology is available
 --                              (runtime/progression.lua)
@@ -124,6 +126,9 @@ return {
       prerequisites = {"mining-productivity-1", "ttc-reach-floor-4"}},
     ["mining-productivity-3"] = {craft = "uranium-ore", count = 50000,
       prerequisites = {"mining-productivity-2", "ttc-reach-floor-5"}},
+    -- The endless levels from 4: uranium ore again, twice as much each level.
+    ["mining-productivity-4"] = {craft = "uranium-ore", count = 100000, doubling = true,
+      prerequisites = {"mining-productivity-3"}},
     -- With the power connector (prototypes/technologies.lua).
     ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10, after = {"steam-power"}},
     -- Substations once the grid has grown: 100 medium and 50 big poles.

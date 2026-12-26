@@ -113,6 +113,15 @@ local function reached(force, state, name, goal)
   return state.progress[name] or 0
 end
 
+-- The goal's count for the level being researched: an endless
+-- technology's doubles each level.
+local function count_of(technology, goal)
+  if goal.doubling then
+    return goal.count * 2 ^ (technology.level - goal.level)
+  end
+  return goal.count
+end
+
 -- Moves the force's current research on: credits the one it was on, starts
 -- counting for a new one, and finishes it once its goal is met.
 function progression.update(force)
@@ -130,12 +139,13 @@ function progression.update(force)
     return
   end
   local amount = reached(force, state, name, goal)
-  if amount >= goal.count then
+  local count = count_of(research, goal)
+  if amount >= count then
     state.progress[name] = nil
     state.current = nil
     research.researched = true
   else
-    force.research_progress = math.min(0.999, amount / goal.count)
+    force.research_progress = math.min(0.999, amount / count)
   end
 end
 

@@ -145,6 +145,7 @@ an old save's manholes become 2x2 holes (none over rock)
 an uncapped gas fissure seeps pollution
 an underground's ghost is refused where the floor below is blocked
 an underground's ghost shows its other end planned below
+and is done once it's met
 another force doesn't share the player's floors
 another force's bore digs for that force
 belt ends built from below don't turn round
@@ -178,6 +179,7 @@ dug chunks marked generated
 each rock wall shows the shape of its open neighbours
 each tile yields its own drops
 each use finds a different vein
+endless mining productivity: a level done goes on to the next, its bonus given
 every building's settings go through blueprints and copy-paste onto ghosts
 every drill head digs in any bore and the core drill from the start, for its stated hits
 every flight of stairs leads on three ways from its low half, none from its high half, and back
@@ -292,6 +294,7 @@ the ground under their partner up turns stairwell
 the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell
 the mods' machines with a direction can all be flipped
+the next level takes twice the uranium ore
 the other counted goal counts what's made while it's chosen
 the pit is a plus, its stairs over stairwell at two ends, railed where they border the hole
 the player starts with a pistol and 10 rounds
