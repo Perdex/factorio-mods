@@ -111,7 +111,8 @@ for name, technology in pairs(data.raw.technology) do
     technology.prerequisites = tree_prerequisites(name, technology, trigger)
   end
 
-  if trigger.craft or trigger.craft_fluid or trigger.build or trigger.floor or trigger.discover or trigger.kill then
+  if trigger.craft or trigger.craft_fluid or trigger.build or trigger.floor or trigger.discover or trigger.kill
+    or trigger.craft_all then
     technology.unit = nil
     if trigger.floor then
       technology.research_trigger = {
@@ -132,6 +133,19 @@ for name, technology in pairs(data.raw.technology) do
         trigger_description = {"ttc-trigger.kill", tostring(trigger.kill)},
         icon = "__base__/graphics/icons/small-biter.png",
         icon_size = 64
+      }
+    elseif trigger.craft_all then
+      local first = data.raw.item[trigger.craft_all[1][1]]
+      local list
+      for _, part in ipairs(trigger.craft_all) do
+        local text = part[2] .. " [item=" .. part[1] .. "]"
+        list = list and {"ttc-goal.and", list, text} or text
+      end
+      technology.research_trigger = {
+        type = "scripted",
+        trigger_description = {"ttc-trigger.craft-all", list},
+        icon = first.icon,
+        icon_size = first.icon_size or 64
       }
     elseif trigger.discover then
       technology.research_trigger = {

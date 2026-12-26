@@ -253,6 +253,26 @@ for _, metal in ipairs({"iron", "copper"}) do
   })
 end
 
+-- Ore from floor 3's veins on, ground (ore grinding): five granules, a plate
+-- and a quarter, where smelting it gives one.
+for _, metal in ipairs({"iron", "copper"}) do
+  data:extend({
+    {
+      type = "recipe",
+      name = "ttc-grind-" .. metal .. "-ore",
+      categories = {"ttc-grinding"},
+      enabled = false,
+      hide_from_player_crafting = true,
+      allow_decomposition = false,
+      energy_required = 3.2,
+      ingredients = {{type = "item", name = metal .. "-ore", amount = 1}},
+      results = {{type = "item", name = "ttc-" .. metal .. "-granules", amount = 5}},
+      icon = "__base__/graphics/icons/" .. metal .. "-ore.png",
+      icon_size = 64
+    }
+  })
+end
+
 -- Floor 4's oily rock grinds to gravel and oil sand; the oil separator, an
 -- electric 3x3 machine with a pipe out to the north, splits the sand from
 -- its crude oil.

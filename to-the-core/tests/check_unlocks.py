@@ -89,6 +89,7 @@ GOAL_TRIGGERS = {
     # Enemies are about from the start: met once its prerequisites (the
     # turret to kill them with) are done.
     "kill": lambda goal: {"type": "kill"},
+    "craft-all": lambda goal: {"type": "craft-all", "items": [part["name"] for part in goal["parts"]]},
 }
 milestone_goals = raw.get("mod-data", {}).get("ttc-milestones", {}).get("data", {}).get("goals", {})
 for name, goal in milestone_goals.items():
@@ -147,6 +148,13 @@ def can_place(entity):
     return any(item in have for item in item_places.get(entity, ()))
 
 
+def produced(item, dug):
+    """Produced, as the milestones count it: crafted, or dug up by bores (on
+    any floor reached by then)."""
+    return item in dug or item in have or any(item in names(recipes[r].get("results")) for r in enabled if r in recipes
+                                              and craftable(recipes[r]))
+
+
 def trigger_fires(name, technology, floor, dug):
     if name in scripted:
         kind = scripted[name]
@@ -166,11 +174,9 @@ def trigger_fires(name, technology, floor, dug):
         return False
     kind = trigger.get("type")
     if kind == "craft-item":
-        # Produced, as the milestones count it: crafted, or dug up by bores
-        # (on any floor reached by then).
-        item = item_name(trigger["item"])
-        return item in dug or item in have or any(item in names(recipes[r].get("results")) for r in enabled if r in recipes
-                                  and craftable(recipes[r]))
+        return produced(item_name(trigger["item"]), dug)
+    if kind == "craft-all":
+        return all(produced(item, dug) for item in trigger["items"])
     if kind == "craft-fluid":
         fluid = item_name(trigger["fluid"])
         return any(fluid in names(recipes[r].get("results")) for r in enabled if r in recipes

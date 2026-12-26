@@ -68,6 +68,8 @@ a floor pipe's two ends are one fluid network
 a floor's pit is a 3x3 hole, stairs up and down over stairwell all round it
 a floor's pit is railed all round: no falling from the stairs up
 a gas extractor caps the fissure: no more pollution, petroleum gas instead
+a goal of two items counts each up to its own amount, and waits for both
+a goal of two items finishes once both are met, unlocking ore grinding
 a grinder grinds stone to gravel
 a half-open face takes half the hits
 a head faster than two tiles a second of soft rock rests; a slow one doesn't

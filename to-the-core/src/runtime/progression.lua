@@ -30,6 +30,8 @@ end
 local enemy_types = {["unit"] = true, ["unit-spawner"] = true, ["turret"] = true, ["segmented-unit"] = true,
   ["spider-unit"] = true}
 
+local total
+
 local function enemies_killed(statistics)
   local sum = 0
   for name, count in pairs(statistics.input_counts) do
@@ -41,8 +43,16 @@ local function enemies_killed(statistics)
   return sum
 end
 
-local function total(force, goal)
+function total(force, goal)
   local sum = 0
+  -- So many of each of a few items: their totals, by name.
+  if goal.parts then
+    local sums = {}
+    for _, part in ipairs(goal.parts) do
+      sums[part.name] = total(force, {kind = "craft", name = part.name})
+    end
+    return sums
+  end
   if goal.kind == "kill" then
     for _, surface in pairs(game.surfaces) do
       sum = sum + enemies_killed(force.get_kill_count_statistics(surface))
@@ -68,7 +78,16 @@ local function credit(force, state)
   local goal = state.current and goals[state.current]
   if goal and not goal.steer then
     local now = total(force, goal)
-    state.progress[state.current] = (state.progress[state.current] or 0) + math.max(0, now - (state.seen or now))
+    if goal.parts then
+      local seen = type(state.seen) == "table" and state.seen or now
+      local progress = state.progress[state.current] or {}
+      for item, count in pairs(now) do
+        progress[item] = (progress[item] or 0) + math.max(0, count - (seen[item] or count))
+      end
+      state.progress[state.current] = progress
+    else
+      state.progress[state.current] = (state.progress[state.current] or 0) + math.max(0, now - (state.seen or now))
+    end
     state.seen = now
   end
 end
@@ -81,6 +100,14 @@ local function reached(force, state, name, goal)
     return floor and floor.researched and 1 or 0
   elseif goal.steer then
     return total(force, goal)
+  elseif goal.parts then
+    -- Each part counts up to its own count, no further.
+    local progress = state.progress[name] or {}
+    local sum = 0
+    for _, part in ipairs(goal.parts) do
+      sum = sum + math.min(part.count, progress[part.name] or 0)
+    end
+    return sum
   end
   return state.progress[name] or 0
 end

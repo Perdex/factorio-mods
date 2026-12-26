@@ -7,6 +7,8 @@
 --   {craft = item, count = n}  the game's own craft-item trigger
 --   {craft_fluid = fluid, amount = n}  the game's own craft-fluid trigger
 --   {build = entity}           the game's own build-entity trigger
+--   {craft_all = {{item, n}, ...}}  produce each item, so many of it, while
+--                              it's the current research (runtime/progression.lua)
 --   {kill = n}                 kill n enemies (biters, spitters, their nests
 --                              and worms) while it's the current research
 --                              (runtime/progression.lua)
@@ -92,8 +94,10 @@ return {
     ["logistics"] = {craft = "transport-belt", count = 10, after = {"ttc-first-iron"}},
     ["gate"] = {craft = "stone-wall", count = 100},
 
-    -- Floor 3: copper and coal, the start of the green tier. Electronics
-    -- keeps its base trigger, 10 copper plates.
+    -- Floor 3: copper and coal, the start of the green tier.
+    -- Ore grinding (prototypes/technologies.lua), once the plates are coming.
+    ["ttc-ore-grinding"] = {craft_all = {{"iron-plate", 1000}, {"copper-plate", 200}}},
+    -- Electronics keeps its base trigger, 10 copper plates.
     ["electronics"] = {after = {"ttc-reach-floor-3"}},
     ["radar"] = {floor = 3},
     ["toolbelt"] = {floor = 3},
@@ -142,11 +146,12 @@ return {
     ["stronger-explosives-1"] = {craft = "grenade", count = 50},
     ["advanced-circuit"] = {craft = "plastic-bar", count = 100},
     -- Modules for the electric bores and the core drill, before floor 5's
-    -- hot rock.
-    ["modules"] = {floor = 4},
-    ["speed-module"] = {floor = 4},
-    ["efficiency-module"] = {floor = 4},
-    ["productivity-module"] = {floor = 4},
+    -- hot rock: with the first advanced circuit, each kind once 50 more
+    -- have been made.
+    ["modules"] = {craft = "advanced-circuit", count = 1},
+    ["speed-module"] = {craft = "advanced-circuit", count = 50},
+    ["efficiency-module"] = {craft = "advanced-circuit", count = 50},
+    ["productivity-module"] = {craft = "advanced-circuit", count = 50},
 
     -- Floor 5: into the blue tier.
     ["battery"] = {floor = 5},
@@ -203,9 +208,10 @@ return {
     ["advanced-combinators"] = {craft = "advanced-circuit", count = 50},
     ["braking-force-1"] = {craft = "locomotive", count = 5},
     ["braking-force-2"] = {craft = "locomotive", count = 20},
-    ["efficiency-module-2"] = {craft = "processing-unit", count = 100},
-    ["productivity-module-2"] = {craft = "processing-unit", count = 100},
-    ["speed-module-2"] = {craft = "processing-unit", count = 100},
+    -- Each module tier once 50 of the tier before have been made.
+    ["efficiency-module-2"] = {craft = "efficiency-module", count = 50},
+    ["productivity-module-2"] = {craft = "productivity-module", count = 50},
+    ["speed-module-2"] = {craft = "speed-module", count = 50},
     ["rocket-fuel"] = {craft = "solid-fuel", count = 100},
     ["nuclear-power"] = {craft = "uranium-235", count = 1},
     ["uranium-processing"] = {discover = "uranium-ore"},
@@ -271,9 +277,9 @@ return {
     ["power-armor-mk2"] = {floor = 6},
     ["personal-roboport-mk2-equipment"] = {floor = 6},
     ["effect-transmission"] = {floor = 6},
-    ["speed-module-3"] = {craft = "speed-module-2", count = 100, after = {"ttc-reach-floor-6"}},
-    ["efficiency-module-3"] = {craft = "efficiency-module-2", count = 100, after = {"ttc-reach-floor-6"}},
-    ["productivity-module-3"] = {craft = "productivity-module-2", count = 100, after = {"ttc-reach-floor-6"}},
+    ["speed-module-3"] = {craft = "speed-module-2", count = 50, after = {"ttc-reach-floor-6"}},
+    ["efficiency-module-3"] = {craft = "efficiency-module-2", count = 50, after = {"ttc-reach-floor-6"}},
+    ["productivity-module-3"] = {craft = "productivity-module-2", count = 50, after = {"ttc-reach-floor-6"}},
     ["inserter-capacity-bonus-5"] = {floor = 6},
     ["inserter-capacity-bonus-6"] = {floor = 6},
     ["inserter-capacity-bonus-7"] = {craft = "bulk-inserter", count = 500, after = {"ttc-reach-floor-6"}},

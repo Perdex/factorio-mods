@@ -768,13 +768,15 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft 10 belts | logistics |
 | Craft 500 belts | logistics 2: red belts (the fast splitter waits for circuits) |
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
+| Craft 1 000 iron and 200 copper plates (floor 3, while researching) | ore grinding: ore to 5 granules in a grinder |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
 | Craft 4 floor pipes (after electric machinery) | ventilation: air pump, air exchanger, air discharge point |
 | Reach floor 3 | radar, toolbelt, steel |
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
 | Craft steel / engines / plastic | engines, fluid handling (10 engines), railways, advanced circuits |
-| Reach floor 4 | oil gathering (oil separator), plastics, sulfur, modules (after advanced circuits) |
+| Reach floor 4 | oil gathering (oil separator), plastics, sulfur |
+| Craft the first advanced circuit / 50 more | modules / each level-1 module |
 | Craft 20 copper plates (floor 3) | gun turrets |
 | Kill 50 enemies (while researching) | damage and shooting speed 1 |
 | Reach floor 2 | military: submachine gun, shotgun |
@@ -783,7 +785,8 @@ machines, hand crafting and what bores dig all count. Examples:
 | Kill 250 enemies (while researching) | damage and shooting speed 2 |
 | Craft piercing rounds / grenades / explosives | defender, damage upgrades, rocketry, land mines |
 | Craft plastic, heavy oil, lubricant, robot frames | advanced oil, lubricant, electric engines, robotics |
-| Craft processing units / batteries | level-2 modules, lasers |
+| Craft processing units / batteries | lasers |
+| Craft 50 level-1 modules of a kind | that kind's level 2 |
 | Reach floor 5 | batteries, power armour, laser weapons, tank |
 | Dig up uranium ore (floor 5) | uranium processing |
 | Craft 50 speed modules / 500 fast belts (floor 5) | assembling machine 3, express belts |
@@ -793,7 +796,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Kill 1 000–1 500 enemies (floor 5) | military 4, damage, shooting speed and laser upgrades 5–6 |
 | Craft distractors / destroyers / U-238 / cluster grenades | destroyer, follower count 4, uranium ammo, stronger explosives 4 |
 | Reach floor 6 | rocket silo, spidertron, logistic system, power armour Mk2, personal roboport Mk2, beacons, artillery, landfill, the rest of the inserter, braking, robot and mining upgrades |
-| Craft 100 level-2 modules (floor 6) | level-3 modules |
+| Craft 50 level-2 modules of a kind (floor 6) | that kind's level 3 |
 | Craft 500 U-235 (floor 6) | atomic bomb |
 | Kill 2 500–5 000 enemies (floor 6) | the last damage and shooting speed upgrades |
 

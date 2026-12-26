@@ -148,6 +148,15 @@ local technologies = {
     recipes = {"ttc-copper-plate-from-granules", "ttc-resource-radar-3", "ttc-low-pipe", "ttc-low-pipe-riser"}
   },
   {
+    -- Ore through the grinders: more plates from it than smelting gets
+    -- (prototypes/grinding.lua), once there are plates of both coming
+    -- (shared/progression.lua).
+    name = "ttc-ore-grinding",
+    prerequisites = {"ttc-reach-floor-3"},
+    icon = icons .. "iron-granules.png",
+    recipes = {"ttc-grind-iron-ore", "ttc-grind-copper-ore"}
+  },
+  {
     -- Electricity for machines: the first steam engine. Takes over automation
     -- 2, which is out of the tree (shared/progression.lua).
     name = "ttc-electric-machinery",

@@ -54,6 +54,8 @@ local function research_trigger(name)
     return {type = "scripted", trigger_description = {"ttc-trigger.reach-floor", tostring(goal.floor)}}
   elseif goal.kind == "kill" then
     return {type = "scripted", kill = goal.count}
+  elseif goal.kind == "craft-all" then
+    return {type = "scripted", parts = goal.parts}
   end
   return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
 end
@@ -3094,6 +3096,28 @@ script.on_event(defines.events.on_tick, function(event)
     force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
   elseif tick == 21370 then
     check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
+    -- A goal of two items (1000 iron plates and 200 copper plates): chosen,
+    -- more than enough of one made, too little of the other.
+    local force = game.forces.player
+    force.technologies["ttc-reach-floor-3"].researched = true
+    force.research_queue = {"ttc-ore-grinding"}
+  elseif tick == 21372 then
+    local statistics = game.forces.player.get_item_production_statistics(game.surfaces.nauvis)
+    statistics.on_flow("iron-plate", 1500)
+    statistics.on_flow("copper-plate", 100)
+  elseif tick == 21440 then
+    local force = game.forces.player
+    check("a goal of two items counts each up to its own amount, and waits for both",
+      remote.call("to-the-core", "milestone_progress", force.index, "ttc-ore-grinding") == 1100
+      and not force.technologies["ttc-ore-grinding"].researched
+      and math.abs(force.research_progress - 1100 / 1200) < 0.01,
+      {remote.call("to-the-core", "milestone_progress", force.index, "ttc-ore-grinding"), force.research_progress})
+    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("copper-plate", 100)
+  elseif tick == 21510 then
+    local force = game.forces.player
+    check("a goal of two items finishes once both are met, unlocking ore grinding",
+      force.technologies["ttc-ore-grinding"].researched and force.recipes["ttc-grind-iron-ore"].enabled
+      and force.recipes["ttc-grind-copper-ore"].enabled)
   elseif tick == 21380 then
     -- Floor 6: caverns, magma and gas; and each deep floor's evolution.
     local enemy = game.forces.enemy

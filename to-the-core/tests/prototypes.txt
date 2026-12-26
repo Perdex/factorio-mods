@@ -255,9 +255,11 @@ recipe ttc-fast-underground-belt-down: time 2; in crafting; from iron-gear-wheel
 recipe ttc-fast-underground-belt-up: time 2; in crafting; from iron-gear-wheel 20, ttc-underground-belt-up 1; makes ttc-fast-underground-belt-up 1
 recipe ttc-gas-extractor: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, advanced-circuit 5, pipe 10; makes ttc-gas-extractor 1
 recipe ttc-glass: time 3.2; in smelting; from ttc-sand 2; makes ttc-glass 1
+recipe ttc-grind-copper-ore: time 3.2; in ttc-grinding; from copper-ore 1; makes ttc-copper-granules 5; not hand-craftable
 recipe ttc-grind-copper-rich-rock: time 1; in ttc-grinding; from ttc-copper-rich-rock 1; makes ttc-gravel 1, ttc-copper-granules 1; enabled; not hand-craftable
 recipe ttc-grind-gravel: time 3; in ttc-grinding; from ttc-gravel 3; makes ttc-sand 2; enabled; not hand-craftable
 recipe ttc-grind-hardened-stone: time 5; in ttc-grinding; from ttc-hardened-stone 1; makes ttc-gravel 1; enabled; not hand-craftable
+recipe ttc-grind-iron-ore: time 3.2; in ttc-grinding; from iron-ore 1; makes ttc-iron-granules 5; not hand-craftable
 recipe ttc-grind-iron-rich-rock: time 1; in ttc-grinding; from ttc-iron-rich-rock 1; makes ttc-gravel 1, ttc-iron-granules 1; enabled; not hand-craftable
 recipe ttc-grind-oily-rock: time 1; in ttc-grinding; from ttc-oily-rock 1; makes ttc-gravel 1, ttc-oil-sand 1; enabled; not hand-craftable
 recipe ttc-grind-sand: time 9; in ttc-grinding; from ttc-sand 3; makes ttc-dust 2; enabled; not hand-craftable
@@ -381,8 +383,7 @@ technology defender: goal craft piercing-rounds-magazine 200; after military-2, 
 technology discharge-defense-equipment: goal reach floor 5; after laser-turret, military-3, power-armor, solar-panel-equipment, ttc-reach-floor-5; unlocks discharge-defense-equipment
 technology distractor: goal reach floor 5; after defender, laser, military-3, ttc-reach-floor-5; unlocks distractor-capsule
 technology effect-transmission: goal reach floor 6; after advanced-material-processing-2, processing-unit, productivity-module, railway, ttc-reach-floor-6; unlocks beacon
-technology efficiency-module: goal reach floor 4; after modules, ttc-reach-floor-4; unlocks efficiency-module
-technology efficiency-module-3: goal craft efficiency-module-2 100; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway, ttc-reach-floor-6; unlocks efficiency-module-3
+technology efficiency-module-3: goal craft efficiency-module-2 50; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway, ttc-reach-floor-6; unlocks efficiency-module-3
 technology electric-energy-accumulators: goal reach floor 5; after battery, electric-energy-distribution-1, ttc-reach-floor-5; unlocks accumulator
 technology electric-energy-distribution-1: goal craft steel-plate 10; after steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
 technology electric-energy-distribution-2: goal reach floor 5; after advanced-circuit, electric-energy-distribution-1, sulfur-processing, ttc-reach-floor-5; unlocks substation
@@ -449,7 +450,6 @@ technology mining-productivity-4: hidden
 technology mobile-platforms: hidden
 technology mobile-platforms-2: hidden
 technology modular-armor: goal reach floor 5; after advanced-circuit, heavy-armor, ttc-reach-floor-5; unlocks modular-armor
-technology modules: goal reach floor 4; after advanced-circuit, ttc-reach-floor-4; unlocks nothing
 technology night-vision-equipment: goal reach floor 5; after solar-panel-equipment, ttc-reach-floor-5; unlocks night-vision-equipment
 technology nuclear-fuel-reprocessing: goal craft uranium-fuel-cell 100; after advanced-material-processing-2, nuclear-power, productivity-module, railway; unlocks nuclear-fuel-reprocessing
 technology oil-gathering: goal reach floor 4; after fluid-handling, ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand, crude-oil-barrel, empty-crude-oil-barrel
@@ -468,8 +468,7 @@ technology power-armor: goal reach floor 5; after electric-engine, modular-armor
 technology power-armor-mk2: goal reach floor 6; after efficiency-module-2, military-4, power-armor, speed-module-2, ttc-reach-floor-6; unlocks power-armor-mk2
 technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
 technology production-science-pack: hidden
-technology productivity-module: goal reach floor 4; after modules, ttc-reach-floor-4; unlocks productivity-module
-technology productivity-module-3: goal craft productivity-module-2 100; after advanced-material-processing-2, productivity-module, productivity-module-2, railway, ttc-reach-floor-6; unlocks productivity-module-3
+technology productivity-module-3: goal craft productivity-module-2 50; after advanced-material-processing-2, productivity-module, productivity-module-2, railway, ttc-reach-floor-6; unlocks productivity-module-3
 technology radar: goal reach floor 3; after ttc-reach-floor-3; unlocks radar
 technology refined-flammables-3: goal reach floor 5; after advanced-circuit, refined-flammables-2, sulfur-processing, ttc-reach-floor-5; unlocks ammo-damage, turret-attack
 technology refined-flammables-4: goal kill 1000; after low-density-structure, processing-unit, refined-flammables-3, robotics, ttc-reach-floor-5; unlocks ammo-damage, turret-attack
@@ -488,8 +487,7 @@ technology rocketry: goal craft explosives 200; after explosives, flammables, mi
 technology solar-energy: goal craft steel-plate 100; after steel-processing; unlocks solar-panel
 technology solar-panel-equipment: goal reach floor 5; after modular-armor, solar-energy, ttc-reach-floor-5; unlocks solar-panel-equipment
 technology space-science-pack: hidden
-technology speed-module: goal reach floor 4; after modules, ttc-reach-floor-4; unlocks speed-module
-technology speed-module-3: goal craft speed-module-2 100; after advanced-material-processing-2, productivity-module, railway, speed-module-2, ttc-reach-floor-6; unlocks speed-module-3
+technology speed-module-3: goal craft speed-module-2 50; after advanced-material-processing-2, productivity-module, railway, speed-module-2, ttc-reach-floor-6; unlocks speed-module-3
 technology spidertron: goal reach floor 6; after efficiency-module-3, exoskeleton-equipment, fission-reactor-equipment, military-4, radar, rocketry, ttc-reach-floor-6; unlocks spidertron
 technology steam-power: goal discover ttc-copper-rich-rock 1; after ttc-reach-floor-3; unlocks boiler, steam-engine
 technology steel-processing: goal reach floor 3; after ttc-reach-floor-3; unlocks steel-plate, steel-chest
@@ -515,6 +513,7 @@ technology ttc-firearms: goal craft iron-plate 20; after ttc-first-iron; unlocks
 technology ttc-first-iron: goal craft iron-plate 1; after ttc-reach-floor-2; unlocks transport-belt, burner-inserter, ttc-iron-tipped-clay-drill-head
 technology ttc-iron-discovery: goal discover ttc-iron-rich-rock 1; after ttc-reach-floor-1; unlocks ttc-sort-iron-rich-rock
 technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs, ttc-landing-pad
+technology ttc-ore-grinding: goal craft iron-plate 1000, copper-plate 200; after ttc-reach-floor-3; unlocks ttc-grind-iron-ore, ttc-grind-copper-ore
 technology ttc-passive-radiation-shielding: goal craft low-density-structure 10; after low-density-structure, modular-armor; unlocks ttc-passive-radiation-shielding
 technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
 technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-grinder, ttc-iron-plate-from-granules, ttc-resource-radar-2, ttc-pollution-monitor
