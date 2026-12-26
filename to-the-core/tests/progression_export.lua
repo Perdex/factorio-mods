@@ -44,6 +44,6 @@ print(encode({layers = layers, triggers = progression.triggers,
   bore = {tiers = bore.tiers, heads = bore.heads, weak_factor = bore.weak_factor,
     max_tiles_per_second = bore.max_tiles_per_second}, air = air,
   silo = {cleared_size = silo.cleared_size, shaft_size = silo.shaft_size, bottom_floor = silo.bottom_floor,
-    shaft_tiles = #silo.disc(silo.shaft_radius)},
+    shaft_tiles = #silo.disc(silo.shaft_radius), stake = silo.stake, lining = silo.lining},
   hole_drill = {tiles_per_shaft = hole_drill.tiles_per_shaft, crafting_speed = hole_drill.crafting_speed,
     energy = hole_drill.energy}}))

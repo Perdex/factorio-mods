@@ -87,36 +87,75 @@ function silo.segment_item(story)
   return "ttc-rocket-segment-" .. story
 end
 
--- Per story, top down (0 is the surface): its role in the rocket, and what
--- each stage takes. Placeholders, about the base game's rocket in all (50
--- parts of 10 low density structure, rocket fuel and processing units):
+-- Per story, top down (0 is the surface): its role in the rocket, what each
+-- stage takes, and the technology that lets it be fitted out and make its
+-- segment (its `part`). Placeholders, about the base game's rocket in all
+-- (50 parts of 10 low density structure, rocket fuel and processing units):
 -- to be balanced once floor 6 is played.
 local function walls(concrete, steel)
   return {{concrete, 400}, {"steel-plate", steel}}
 end
 silo.stories = {
-  [0] = {role = "launch", walls = walls("concrete", 100),
+  [0] = {role = "launch", part = "rocket-silo", walls = walls("concrete", 100),
     fit_out = {{"steel-plate", 200}, {"low-density-structure", 50}, {"electric-engine-unit", 20}},
     segment = {{"low-density-structure", 100}}},
-  [1] = {role = "guidance", walls = walls("concrete", 100),
+  [1] = {role = "guidance", part = "ttc-silo-guidance", walls = walls("concrete", 100),
     fit_out = {{"steel-plate", 100}, {"advanced-circuit", 100}, {"electric-engine-unit", 10}},
     segment = {{"processing-unit", 200}, {"copper-cable", 400}}},
-  [2] = {role = "upper-stage", walls = walls("concrete", 100),
+  [2] = {role = "upper-stage", part = "ttc-silo-propellant", walls = walls("concrete", 100),
     fit_out = {{"steel-plate", 100}, {"storage-tank", 4}, {"pump", 10}},
     segment = {{"rocket-fuel", 150}, {"low-density-structure", 100}}},
-  [3] = {role = "interstage", walls = walls("concrete", 150),
+  [3] = {role = "interstage", part = "ttc-silo-separation", walls = walls("concrete", 150),
     fit_out = {{"steel-plate", 150}, {"electric-engine-unit", 20}, {"advanced-circuit", 50}},
     segment = {{"explosives", 100}, {"steel-plate", 100}}},
-  [4] = {role = "fuel-tank", walls = walls("refined-concrete", 150),
+  [4] = {role = "fuel-tank", part = "ttc-silo-propellant", walls = walls("refined-concrete", 150),
     fit_out = {{"steel-plate", 150}, {"storage-tank", 8}, {"pump", 20}},
     segment = {{"rocket-fuel", 350}}},
-  [5] = {role = "oxidizer", walls = walls("refined-concrete", 400),
-    fit_out = {{"steel-plate", 200}, {"storage-tank", 8}, {"heat-exchanger", 4}},
-    segment = {{"low-density-structure", 100}, {"steel-plate", 100}}},
-  [6] = {role = "engines", walls = walls("refined-concrete", 400),
+  -- Kept cold: its segment takes bore coolant, piped in at a corner.
+  [5] = {role = "oxidizer", part = "ttc-silo-oxidizer", walls = walls("refined-concrete", 400),
+    fit_out = {{"steel-plate", 200}, {"storage-tank", 8}, {"pump", 20}},
+    segment = {{"low-density-structure", 100}, {"steel-plate", 100}},
+    segment_fluid = {"ttc-coolant", 1000}},
+  [6] = {role = "engines", part = "ttc-silo-engines", walls = walls("refined-concrete", 400),
     fit_out = {{"steel-plate", 300}, {"refined-concrete", 200}, {"pump", 20}},
     segment = {{"engine-unit", 100}, {"processing-unit", 50}, {"low-density-structure", 200}}}
 }
+
+-- The way to the silo (SILO.md): after the survey, its lining (the walls,
+-- every story) and the rocket's parts side by side, each the fit-out and
+-- segment of its stories, in whatever order their materials come. A
+-- story's next section only goes in once its stage's recipe is unlocked.
+silo.survey = "ttc-silo-survey"
+silo.lining = "ttc-silo-lining"
+
+-- The recipe a story's stage makes: the surface's last stage is the rocket.
+function silo.stage_recipe(stage, story)
+  if stage == "segment" and story == 0 then
+    return silo.rocket_recipe
+  end
+  return silo.section_name(stage, story)
+end
+
+-- The technology that unlocks a story's stage.
+function silo.stage_technology(stage, story)
+  if stage == "walls" then
+    return silo.lining
+  end
+  return silo.stories[story].part
+end
+
+-- The recipes a technology unlocks: the stages of each story it covers.
+function silo.technology_recipes(technology)
+  local recipes = {}
+  for story = 0, silo.bottom_floor do
+    for _, stage in ipairs(silo.stages) do
+      if silo.stage_technology(stage, story) == technology then
+        recipes[#recipes + 1] = silo.stage_recipe(stage, story)
+      end
+    end
+  end
+  return recipes
+end
 
 -- How long each stage's recipe takes, in seconds.
 silo.stage_time = {walls = 60, ["fit-out"] = 120, segment = 60}

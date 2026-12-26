@@ -7,7 +7,8 @@ in `shared/layers.lua`, `shared/bore.lua`, `shared/progression.lua` and
 
 Floors 1–5 cover about **half the tech tree**, up to the chemical (blue)
 science tier, and the start of the production (purple) and utility (yellow)
-tiers; floor 6 the rest, the rocket silo with it. A launch wins the game.
+tiers; floor 6 the rest. The rocket silo is built down through every floor
+from floor 4 on (SILO.md); a launch wins the game.
 
 **Pacing target:** 20–40 hours for the whole game; 5–10 hours to reach
 floor 5 (1–2 hours for a speedrunner). The game should demand careful
@@ -712,7 +713,7 @@ are built before the rest dig, so the figures are a little short.)
   drawing petroleum gas: ~30 a second, never running dry.
 - **Arrival unlocks:** magma taps, heat pipes, heat exchangers and steam
   turbines; the gas extractor; floor 6's radar; and the rest of the
-  production and utility tiers, the rocket silo with them (below).
+  production and utility tiers (below).
 - **Shaft to floor 7:** none: floor 6 is the deepest, for now.
 
 ## Caverns (floors 5 and 6)
@@ -796,7 +797,10 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft bulk inserters, locomotives, logistic robots (floor 5) | inserter capacity 4, braking force 3–4, robot storage 2, robot speed 3–4 |
 | Kill 1 000–1 500 enemies (floor 5) | military 4, damage, shooting speed and laser upgrades 5–6 |
 | Craft distractors / destroyers / U-238 / cluster grenades | destroyer, follower count 4, uranium ammo, stronger explosives 4 |
-| Reach floor 6 | rocket silo, spidertron, logistic system, power armour Mk2, personal roboport Mk2, beacons, artillery, landfill, the rest of the inserter, braking, robot and mining upgrades |
+| Craft 4 laser rangers (floor 4) | silo survey: the stake |
+| Break a story of the silo through (after the survey) | silo shaft lining: the walls, every story |
+| Craft 100 explosives / rocket fuel / processing units / LDS, 200 engines, 20 000 bore coolant (after the survey) | the rocket's parts, side by side: each story's fit-out and segment; the rocket silo |
+| Reach floor 6 | spidertron, logistic system, power armour Mk2, personal roboport Mk2, beacons, artillery, landfill, the rest of the inserter, braking, robot and mining upgrades |
 | Craft 50 level-2 modules of a kind (floor 6) | that kind's level 3 |
 | Craft 500 U-235 (floor 6) | atomic bomb |
 | Kill 2 500–5 000 enemies (floor 6) | the last damage and shooting speed upgrades |

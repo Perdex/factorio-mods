@@ -9,7 +9,8 @@ story ends in a real rocket silo; segments carried up; the launch's
 exhaust; the base game's silo can't be crafted), and the art (sections and
 the hole drill, tools/silo_gfx.py). Next: playtesting and balancing the
 numbers (every cost in `shared/silo.lua` is a placeholder), and what each
-story's fit-out really is. The first launch is the win. A
+story's fit-out really is. Each step has its technology ("The way to the
+silo" below). The first launch is the win. A
 second goal after it (something the rocket brings back for the way down
 to the core?) may come later; nothing here should block one.
 
@@ -56,7 +57,8 @@ laser rangers crafted, one for each corner, after reaching floor 4 and
 holes; surveying is measuring), long
 before the silo can be finished: it's the target for floors 5 and 6, which
 are dug with its shaft in mind, and the upper stories can be built while
-they are.
+they are. The technologies after it ("The way to the silo" below)
+unlock the stages.
 
 1. **Survey.** A *silo survey stake* (cheap, 1x1, allowed on the
    radioactive surface: `shared/radiation.lua`) placed on the surface marks
@@ -87,11 +89,105 @@ they are.
 4. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    floor 6). Once a story's section stands, nobody can walk into its hole.
-5. **Fit out.** Each story's own machinery (roles below). When this is done
+5. **Fit out.** Each story's own machinery (roles below), with its
+   part's technology. When this is done
    a floor's section starts making its **rocket segment**, and the surface
    section turns into the real rocket silo (the base game's entity, kept
    because it does the launch). A rocket needs every floor's segment, so
    the first launch waits for all seven stories.
+
+## The way to the silo: its technologies
+
+Every step of the build after the survey has its own technology, so the
+research screen shows the way: what comes next, what it takes, and what
+it's waiting for. All of them sit straight after the survey, side by side,
+and the player picks the order. Their other prerequisites differ, so they
+show up as their materials do.
+
+### Rules
+
+- **Every stage needs its technology.** A section moves on to a stage only
+  once that stage's recipe is unlocked: `runtime/silo.lua` checks
+  `force.recipes[name].enabled` before it places the next section, and
+  again on `on_research_finished`. The stage recipes are ordinary unlocks
+  (`hide_from_player_crafting`), so a technology's effects show exactly
+  which stories it opens and what each takes (`silo.technology_recipes`
+  in `shared/silo.lua`).
+- **A finished stage waits idle** (`disabled_by_script`) until the next
+  one is unlocked, so it can't start again on what's left in it. A story
+  broken through before lining just stays open.
+- **Stories don't wait for each other.** Once a story's technology is
+  done, the story moves on as soon as its own shaft and materials allow.
+  The upper stories get lined, fitted out and making segments on floors 4
+  and 5, long before floor 6. A segment made early waits in its section,
+  one at a time.
+
+### The technologies
+
+| Technology | Prerequisites (and the survey) | Goal | Unlocks |
+|---|---|---|---|
+| Silo survey | floor 4, holes, circuit network | craft 4 laser rangers | the stake |
+| Silo shaft lining | concrete | break the silo's shaft open through one story (condition) | walls, every story |
+| Rocket stage separation | explosives, electric engine | craft 100 explosives | floor 3's fit-out and segment |
+| Rocket propellant tanks | rocket fuel, low density structure, fluid handling | craft 100 rocket fuel | floors 2 and 4 |
+| Rocket guidance | processing unit, electric engine | craft 100 processing units | floor 1 |
+| Rocket oxidizer tank | oil processing, low density structure, fluid handling | make 20 000 bore coolant | floor 5 |
+| Rocket engines | engine, concrete, processing unit, low density structure, fluid handling | craft 200 engines | floor 6 |
+| Rocket silo (the base game's) | low density structure, electric engine | craft 100 low density structures | the surface's fit-out, which becomes the rocket silo, and the rocket |
+
+- **Lining** is one technology for all seven stories. Each story's own
+  shaft sets when its walls can go in: the surface takes 276 hits with
+  wooden heads, while floor 5 needs depleted uranium heads. It's a
+  condition, researched as a floor's arrival is: its goal teaches the next
+  step, and the first story through is nearly always the surface, in
+  minutes.
+- **The rocket's parts** follow the story roles (below). Their goals are
+  milestones to choose: each ramps up the production line its segments
+  need.
+- **The rocket silo** stays the base game's technology, so saves keep it.
+  It's the surface's part, not the last step: the rocket silo can stand
+  early, and it takes each floor's segment as it comes up.
+- In `tests/check_unlocks.py` every one of them can be had on floor 4's
+  materials. The deep stories wait for their own shafts instead.
+
+### How the player finds the way
+
+- **Floor 4.** The survey brings the stake, and seven technologies show
+  after it. Lining's goal says to break through a story. Hole drills are
+  known by then, and the surface's 69 tiles go in minutes. Then the
+  surface's walls ask for concrete, and floors 1–3 follow with clay and
+  steel heads (floor 3's 276 000 hits with drilling mud are this floor's
+  real job). The parts unlock as their materials come, and each fitted-out
+  floor starts on its segment. Floor 4's own holes take reinforced heads
+  and coolant (1.1 M hits).
+- **Floor 5.** Floor 5's holes are the biggest job in the silo: 4.1 M hits,
+  1 380 depleted uranium heads and 103 500 lubricant. They run beside the
+  core drill's shaft to floor 6, and break into floor 6's rock before
+  anyone gets there: `layers.surface` makes the floor on demand, at the
+  floor's own evolution (`layers.allow_enemies`), so a cavern opened from
+  above wakes as it would on arrival.
+- **Floor 6.** Floor 5's holes have already dug floor 6's shaft out, so its
+  section stands on arrival: walls, then the engines.
+- **The silo window** says on each row what that story waits for ("Needs
+  Rocket guidance"), with a button that opens the technology in the
+  research screen (`LuaPlayer.open_technology_gui`), where its goal shows.
+  The rows are rebuilt only when what the stories wait for changes, so a
+  click isn't lost to a refresh.
+
+### Saves
+
+On load, every stage a story already has gets its technology researched
+(`silo.research_built_stages`), so whatever stands keeps going.
+`reset_technology_effects` then gives a rocket silo researched on floor 6
+its new unlocks.
+
+### Pacing
+
+`tests/drilling_time.sh` still puts the whole silo on floor 6, and that is
+what holds floor 6 at its 3x minimum. In play the work spreads out: the
+holes and walls for S–3 on floor 4, and the holes for floors 4 and 5 on
+floor 5. Next: move each story's holes and stages to the floor they now
+come on in the model, and check the "In play" total against 20–40 h.
 
 ## Holes, hole drills and scaffolding
 
@@ -286,7 +382,7 @@ pipes and power running up and down the shaft.
 | 2 | Upper stage | rocket fuel, low density structure | |
 | 3 | Interstage and separation | explosives, steel | sulfur from floor 4 below |
 | 4 | Main fuel tank | rocket fuel, or light oil piped in | the oil floor |
-| 5 | Oxidizer tank, kept cold | bore coolant, all the time | hot rock: without coolant the tank boils off and the segment spoils |
+| 5 | Oxidizer tank, kept cold | bore coolant, piped in at two corners of the section | hot rock |
 | 6 | Engines, thrust structure, flame trench | engine units, refined concrete (or floor 6's material) | the bottom, on the magma floor: the exhaust goes here |
 
 ### Launch

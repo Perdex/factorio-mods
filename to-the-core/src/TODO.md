@@ -99,7 +99,10 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 - [~] The rocket silo as a seven-story construction, surface to floor 6,
   fed on every floor to build a rocket; the first launch wins (`SILO.md`).
   Playable; the costs are placeholders, the stories' fit-outs only
-  recipes, and a full launch and the art not yet seen in a game.
+  recipes, and a full launch and the art not yet seen in a game. Each stage
+  has its technology (lining, then the rocket's parts side by side).
+- [ ] Silo: hot floors' walls (5 and 6) as their own technology, the walls
+  taking coolant while they set: the silo's first pipe down the shaft?
 
 - [ ] The space science pack's endless levels (mining productivity 4,
   damage 7, robot speed 6...) are out of the game: back with rocket

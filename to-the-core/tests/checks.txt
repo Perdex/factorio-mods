@@ -123,6 +123,7 @@ a silo stake surveys the silo: one at a time, each story's progress
 a single tick's signal turns a charged rotator, once
 a stake mined before that calls its silo off
 a stake over floor 6's magma is refused, and shows red while held
+a story broken through waits for silo shaft lining, researched once one is and its prerequisites are
 a story's open shaft gets its section; walls done, it's fitted out next
 a turned builder builds turned the same way
 a vein takes 40 times the hits
@@ -188,12 +189,14 @@ every removed technology, science pack and building is hidden
 every technology unlocks by its trigger in shared/progression.lua, after what it lists
 exposed vein rock shows its ore
 falling onto stairs goes on to the floor they lead to
+finished walls stand idle until the story's part is researched, then it's fitted out
 first-of-a-kind goals and discoveries finish by themselves once met
 floor 1 has clay veins
 floor 1 has stone veins
 floor 1's stairs up and its pit's stairs down both work
 floor 3 technologies still wait
 floor 4 has no veins
+floor 5's oxidizer segment takes bore coolant, piped into its section
 floor 6 hides caverns, magma pockets and gas fissures
 floors 5 and 6 start at evolution 0.55 and 0.85
 floors are named one by one, not as levels of one technology
@@ -308,6 +311,7 @@ the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
 the silo's section stands on the round shaft: its 7x7 and four rims
 the silo's shaft is reserved on every story, but not the ring around it, nor for drills
+the silo's technologies all follow the survey, and unlock every story's stages
 the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it

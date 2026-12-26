@@ -5,6 +5,17 @@
 -- of the tree; base technologies hang off them (prototypes/progression.lua).
 
 local icons = "__to-the-core__/graphics/icons/"
+local silo = require("shared.silo")
+
+-- The silo's technologies: the rocket silo, with what each step takes in
+-- the corner.
+local function silo_icons(material, tint)
+  return {
+    {icon = "__base__/graphics/icons/rocket-silo.png", icon_size = 64},
+    {icon = material, icon_size = 64, tint = tint, scale = 0.25, shift = {8, 8}}
+  }
+end
+
 local technologies = {
   {
     name = "ttc-reach-floor-1",
@@ -209,6 +220,53 @@ local technologies = {
     -- Surveying is measuring: a laser ranger for each corner of the shaft.
     trigger = {type = "craft-item", item = "ttc-laser-ranger", count = 4}
   },
+  -- The way to the silo (SILO.md): every step after the survey has its own
+  -- technology, all of them straight after it, side by side. Lining comes
+  -- once a story of the shaft is broken through; the rocket's parts, each a
+  -- story's fit-out and segment, as their materials come, in any order.
+  -- (The surface's own part is the base game's rocket silo technology,
+  -- shared/progression.lua.)
+  {
+    name = silo.lining,
+    prerequisites = {silo.survey, "concrete"},
+    icons = silo_icons("__base__/graphics/icons/refined-concrete.png"),
+    recipes = silo.technology_recipes(silo.lining)
+  },
+  {
+    name = "ttc-silo-separation",
+    prerequisites = {silo.survey, "explosives", "electric-engine"},
+    icons = silo_icons("__base__/graphics/icons/explosives.png"),
+    recipes = silo.technology_recipes("ttc-silo-separation"),
+    trigger = {type = "craft-item", item = "explosives", count = 100}
+  },
+  {
+    name = "ttc-silo-propellant",
+    prerequisites = {silo.survey, "rocket-fuel", "low-density-structure", "fluid-handling"},
+    icons = silo_icons("__base__/graphics/icons/rocket-fuel.png"),
+    recipes = silo.technology_recipes("ttc-silo-propellant"),
+    trigger = {type = "craft-item", item = "rocket-fuel", count = 100}
+  },
+  {
+    name = "ttc-silo-guidance",
+    prerequisites = {silo.survey, "processing-unit", "electric-engine"},
+    icons = silo_icons("__base__/graphics/icons/processing-unit.png"),
+    recipes = silo.technology_recipes("ttc-silo-guidance"),
+    trigger = {type = "craft-item", item = "processing-unit", count = 100}
+  },
+  {
+    name = "ttc-silo-oxidizer",
+    prerequisites = {silo.survey, "oil-processing", "low-density-structure", "fluid-handling"},
+    icons = silo_icons("__base__/graphics/icons/fluid/water.png", {r = 0.55, g = 1, b = 0.85}),
+    recipes = silo.technology_recipes("ttc-silo-oxidizer"),
+    trigger = {type = "craft-fluid", fluid = "ttc-coolant", amount = 20000}
+  },
+  {
+    name = "ttc-silo-engines",
+    prerequisites = {silo.survey, "engine", "concrete", "processing-unit", "low-density-structure", "fluid-handling"},
+    icons = silo_icons("__base__/graphics/icons/engine-unit.png"),
+    recipes = silo.technology_recipes("ttc-silo-engines"),
+    trigger = {type = "craft-item", item = "engine-unit", count = 200}
+  },
   {
     name = "ttc-reach-floor-5",
     prerequisites = {"ttc-reach-floor-4"},
@@ -267,6 +325,7 @@ for index, technology in ipairs(technologies) do
         type = "scripted",
         trigger_description = {"ttc-trigger." .. technology.name},
         icon = technology.icon,
+        icons = technology.icons,
         icon_size = 64
       },
       order = string.format("a-%02d", index)

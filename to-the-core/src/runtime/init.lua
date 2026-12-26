@@ -284,6 +284,8 @@ local function initialize()
     end
     storage.ttc.wall_style = wall_style
   end
+  -- Saves from before the silo's technologies: what stands keeps going.
+  silo.research_built_stages()
   for _, force in pairs(game.forces) do
     -- Recipes match the researched technologies again, should an update
     -- have moved an unlock.
@@ -544,9 +546,13 @@ end)
 -- Milestone research: the script moves the bars (runtime/progression.lua).
 script.on_event({
   defines.events.on_research_started,
-  defines.events.on_research_cancelled,
-  defines.events.on_research_finished
+  defines.events.on_research_cancelled
 }, progression.on_research_changed)
+script.on_event(defines.events.on_research_finished, function(event)
+  progression.on_research_changed(event)
+  -- The silo's stages wait for their technologies (runtime/silo.lua).
+  silo.on_research_finished(event)
+end)
 script.on_nth_tick(progression.interval, progression.tick)
 script.on_nth_tick(require("shared.radiation").interval, radiation.tick)
 script.on_nth_tick(pollution.interval, pollution.tick)
@@ -559,7 +565,10 @@ end)
 -- A pollution monitor's window (runtime/pollution.lua).
 script.on_event("ttc-open-pollution-monitor", pollution.on_open_input)
 script.on_event(defines.events.on_gui_closed, pollution.on_gui_closed)
-script.on_event(defines.events.on_gui_click, pollution.on_gui_click)
+script.on_event(defines.events.on_gui_click, function(event)
+  pollution.on_gui_click(event)
+  silo.on_gui_click(event)
+end)
 script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_capsule)
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event(defines.events.on_trigger_created_entity, eggs.on_trigger_created_entity)

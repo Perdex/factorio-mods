@@ -51,7 +51,12 @@ SKIPPED_CATEGORIES = {"ttc-dig", "ttc-shaft"}
 # Unlocked early on purpose: something to want before it can be made.
 # The splitter shows up on floor 2, its circuits wait for floor 3's copper;
 # so does the fast splitter, with red belts after 500 yellow ones.
-EARLY_ON_PURPOSE = {"splitter", "fast-splitter"}
+# The rocket silo stands waiting for every floor's segment: the silo's parts
+# come in any order.
+EARLY_ON_PURPOSE = {"splitter", "fast-splitter", "ttc-rocket"}
+# The silo's sections and the rocket silo aren't built: the script puts each
+# story's up once the stake is down and its shaft broken through.
+SCRIPTED_CRAFTERS = {"ttc-silo", "ttc-rocket"}
 
 
 def names(entries):
@@ -116,6 +121,8 @@ for technology, trigger in config["triggers"].items():
         scripted[technology] = ("tree-floor", trigger["floor"])
     elif "discover" in trigger:
         scripted[technology] = ("discover", trigger["discover"])
+# Silo shaft lining: once a story of the silo is broken through, by hole drills.
+scripted[config["silo"]["lining"]] = ("silo-opened",)
 
 
 def floor_drops(floor):
@@ -142,7 +149,9 @@ def craftable(recipe):
     categories = recipe_categories(recipe)
     if any(c in SKIPPED_CATEGORIES for c in categories):
         return False
-    if not any(c in hand_categories or any(i in have for e in category_items.get(c, ()) for i in item_places.get(e, ()))
+    if any(c in SCRIPTED_CRAFTERS for c in categories) and config["silo"]["stake"] not in have:
+        return False
+    if not any(c in hand_categories or c in SCRIPTED_CRAFTERS or any(i in have for e in category_items.get(c, ()) for i in item_places.get(e, ()))
                for c in categories):
         return False
     return all(name in have for name in names(recipe.get("ingredients")))
@@ -166,6 +175,9 @@ def trigger_fires(name, technology, floor, dug):
             return floor >= kind[1]
         if kind[0] == "tree-floor":
             return floor >= kind[1] and all(p in researched for p in technology.get("prerequisites", []))
+        if kind[0] == "silo-opened":
+            return (all(p in researched for p in technology.get("prerequisites", []))
+                    and config["silo"]["stake"] in have and can_place("ttc-hole-drill"))
         if kind[0] == "dug":
             # Found wherever it's dug up first: a floor's walls, or the shaft
             # dug into it from the floor above (the game counts both).

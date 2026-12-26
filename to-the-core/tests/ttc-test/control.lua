@@ -2471,9 +2471,26 @@ script.on_event(defines.events.on_tick, function(event)
         entity.destroy()
       end
     end
+  elseif tick == 21120 then
+    -- Broken through before lining's prerequisites are done: the story waits
+    -- for it; once they are, its condition is met and the walls go in.
+    local force = game.forces.player
+    force.technologies["concrete"].researched = false
+    force.technologies["ttc-silo-lining"].researched = false
+    remote.call("to-the-core", "silo_tend", force.index)
+    hole_test.lining_wait = {
+      section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5}) ~= nil,
+      row = remote.call("to-the-core", "silo_rows", force.index)[1],
+      lining = force.technologies["ttc-silo-lining"].researched
+    }
+    force.technologies["ttc-silo-survey"].researched = true
+    force.technologies["concrete"].researched = true
+    -- The surface's part waits too, further on.
+    force.technologies["rocket-silo"].researched = false
   elseif tick == 21190 then
     local section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
     hole_test.walls = section ~= nil
+    hole_test.lining = game.forces.player.technologies["ttc-silo-lining"].researched
     if section then
       section.insert({name = "concrete", count = 400})
       section.insert({name = "steel-plate", count = 120})
@@ -2483,6 +2500,18 @@ script.on_event(defines.events.on_tick, function(event)
     if section and section.is_crafting() then
       section.crafting_progress = 0.99
     end
+  elseif tick == 21260 then
+    -- Walls done, the surface's fit-out not yet unlocked: the finished walls
+    -- stand idle until it is, then the fit-out goes in at once.
+    local force = game.forces.player
+    remote.call("to-the-core", "silo_tend", force.index)
+    local walls = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
+    hole_test.part_wait = {
+      walls = walls ~= nil and walls.products_finished,
+      idle = walls ~= nil and walls.disabled_by_script,
+      row = remote.call("to-the-core", "silo_rows", force.index)[1]
+    }
+    force.technologies["rocket-silo"].researched = true
   elseif tick == 21345 then
     -- The surface story done: the real rocket silo; floor 1's segment, once
     -- made, is carried up into it.
@@ -2598,6 +2627,49 @@ script.on_event(defines.events.on_tick, function(event)
       and rows[1][1] == "ttc.silo-row-stage" and rows[1][2][1] == "ttc-silo-stage.fit-out"
       and rows[2][1] == "ttc.silo-row-break" and rows[7][1] == "ttc.silo-row-not-reached",
       {hole_test.walls, nauvis_section ~= nil, rows[1], rows[2], rows[7]})
+    local lining_wait = hole_test.lining_wait or {}
+    check("a story broken through waits for silo shaft lining, researched once one is and its prerequisites are",
+      lining_wait.section == false and lining_wait.lining == false and lining_wait.row
+      and lining_wait.row[1] == "ttc.silo-row-needs" and lining_wait.row[2][1] == "technology-name.ttc-silo-lining"
+      and hole_test.lining == true and hole_test.walls,
+      {lining_wait, hole_test.lining, hole_test.walls})
+    local part_wait = hole_test.part_wait or {}
+    check("finished walls stand idle until the story's part is researched, then it's fitted out",
+      part_wait.walls == 1 and part_wait.idle == true and part_wait.row
+      and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.rocket-silo"
+      and nauvis_section ~= nil, {part_wait, nauvis_section ~= nil})
+    -- The way to the silo: lining and the rocket's parts all straight after
+    -- the survey, each unlocking its stories' stages.
+    local parts = {"ttc-silo-lining", "ttc-silo-separation", "ttc-silo-propellant", "ttc-silo-guidance",
+      "ttc-silo-oxidizer", "ttc-silo-engines", "rocket-silo"}
+    local unlocks, after_survey = {}, true
+    for _, name in ipairs(parts) do
+      local technology = prototypes.technology[name]
+      after_survey = after_survey and technology.prerequisites["ttc-silo-survey"] ~= nil
+      for _, effect in ipairs(technology.effects) do
+        if effect.type == "unlock-recipe" then
+          unlocks[effect.recipe] = name
+        end
+      end
+    end
+    local every_stage = true
+    for story = 0, 6 do
+      every_stage = every_stage and unlocks["ttc-silo-walls-" .. story] == "ttc-silo-lining"
+        and unlocks["ttc-silo-fit-out-" .. story] ~= nil
+        and (unlocks["ttc-silo-segment-" .. story] or unlocks["ttc-rocket"]) ~= nil
+    end
+    check("the silo's technologies all follow the survey, and unlock every story's stages", after_survey
+      and every_stage and unlocks["ttc-rocket"] == "rocket-silo" and unlocks["ttc-silo-fit-out-3"] == "ttc-silo-separation"
+      and unlocks["ttc-silo-segment-4"] == "ttc-silo-propellant"
+      and research_trigger("ttc-silo-lining").type == "scripted",
+      unlocks)
+    local oxidizer = prototypes.recipe["ttc-silo-segment-5"]
+    local coolant_in = false
+    for _, ingredient in ipairs(oxidizer.ingredients) do
+      coolant_in = coolant_in or (ingredient.type == "fluid" and ingredient.name == "ttc-coolant")
+    end
+    check("floor 5's oxidizer segment takes bore coolant, piped into its section",
+      coolant_in and #prototypes.entity["ttc-silo-segment-5"].fluidbox_prototypes == 1)
     local plain_unlocked = false
     for _, technology in pairs(prototypes.technology) do
       for _, effect in ipairs(technology.effects) do

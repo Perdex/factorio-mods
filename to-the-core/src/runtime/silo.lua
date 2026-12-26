@@ -203,7 +203,7 @@ function silo.progress(record)
   local tiles = config.shaft_tiles(record.position)
   local result = {}
   for _, story in ipairs(stories(record)) do
-    local entry = {index = story.index, reached = story.surface ~= nil}
+    local entry = {index = story.index, reached = story.surface ~= nil, needs = (record.waiting or {})[story.index]}
     local section = (record.sections or {})[story.index]
     if section and section.entity and section.entity.valid then
       entry.stage = section.stage
@@ -348,8 +348,16 @@ carry_up = function(record, story, entity)
   end
 end
 
+-- Whether a story's stage is unlocked: its recipe, by its technology
+-- (shared/silo.lua). Until then the story waits, and says what for.
+local function unlocked(record, stage, story)
+  local recipe = game.forces[record.force_index].recipes[config.stage_recipe(stage, story)]
+  return recipe and recipe.enabled
+end
+
 local function tend_sections(record)
   record.sections = record.sections or {}
+  record.waiting = {}
   for _, story in ipairs(stories(record)) do
     local surface = story.surface
     local section = record.sections[story.index]
@@ -362,18 +370,46 @@ local function tend_sections(record)
       elseif section.stage == "segment" and story.index > 0 then
         carry_up(record, story.index, entity)
       elseif section.stage ~= "segment" and entity.products_finished >= 1 then
-        spill_leftovers(entity)
-        entity.destroy()
-        place_section(record, story.index, next_stage(section.stage), surface)
+        local stage = next_stage(section.stage)
+        if unlocked(record, stage, story.index) then
+          spill_leftovers(entity)
+          entity.destroy()
+          place_section(record, story.index, stage, surface)
+        else
+          -- Done, and kept from starting again on what's left in it.
+          entity.disabled_by_script = true
+          record.waiting[story.index] = config.stage_technology(stage, story.index)
+        end
       end
     elseif surface and shaft_open(record, story.index, surface) then
-      if story.index == 0 and record.stake and record.stake.valid then
-        record.stake.destroy()
-        record.stake = nil
+      record.opened = true
+      if not unlocked(record, "walls", story.index) then
+        record.waiting[story.index] = config.lining
+      else
+        if story.index == 0 and record.stake and record.stake.valid then
+          record.stake.destroy()
+          record.stake = nil
+        end
+        place_section(record, story.index, "walls", surface)
       end
-      place_section(record, story.index, "walls", surface)
     end
   end
+end
+
+-- Lining comes once a story of the shaft is broken through (and its
+-- prerequisites are done): a condition, researched as a floor's arrival is.
+local function research_lining(record)
+  local force = game.forces[record.force_index]
+  local lining = force and force.technologies[config.lining]
+  if not (record.opened and lining and lining.enabled) or lining.researched then
+    return
+  end
+  for _, prerequisite in pairs(lining.prerequisites) do
+    if not prerequisite.researched then
+      return
+    end
+  end
+  lining.researched = true
 end
 
 -- For the engine test (stages take minutes): puts a story's section at a
@@ -390,6 +426,34 @@ end
 
 function silo.tend(record)
   tend_sections(record)
+  research_lining(record)
+end
+
+-- Every stage a story has reached, its technology researched: for saves
+-- from before stages waited for them.
+function silo.research_built_stages()
+  for force_index, record in pairs(records()) do
+    local force = game.forces[force_index]
+    for story, section in pairs(force and record.sections or {}) do
+      for _, stage in ipairs(config.stages) do
+        local technology = force.technologies[config.stage_technology(stage, story)]
+        if technology and not technology.researched then
+          technology.researched = true
+        end
+        if stage == section.stage then
+          break
+        end
+      end
+    end
+  end
+end
+
+-- A stage's technology done: what waited for it goes ahead at once.
+function silo.on_research_finished(event)
+  local record = records()[event.research.force.index]
+  if record and game.surfaces[record.surface_index] then
+    tend_sections(record)
+  end
 end
 
 -- Building ------------------------------------------------------------------------
@@ -509,6 +573,7 @@ function silo.tick()
         end
       end
       tend_sections(record)
+      research_lining(record)
       if record.locked and not (record.stake and record.stake.valid) and not (record.sections or {})[0] then
         record.stake = surface.create_entity({name = config.stake, position = record.position,
           force = game.forces[force_index]})
@@ -558,6 +623,9 @@ function silo.row_text(entry)
   if not entry.reached then
     return {"ttc.silo-row-not-reached"}
   end
+  if entry.needs then
+    return {"ttc.silo-row-needs", {"technology-name." .. entry.needs}}
+  end
   if entry.stage then
     if entry.stage == "segment" and entry.index == 0 then
       return entry.ready and {"ttc.silo-row-rocket-ready"} or {"ttc.silo-row-rocket", percent(entry.crafting)}
@@ -577,22 +645,60 @@ function silo.row_text(entry)
   return {"ttc.silo-row-clear"}
 end
 
+-- Rows: the story, where it's at, and for a story waiting on a technology a
+-- button that opens it in the research screen (its goal shows there). Built
+-- again only when what the stories wait for changes, so a click isn't lost
+-- to a refresh; otherwise only the text moves on.
 local function fill_window(frame, record)
   local rows = frame.rows
-  rows.clear()
-  for _, entry in ipairs(silo.progress(record)) do
-    rows.add({type = "label", caption = story_name(entry.index)}).style.font = "default-semibold"
-    rows.add({type = "label", caption = silo.row_text(entry)})
+  local entries = silo.progress(record)
+  local key = {}
+  for _, entry in ipairs(entries) do
+    key[#key + 1] = entry.reached and (entry.needs or "-") or ""
+  end
+  key = table.concat(key, ",")
+  if rows.tags.needs ~= key then
+    rows.clear()
+    rows.tags = {needs = key}
+    for _, entry in ipairs(entries) do
+      rows.add({type = "label", caption = story_name(entry.index)}).style.font = "default-semibold"
+      rows.add({type = "label"})
+      if entry.reached and entry.needs then
+        rows.add({type = "sprite-button", sprite = "technology/" .. entry.needs, style = "mini_button",
+          tooltip = {"ttc.silo-open-technology", {"technology-name." .. entry.needs}},
+          tags = {ttc_silo_technology = entry.needs}})
+      else
+        rows.add({type = "empty-widget"})
+      end
+    end
+  end
+  local children = rows.children
+  for index, entry in ipairs(entries) do
+    children[3 * index - 1].caption = silo.row_text(entry)
+  end
+end
+
+-- A row's button: its technology, in the research screen.
+function silo.on_gui_click(event)
+  local element = event.element
+  local technology = element and element.valid and element.tags.ttc_silo_technology
+  if technology then
+    game.get_player(event.player_index).open_technology_gui(technology)
   end
 end
 
 local function show_window(player, record)
   for name, anchor in pairs(anchors) do
     local frame = player.gui.relative[name]
+    -- (Saves from before the buttons had two columns.)
+    if frame and frame.rows.column_count ~= 3 then
+      frame.destroy()
+      frame = nil
+    end
     if not frame then
       frame = player.gui.relative.add({type = "frame", name = name, caption = {"ttc.silo-window-title"},
         direction = "vertical", anchor = anchor})
-      frame.add({type = "table", name = "rows", column_count = 2}).style.horizontal_spacing = 16
+      frame.add({type = "table", name = "rows", column_count = 3}).style.horizontal_spacing = 16
     end
     fill_window(frame, record)
   end

@@ -132,6 +132,23 @@ for story, config in pairs(silo.stories) do
       assert(data.raw.item[entry[1]], "silo ingredient " .. entry[1] .. " doesn't exist")
       ingredients[#ingredients + 1] = {type = "item", name = entry[1], amount = entry[2]}
     end
+    -- A fluid the segment takes (floor 5's coolant), through a pipe at two
+    -- corners of the section: the corner rows' outer tiles are apron, not
+    -- the shaft's rims.
+    local fluid = stage == "segment" and config.segment_fluid
+    local fluid_boxes
+    if fluid then
+      ingredients[#ingredients + 1] = {type = "fluid", name = fluid[1], amount = fluid[2]}
+      fluid_boxes = {{
+        production_type = "input",
+        volume = 2 * fluid[2],
+        pipe_covers = pipecoverspictures(),
+        pipe_connections = {
+          {flow_direction = "input-output", direction = defines.direction.east, position = {half - 0.5, half - 0.5}},
+          {flow_direction = "input-output", direction = defines.direction.west, position = {0.5 - half, 0.5 - half}}
+        }
+      }}
+    end
     local result = stage == "segment" and silo.segment_item(story) or "ttc-silo-stage-done"
     data:extend({
       {
@@ -142,8 +159,8 @@ for story, config in pairs(silo.stories) do
         subgroup = "ttc-boring",
         order = "f[silo]-c[" .. story .. "]-" .. stage,
         categories = {"ttc-silo"},
-        enabled = true,
-        hidden = true,
+        enabled = false,
+        -- Unlocked by its technology (shared/silo.lua), which shows what it takes.
         hide_from_player_crafting = true,
         allow_decomposition = false,
         allow_productivity = false,
@@ -164,6 +181,7 @@ for story, config in pairs(silo.stories) do
         selection_box = {{-half, -half}, {half, half}},
         crafting_categories = {"ttc-silo"},
         fixed_recipe = name,
+        fluid_boxes = fluid_boxes,
         crafting_speed = 1,
         energy_usage = stage == "segment" and "2MW" or "1kW",
         energy_source = stage == "segment" and {type = "electric", usage_priority = "secondary-input"}
@@ -214,8 +232,8 @@ data:extend({
     icon = "__base__/graphics/icons/rocket-part.png",
     icon_size = 64,
     categories = {"ttc-rocket"},
-    enabled = true,
-    hidden = true,
+    -- With the rocket silo technology, as the surface's fit-out.
+    enabled = false,
     hide_from_player_crafting = true,
     allow_decomposition = false,
     allow_productivity = false,
@@ -226,7 +244,13 @@ data:extend({
 })
 
 -- The only way to space is the silo built down through the floors: the base
--- game's silo can't be crafted (its technology, on floor 6, keeps the rest).
+-- game's silo can't be crafted. Its technology is the surface's part of the
+-- silo (shared/progression.lua): the fit-out that becomes the rocket silo,
+-- and the rocket.
+local rocket_technology = data.raw.technology["rocket-silo"]
+for _, recipe in ipairs(silo.technology_recipes(silo.stories[0].part)) do
+  table.insert(rocket_technology.effects, {type = "unlock-recipe", recipe = recipe})
+end
 local plain = data.raw.recipe["rocket-silo"]
 if plain then
   plain.hidden = true
