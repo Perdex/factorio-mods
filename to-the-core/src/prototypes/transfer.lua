@@ -205,12 +205,11 @@ local function linked_belt(underground, name, item, icons, group, next_upgrade)
   return belt
 end
 
--- A bottom end's look (tools/blender/floor_belt.py): two tubes up to the
--- ceiling, one a lane, from a boot on the far half of the tile, a ring on
--- each in the tier's colour. An up end's lanes run into troughs where the
--- bottom of a screw shows (the items go under it); a down end's items drop
--- from a slot under a hood. The same in every loading mode; none of the
--- base underground's patches.
+-- A bottom end's look (tools/blender/floor_belt.py): one wide duct up to the
+-- ceiling over both lanes, on the far half of the tile, banded in the tier's
+-- colour; the belt runs into a hooded mouth at its foot, where the items go
+-- out of sight. Up and down ends alike, the same in every loading mode; none
+-- of the base underground's patches.
 local tier_colours = {
   ["underground-belt"] = {r = 1, g = 0.8, b = 0.2},
   ["fast-underground-belt"] = {r = 0.9, g = 0.25, b = 0.2},
@@ -218,7 +217,7 @@ local tier_colours = {
   ["turbo-underground-belt"] = {r = 0.6, g = 0.9, b = 0.25}
 }
 local function bottom_structure(kind)
-  local file = graphics .. "entities/floor-belt-" .. (kind.up and "up" or "down") .. "-bottom"
+  local file = graphics .. "entities/floor-belt-bottom"
   local look = {
     sheets = {
       {filename = file .. ".png", width = 192, height = 288, scale = 0.5, shift = {0, -0.75}},
