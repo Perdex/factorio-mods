@@ -13,16 +13,14 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 
 ## Next up
 
-1. **The first copper should feel like an achievement.** Playtested: it
-   still doesn't, even with floor 3's walls giving a third of the copper.
-2. **Wall mining as the core loop**: big self-sustaining drilling platforms
+1. **Wall mining as the core loop**: big self-sustaining drilling platforms
    should be central. Idea: veins supply the equipment (iron, copper for
    bores, heads, belts), walls supply the descent: a wall-only material
    (e.g. limestone made into shaft lining) that the core drill consumes as
    it digs the next shaft, so going down takes thousands of tiles dug.
    Floor 4 is now the excavation floor (no veins at all); the shaft
    material is still an idea. Needs balance numbers first.
-3. **Biter eggs**: in floor 3's walls, five times as many in floor 4's,
+2. **Biter eggs**: in floor 3's walls, five times as many in floor 4's,
    with medium ones there too; they hatch after 3 minutes. Playtest how
    they feel and how many; anything on the surface? (Space Age's own eggs,
    whose hatchlings follow evolution, would need Space Age itself, and
@@ -30,7 +28,7 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
    worth it for now.) Floor 4's oil (oily rock, oil separator) and sulfur
    from the walls only need balancing against sulfur, advanced circuits and
    the reinforced heads.
-4. **Floor 6** playtesting: caverns (how many nests, how often found,
+3. **Floor 6** playtesting: caverns (how many nests, how often found,
    floor 5's evolution 0.55 and floor 6's 0.85), magma taps (20 MW each,
    free: too much?), gas fissures (~30 petroleum gas a second each), the
    shaft to floor 6 (2 million hits, 50 000 lubricant). The magma's look
@@ -51,8 +49,6 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 ## 1. Tunnel bores and platforms
 
 - [ ] Corner bore, for platforms moving in several directions.
-- [ ] Blasting charges (once floor 4 has sulfur): a consumable that clears a
-  vein tile at once, a step up from crushing veins.
 - [ ] A bore reaching the edge of the generated map: untested.
 - [ ] Check in a live game whether robots raise "missing materials" alerts
   for the planned other ends' ghosts of through-floor pieces.
@@ -114,8 +110,6 @@ Legend: `[ ]` open, `[~]` partly done / needs revisiting.
 - [ ] Balance pass on dig times, fuel, heads and drops per floor. Floors 1–2
   are tuned (FLOORS.md, Fuel); floors 3–5 and the core drill's shafts not
   yet.
-- [ ] Resource radars use the base radar's icon, tinted, with the floor's
-  number: they need their own.
 
 ## 6. Polish
 

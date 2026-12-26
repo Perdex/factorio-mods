@@ -1,14 +1,12 @@
 -- Resource radars: one-use capsules that point at the nearest vein not yet
 -- found on their own floor (runtime/radar.lua). Each is made of what its
--- floor brings, and dear. The base radar's icon, tinted, with the floor's
--- number.
+-- floor brings, and dear. Each its own icon (a finder of that floor's
+-- materials: tools/blender/resource_radar.py), with the floor's number.
 local radar = require("shared.radar")
-
-local base_icon = data.raw.item["radar"]
 
 local function icons(floor)
   return {
-    {icon = base_icon.icon, icon_size = base_icon.icon_size or 64, tint = {r = 1, g = 0.75, b = 0.45}},
+    {icon = "__to-the-core__/graphics/icons/resource-radar-" .. floor .. ".png", icon_size = 64},
     {icon = "__base__/graphics/icons/signal/signal_" .. floor .. ".png", icon_size = 64, scale = 0.25,
       shift = {8, 8}}
   }
