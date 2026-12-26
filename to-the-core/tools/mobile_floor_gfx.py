@@ -14,6 +14,8 @@ Outputs into <out> (mobile-platforms/src/graphics):
   terrain/mobile-floor.png                      material, 8 variants of 8x8 tiles
   terrain/mobile-floor-{side,inner-corner,outer-corner,u,o}.png
                                                 overlays, laid out as concrete's
+  terrain/mobile-floor-inner-corner-mask.png    its own inner corner (the
+                                                other masks are concrete's)
   icons/mobile-floor.png                        64x64
 
 Usage: python3 mobile_floor_gfx.py <out> [factorio data dir]
@@ -37,10 +39,19 @@ SIDE = np.array((60, 62, 66), dtype=float)
 TIRE, HUB = np.array((30, 30, 32), dtype=float), np.array((150, 150, 152), dtype=float)
 
 RAIL = 8          # px of hazard-striped rail inside the edge
-FACE = 5          # px of dark side face outside it
+# px of dark side face outside it: the view looks north, so a south (front)
+# edge shows its face tall, east and west ones thin, north ones not at all.
+FACE_FRONT, FACE_SIDE = 9.0, 4.0
 WHEEL_R = 7.5     # caster wheel radius, px
-WHEEL_AT = -5.0   # its centre's distance from the edge: under the side face
+# Their centres' distance from the edge: below the face at the front, half
+# under it at the sides; the deck hides those at the back.
+WHEEL_FRONT, WHEEL_SIDE = -FACE_FRONT - 4.0, -5.0
 SHADOW = 14       # px the shadow fades over, beyond the side face
+
+# How far (px) the deck reaches into an empty tile, by the side of it the
+# deck is on: concrete's, whose side masks it keeps (furthest out at the
+# deck's front, north of the empty tile).
+BAND = {"n": 16, "e": 11, "s": 8, "w": 11}
 
 # Concrete's overlay sheets: name -> variants a row (4 rows: the
 # orientations, except o: one row).
@@ -103,8 +114,8 @@ def material():
 
 def signed_distance(inside):
     """Each pixel's distance to the edge between inside and outside (pixel
-    centres to the midpoints between neighbours), positive inside; None if
-    the cell has no edge."""
+    centres to the midpoints between neighbours), positive inside, and the
+    way that edge faces; None if the cell has no edge."""
     h, w = inside.shape
     edges = []
     for dy, dx in ((0, 1), (1, 0)):
@@ -118,12 +129,21 @@ def signed_distance(inside):
     yy, xx = np.mgrid[0:h, 0:w]
     points = np.stack([yy.ravel(), xx.ravel()], axis=1).astype(float)
     nearest = np.full(len(points), np.inf)
+    south = np.zeros(len(points))
     for chunk in range(0, len(edges), 256):
         part = edges[chunk:chunk + 256]
-        dist = np.sqrt(((points[:, None, :] - part[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
-        nearest = np.minimum(nearest, dist)
+        dist = np.sqrt(((points[:, None, :] - part[None, :, :]) ** 2).sum(axis=2))
+        which = dist.argmin(axis=1)
+        dist = dist.min(axis=1)
+        closer = dist < nearest
+        nearest = np.where(closer, dist, nearest)
+        south = np.where(closer, (points[:, 0] - part[which, 0]) / np.maximum(dist, 1e-6), south)
     nearest = nearest.reshape(h, w)
-    return np.where(inside, nearest, -nearest)
+    # How far the nearest edge faces south (1) or north (-1): from the edge
+    # out to a pixel outside, from a pixel inside out to the edge.
+    south = south.reshape(h, w)
+    south = np.where(inside, -south, south)
+    return np.where(inside, nearest, -nearest), south
 
 
 def ramp(value, start, end):
@@ -132,30 +152,67 @@ def ramp(value, start, end):
 
 
 def wheel_centres(inside, d):
-    """Where a straight edge's caster wheels go in a cell: two along it,
-    just outside the side face; none if the edge isn't straight across."""
+    """Where a straight edge's caster wheels go in a cell: two along it;
+    none if the edge isn't straight across, or is the deck's north (back)
+    edge, whose wheels the deck hides."""
     top, bottom, left, right = inside[0].mean(), inside[-1].mean(), inside[:, 0].mean(), inside[:, -1].mean()
     centres = []
-    if abs(top - bottom) > 0.9 and min(left, right) > 0 and max(left, right) < 1:
-        # A horizontal edge: wheels at x = 16 and 48, at WHEEL_AT across.
+    if top - bottom > 0.9 and min(left, right) > 0 and max(left, right) < 1:
+        # The deck's south edge (the deck above it): wheels at x = 16 and 48.
         for x in (CELL // 4, 3 * CELL // 4):
-            y = int(np.argmin(np.abs(d[:, x] - WHEEL_AT)))
+            y = int(np.argmin(np.abs(d[:, x] - WHEEL_FRONT)))
             centres.append((x, y))
     elif abs(left - right) > 0.9 and min(top, bottom) > 0 and max(top, bottom) < 1:
         for y in (CELL // 4, 3 * CELL // 4):
-            x = int(np.argmin(np.abs(d[y, :] - WHEEL_AT)))
+            x = int(np.argmin(np.abs(d[y, :] - WHEEL_SIDE)))
             centres.append((x, y))
     return centres
 
 
+def face_width(south):
+    """The side face's width at each pixel, by the way the nearest edge
+    faces: tall at the front, thin at the sides, none at the back."""
+    south = np.clip(south, -1, 1)
+    return np.where(south >= 0, FACE_SIDE + (FACE_FRONT - FACE_SIDE) * south, FACE_SIDE * (1 + south))
+
+
+def inner_corner_mask():
+    """The inner corner (an empty tile with deck on two sides): the two
+    sides' bands, joined by a diagonal from half way along each, so the empty
+    tile's own corner shows. Concrete's runs nearly corner to corner. Rows as
+    concrete's: deck north and east, east and south, south and west, west and
+    north; 16 variants each, alike."""
+    k = 4
+    n = CELL * k
+    c = (np.arange(n) + 0.5) / k
+    yy, xx = np.meshgrid(c, c, indexing="ij")
+    rows = []
+    for vert, horiz in (("e", "n"), ("e", "s"), ("w", "s"), ("w", "n")):
+        # u, v: distance in from the deck's vertical and horizontal sides.
+        u = CELL - xx if vert == "e" else xx
+        v = yy if horiz == "n" else CELL - yy
+        bu, bv = BAND[vert], BAND[horiz]
+        # The diagonal from (u, v) = (half, bv) to (bu, half); the deck's
+        # corner (0, 0) side of it is in.
+        half = CELL / 2
+        side = (bu - half) * (v - bv) - (half - bv) * (u - half)
+        origin = (bu - half) * (0 - bv) - (half - bv) * (0 - half)
+        inside = (u < bu) | (v < bv) | (np.sign(side) == np.sign(origin))
+        cell = inside.reshape(CELL, k, CELL, k).mean(axis=(1, 3))
+        rows.append(np.tile(cell, (1, 16)))
+    return np.concatenate(rows)
+
+
 def overlay_cell(inside, wheels_on):
-    d = signed_distance(inside)
     rgba = np.zeros((CELL, CELL, 4))
-    if d is None:
+    found = signed_distance(inside)
+    if found is None:
         return rgba
+    d, south = found
     yy, xx = np.mgrid[0:CELL, 0:CELL]
+    face_w = face_width(south)
     # Shadow first: beyond the side face, fading out.
-    shadow = (1 - ramp(-d, FACE, FACE + SHADOW)) * (d < -FACE + 0.5) * 120
+    shadow = (1 - ramp(-d - face_w, 0, SHADOW)) * (d < -face_w + 0.5) * 120
     rgba[..., 3] = shadow
     # Caster wheels, their own shadow cast a little south-east.
     if wheels_on:
@@ -173,8 +230,10 @@ def overlay_cell(inside, wheels_on):
             rgba[..., :3] = rgba[..., :3] * (1 - body[..., None]) + colour * body[..., None]
             rgba[..., 3] = np.maximum(rgba[..., 3], body * 255)
     # The side face, dark steel, darker toward its foot.
-    face = ramp(d, -FACE - 0.5, -FACE + 0.5) * (1 - ramp(d, -0.5, 0.5))
-    face_colour = SIDE * (0.8 + 0.2 * ramp(d, -FACE, 0))[..., None]
+    face = np.clip(d + face_w + 0.5, 0, 1) * (1 - ramp(d, -0.5, 0.5))
+    face_colour = SIDE * (0.75 + 0.25 * np.clip(1 + d / np.maximum(face_w, 1), 0, 1))[..., None]
+    # A lighter lip along its top.
+    face_colour = face_colour + (18 * (1 - ramp(-d, 1, 2)))[..., None]
     # The rail: hazard stripes, slanted along x + 2y so they cross every
     # edge the masks have (a 45-degree one too: along x + y they'd run with
     # it), meeting across cells (64 px is a whole number of periods); a dark
@@ -195,9 +254,12 @@ def overlay_cell(inside, wheels_on):
 def overlays():
     sheets = {}
     for name, per_row in SHEETS.items():
-        mask = Image.open(os.path.join(concrete, f"concrete-{name}-mask.png")).convert("L")
-        width, height = mask.size
-        inside_all = np.asarray(mask, dtype=float) > 127
+        if name == "inner-corner":
+            inside_all = inner_corner_mask() > 0.5
+        else:
+            mask = Image.open(os.path.join(concrete, f"concrete-{name}-mask.png")).convert("L")
+            inside_all = np.asarray(mask, dtype=float) > 127
+        height, width = inside_all.shape
         sheet = np.zeros((height, width, 4))
         for row in range(height // CELL):
             for col in range(width // CELL):
@@ -239,6 +301,8 @@ def main():
     material().save(os.path.join(out, "terrain/mobile-floor.png"), optimize=True)
     for name, sheet in overlays().items():
         sheet.save(os.path.join(out, f"terrain/mobile-floor-{name}.png"), optimize=True)
+    mask = Image.fromarray((inner_corner_mask() * 255).round().astype(np.uint8), "L")
+    mask.save(os.path.join(out, "terrain/mobile-floor-inner-corner-mask.png"), optimize=True)
     icon().save(os.path.join(out, "icons/mobile-floor.png"), optimize=True)
     print("rendered the mobile floor")
 

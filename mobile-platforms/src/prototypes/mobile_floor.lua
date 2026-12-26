@@ -24,6 +24,8 @@ tile.variants.material_background = {
 for part, layout in pairs(tile.variants.transition.overlay_layout) do
   layout.spritesheet = graphics .. "terrain/mobile-floor-" .. part:gsub("_transition", ""):gsub("_", "-") .. ".png"
 end
+-- An empty tile in a corner of the deck stays mostly empty.
+tile.variants.transition.mask_layout.inner_corner.spritesheet = graphics .. "terrain/mobile-floor-inner-corner-mask.png"
 
 data:extend({
   tile,
