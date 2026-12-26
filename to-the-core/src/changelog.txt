@@ -2,11 +2,13 @@
 Version: 0.1.3
 Date: 2026-12-26
   Features:
-    - Technologies: passive radiation shielding (10 low density structures), active radiation shielding (5 passive shielding).
-    - Recipes: passive radiation shielding (20 steel plates, 5 low density structures), active radiation shielding (5 passive shielding, 20 processing units).
+    - Technologies: passive radiation shielding (10 low density structures), active radiation shielding (5 passive shielding), bore unloader (4 electric tunnel bores).
+    - Recipes: passive radiation shielding (20 steel plates, 5 low density structures), active radiation shielding (5 passive shielding, 20 processing units), bore unloader (transport belt, 5 iron plates, 5 iron gears, 2 electronic circuits).
     - Radiation shielding equipment (2x2): passive keeps 5% more off and slows armor wear 20% each; active (50 kW) keeps it all off.
+    - Bore unloader: a red 1x1 loader for any tunnel bore; always unloads, idle against anything else.
   Changes:
-    - Electric and large tunnel bores: loaders start switched off; bores already built keep theirs.
+    - Tunnel bores: no built-in loaders, no loader switches; old output loaders become bore unloaders, input ones go.
+    - Lane bore (hidden): removed.
     - Respawn: always on the surface, not on the floor the player died on.
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
     - Stairs: Q picks the stairs from the flight up too.

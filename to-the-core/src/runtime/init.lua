@@ -21,6 +21,7 @@ local transfer = require("runtime.transfer")
 local build_preview = require("runtime.build_preview")
 local low_pipe = require("runtime.low_pipe")
 local tunnel = require("runtime.tunnel")
+local unloader = require("runtime.unloader")
 local layer_configs = require("shared.layers")
 local veins = require("runtime.veins")
 local winnower = require("runtime.winnower")
@@ -168,6 +169,8 @@ local function on_built(event, from_below)
     shaft.register(entity)
   elseif bore.handles(entity) then
     bore.register(entity)
+  elseif unloader.handles(entity) then
+    unloader.register(entity)
   elseif hole_drill.handles(entity) then
     hole_drill.register(entity)
   elseif transfer.handles(entity) then
@@ -204,7 +207,7 @@ local function on_removed(event)
   if shaft.handles(entity) then
     shaft.unregister(entity, event.buffer)
   elseif bore.handles(entity) then
-    bore.unregister(entity, event.buffer)
+    bore.unregister(entity)
   elseif hole_drill.handles(entity) then
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
@@ -227,6 +230,9 @@ local function on_rotated(event)
   end
   if entity and entity.valid and bore.handles(entity) then
     bore.on_rotated(entity)
+  elseif entity and entity.valid and unloader.handles(entity) then
+    -- Turned to load: back to unloading.
+    unloader.check(entity)
   elseif entity and entity.valid and transfer.handles(entity) then
     transfer.on_rotated(entity)
   elseif entity and entity.valid and (entity.name == stairs.names[1] or entity.name == stairs.names[2]) then
@@ -253,6 +259,7 @@ local function initialize()
   state()
   hand_over_platforms()
   bore.rescan()
+  unloader.rescan()
   shaft.rescan()
   hole_drill.rescan()
   holes.migrate_manholes()
@@ -379,7 +386,7 @@ remote.add_interface("to-the-core", {
     return key
   end,
   -- What a bore's wall panel sets: options = {read_hits, read_blocked,
-  -- mine_walls, mine_veins, crush_veins, use_left_loader, use_right_loader, use_loaders (both)}.
+  -- mine_walls, mine_veins, crush_veins}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,
@@ -432,13 +439,11 @@ remote.add_interface("to-the-core", {
   set_core_drill_options = function(unit_number, options)
     shaft.set_options(unit_number, options)
   end,
-  -- Mobile Platforms' hooks (prototypes/platforms.lua): a bore's loaders come
-  -- off before it moves and go back on after, and a moving bore's loaders
-  -- come along.
+  -- Mobile Platforms' hooks (prototypes/platforms.lua): the core drill's
+  -- loaders come off before it moves and go back on after, and come along; a
+  -- bore faces a new wall.
   mobile_platforms_before_move = function(entity)
-    if entity.valid and bore.handles(entity) then
-      bore.before_move(entity)
-    elseif entity.valid and shaft.handles(entity) then
+    if entity.valid and shaft.handles(entity) then
       shaft.before_move(entity)
     end
     -- Low pipes: where it was and where it goes, once the move is done.
@@ -459,11 +464,7 @@ remote.add_interface("to-the-core", {
   mobile_platforms_carried = function(entities)
     local carried = {}
     for _, moving in ipairs(entities) do
-      if moving.valid and bore.handles(moving) then
-        for _, loader in ipairs(bore.loaders(moving)) do
-          carried[#carried + 1] = loader
-        end
-      elseif moving.valid and shaft.handles(moving) then
+      if moving.valid and shaft.handles(moving) then
         for _, loader in ipairs(shaft.loaders(moving)) do
           carried[#carried + 1] = loader
         end
@@ -527,6 +528,12 @@ script.on_event({
   defines.events.script_raised_destroy
 }, on_removed)
 script.on_event(defines.events.on_player_rotated_entity, on_rotated)
+-- Platforms move belts, unloaders too, by cloning them.
+script.on_event(defines.events.on_entity_cloned, function(event)
+  if event.destination.valid and unloader.handles(event.destination) then
+    unloader.register(event.destination)
+  end
+end)
 -- Milestone research: the script moves the bars (runtime/progression.lua).
 script.on_event({
   defines.events.on_research_started,
@@ -600,6 +607,7 @@ script.on_event(defines.events.on_tick, function()
 end)
 script.on_nth_tick(10, function()
   bore.tick()
+  unloader.tick()
   hole_drill.tick()
   transfer.tick()
   winnower.tick()

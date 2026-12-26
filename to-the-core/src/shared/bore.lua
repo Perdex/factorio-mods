@@ -1,25 +1,18 @@
 -- Tunnel bore constants shared by the data and control stages.
 local bore = {
-  -- In game: the burner tunnel bore (Mk1: wood and clay bricks, burns fuel)
-  -- only digs; the electric tunnel bore (Mk2) also has loaders at its rear;
-  -- the large tunnel bore (Mk3) is much faster but needs bore coolant
-  -- (`coolant_fluid`), `coolant` units a second while it digs. Loaders start
-  -- switched off unless `loaders_on`. `electric`:
-  -- runs on electricity instead of fuel. `width` across the digging direction and
-  -- `length` along it, in tiles (2 each by default). `hidden`: no recipe, not
-  -- shown anywhere. `modules`: module slots (`module_effects`).
+  -- In game: the burner tunnel bore (Mk1: wood and clay bricks, burns fuel),
+  -- the electric tunnel bore (Mk2) and the large tunnel bore (Mk3), much
+  -- faster but needing bore coolant (`coolant_fluid`), `coolant` units a
+  -- second while it digs. `electric`: runs on electricity instead of fuel.
+  -- `width` across the digging direction and `length` along it, in tiles (2
+  -- each by default). `modules`: module slots (`module_effects`).
   tiers = {
     ["ttc-mk1-bore"] = {sprite = "mk1", speed = 1, energy = "150kW"},
-    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, electric = true, modules = 2},
+    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", electric = true, modules = 2},
     -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
-    -- its back, between the loaders.
-    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", has_loaders = true, loader = "ttc-fast-loader", coolant = 100,
-      width = 3, length = 3, electric = true, modules = 3},
-    -- The Mk2 as it was before pushers, kept for possible reuse: it moves
-    -- itself and lays its own supply and output belt lanes, which its loaders
-    -- feed.
-    ["ttc-lane-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, loaders_on = true, lays_belts = true,
-      hidden = true, electric = true}
+    -- its back.
+    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", coolant = 100,
+      width = 3, length = 3, electric = true, modules = 3}
   },
   recipe_category = "ttc-dig",
   -- What modules (and beacons) may do in a bore or the core drill: hits
@@ -28,21 +21,18 @@ local bore = {
   module_effects = {"speed", "consumption", "pollution"},
   -- Blinks over a bore with no drill head left (runtime/bore.lua).
   no_head_sprite = "ttc-no-drill-head",
-  -- The hidden 1x1 loaders (prototypes/loader.lua): yellow for the Mk2, red
-  -- for the Mk3 and the core drill, so they keep up.
-  loader_entity = "ttc-loader",
+  -- The bore unloader (prototypes/loader.lua): a 1x1 loader built against a
+  -- bore, always an output, idle against anything else
+  -- (runtime/unloader.lua). A fast belt's speed, so it keeps up with the
+  -- large bore.
+  unloader_entity = "ttc-bore-unloader",
+  -- The core drill's hidden loaders (runtime/shaft.lua), as fast.
   fast_loader_entity = "ttc-fast-loader",
   -- Mostly water, with a little petroleum gas or lubricant and dust
   -- (prototypes/bore.lua).
   coolant_fluid = "ttc-coolant",
   -- Drilling mud cools too, but a large bore runs at half speed on it.
   mud_fluid = "ttc-drilling-mud",
-  -- Belts a lane bore lays behind it per tile. Taken from the supply lane into
-  -- its belt stock, not via the dig recipe.
-  paving_item = "transport-belt",
-  paving_count = 2,
-  -- Most belts the stock holds; feed them on one lane of the supply belt.
-  belt_stock_limit = 10,
   -- A hidden constant combinator (runtime/signals.lua) puts machines' own
   -- signals on their circuit network: a bore's hits remaining and "cannot
   -- move" (rock ahead); contents, ingredients and fuel are the furnace's own
@@ -50,10 +40,6 @@ local bore = {
   signal_entity = "ttc-bore-signals",
   hits_signal = {type = "virtual", name = "signal-H"},
   blocked_signal = {type = "virtual", name = "signal-X"},
-  -- A lane bore's pulse when it moves, and the signals that turn it as it does.
-  moved_signal = {type = "virtual", name = "signal-check"},
-  clockwise_signal = {type = "virtual", name = "signal-clockwise-circle-arrow"},
-  anticlockwise_signal = {type = "virtual", name = "signal-anticlockwise-circle-arrow"},
   -- Drill heads wear out like repair packs: a head lasts `durability` hits,
   -- each taking `hit_time` seconds at crafting speed 1. A dig recipe craft is
   -- one head's whole life, so its progress bar shows the head wearing down.

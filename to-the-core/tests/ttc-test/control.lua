@@ -74,13 +74,14 @@ local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_d
   pocket_egg_spot, chest_egg_spot
 local vein_drops = {}
 local stocker_wear, stocker, stocker_x, platform_pusher, platform_chest, platform_belt, platform_inserter
-local lane_bore, lane_x, lane_belts = nil, 211, 0
+local shy_x = 211
 local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 -- The surface core drill's head wear just before it broke through, when it
 -- arrived below, and the arrived drill's wear on its first update there.
 local departing_wear, arrival_tick, arrival_wear
--- A bore with its output full, one fed only by belt, and one of another force.
-local blocked_bore, blocked_wear, fed_bore, rival_bore, crumbly_bore, from_below_pipe
+-- A bore with its output full, one with an unloader built turned to load, an
+-- unloader against a chest, and a bore of another force.
+local blocked_bore, blocked_wear, fed_bore, fed_unloader, chest_unloader, rival_bore, crumbly_bore, from_below_pipe
 -- Two winnowers handing dust on, and a chest beside them.
 local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
@@ -89,7 +90,7 @@ local deep_test
 -- A character on the surface in power armor MK2 with an active radiation
 -- shield and a charged battery, and the shield's energy when put in.
 local shield_test
-local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
+local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
 local west = defines.direction.west
@@ -431,19 +432,21 @@ script.on_event(defines.events.on_tick, function(event)
     blocked_bore.insert({name = "ttc-clay-drill-head", count = 2})
     blocked_bore.insert({name = "wood", count = 20})
     blocked_bore.get_output_inventory().insert({name = "stone", count = 100000})
-    -- No heads of its own: they come down a belt into its input loader.
-    fed_bore = S.create_entity({name = "ttc-mk2-bore", position = spot(-36), direction = east, force = "player",
+    -- A burner bore with an unloader at its rear, built turned to load: it
+    -- unloads all the same.
+    fed_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-36), direction = east, force = "player",
       raise_built = true})
-    remote.call("to-the-core", "set_bore_options", fed_bore.unit_number, {use_loaders = true})
-    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = fed_bore.position, radius = 3})) do
-      if loader.loader_type == "input" then
-        local belt = S.create_entity({name = "transport-belt", position = {loader.position.x - 1, loader.position.y},
-          direction = east, force = "player"})
-        for lane = 1, 2 do
-          belt.get_transport_line(lane).insert_at_back({name = "ttc-clay-drill-head", count = 1})
-        end
-      end
-    end
+    fed_bore.insert({name = "ttc-clay-drill-head", count = 2})
+    fed_bore.insert({name = "wood", count = 20})
+    fed_unloader = S.create_entity({name = "ttc-bore-unloader", position = {fed_bore.position.x - 1.5,
+      fed_bore.position.y - 0.5}, direction = east, type = "input", force = "player", raise_built = true})
+    -- One against a chest of stone instead: it stays put.
+    local chest_spot = spot(-54)
+    local stone_chest = S.create_entity({name = "wooden-chest", position = {chest_spot[1] - 0.5, chest_spot[2] - 0.5},
+      force = "player"})
+    stone_chest.insert({name = "stone", count = 10})
+    chest_unloader = S.create_entity({name = "ttc-bore-unloader", position = {chest_spot[1] - 1.5, chest_spot[2] - 0.5},
+      direction = west, type = "output", force = "player", raise_built = true})
     -- Another force, digging on the same floor.
     local rival = game.forces["ttc-rival"] or game.create_force("ttc-rival")
     rival_bore = S.create_entity({name = "ttc-mk1-bore", position = spot(-42), direction = east, force = rival,
@@ -577,9 +580,20 @@ script.on_event(defines.events.on_tick, function(event)
     local label = blocked_bore.custom_status and blocked_bore.custom_status.label
     check("a bore with its output full stops", label and label[1] == "ttc-status.output-full", label)
     blocked_wear = blocked_bore.crafting_progress
-    local fed_label = fed_bore.custom_status and fed_bore.custom_status.label
-    check("a bore fed by belt takes its drill heads in and digs", fed_bore.is_crafting()
-      and fed_label and fed_label[1] == "ttc-status.digging", {fed_bore.is_crafting(), fed_label})
+    local function carried(loader)
+      return loader.get_transport_line(1).get_item_count() + loader.get_transport_line(2).get_item_count()
+    end
+    check("a bore unloader built to load turns to unload, and takes a burner bore's rock out",
+      fed_unloader.valid and fed_unloader.loader_type == "output" and fed_unloader.loader_container == fed_bore
+      and not fed_unloader.disabled_by_script and carried(fed_unloader) > 0,
+      {fed_unloader.loader_type, fed_unloader.disabled_by_script, carried(fed_unloader)})
+    -- Turned by script, without the event a player's turn raises: put back
+    -- within 10 ticks all the same (checked at 13220).
+    fed_unloader.rotate()
+    local chest_label = chest_unloader.custom_status and chest_unloader.custom_status.label
+    check("a bore unloader against a chest stays put, and says so", chest_unloader.disabled_by_script
+      and chest_label and chest_label[1] == "ttc-status.unloader-needs-bore" and carried(chest_unloader) == 0,
+      {chest_label, carried(chest_unloader)})
     local rival = game.forces["ttc-rival"]
     local statistics = rival.get_item_production_statistics(S)
     local made = 0
@@ -611,16 +625,9 @@ script.on_event(defines.events.on_tick, function(event)
     local label = blocked_bore.custom_status and blocked_bore.custom_status.label
     check("an emptied bore digs again and hands over what it held back", not (label and label[1] == "ttc-status.output-full")
       and blocked_bore.get_output_inventory().get_item_count() > 0, {label, blocked_bore.get_output_inventory().get_contents()})
-  end
-  -- Four belts for the lane bore's supply lane, one at a time.
-  if lane_bore and lane_belts < 4 and tick % 20 == 0 then
-    local loader = S.find_entity("ttc-loader", {lane_bore.position.x - 1.5, 84.5})
-    if loader and loader.get_transport_line(1).insert_at_back({name = "transport-belt", count = 1}) then
-      lane_belts = lane_belts + 1
-    end
-  end
-  if lane_bore and lane_bore.valid and tick % 20 == 0 then
-    lane_bore.get_output_inventory().clear()
+    check("a bore unloader turned stays an unloader", fed_unloader.loader_type == "output"
+      and fed_unloader.loader_container == fed_bore and not fed_unloader.disabled_by_script,
+      {fed_unloader.loader_type, fed_unloader.direction, fed_unloader.disabled_by_script})
   end
   if T and T.valid and T.get_signal({type = "virtual", name = "signal-check"},
     defines.wire_connector_id.circuit_red) > 0 then
@@ -733,8 +740,7 @@ script.on_event(defines.events.on_tick, function(event)
       #B.get_output_inventory() == kinds + 1, {#B.get_output_inventory(), kinds})
     B.insert({name = "wood", count = 30})
     B.insert({name = "ttc-clay-drill-head", count = 2})
-    -- A pusher where its loader would be, and a wire that should stay on.
-    remote.call("to-the-core", "set_bore_options", B.unit_number, {use_loaders = false})
+    -- A pusher behind it, and a wire that should stay on.
     pusher_at(S, {27.5, 0.5})
     combinator = S.create_entity({name = "constant-combinator", position = {26.5, -2.5}, force = "player"})
     combinator.get_wire_connector(defines.wire_connector_id.circuit_green, true)
@@ -1045,7 +1051,6 @@ script.on_event(defines.events.on_tick, function(event)
     local duster = S.create_entity({name = "ttc-electric-duster", position = {0, 0}, force = "player",
       raise_built = true})
     check("an electric duster underground is taken back too", not (duster and duster.valid))
-    check("bore Mk1 has no loaders", #S.find_entities_filtered({name = "ttc-loader", area = {{0, -3}, {12, 3}}}) == 0)
     check("buildings in the pit's way are dropped on the ground", not obstacle.valid
       and #game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = drill_position, radius = 8}) > 0)
     check("buildings just outside the pit stay when the drill goes down", pit_neighbour.valid)
@@ -1129,9 +1134,8 @@ script.on_event(defines.events.on_tick, function(event)
       raise_built = true})
     wide_bore.insert({name = "ttc-clay-drill-head", count = 3})
     wide_bore.insert({name = "coal", count = 10})
-    -- The hidden lane bore, moving itself as long as it has belts, somewhere
-    -- its way is plain rock.
-    local function lane_clear(x, top)
+    -- A bore set not to mine walls, somewhere its way is plain rock.
+    local function plain(x, top)
       for dx = 1, 2 do
         for y = top, top + 1 do
           if remote.call("to-the-core", "vein_at", S.index, {x = x + dx + 0.5, y = y + 0.5}) then
@@ -1141,17 +1145,11 @@ script.on_event(defines.events.on_tick, function(event)
       end
       return true
     end
-    while not (lane_clear(lane_x, 84) and lane_clear(lane_x, 88)) do
-      lane_x = lane_x + 3
+    while not plain(shy_x, 88) do
+      shy_x = shy_x + 3
     end
-    tunnel.open_area(S, {x = lane_x - 3, y = 84}, {x = lane_x, y = 85}, "stone-path")
-    lane_bore = S.create_entity({name = "ttc-lane-bore", position = {lane_x, 85}, direction = east, force = "player",
-      raise_built = true})
-    lane_bore.insert({name = "ttc-depleted-uranium-drill-head", count = 2})
-    lane_bore.insert({name = "coal", count = 20})
-    -- A bore on the same plain rock, set not to mine walls.
-    tunnel.open_area(S, {x = lane_x - 1, y = 88}, {x = lane_x, y = 89}, "stone-path")
-    wall_shy = S.create_entity({name = "ttc-mk1-bore", position = {lane_x, 89}, direction = east, force = "player",
+    tunnel.open_area(S, {x = shy_x - 1, y = 88}, {x = shy_x, y = 89}, "stone-path")
+    wall_shy = S.create_entity({name = "ttc-mk1-bore", position = {shy_x, 89}, direction = east, force = "player",
       raise_built = true})
     wall_shy.insert({name = "ttc-iron-drill-head", count = 2})
     wall_shy.insert({name = "coal", count = 5})
@@ -1166,7 +1164,6 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(S, {x = stocker_x - 2, y = 44}, {x = stocker_x + 1, y = 45}, "stone-path")
     stocker = S.create_entity({name = "ttc-mk2-bore", position = {stocker_x + 1, 45}, direction = east, force = "player",
       raise_built = true})
-    remote.call("to-the-core", "set_bore_options", stocker.unit_number, {use_loaders = true})
     local stocker_hub = S.create_entity({name = "constant-combinator", position = {stocker_x - 1.5, 44.5}, force = "player"})
     stocker_hub.get_wire_connector(defines.wire_connector_id.circuit_red, true)
       .connect_to(stocker.get_wire_connector(defines.wire_connector_id.circuit_red, true), false)
@@ -1245,73 +1242,23 @@ script.on_event(defines.events.on_tick, function(event)
     turned_builder.destroy({raise_destroy = true})
     copied.destroy({raise_destroy = true})
     print_inventory.destroy()
-    -- And a pusher's and a bore's, with its right loader flipped to an output.
+    -- And a pusher's and a bore's.
     tunnel.open_area(S, {x = 200, y = 44}, {x = 222, y = 49}, "stone-path")
     local source_pusher = pusher_at(S, {201.5, 44.5})
     remote.call("mobile-platforms", "set_pusher_options", source_pusher.unit_number, {read_moved = true})
     local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
-      {mine_veins = false, read_hits = true, read_blocked = true, use_loaders = true})
-    local fresh_types = {}
-    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
-      fresh_types[#fresh_types + 1] = loader.loader_type
-      -- Facing east, its right is south.
-      if loader.position.y > source_bore.position.y then
-        loader.rotate()
-      end
-    end
-    check("a bore's loaders are both inputs at first", #fresh_types == 2 and fresh_types[1] == "input"
-      and fresh_types[2] == "input", fresh_types)
+      {mine_veins = false, read_hits = true, read_blocked = true})
     check_settings("mobile-platforms", source_pusher, {220.5, 44.5})
     check_settings("to-the-core", source_bore, {218, 47})
-    -- A bore built from its blueprint, for its loaders.
-    print_inventory = game.create_inventory(1)
-    print_inventory.insert({name = "blueprint"})
-    print_stack = print_inventory[1]
-    mapping = print_stack.create_blueprint({surface = S, force = "player", area = {{200, 44}, {207, 49}}})
-    remote.call("to-the-core", "tag_blueprint", print_stack, mapping)
-    remote.call("mobile-platforms", "tag_blueprint", print_stack, mapping)
-    local bore_copy
-    for _, built_ghost in pairs(print_stack.build_blueprint({surface = S, force = "player", position = {214, 47},
-      build_mode = defines.build_mode.forced})) do
-      if built_ghost.ghost_name == "ttc-mk2-bore" then
-        local _, revived = built_ghost.revive({raise_revive = true})
-        bore_copy = revived
-      else
-        built_ghost.destroy()
-      end
-    end
-    -- Each loader switches on its own; "use loaders" (old saves, the remote)
-    -- switches both. On ground of its own, room for both loaders.
-    tunnel.open_area(S, {x = 230, y = 60}, {x = 236, y = 64}, "stone-path")
-    local switched = S.create_entity({name = "ttc-mk2-bore", position = {234, 62}, direction = east,
-      force = "player", raise_built = true})
-    local function loaders_at(entity)
-      return S.find_entities_filtered({name = "ttc-loader", position = entity.position, radius = 3})
-    end
-    check("an electric tunnel bore's loaders start off", #loaders_at(switched) == 0, #loaders_at(switched))
-    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_loaders = true})
-    local both_at_first = #loaders_at(switched)
-    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_left_loader = false})
-    local right_only = loaders_at(switched)
-    check("switching off a bore's left loader leaves its right one", both_at_first == 2 and #right_only == 1
-      and right_only[1].position.y > switched.position.y, {both_at_first, #right_only})
-    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_loaders = true})
-    check("use loaders switches both of a bore's loaders on", #loaders_at(switched) == 2, #loaders_at(switched))
-    switched.destroy({raise_destroy = true})
-    local flipped = 0
-    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = bore_copy.position, radius = 3})) do
-      flipped = flipped + (loader.loader_type == "output" and loader.position.y > bore_copy.position.y and 1 or 0)
-    end
-    check("a bore built from a blueprint turns its loaders that way", flipped == 1, flipped)
-    for _, placed in pairs({source_pusher, source_bore, bore_copy}) do
+    for _, placed in pairs({source_pusher, source_bore}) do
       if placed and placed.valid then
         placed.destroy({raise_destroy = true})
       end
     end
-    print_inventory.destroy()
-    -- A Mk2 on a platform with a loader flipped: pushed, it stays flipped.
+    -- A Mk2 on a platform with an unloader at its rear: pushed, the unloader
+    -- comes along and keeps unloading.
     tunnel.open_area(S, {x = 147, y = 78}, {x = 166, y = 79}, "dirt-7")
     local flip_tiles = {}
     for x = 150, 154 do
@@ -1323,7 +1270,8 @@ script.on_event(defines.events.on_tick, function(event)
     pusher_at(S, {150.5, 78.5})
     flip_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 79}, direction = east, force = "player",
       raise_built = true})
-    remote.call("to-the-core", "set_bore_options", flip_bore.unit_number, {use_loaders = true})
+    S.create_entity({name = "ttc-bore-unloader", position = {151.5, 79.5}, direction = west, type = "output",
+      force = "player", raise_built = true})
     -- A bore taken away mid-face and put back (checked at 10351 and 10391).
     -- Vein rock ahead would take far longer: plain rock, wherever that is.
     regrown_x = 200
@@ -1336,26 +1284,6 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     regrown_bore.insert({name = "ttc-iron-drill-head", count = 1})
     regrown_bore.insert({name = "coal", count = 5})
-    -- Another with a chest where one of its loaders would go: pushed, the
-    -- chest comes along and the loader stays off it.
-    tunnel.open_area(S, {x = 147, y = 81}, {x = 166, y = 82}, "dirt-7")
-    local crowded_tiles = {}
-    for x = 149, 153 do
-      for y = 81, 82 do
-        crowded_tiles[#crowded_tiles + 1] = {name = "ttc-mobile-floor", position = {x, y}}
-      end
-    end
-    S.set_tiles(crowded_tiles)
-    pusher_at(S, {149.5, 81.5})
-    crowded_chest = S.create_entity({name = "iron-chest", position = {151.5, 82.5}, force = "player"})
-    crowded_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 82}, direction = east, force = "player",
-      raise_built = true})
-    remote.call("to-the-core", "set_bore_options", crowded_bore.unit_number, {use_loaders = true})
-    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = flip_bore.position, radius = 2})) do
-      if loader.loader_type == "output" then
-        loader.rotate()
-      end
-    end
     built_pole_source = S.create_entity({name = "small-electric-pole", position = {175.5, 51.5}, force = "player"})
     S.create_entity({name = "constant-combinator", position = {175.5, 52.5}, force = "player"})
       .get_wire_connector(defines.wire_connector_id.circuit_red, true)
@@ -1580,9 +1508,9 @@ script.on_event(defines.events.on_tick, function(event)
     local held = M.get_output_inventory().insert({name = "ttc-hardened-stone", count = 15})
     M.get_output_inventory().remove({name = "ttc-hardened-stone", count = held})
     check("the core drill's output holds a second of the deepest shaft's hardened stone", held == 15, held)
-    check("the core drill's and the large bore's loaders are red: a fast belt's speed",
+    check("the core drill's loaders and bore unloaders are red: a fast belt's speed",
       prototypes.entity["ttc-fast-loader"].belt_speed == prototypes.entity["fast-transport-belt"].belt_speed
-      and prototypes.entity["ttc-loader"].belt_speed == prototypes.entity["transport-belt"].belt_speed
+      and prototypes.entity["ttc-bore-unloader"].belt_speed == prototypes.entity["fast-transport-belt"].belt_speed
       and fed_loader and fed_loader.valid and fed_loader.name == "ttc-fast-loader")
   elseif tick == 9701 then
     -- A bore on the landing past the stairs, facing the short wall: the rock
@@ -1922,11 +1850,6 @@ script.on_event(defines.events.on_tick, function(event)
     local belt = S.find_entity("transport-belt", {172.5, 44.5})
     check("a builder inserter builds at the set rotation", belt and belt.direction == east, belt and belt.direction)
     check("a builder reaches wide buildings to the set side", S.find_entity("stone-furnace", {173, 48}) ~= nil)
-    local lane_status = lane_bore.custom_status and lane_bore.custom_status.label
-    check("a lane bore moves itself, laying 2 belts a tile, until it runs out", lane_bore.position.x == lane_x + 2
-      and lane_status and lane_status[1] == "ttc-status.needs-belts"
-      and S.count_entities_filtered({name = "transport-belt", area = {{lane_x - 3, 83}, {lane_x + 5, 87}}}) == 4,
-      {lane_bore.position, lane_status})
     local built_pole = S.find_entity("small-electric-pole", {172.5, 51.5})
     check("a built pole takes on its neighbour's wires, and only those", built_pole
       and built_pole.get_wire_connector(defines.wire_connector_id.circuit_red, true)
@@ -1942,8 +1865,6 @@ script.on_event(defines.events.on_tick, function(event)
     stocker_wear = stocker.crafting_progress
     check("a bore that's done has no hits left", stocker.get_signal({type = "virtual", name = "signal-H"},
       defines.wire_connector_id.circuit_red) == 0)
-    check("a Mk2 has its loaders", S.count_entities_filtered({name = "ttc-loader", position = stocker.position, radius = 4}) > 0)
-    remote.call("to-the-core", "set_bore_options", stocker.unit_number, {use_loaders = false})
     -- Platforms.
     check("a platform moves with everything on it", platform_pusher.position.x == 152.5 and platform_chest.position.x == 154.5
       and platform_inserter.position.x == 154.5 and platform_chest.get_inventory(defines.inventory.chest).get_item_count("wood") == 10,
@@ -1972,21 +1893,13 @@ script.on_event(defines.events.on_tick, function(event)
     check("two bores on a platform wait for each other", paired_pusher.position.x == 149.5
       and paired_digging.position.x == 151 and paired_idle.position.x == 151, paired_pusher.position)
   elseif tick == 11402 then
-    local flip_types = {}
-    for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = flip_bore.position, radius = 2})) do
-      flip_types[#flip_types + 1] = loader.loader_type
-    end
-    local under_chest = S.count_entities_filtered({name = "ttc-loader", position = crowded_chest.position})
-    local crowded_loaders = S.count_entities_filtered({name = "ttc-loader", position = crowded_bore.position, radius = 2})
-    check("a pushed bore puts no loader under what moved in", crowded_bore.position.x > 153
-      and crowded_chest.position.x == crowded_bore.position.x - 1.5 and under_chest == 0 and crowded_loaders == 1,
-      {crowded_bore.position, crowded_chest.position, under_chest, crowded_loaders})
-    check("a pushed bore's loaders stay turned as they were", flip_bore.position.x > 153 and #flip_types == 2
-      and flip_types[1] == "input" and flip_types[2] == "input", {flip_bore.position, flip_types})
+    local rode = S.find_entities_filtered({name = "ttc-bore-unloader", position = flip_bore.position, radius = 2})
+    check("a bore unloader on the bore's platform comes along, still unloading it", flip_bore.position.x > 153
+      and #rode == 1 and rode[1].position.x == flip_bore.position.x - 1.5 and rode[1].loader_type == "output"
+      and rode[1].loader_container == flip_bore and not rode[1].disabled_by_script,
+      {flip_bore.position, #rode, rode[1] and rode[1].position, rode[1] and rode[1].disabled_by_script})
     check("a bore starts again once it may mine walls", wall_shy.custom_status
       and wall_shy.custom_status.label[1] ~= "ttc-status.wall-ahead", wall_shy.custom_status)
-    check("a bore with its loaders off drops them", stocker and stocker.valid
-      and S.count_entities_filtered({name = "ttc-loader", position = stocker.position, radius = 4}) == 0)
     check("a waiting bore burns no head", stocker.crafting_progress == stocker_wear, stocker.crafting_progress)
   elseif tick == 11101 then
     local stopped = V and V.valid and V.custom_status and V.custom_status.label
@@ -2000,7 +1913,7 @@ script.on_event(defines.events.on_tick, function(event)
       and not tunnel.is_void(S, {x = picky_tile.x, y = picky_tile.y + 1}), picky_status)
     local shy_status = wall_shy.custom_status and wall_shy.custom_status.label
     check("a bore set not to mine walls leaves them alone", shy_status and shy_status[1] == "ttc-status.wall-ahead"
-      and tunnel.is_void(S, {x = lane_x + 1.5, y = 88.5}) and tunnel.is_void(S, {x = lane_x + 1.5, y = 89.5}), shy_status)
+      and tunnel.is_void(S, {x = shy_x + 1.5, y = 88.5}) and tunnel.is_void(S, {x = shy_x + 1.5, y = 89.5}), shy_status)
     remote.call("to-the-core", "set_bore_options", wall_shy.unit_number, {mine_walls = true})
   elseif tick == 11001 then
     -- From here on the vein bore stops at the vein it's in.

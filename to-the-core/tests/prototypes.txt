@@ -47,7 +47,6 @@ furnace ttc-electric-duster: energy electric 300kW; crafts ttc-winnowing; speed 
 furnace ttc-electric-grinder: energy electric 150kW; crafts ttc-grinding; speed 2; health 250
 furnace ttc-grinder: energy burner 90kW; crafts ttc-grinding; speed 1; health 250
 furnace ttc-hole-drill: energy electric 200kW; crafts ttc-hole-dig; speed 5; health 300
-furnace ttc-lane-bore: energy electric 300kW; crafts ttc-dig; speed 2; health 400
 furnace ttc-mk1-bore: energy burner 150kW; crafts ttc-dig; speed 1; health 400
 furnace ttc-mk2-bore: energy electric 300kW; crafts ttc-dig; speed 2; health 400
 furnace ttc-mk3-bore: energy electric 750kW; crafts ttc-dig; speed 5; health 400
@@ -77,6 +76,7 @@ item ttc-air-pump: stack 10; places ttc-air-pump
 item ttc-air-vent: stack 10; places ttc-air-vent
 item ttc-biomass: stack 50; fuel 1MJ
 item ttc-biter-egg: stack 10; spoils in 10800
+item ttc-bore-unloader: stack 50; places ttc-bore-unloader
 item ttc-builder-inserter: stack 50; places ttc-builder-inserter
 item ttc-burner-pusher: stack 20; places ttc-burner-pusher
 item ttc-clay: stack 100
@@ -113,7 +113,6 @@ item ttc-iron-granules: stack 100
 item ttc-iron-rich-rock: stack 50
 item ttc-iron-tipped-clay-drill-head: stack 100
 item ttc-landing-pad: stack 10; places ttc-landing-pad
-item ttc-lane-bore: stack 10; places ttc-lane-bore; hidden
 item ttc-laser-ranger: stack 50; places ttc-laser-ranger
 item ttc-low-pipe: stack 100; places ttc-low-pipe
 item ttc-low-pipe-riser: stack 100; places ttc-low-pipe-riser
@@ -182,8 +181,8 @@ linked-belt ttc-underground-belt-up: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up-from-below: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up-inlet: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up-inlet-plan: belt speed 0.03125; health 150
+loader-1x1 ttc-bore-unloader: belt speed 0.0625; health 170
 loader-1x1 ttc-fast-loader: belt speed 0.0625; health 170
-loader-1x1 ttc-loader: belt speed 0.03125; health 170
 mining-drill ttc-gas-extractor: energy electric 90kW; health 200
 pipe ttc-low-pipe: health 100
 pipe-to-ground ttc-low-pipe-riser: health 150
@@ -223,6 +222,7 @@ recipe ttc-air-discharge: time 5; in crafting; from pipe 10, stone-brick 10, iro
 recipe ttc-air-exchanger: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, electronic-circuit 10, pipe 10; makes ttc-air-exchanger 1
 recipe ttc-air-pump: time 5; in crafting; from iron-plate 20, iron-gear-wheel 10, electronic-circuit 5, pipe 5; makes ttc-air-pump 1
 recipe ttc-air-vent: time 5; in crafting; from iron-plate 10, stone-brick 20, iron-gear-wheel 5; makes ttc-air-vent 1
+recipe ttc-bore-unloader: time 2; in crafting; from transport-belt 1, iron-plate 5, iron-gear-wheel 5, electronic-circuit 2; makes ttc-bore-unloader 1
 recipe ttc-builder-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-builder-inserter 1
 recipe ttc-burner-pusher: time 3; in crafting; from wood 5, stone-brick 5; makes ttc-burner-pusher 1
 recipe ttc-burner-pusher-push: time 5; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
@@ -503,6 +503,7 @@ technology sulfur-processing: goal reach floor 4; after oil-processing, ttc-reac
 technology tank: goal reach floor 5; after automobilism, explosives, military-3, ttc-reach-floor-5; unlocks tank, cannon-shell, explosive-cannon-shell
 technology toolbelt: goal reach floor 3; after ttc-reach-floor-3; unlocks character-inventory-slots-bonus
 technology ttc-active-radiation-shielding: goal craft ttc-passive-radiation-shielding 5; after processing-unit, ttc-passive-radiation-shielding; unlocks ttc-active-radiation-shielding
+technology ttc-bore-unloader: goal craft ttc-mk2-bore 4; after ttc-electric-machinery; unlocks ttc-bore-unloader
 technology ttc-builder-inserter: goal craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter
 technology ttc-burner-pusher: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-burner-pusher
 technology ttc-clay-drill-head: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-unfired-clay-drill-head, ttc-clay-drill-head

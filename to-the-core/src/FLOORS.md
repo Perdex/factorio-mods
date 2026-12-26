@@ -286,8 +286,14 @@ shaft to floor 3 with clay heads at full rate).
 | Bore | Speed | Power | At its rear | Made from | Unlocked |
 |---|---|---|---|---|---|
 | Burner tunnel bore (Mk1) | 1 | fuel, 150 kW | nothing | wood, clay bricks, glass | floor 1 |
-| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | loaders (can be switched off) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
-| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | loaders, coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
+| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | nothing | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
+| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
+
+**Bore unloader** (belt, 5 iron, 5 gears, 2 circuits; unlocked by crafting 4
+electric bores): a red 1x1 loader built against any bore, taking its drops
+out onto a belt. Always unloads (built or turned to load, it turns back);
+against anything but a bore it stands still. On the bore's platform it rides
+along when pushed.
 
 **Modules** (floor 4): the electric bore takes 2, the large bore 3 and the
 core drill 4; speed, efficiency and pollution, not productivity (the drops
@@ -547,9 +553,9 @@ are built before the rest dig, so the figures are a little short.)
   3 clay and 9 in 10 a sand (~240 clay, ~90 sand to start with, small drops so it doesn't hang on luck). The core drill takes any
   drill head and hits 20 times as fast as a burner bore with it. The
   core drill is the factory's main sink for drill heads. With "Use
-  loaders" ticked in its panel (off by default), a yellow loader on each
+  loaders" ticked in its panel (off by default), a red loader on each
   side without stairs carries its drops out (up to 30 a second), once that
-  side is dug out, like a bore's.
+  side is dug out.
 
 ## Floor 1 — clay (hardness 10) ✔
 

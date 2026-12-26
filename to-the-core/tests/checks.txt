@@ -4,7 +4,6 @@ Mk3 digs using 100 coolant a second
 Mk3 waits for coolant
 Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles
 Q picks the item of every bottom end between floors
-a Mk2 has its loaders
 a Mk3 can turn
 a Mk3 digs on floor 5
 a Mk3 on drilling mud digs at half speed
@@ -17,11 +16,9 @@ a biter egg hatches into a hostile biter that goes on the attack
 a biter falls too, and takes the damage (less its resistance)
 a biter takes at most half its health falling: a small one survives
 a body below stays with its things
-a bore built from a blueprint turns its loaders that way
 a bore crushing veins gets through one ten times as fast
 a bore digs its face out, then waits for a pusher
 a bore digs past a tile of its face
-a bore fed by belt takes its drill heads in and digs
 a bore lays nothing behind it
 a bore not mining veins counts no hits for the vein it won't dig
 a bore not mining veins digs the plain rock beside one, and stops
@@ -31,13 +28,15 @@ a bore set not to mine veins stops at one
 a bore set not to mine walls leaves them alone
 a bore starts again once it may mine walls
 a bore that's done has no hits left
+a bore unloader against a chest stays put, and says so
+a bore unloader built to load turns to unload, and takes a burner bore's rock out
+a bore unloader on the bore's platform comes along, still unloading it
+a bore unloader turned stays an unloader
 a bore warns that clay is too soft for floor 4
 a bore warns that unfired clay is too soft even on floor 1
-a bore with its loaders off drops them
 a bore with its output full stops
 a bore with its output full wears no head
 a bore with no head shows no drop rates
-a bore's loaders are both inputs at first
 a bore's output has two slots for stone, one for each other drop
 a bore's tooltip shows its drops a minute
 a builder inserter builds at the set rotation
@@ -79,7 +78,6 @@ a hole under mobile floor waits as its hidden tile
 a kill goal counts enemies killed while it's chosen, not trees
 a kill goal finishes once met
 a landing pad under a hole: falling onto it does no harm
-a lane bore moves itself, laying 2 belts a tile, until it runs out
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6
 a low pipe can be walked on and built on, but not doubled up or laid on rock
@@ -102,8 +100,6 @@ a pollution monitor shows and outputs its chunk's pollution, from floor 2
 a power connector makes both floors one power network
 a power connector's bottom pole appears below
 a pushed bore keeps its wire
-a pushed bore puts no loader under what moved in
-a pushed bore's loaders stay turned as they were
 a pusher pulses for one tick per real push, none when blocked
 a pusher pushes the bore until the rock
 a pusher with nothing in front moves by itself, up to the rock
@@ -138,7 +134,6 @@ an air pump draws compressed air as hot as its surface chunk is polluted, out in
 an air vent lets the floor's pollution up through the ceiling
 an air vent over rock is refused
 an electric duster underground is taken back too
-an electric tunnel bore's loaders start off
 an emptied bore digs again and hands over what it held back
 an inserter hands dust on from one winnower to the next, like labs
 an old save's manholes become 2x2 holes (none over rock)
@@ -151,7 +146,6 @@ belt ends built from below don't turn round
 belts on a platform keep their items, on their lane
 belts on a platform keep their wires
 belts, inserters and arms wait for iron; the burner mining drill never comes
-bore Mk1 has no loaders
 bore dug 2 tiles with 2 clay heads
 bore facing the landing's short wall digs
 bore fits on the landing beside the drill
@@ -267,7 +261,6 @@ stairs take 10 rock and 5 iron, with holes
 stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up
 stairs' rails go with them; where they stood, their neighbours' rails
 switching away keeps what a counted goal had, and what's made meanwhile doesn't count
-switching off a bore's left loader leaves its right one
 technologies keep what the science packs needed
 the base game's rocket silo can't be crafted: the way out is the silo through the floors
 the blinking stops once it has a head
@@ -277,7 +270,7 @@ the bore outputs the hits remaining
 the build preview shades red where the other floor refuses a building
 the core drill can't be mined; only its plans make another
 the core drill plans rebuild a lost core drill, from floor 2's iron
-the core drill's and the large bore's loaders are red: a fast belt's speed
+the core drill's loaders and bore unloaders are red: a fast belt's speed
 the core drill's loaders wait for their spots to be dug
 the core drill's output has 16 slots for hardened stone, 4 for stone, 1 for each other drop
 the core drill's output holds a second of the deepest shaft's hardened stone
@@ -319,6 +312,5 @@ two bores on a platform wait for each other
 underground absorbs no pollution: not the rock, not the tunnels' ground
 underground, pollution stays in the dug-out chunks
 unticked, the core drill's loaders go
-use loaders switches both of a bore's loaders on
 with coolant piped in, it digs and draws 0.2 a hit
 wooden drill heads wait in the crashed ship

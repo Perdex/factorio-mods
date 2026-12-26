@@ -67,7 +67,6 @@ local function bore_entity(name, tier)
       icon = icon,
       icon_size = 64,
       flags = {"placeable-neutral", "placeable-player", "player-creation"},
-      hidden = tier.hidden,
       minable = {mining_time = 0.5, result = name},
       max_health = 400,
       corpse = "medium-remnants",
@@ -135,14 +134,13 @@ local function bore_entity(name, tier)
       module_slots = tier.modules or 0,
       allowed_effects = tier.modules and bore.module_effects or {},
       working_sound = burner_drill and burner_drill.working_sound,
-      impact_category = tier.has_loaders and "metal" or "wood"
+      impact_category = tier.electric and "metal" or "wood"
     },
     {
       type = "item",
       name = name,
       icon = icon,
       icon_size = 64,
-      hidden = tier.hidden,
       subgroup = "ttc-boring",
       order = "b[bore]-" .. name,
       place_result = name,
@@ -174,7 +172,7 @@ end
 -- Burner bore (Mk1): timber and fired clay, no iron, so it can dig out the
 -- first iron.
 recipe("ttc-mk1-bore", {{"wood", 10}, {"stone-brick", 10}, {"ttc-glass", 10}})
--- Electric bore (Mk2): loaders at its rear, twice as fast, on electricity.
+-- Electric bore (Mk2): twice as fast, on electricity.
 recipe("ttc-mk2-bore", {{"iron-plate", 20}, {"iron-gear-wheel", 10}, {"stone-brick", 10}, {"ttc-glass", 10},
   {"electronic-circuit", 5}})
 -- Large bore (Mk3): five times as fast as a Mk1, cooled with bore coolant.

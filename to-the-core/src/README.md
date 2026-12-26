@@ -65,7 +65,8 @@ and drill heads.
    rotator turns a platform a quarter turn, from a button or a signal. Builder
    inserters build what they pick up in front of them, so a platform can lay
    its own belts, pipes and poles behind it. The electric tunnel bore (floor 3, with
-   steam power) runs on electricity and adds loaders at the bore's rear.
+   steam power) runs on electricity; four of them unlock the bore unloader,
+   which takes any bore's drops out onto a belt.
 6. The rock hides veins, shown by ore on the exposed rock face: forty
    times harder to dig, but they yield their resource in bulk (on floor 1
    stone, an obstacle to dig around, and softer clay).

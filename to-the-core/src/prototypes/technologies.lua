@@ -157,6 +157,15 @@ local technologies = {
     trigger = {type = "craft-item", item = "steam-engine", count = 1}
   },
   {
+    -- Belts out of the bores (runtime/unloader.lua), once there are a few
+    -- electric bores to keep up with.
+    name = "ttc-bore-unloader",
+    prerequisites = {"ttc-electric-machinery"},
+    icon = "__base__/graphics/icons/fast-loader.png",
+    recipes = {"ttc-bore-unloader"},
+    trigger = {type = "craft-item", item = "ttc-mk2-bore", count = 4}
+  },
+  {
     -- Air handling (runtime/pollution.lua): surface air pumped down through
     -- floor pipes, swapped for polluted air and let out up top. Comes once
     -- there are floor pipes to carry it.

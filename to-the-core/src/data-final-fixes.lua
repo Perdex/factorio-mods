@@ -10,8 +10,8 @@ for _, name in ipairs({"out-of-map", "ttc-mobile-floor"}) do
   end
 end
 -- Flippable (F, G), like almost everything in the base game: what has pipe
--- connections swaps their sides; bores flip to no effect (their loaders are
--- placed by direction alone) rather than refusing. Grinders and the winnower
+-- connections swaps their sides; bores flip to no effect rather than
+-- refusing. Grinders and the winnower
 -- have no direction, so, like a stone furnace, nothing to flip.
 for type_name, names in pairs({
   ["assembling-machine"] = {"ttc-air-pump", "ttc-air-exchanger", "ttc-oil-separator"},

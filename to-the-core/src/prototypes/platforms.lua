@@ -1,11 +1,11 @@
 -- Mobile Platforms (a dependency) moves and turns platforms; it's told here
 -- about To the Core's own entities, through its mod-data:
 -- - never moving: shaft pits, stairs and the ends of the links to the
---   floor below (the core drill moves, its loaders with it, as a bore's);
+--   floor below (the core drill moves, its loaders with it);
 -- - neither moving nor in the way: rock walls and vein ore, shaft landings
 --   (only their stairs and the drill are in the way) and the bores' signal
 --   combinators; laser rangers see the rock walls all the same;
--- - companions: the bores' loaders, which their bores take along themselves
+-- - companions: the core drill's loaders, which it takes along itself
 --   (runtime/init.lua answers the hooks);
 -- - each floor's ground, left where mobile floor moves off;
 -- - holes, which platforms never move onto.
@@ -47,7 +47,6 @@ for _, vein_name in ipairs(tunnel.vein_names) do
 end
 add("passive_names", bore.signal_entity)
 add("passive_names", require("shared.silo").stake)
-add("companion_names", bore.loader_entity)
 add("companion_names", bore.fast_loader_entity)
 for _, layer in ipairs(layers) do
   registry.ground_tiles[layer.surface_name] = layer.tunnel_tile
