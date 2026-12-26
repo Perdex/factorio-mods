@@ -19,6 +19,7 @@ Date: 2026-12-26
     - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
     - Low pipe riser: builds facing the way it's held, no longer flipped to face the last one placed.
     - Electric air pump renamed air intake.
+    - Crafting menu: furnaces share the assemblers' row, ahead of them.
     - Crafting menu: grinders, winnowers, dusters and the oil separator get a row of their own, resource radars another; the silo survey stake sits beside the rocket silo.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.

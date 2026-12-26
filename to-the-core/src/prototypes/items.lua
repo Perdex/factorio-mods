@@ -32,6 +32,14 @@ data:extend({
   }
 })
 
+-- Furnaces share the assemblers' row, ahead of them, to save a row.
+for _, item in pairs(data.raw.item) do
+  if item.subgroup == "smelting-machine" then
+    item.subgroup = "production-machine"
+    item.order = "0[furnace]-" .. (item.order or item.name)
+  end
+end
+
 local function make_item(name, icon, order, stack_size, subgroup)
   data:extend({
     {

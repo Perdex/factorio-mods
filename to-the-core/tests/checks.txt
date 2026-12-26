@@ -196,6 +196,7 @@ for 10 s the stranded take no harm but the fall's
 freeplay's intro is the mod's own story, as in the chat
 from floor 4 down, half of what walls give is stone
 fuel moved with the drill
+furnaces share the assemblers' row, ahead of them
 ghosts ride along on a platform
 grinding turns 3 into 2, each step three times slower
 ground iron-rich rock gives gravel and iron granules, no copper

@@ -413,6 +413,15 @@ return function(check, research_trigger)
   end
   check("processing machines and resource radars have rows of their own; the silo stake sits with the rocket silo",
     rows_ok, rows)
+  local furnace_rows, furnaces_ok = {}, true
+  local first_assembler = prototypes.item["assembling-machine-1"]
+  for _, name in ipairs({"stone-furnace", "steel-furnace", "electric-furnace"}) do
+    local item = prototypes.item[name]
+    furnace_rows[name] = {item.subgroup.name, prototypes.recipe[name].subgroup.name, item.order}
+    furnaces_ok = furnaces_ok and item.subgroup.name == first_assembler.subgroup.name
+      and prototypes.recipe[name].subgroup.name == first_assembler.subgroup.name and item.order < first_assembler.order
+  end
+  check("furnaces share the assemblers' row, ahead of them", furnaces_ok, furnace_rows)
   local platform_row = prototypes.item["ttc-burner-pusher"].subgroup
   local connector, substation = prototypes.item["ttc-power-connector"], prototypes.item["substation"]
   check("Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles",
