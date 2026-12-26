@@ -51,13 +51,13 @@ DIRT, RUST = (54, 46, 38), (112, 62, 34)
 # TUBE_Y (north negative); BOOT_TOP to TOP, then its lid.
 HALF_W, R, TUBE_Y = 0.38, 0.19, -0.25
 BOOT_TOP, TOP = 0.36, 1.9
-# The boot's half width, past the belt's edges: seen from the side (the east
-# and west frames) it reaches as far south as the base underground's, over
-# the belt's cut-off end.
-BOOT_W, BOOT_BACK = 0.57, -0.58      # and its back, likewise for the south frame
-# A low footplate under it reaching further, so those frames end a little
-# below the belt's lower edge.
-FOOT_W, FOOT_BACK, FOOT_TOP = 0.68, -0.68, 0.05
+# The boot: its half width and its back.
+BOOT_W, BOOT_BACK = 0.44, -0.5
+# A low footplate under it, a little wider, running a little under the belt
+# in front. Toward the camera (south in the picture: the east and west
+# frames' sides, the south frame's back) it reaches REACH, a little below
+# the belt's lower edge, hiding the half belt's cut-off end.
+FOOT_W, FOOT_FRONT, FOOT_TOP, REACH = 0.5, 0.1, 0.05, 0.68
 RINGS = ((BOOT_TOP, 0.07), (1.08, 0.06), (TOP - 0.07, 0.07))   # z, height
 CHEVRON_FREQ, CHEVRON_SLOPE = 4.0, 0.9                         # a tile up; rise across
 
@@ -265,10 +265,24 @@ def rivets(name, z, grow, mat, spacing=0.1):
     return ob
 
 
+def footplates(m):
+    """The footplate for each frame (N E S W), as the model is turned for
+    it: reaching REACH on the side that faces the camera."""
+    x0, x1, y0, y1 = -FOOT_W, FOOT_W, BOOT_BACK - 0.06, FOOT_FRONT
+    sizes = [
+        (x0, x1, y0, y1),
+        (x0, REACH, y0, y1),          # east: the model's east side faces south
+        (x0, x1, -REACH, y1),         # south: its back does
+        (-REACH, x1, y0, y1),         # west: its west side does
+    ]
+    return [f.box(f"footplate {k}", *size, 0, FOOT_TOP, m["frame"], bevel=0.012) for k, size in enumerate(sizes)]
+
+
 def model(m):
     parts = [
-        f.box("footplate", -FOOT_W, FOOT_W, FOOT_BACK, -0.02, 0, FOOT_TOP, m["frame"], bevel=0.012),
-        f.box("boot",-BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP, m["boot"], bevel=0.03),
+        # The boot's top a little under its cap's, never in one plane with
+        # it (light and occlusion rays caught between the two come out black).
+        f.box("boot", -BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP - 0.02, m["boot"], bevel=0.03),
         f.box("boot cap", -BOOT_W - 0.02, BOOT_W + 0.02, BOOT_BACK - 0.02, 0.0, BOOT_TOP - 0.04, BOOT_TOP, m["frame"],
               bevel=0.01),
         oblong("tube", BOOT_TOP, TOP, 0, m["paint"]),
@@ -293,13 +307,16 @@ def render(way, out):
     # The weathering's occlusion is noisy at these samples.
     scene.cycles.use_denoising = True
     m = materials(way == "up")
-    turn = f.pivot("turn", model(m))
+    plates = footplates(m)
+    turn = f.pivot("turn", model(m) + plates)
     holdout = f.holdout_material()
     passes = {"": [], "-band": [], "-shadow": []}
     with tempfile.TemporaryDirectory() as frames:
         for k, facing in enumerate(("north", "east", "south", "west")):
             # North's model turned clockwise (seen from above) a quarter a step.
             turn.matrix_world = Matrix.Rotation(-k * math.pi / 2, 4, "Z")
+            for i, plate in enumerate(plates):
+                plate.hide_render = i != k
             sprite = os.path.join(frames, f"{facing}.png")
             f.render(scene, sprite, *FRAME)
             passes[""].append(sprite)
