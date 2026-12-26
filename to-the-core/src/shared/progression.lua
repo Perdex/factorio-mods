@@ -109,13 +109,13 @@ return {
     ["radar"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
     ["toolbelt"] = {craft = "iron-chest", count = 20, after = {"ttc-iron-discovery"}},
     -- Red belts once 500 yellow ones have been made.
-    ["logistics-2"] = {craft = "transport-belt", count = 200},
-    -- For the surface's lakes, late: stone has better uses before then.
-    ["landfill"] = {craft = "stone-brick", count = 2000, after = {"ttc-reach-floor-1"}},
+    ["logistics-2"] = {craft = "transport-belt", count = 500},
+    -- For the surface's lakes, late: after concrete, the bricks' other use.
+    ["landfill"] = {craft = "stone-brick", count = 2000, after = {"concrete"}},
     ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
     -- Lamps take circuits: they come with them, not with the glass.
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
-    ["fast-inserter"] = {craft = "electronic-circuit", count = 100, after = {"electronics"}},
+    ["fast-inserter"] = {craft = "inserter", count = 200, after = {"electronics"}},
     ["circuit-network"] = {craft = "electronic-circuit", count = 20, after = {"electronics"}},
     ["steel-processing"] = {craft = "iron-plate", count = 500, after = {"ttc-iron-discovery"}},
     -- Mining productivity, by the ore dug while it's researched, a floor's
@@ -135,17 +135,24 @@ return {
     ["electric-energy-distribution-2"] = {craft_all = {{"medium-electric-pole", 100}, {"big-electric-pole", 50}}},
 
     -- Biter eggs turn up in floor 3's walls (and more in floor 4's): gun
-    -- turrets come with the first copper, turret upgrades once there are a
-    -- few turrets about.
+    -- turrets come with the first copper.
+    -- Each bonus series counts one thing all the way up, what it makes
+    -- better: bullet damage magazines, shooting speed gun turrets, explosives
+    -- grenades, flammables flamethrower ammo, lasers laser turrets; the
+    -- military technologies (and artillery) kills. Worker robot speed counts
+    -- construction robots, their cargo logistic robots, braking force
+    -- locomotives, inserter capacity bulk inserters; each inserter and belt
+    -- tier the one before.
     ["gun-turret"] = {craft = "copper-plate", count = 20, after = {"steam-power"}},
-    ["physical-projectile-damage-1"] = {kill = 50, prerequisites = {"gun-turret"}},
-    ["weapon-shooting-speed-1"] = {kill = 50, prerequisites = {"gun-turret"}},
+    ["physical-projectile-damage-1"] = {craft = "firearm-magazine", count = 100,
+      prerequisites = {"gun-turret", "ttc-firearms"}},
+    ["weapon-shooting-speed-1"] = {craft = "gun-turret", count = 10, prerequisites = {"gun-turret"}},
 
     -- Floor 4: sulfur and oil in the walls; the green tier completes.
-    ["physical-projectile-damage-2"] = {kill = 250},
-    ["weapon-shooting-speed-2"] = {kill = 250},
+    ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 300},
+    ["weapon-shooting-speed-2"] = {craft = "gun-turret", count = 25},
     ["heavy-armor"] = {craft = "steel-plate", count = 20, after = {"steam-power"}},
-    ["military-2"] = {craft = "steel-plate", count = 50, after = {"steam-power"}},
+    ["military-2"] = {kill = 100, after = {"steam-power"}},
     ["engine"] = {craft = "steel-plate", count = 100},
     ["solar-energy"] = {craft = "steel-plate", count = 100, after = {"electronics"}},
     ["advanced-material-processing"] = {craft = "steel-plate", count = 200},
@@ -200,8 +207,8 @@ return {
     ["rocketry"] = {craft = "explosives", count = 200},
     ["physical-projectile-damage-3"] = {craft = "piercing-rounds-magazine", count = 300},
     ["physical-projectile-damage-4"] = {craft = "piercing-rounds-magazine", count = 1000},
-    ["weapon-shooting-speed-3"] = {craft = "piercing-rounds-magazine", count = 300},
-    ["weapon-shooting-speed-4"] = {craft = "piercing-rounds-magazine", count = 1000},
+    ["weapon-shooting-speed-3"] = {craft = "gun-turret", count = 50},
+    ["weapon-shooting-speed-4"] = {craft = "gun-turret", count = 100},
     ["stronger-explosives-2"] = {craft = "grenade", count = 200},
 
     -- Blue tier: blue crafting milestones from floor 4's oil and sulfur,
@@ -213,8 +220,8 @@ return {
     ["robotics"] = {craft = "electric-engine-unit", count = 50},
     ["construction-robotics"] = {craft = "flying-robot-frame", count = 20},
     ["logistic-robotics"] = {craft = "flying-robot-frame", count = 50},
-    ["worker-robots-speed-1"] = {craft = "logistic-robot", count = 50, after = {"logistic-robotics"}},
-    ["worker-robots-speed-2"] = {craft = "logistic-robot", count = 200},
+    ["worker-robots-speed-1"] = {craft = "construction-robot", count = 50, after = {"construction-robotics"}},
+    ["worker-robots-speed-2"] = {craft = "construction-robot", count = 100},
     ["worker-robots-storage-1"] = {craft = "logistic-robot", count = 100, after = {"logistic-robotics"}},
     ["laser"] = {craft = "battery", count = 100},
     ["laser-turret"] = {craft = "battery", count = 300},
@@ -236,10 +243,10 @@ return {
     ["tank"] = {craft = "car", count = 5},
     ["explosive-rocketry"] = {craft = "rocket", count = 200},
     ["follower-robot-count-3"] = {craft = "distractor-capsule", count = 50, after = {"distractor"}},
-    ["refined-flammables-3"] = {kill = 500},
-    ["physical-projectile-damage-5"] = {kill = 1000},
-    ["weapon-shooting-speed-5"] = {kill = 1000},
-    ["stronger-explosives-3"] = {kill = 1000},
+    ["refined-flammables-3"] = {craft = "flamethrower-ammo", count = 500},
+    ["physical-projectile-damage-5"] = {craft = "piercing-rounds-magazine", count = 2000},
+    ["weapon-shooting-speed-5"] = {craft = "gun-turret", count = 200},
+    ["stronger-explosives-3"] = {craft = "grenade", count = 500},
     ["laser-shooting-speed-1"] = {craft = "laser-turret", count = 20, after = {"laser-turret"}},
     ["laser-shooting-speed-2"] = {craft = "laser-turret", count = 50},
     ["laser-shooting-speed-3"] = {craft = "laser-turret", count = 100},
@@ -269,18 +276,18 @@ return {
     ["braking-force-3"] = {craft = "locomotive", count = 40},
     ["braking-force-4"] = {craft = "locomotive", count = 60},
     ["worker-robots-storage-2"] = {craft = "logistic-robot", count = 300},
-    ["worker-robots-speed-3"] = {craft = "logistic-robot", count = 400},
-    ["worker-robots-speed-4"] = {craft = "logistic-robot", count = 800},
+    ["worker-robots-speed-3"] = {craft = "construction-robot", count = 200},
+    ["worker-robots-speed-4"] = {craft = "construction-robot", count = 400},
     ["military-4"] = {kill = 1000},
     ["uranium-ammo"] = {craft = "uranium-238", count = 200},
     ["destroyer"] = {craft = "distractor-capsule", count = 100},
     ["follower-robot-count-4"] = {craft = "destroyer-capsule", count = 50},
     ["stronger-explosives-4"] = {craft = "cluster-grenade", count = 100, after = {"military-4"}},
-    ["physical-projectile-damage-6"] = {kill = 1500},
-    ["weapon-shooting-speed-6"] = {kill = 1500},
-    ["refined-flammables-4"] = {kill = 1000},
-    ["laser-weapons-damage-5"] = {kill = 1500},
-    ["laser-shooting-speed-5"] = {kill = 1500},
+    ["physical-projectile-damage-6"] = {craft = "piercing-rounds-magazine", count = 4000},
+    ["weapon-shooting-speed-6"] = {craft = "gun-turret", count = 400},
+    ["refined-flammables-4"] = {craft = "flamethrower-ammo", count = 1000},
+    ["laser-weapons-damage-5"] = {craft = "laser-turret", count = 300},
+    ["laser-shooting-speed-5"] = {craft = "laser-turret", count = 300},
 
     -- The rocket silo: the surface's part of the silo through the floors
     -- (SILO.md): stage 3 for the surface, beside the floors' after the
@@ -306,15 +313,15 @@ return {
     ["braking-force-6"] = {craft = "locomotive", count = 100},
     ["braking-force-7"] = {craft = "locomotive", count = 120},
     ["worker-robots-storage-3"] = {craft = "logistic-robot", count = 600},
-    ["worker-robots-speed-5"] = {craft = "logistic-robot", count = 1200},
+    ["worker-robots-speed-5"] = {craft = "construction-robot", count = 800},
     ["artillery"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
     ["atomic-bomb"] = {craft = "uranium-235", count = 500},
-    ["stronger-explosives-5"] = {kill = 2500},
-    ["stronger-explosives-6"] = {kill = 5000},
-    ["refined-flammables-5"] = {kill = 2500},
-    ["refined-flammables-6"] = {kill = 5000},
-    ["laser-weapons-damage-6"] = {kill = 2500},
-    ["laser-shooting-speed-6"] = {kill = 2500},
-    ["laser-shooting-speed-7"] = {kill = 5000}
+    ["stronger-explosives-5"] = {craft = "cluster-grenade", count = 300},
+    ["stronger-explosives-6"] = {craft = "cluster-grenade", count = 1000},
+    ["refined-flammables-5"] = {craft = "flamethrower-ammo", count = 2000},
+    ["refined-flammables-6"] = {craft = "flamethrower-ammo", count = 4000},
+    ["laser-weapons-damage-6"] = {craft = "laser-turret", count = 450},
+    ["laser-shooting-speed-6"] = {craft = "laser-turret", count = 450},
+    ["laser-shooting-speed-7"] = {craft = "laser-turret", count = 700}
   }
 }

@@ -3218,13 +3218,13 @@ script.on_event(defines.events.on_tick, function(event)
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
       and force.recipes["light-armor"].enabled and force.current_research == nil)
   elseif tick == 21212 then
-    -- A kill goal (50 enemies): its prerequisites done, chosen.
+    -- A kill goal (100 enemies): its prerequisites done, chosen.
     local force = game.forces.player
-    local technology = force.technologies["physical-projectile-damage-1"]
+    local technology = force.technologies["military-2"]
     for _, prerequisite in pairs(technology.prerequisites) do
       prerequisite.researched = true
     end
-    force.research_queue = {"physical-projectile-damage-1"}
+    force.research_queue = {"military-2"}
   elseif tick == 21245 then
     -- Biters count; trees don't.
     local kills = game.forces.player.get_kill_count_statistics(game.surfaces.nauvis)
@@ -3233,12 +3233,12 @@ script.on_event(defines.events.on_tick, function(event)
   elseif tick == 21310 then
     local force = game.forces.player
     check("a kill goal counts enemies killed while it's chosen, not trees",
-      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1") == 30
-      and not force.technologies["physical-projectile-damage-1"].researched,
-      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1"))
-    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
+      remote.call("to-the-core", "milestone_progress", force.index, "military-2") == 30
+      and not force.technologies["military-2"].researched,
+      remote.call("to-the-core", "milestone_progress", force.index, "military-2"))
+    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 70)
   elseif tick == 21370 then
-    check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
+    check("a kill goal finishes once met", game.forces.player.technologies["military-2"].researched)
     -- A goal of two items (1000 iron plates and 200 copper plates): chosen,
     -- more than enough of one made, too little of the other.
     local force = game.forces.player
