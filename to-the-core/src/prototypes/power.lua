@@ -10,7 +10,10 @@ assembler.energy_source = {
   fuel_categories = {"chemical"},
   effectivity = 1,
   fuel_inventory_size = 1,
-  emissions_per_minute = {pollution = 4}
+  emissions_per_minute = {pollution = 4},
+  -- No chimney in the base picture: from the top of the machine.
+  smoke = {{name = "smoke", position = {0, -1.1}, deviation = {0.15, 0.1}, frequency = 3,
+    starting_vertical_speed = 0.08, starting_frame_deviation = 60}}
 }
 -- No circuits (they need copper): fired clay bricks instead.
 data.raw.recipe["assembling-machine-1"].ingredients = {

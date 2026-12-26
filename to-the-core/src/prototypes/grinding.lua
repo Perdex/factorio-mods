@@ -143,6 +143,50 @@ for _, layer in ipairs(winnower_animation.layers) do
   layer.animation_speed = 0.4
 end
 
+-- The dust the winnower blows out of its horn: the game's smoke, in the
+-- dust's colour, shorter-lived. Smoke needs a burner or fluid energy source,
+-- which the winnower (wind) has not, so runtime/winnower.lua makes a puff
+-- at the horn's mouth (tools/blender/winnower.py's HORN_MOUTH) while it
+-- works; the puff's only effect is the dust, blown up to the sky.
+local dust_smoke = table.deepcopy(data.raw["trivial-smoke"]["smoke"])
+dust_smoke.name = "ttc-winnower-dust"
+dust_smoke.color = {r = 0.62, g = 0.55, b = 0.42, a = 0.5}
+dust_smoke.duration = 200
+dust_smoke.fade_in_duration = 10
+dust_smoke.fade_away_duration = 140
+dust_smoke.spread_duration = 200
+dust_smoke.start_scale = 0.3
+dust_smoke.end_scale = 1.4
+dust_smoke.movement_slow_down_factor = 0.985
+data:extend({
+  dust_smoke,
+  {
+    type = "explosion",
+    name = "ttc-winnower-dust-puff",
+    hidden = true,
+    flags = {"not-on-map", "placeable-off-grid"},
+    animations = {{filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1}},
+    created_effect = {
+      type = "direct",
+      action_delivery = {
+        type = "instant",
+        source_effects = {
+          {
+            type = "create-trivial-smoke",
+            smoke_name = "ttc-winnower-dust",
+            -- Up the screen is up to the sky; the wind takes it from there.
+            speed = {0, -0.045},
+            speed_multiplier = 1,
+            speed_multiplier_deviation = 0.3,
+            offset_deviation = {{-0.12, -0.06}, {0.12, 0.06}},
+            starting_frame_deviation = 30
+          }
+        }
+      }
+    }
+  }
+})
+
 -- The electric duster: for now the winnower's old look (a brick platform
 -- with a sweeper, tools/grinding_gfx.py), tinted, its sweeper turning faster.
 local duster_tint = {r = 0.7, g = 0.8, b = 1}
@@ -181,7 +225,11 @@ data:extend({
       fuel_categories = {"chemical"},
       effectivity = 1,
       fuel_inventory_size = 1,
-      emissions_per_minute = {pollution = 4}
+      emissions_per_minute = {pollution = 4},
+      -- Out of the engine house's chimney (tools/blender/grinder.py: at
+      -- 0.82, -0.82, its top 1.8 up).
+      smoke = {{name = "smoke", position = {0.82, -0.82 - 0.7 * 1.8}, deviation = {0.05, 0.05}, frequency = 5,
+        starting_vertical_speed = 0.08, starting_frame_deviation = 60}}
     },
     graphics_set = {animation = shaded_animation("grinder", 256, 256, {0, -0.5}, 32)},
     drawing_box_vertical_extension = 0.5,

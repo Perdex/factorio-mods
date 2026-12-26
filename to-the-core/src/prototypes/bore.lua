@@ -99,7 +99,20 @@ local function bore_entity(name, tier)
         fuel_categories = {"chemical"},
         effectivity = 1,
         fuel_inventory_size = 1,
-        emissions_per_minute = {pollution = 4}
+        emissions_per_minute = {pollution = 4},
+        -- Out of the chimney (tools/bore_gfx.py: 0.42 back, 0.52 right, its
+        -- top 1.12 up), turned with the bore.
+        smoke = {{
+          name = "smoke",
+          north_position = {0.52, 0.42 - 0.7 * 1.12},
+          east_position = {-0.42, 0.52 - 0.7 * 1.12},
+          south_position = {-0.52, -0.42 - 0.7 * 1.12},
+          west_position = {0.42, -0.52 - 0.7 * 1.12},
+          deviation = {0.05, 0.05},
+          frequency = 5,
+          starting_vertical_speed = 0.08,
+          starting_frame_deviation = 60
+        }}
       },
       graphics_set = {
         animation = {

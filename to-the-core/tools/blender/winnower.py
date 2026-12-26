@@ -3,8 +3,9 @@
 round it, and a cap whose four canvas sails face the camera. What it does
 shows: dust goes into the hopper on the west side; on the east, the sails
 drive a winnowing fan through a belt (its pulley turns), and the fan blows
-the dust up through the mill and out of a cowl on top of the cap, a plume
-drifting away east.
+the dust up through the mill and out of a tall horn on top of the cap,
+flared and open to the sky. The dust itself is the game's smoke, blown out of
+the horn's mouth (HORN_MOUTH) by runtime/winnower.lua.
 
 Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/winnower.png         FRAMES frames of FRAME tiles, COLUMNS a row
@@ -22,8 +23,7 @@ from mathutils import Matrix
 
 import factorio as f
 
-# Wide for the sails, the plume and the shadow falling east; tall for the
-# sails. The prototype's shift is {0, FRAME[1] / 2 - FRAME[2]}.
+# Wide for the sails and the shadow falling east; tall for the sails. The prototype's shift is {0, FRAME[1] / 2 - FRAME[2]}.
 FRAME = (9, 6, 4.2)
 ICON = (5.4, 3.75)
 FRAMES, COLUMNS = 32, 8
@@ -45,11 +45,12 @@ SAIL_R, SAIL_IN, SAIL_W = 2.1, 0.45, 0.46
 # every quarter turn, which the loop makes.
 SAIL_TURN = -math.pi / 2
 
-COWL = (0.14, -0.12, 3.62)           # the dust cowl's foot, in the cap
-COWL_TOP, COWL_BEND = 4.0, 0.18      # where it bends east, and how wide
-SPOUT = (0.14 + COWL_BEND + 0.24, -0.12, 4.0 + COWL_BEND)   # its mouth
-PLUME = (2.0, 0.1, 0.55)             # where a puff ends up, from the mouth
-PUFFS = 14
+# The dust horn: its foot in the cap, east of the crown, rising straight up
+# and flaring to its mouth. runtime/winnower.lua blows the dust from the
+# mouth: on the screen x, y - RISE * z from the winnower's middle.
+HORN = (0.3, -0.1, 3.6)
+HORN_MOUTH = (0.3, -0.1, 4.85)
+HORN_R, HORN_MOUTH_R = 0.09, 0.34
 
 
 def materials():
@@ -141,17 +142,21 @@ def mill(m):
     f.rod("fan axle", (1.3, 0.48, 0.38), (1.3, 0.56, 0.38), 0.03, m["iron"], sides=12)
     f.rod("belt a", (1.0, 0.54, 1.05), (1.24, 0.54, 0.4), 0.015, m["dark"], sides=8)
     f.rod("belt b", (1.08, 0.54, 1.1), (1.36, 0.54, 0.43), 0.015, m["dark"], sides=8)
-    # The fan blows the dust up through the body and out of a cowl on the
-    # cap's crown, turned east: up out of the cap, a bend, a flared mouth.
-    x, y, z = COWL
-    path = [((x, y, z), 0.09), ((x, y, COWL_TOP), 0.09)]
-    for k in range(1, 7):
-        a = math.pi / 2 * k / 6
-        path.append(((x + COWL_BEND * (1 - math.cos(a)), y, COWL_TOP + COWL_BEND * math.sin(a)), 0.09))
-    path += [((SPOUT[0] - 0.1, y, SPOUT[2]), 0.12), (SPOUT, 0.18)]
-    tube("cowl", path, m["iron"]).modifiers.new("thick", "SOLIDIFY").thickness = 0.02
-    f.cylinder("cowl collar", (x, y, z), 0.13, 0.08, m["iron"], sides=16)
-    f.cylinder("spout dark", (SPOUT[0] - 0.02, y, SPOUT[2]), 0.15, 0.01, m["dark"], axis="x", sides=16)
+    # The fan blows the dust up through the body and out of a horn on the
+    # cap, straight up to the sky: narrow out of the cap, flaring at the top
+    # like a trumpet's bell, with a rolled lip and a dark throat.
+    x, y, z = HORN
+    top = HORN_MOUTH[2]
+    path = []
+    for k in range(13):
+        t = k / 12
+        path.append(((x, y, z + (top - z) * t), HORN_R + (HORN_MOUTH_R - HORN_R) * t ** 3))
+    tube("horn", path, m["iron"], sides=24).modifiers.new("thick", "SOLIDIFY").thickness = 0.02
+    f.cylinder("horn collar", (x, y, z), 0.14, 0.1, m["iron"], sides=20)
+    f.cylinder("horn band", (x, y, z + (top - z) * 0.45), HORN_R + 0.025, 0.05, m["iron"], sides=20)
+    f.cylinder("horn lip", (x, y, top - 0.03), HORN_MOUTH_R + 0.02, 0.05, m["iron"], sides=32,
+               inner=HORN_MOUTH_R - 0.03)
+    f.cylinder("horn throat", (x, y, top - 0.16), HORN_MOUTH_R * 0.62, 0.01, m["dark"], sides=24)
 
 
 def tube(name, path, mat, sides=16):
@@ -217,74 +222,13 @@ def pulley(m):
     return f.pivot("pulley", parts)
 
 
-def plume():
-    """Puffs of dust out of the spout: soft spheres, each with its own
-    material whose `fade` value (set per frame) fades it."""
-    mat = bpy.data.materials.new("puff")
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    bsdf = nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = f.srgb(DUST)
-    bsdf.inputs["Roughness"].default_value = 1.0
-    fade = nodes.new("ShaderNodeValue")
-    fade.name = "fade"
-    edge = nodes.new("ShaderNodeLayerWeight")
-    edge.inputs["Blend"].default_value = 0.5
-    soft = nodes.new("ShaderNodeMath")
-    soft.operation = "SUBTRACT"
-    soft.inputs[0].default_value = 1.0
-    links.new(edge.outputs["Facing"], soft.inputs[1])
-    # Fading well before the rim: a cloud, not a ball.
-    softer = nodes.new("ShaderNodeMath")
-    softer.operation = "POWER"
-    softer.inputs[1].default_value = 3.0
-    links.new(soft.outputs[0], softer.inputs[0])
-    alpha = nodes.new("ShaderNodeMath")
-    alpha.operation = "MULTIPLY"
-    links.new(softer.outputs[0], alpha.inputs[0])
-    links.new(fade.outputs[0], alpha.inputs[1])
-    links.new(alpha.outputs[0], bsdf.inputs["Alpha"])
-    import bmesh
-    puffs = []
-    for k in range(PUFFS):
-        mesh = bpy.data.meshes.new(f"puff {k}")
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)
-        bm.to_mesh(mesh)
-        bm.free()
-        puffs.append(f._object(f"puff {k}", mesh, mat.copy()))
-    return puffs
-
-
-def place_puffs(puffs, t):
-    for k, puff in enumerate(puffs):
-        p = (k / len(puffs) + t) % 1.0
-        # Out of the mouth and away, slowing a little, rising and spreading;
-        # each puff off the line a little its own way. (Slowing much more
-        # piles them up at the end, into what looks like a ball.)
-        go = 1 - (1 - p) ** 1.15
-        wobble = 0.12 * p
-        x, y, z = (SPOUT[i] + PLUME[i] * go for i in range(3))
-        y += wobble * math.sin(k * 2.4)
-        z += wobble * math.cos(k * 1.7)
-        radius = 0.12 + 0.45 * p
-        puff.matrix_world = Matrix.Translation(f.to_blender(x + 0.05, y, z)) @ Matrix.Diagonal(
-            (radius, radius, radius * 0.8, 1))
-        fade = puff.active_material.node_tree.nodes["fade"]
-        fade.outputs[0].default_value = min(1.0, p * 6) * 0.75 * (1 - p) ** 2
-
-
 def main():
     out = f.args()[0]
     scene = f.new_scene(samples=SAMPLES, **LIGHT)
-    # A ray through the plume crosses many see-through puffs; past Cycles'
-    # default 8 the rest would come out solid.
-    scene.cycles.transparent_max_bounces = 64
     m = materials()
     mill(m)
     turning = sails(m)
     wheel = pulley(m)
-    puffs = plume()
     hub = Matrix.Translation(f.to_blender(*HUB)) @ Matrix.Rotation(-TILT, 4, "X")
 
     def pose(frame):
@@ -293,7 +237,6 @@ def main():
         # The fan turns fast: three quarter turns a loop.
         wheel.matrix_world = (Matrix.Translation(f.to_blender(1.3, 0.62, 0.38))
                               @ Matrix.Rotation(SAIL_TURN * 3 * t, 4, "Y"))
-        place_puffs(puffs, t)
 
     with tempfile.TemporaryDirectory() as frames:
         sprites, shadows = [], []
@@ -302,12 +245,7 @@ def main():
             sprite = os.path.join(frames, f"{frame:03}.png")
             shadow = os.path.join(frames, f"{frame:03}-shadow.png")
             f.render(scene, sprite, *FRAME)
-            # Dust casts no shadow to speak of.
-            for puff in puffs:
-                puff.hide_render = True
             f.shadow(scene, shadow, *FRAME)
-            for puff in puffs:
-                puff.hide_render = False
             sprites.append(sprite)
             shadows.append(shadow)
         f.sheet(sprites, f"{out}/entities/winnower.png", COLUMNS)

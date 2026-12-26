@@ -80,7 +80,21 @@ data:extend({
       fuel_categories = {"chemical"},
       effectivity = 1,
       fuel_inventory_size = 2,
-      emissions_per_minute = {pollution = 10}
+      emissions_per_minute = {pollution = 10},
+      -- Out of the steam plant's chimney (tools/core_drill_gfx.py: 0.85
+      -- along, 2.0 across, its top 2.6 up); south and west show the north
+      -- and east pictures.
+      smoke = {{
+        name = "smoke",
+        north_position = {0.85, 2.0 - 0.7 * 2.6},
+        east_position = {2.0, -0.85 - 0.7 * 2.6},
+        south_position = {0.85, 2.0 - 0.7 * 2.6},
+        west_position = {2.0, -0.85 - 0.7 * 2.6},
+        deviation = {0.08, 0.08},
+        frequency = 8,
+        starting_vertical_speed = 0.08,
+        starting_frame_deviation = 60
+      }}
     },
     graphics_set = {
       animation = {north = drill_animation("north"), east = drill_animation("east"),

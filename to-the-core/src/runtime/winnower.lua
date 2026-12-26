@@ -33,10 +33,47 @@ local function passers()
   return found
 end
 
+-- The winnowers (not the electric dusters, which have no horn), for their
+-- dust; nil when one may have come or gone.
+local function windmills()
+  if storage.ttc.winnowers then
+    return storage.ttc.winnowers
+  end
+  local found = {}
+  for _, surface in pairs(game.surfaces) do
+    for _, mill in pairs(surface.find_entities_filtered({name = "ttc-winnower"})) do
+      found[#found + 1] = mill
+    end
+  end
+  storage.ttc.winnowers = found
+  return found
+end
+
 -- An inserter or winnower came, went or turned.
 function winnower.on_changed(entity)
   if entity.type == "inserter" or names[entity.name] then
     storage.ttc.winnower_passers = nil
+  end
+  if entity.name == "ttc-winnower" then
+    storage.ttc.winnowers = nil
+  end
+end
+
+-- Where the dust leaves the horn, from the winnower's middle, on the screen
+-- (tools/blender/winnower.py's HORN_MOUTH: x, y - 0.7 z).
+local mouth = {0.3, -0.1 - 0.7 * 4.85}
+
+-- A working winnower blows dust out of its horn, up to the sky: the game's
+-- smoke can't come from wind power, so a puff is made each time round
+-- (prototypes/grinding.lua).
+local function blow_dust()
+  for _, mill in pairs(windmills()) do
+    if not mill.valid then
+      storage.ttc.winnowers = nil
+    elseif mill.status == defines.entity_status.working then
+      local at = mill.position
+      mill.surface.create_entity({name = "ttc-winnower-dust-puff", position = {at.x + mouth[1], at.y + mouth[2]}})
+    end
   end
 end
 
@@ -45,6 +82,7 @@ local function dust_in(entity)
 end
 
 function winnower.tick()
+  blow_dust()
   for number, inserter in pairs(passers()) do
     if not inserter.valid then
       passers()[number] = nil
