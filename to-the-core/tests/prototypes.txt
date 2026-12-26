@@ -96,12 +96,8 @@ item ttc-electric-grinder: stack 20; places ttc-electric-grinder
 item ttc-electric-pusher: stack 20; places ttc-electric-pusher
 item ttc-express-underground-belt-down: stack 50; places ttc-express-underground-belt-down
 item ttc-express-underground-belt-down-from-below: stack 50; places ttc-express-underground-belt-down-from-below; hidden
-item ttc-express-underground-belt-up: stack 50; places ttc-express-underground-belt-up
-item ttc-express-underground-belt-up-from-below: stack 50; places ttc-express-underground-belt-up-from-below; hidden
 item ttc-fast-underground-belt-down: stack 50; places ttc-fast-underground-belt-down
 item ttc-fast-underground-belt-down-from-below: stack 50; places ttc-fast-underground-belt-down-from-below; hidden
-item ttc-fast-underground-belt-up: stack 50; places ttc-fast-underground-belt-up
-item ttc-fast-underground-belt-up-from-below: stack 50; places ttc-fast-underground-belt-up-from-below; hidden
 item ttc-gas-extractor: stack 20; places ttc-gas-extractor
 item ttc-glass: stack 100
 item ttc-gravel: stack 40
@@ -148,8 +144,6 @@ item ttc-stairs: stack 20; places ttc-stairs
 item ttc-transfer-plan: stack 1; hidden
 item ttc-underground-belt-down: stack 50; places ttc-underground-belt-down
 item ttc-underground-belt-down-from-below: stack 50; places ttc-underground-belt-down-from-below; hidden
-item ttc-underground-belt-up: stack 50; places ttc-underground-belt-up
-item ttc-underground-belt-up-from-below: stack 50; places ttc-underground-belt-up-from-below; hidden
 item ttc-unfired-clay-drill-head: stack 100
 item ttc-unfired-clay-pot: stack 50
 item ttc-winnower: stack 20; places ttc-winnower
@@ -162,7 +156,6 @@ linked-belt ttc-express-underground-belt-down-from-below: belt speed 0.09375; he
 linked-belt ttc-express-underground-belt-down-outlet: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-down-outlet-plan: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-up: belt speed 0.09375; health 170
-linked-belt ttc-express-underground-belt-up-from-below: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-up-inlet: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-up-inlet-plan: belt speed 0.09375; health 170
 linked-belt ttc-fast-underground-belt-down: belt speed 0.0625; health 160
@@ -170,7 +163,6 @@ linked-belt ttc-fast-underground-belt-down-from-below: belt speed 0.0625; health
 linked-belt ttc-fast-underground-belt-down-outlet: belt speed 0.0625; health 160
 linked-belt ttc-fast-underground-belt-down-outlet-plan: belt speed 0.0625; health 160
 linked-belt ttc-fast-underground-belt-up: belt speed 0.0625; health 160
-linked-belt ttc-fast-underground-belt-up-from-below: belt speed 0.0625; health 160
 linked-belt ttc-fast-underground-belt-up-inlet: belt speed 0.0625; health 160
 linked-belt ttc-fast-underground-belt-up-inlet-plan: belt speed 0.0625; health 160
 linked-belt ttc-underground-belt-down: belt speed 0.03125; health 150
@@ -178,7 +170,6 @@ linked-belt ttc-underground-belt-down-from-below: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-down-outlet: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-down-outlet-plan: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up: belt speed 0.03125; health 150
-linked-belt ttc-underground-belt-up-from-below: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up-inlet: belt speed 0.03125; health 150
 linked-belt ttc-underground-belt-up-inlet-plan: belt speed 0.03125; health 150
 loader-1x1 ttc-bore-unloader: belt speed 0.0625; health 170
@@ -250,9 +241,7 @@ recipe ttc-electric-pusher: time 3; in crafting; from stone-brick 5, electronic-
 recipe ttc-electric-pusher-push: time 1; in ttc-pushing; from nothing; makes ttc-push 0; enabled; not hand-craftable
 recipe ttc-exchange-air: time 1; in ttc-air-exchange; from ttc-compressed-air 200; makes ttc-compressed-air 200; not hand-craftable
 recipe ttc-express-underground-belt-down: time 2; in crafting-with-fluid; from iron-gear-wheel 40, ttc-fast-underground-belt-down 1, lubricant 20; makes ttc-express-underground-belt-down 1
-recipe ttc-express-underground-belt-up: time 2; in crafting-with-fluid; from iron-gear-wheel 40, ttc-fast-underground-belt-up 1, lubricant 20; makes ttc-express-underground-belt-up 1
 recipe ttc-fast-underground-belt-down: time 2; in crafting; from iron-gear-wheel 20, ttc-underground-belt-down 1; makes ttc-fast-underground-belt-down 1
-recipe ttc-fast-underground-belt-up: time 2; in crafting; from iron-gear-wheel 20, ttc-underground-belt-up 1; makes ttc-fast-underground-belt-up 1
 recipe ttc-gas-extractor: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, advanced-circuit 5, pipe 10; makes ttc-gas-extractor 1
 recipe ttc-glass: time 3.2; in smelting; from ttc-sand 2; makes ttc-glass 1
 recipe ttc-grind-copper-ore: time 3.2; in ttc-grinding; from copper-ore 1; makes ttc-copper-granules 5; not hand-craftable
@@ -333,7 +322,6 @@ recipe ttc-silo-walls-6: time 60; in ttc-silo; from refined-concrete 400, steel-
 recipe ttc-sort-iron-rich-rock: time 1; in hand-crafting; from ttc-iron-rich-rock 1; makes ttc-iron-granules 1, stone 1
 recipe ttc-stairs: time 2; in crafting; from stone 10, iron-plate 5; makes ttc-stairs 1
 recipe ttc-underground-belt-down: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-down 1
-recipe ttc-underground-belt-up: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-up 1
 recipe ttc-unfired-clay-drill-head: time 1; in crafting; from ttc-clay 5; makes ttc-unfired-clay-drill-head 1
 recipe ttc-unfired-clay-pot: time 1; in crafting; from ttc-clay 8; makes ttc-unfired-clay-pot 1
 recipe ttc-winnow-dust: time 13.5; in ttc-winnowing; from ttc-dust 3; makes nothing; enabled; not hand-craftable
@@ -433,9 +421,9 @@ technology laser-weapons-damage-6: goal kill 2500; after laser-weapons-damage-5,
 technology laser-weapons-damage-7: hidden
 technology logistic-science-pack: hidden
 technology logistic-system: goal reach floor 6; after logistic-robotics, low-density-structure, processing-unit, robotics, ttc-reach-floor-6; unlocks active-provider-chest, requester-chest, buffer-chest, vehicle-logistics
-technology logistics: goal craft transport-belt 10; after ttc-first-iron; unlocks ttc-underground-belt-down, ttc-underground-belt-up
-technology logistics-2: goal craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, ttc-fast-underground-belt-up, fast-splitter
-technology logistics-3: goal craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway, ttc-reach-floor-5; unlocks express-transport-belt, ttc-express-underground-belt-down, ttc-express-underground-belt-up, express-splitter
+technology logistics: goal craft transport-belt 10; after ttc-first-iron; unlocks ttc-underground-belt-down
+technology logistics-2: goal craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, fast-splitter
+technology logistics-3: goal craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway, ttc-reach-floor-5; unlocks express-transport-belt, ttc-express-underground-belt-down, express-splitter
 technology low-density-structure: goal craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
 technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant, lubricant-barrel, empty-lubricant-barrel
 technology military: goal reach floor 2; after ttc-reach-floor-2; unlocks submachine-gun, shotgun, shotgun-shell

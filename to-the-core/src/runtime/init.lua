@@ -233,8 +233,9 @@ local function on_rotated(event)
   elseif entity and entity.valid and unloader.handles(entity) then
     -- Turned to load: back to unloading.
     unloader.check(entity)
-  elseif entity and entity.valid and transfer.handles(entity) then
-    transfer.on_rotated(entity)
+  elseif entity and entity.valid and (transfer.handles(entity) or entity.type == "entity-ghost") then
+    -- R on a belt end (or its ghost) turns its link the other way.
+    transfer.on_rotated(entity, event.player_index and game.get_player(event.player_index), event.previous_direction)
   elseif entity and entity.valid and (entity.name == stairs.names[1] or entity.name == stairs.names[2]) then
     -- Stairs keep the way they were built: their partner and holes match it.
     entity.direction = event.previous_direction
@@ -301,6 +302,11 @@ remote.add_interface("to-the-core", {
   -- below would have it: its top end, returned, goes on the floor above.
   build_up = function(entity)
     return transfer.build_up(entity)
+  end,
+  -- A placed belt end as a player's R would leave it: its link going the
+  -- other way. Returns the new top end.
+  turn_belt_round = function(entity)
+    return transfer.turn_round(entity)
   end,
   -- Placed stairs as a player building from below would have them (the
   -- flight up there, the flight down above): whether they were kept.

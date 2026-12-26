@@ -186,9 +186,14 @@ return function(check, research_trigger)
         and twin and twin.hidden and twin.place_result and twin.place_result.name == transfer.from_below_name(kind.item)
         and made[kind.item] == 1 and table_size(made) == 1
         and prototypes.entity[kind.bottom] ~= nil
-      -- An up end comes with its down end.
+      -- An up end is built and mined as its tier's one item, the down end's
+      -- (R turns a placed end round): it has no item of its own.
       if kind.up then
-        ok = ok and same_set(by[kind.item], by["ttc-" .. kind.belt .. "-down"])
+        local top = prototypes.entity[kind.top]
+        local places = top and top.items_to_place_this and top.items_to_place_this[1]
+        ok = ok and kind.item == "ttc-" .. kind.belt .. "-down" and not prototypes.item[kind.top]
+          and places and (type(places) == "string" and places or places.name) == kind.item
+          and top.mineable_properties.products[1].name == kind.item
       end
       if not ok then
         pieces_wrong[#pieces_wrong + 1] = kind_name
@@ -227,23 +232,20 @@ return function(check, research_trigger)
       end
     end
   end
-  -- Each faster tier is made from the one below it, end for end.
+  -- Each faster tier is made from one of the tier below it.
   local previous
   for _, underground in ipairs(transfer.undergrounds) do
     if prototypes.item["ttc-" .. underground .. "-down"] then
       if previous then
-        for _, way in ipairs({"down", "up"}) do
-          local parts = amounts(prototypes.recipe["ttc-" .. underground .. "-" .. way].ingredients)
-          local other = way == "down" and "up" or "down"
-          if parts["ttc-" .. previous .. "-" .. way] ~= 1 or parts["ttc-" .. previous .. "-" .. other] then
-            still_there[#still_there + 1] = underground .. "-" .. way .. " not from " .. previous .. "-" .. way
-          end
+        local parts = amounts(prototypes.recipe["ttc-" .. underground .. "-down"].ingredients)
+        if parts["ttc-" .. previous .. "-down"] ~= 1 then
+          still_there[#still_there + 1] = underground .. " not from " .. previous
         end
       end
       previous = underground
     end
   end
-  check("the game's undergrounds and pipes-to-ground are hidden; faster ends are made from the ends below them",
+  check("the game's undergrounds and pipes-to-ground are hidden; faster belt ends are made from the ones below them",
     #still_there == 0, still_there)
 
   -- The technology tree.

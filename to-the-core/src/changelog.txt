@@ -17,6 +17,8 @@ Date: 2026-12-26
     - Stairs: Q picks the stairs from the flight up too.
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
     - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
+    - Underground belts (all tiers): one item, built going down; R on either end (or its ghost) turns it to come up, and back.
+    - Recipes: underground belt from below (all tiers) removed; ones in inventories become underground belts.
     - Low pipe riser: builds facing the way it's held, no longer flipped to face the last one placed.
     - Electric air pump renamed air intake.
     - Crafting menu: furnaces share the assemblers' row, ahead of them.

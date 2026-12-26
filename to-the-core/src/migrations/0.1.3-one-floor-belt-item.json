@@ -1,0 +1,12 @@
+{
+  "item": [
+    ["ttc-underground-belt-up", "ttc-underground-belt-down"],
+    ["ttc-fast-underground-belt-up", "ttc-fast-underground-belt-down"],
+    ["ttc-express-underground-belt-up", "ttc-express-underground-belt-down"],
+    ["ttc-turbo-underground-belt-up", "ttc-turbo-underground-belt-down"],
+    ["ttc-underground-belt-up-from-below", "ttc-underground-belt-down-from-below"],
+    ["ttc-fast-underground-belt-up-from-below", "ttc-fast-underground-belt-down-from-below"],
+    ["ttc-express-underground-belt-up-from-below", "ttc-express-underground-belt-down-from-below"],
+    ["ttc-turbo-underground-belt-up-from-below", "ttc-turbo-underground-belt-down-from-below"]
+  ]
+}
