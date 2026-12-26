@@ -205,6 +205,37 @@ local function linked_belt(underground, name, item, icons, group, next_upgrade)
   return belt
 end
 
+-- A bottom end's look (tools/blender/floor_belt.py): two tubes up to the
+-- ceiling, one a lane, from a boot on the far half of the tile, a ring on
+-- each in the tier's colour. An up end's lanes run into troughs where the
+-- bottom of a screw shows (the items go under it); a down end's items drop
+-- from a slot under a hood. The same in every loading mode; none of the
+-- base underground's patches.
+local tier_colours = {
+  ["underground-belt"] = {r = 1, g = 0.8, b = 0.2},
+  ["fast-underground-belt"] = {r = 0.9, g = 0.25, b = 0.2},
+  ["express-underground-belt"] = {r = 0.3, g = 0.65, b = 1},
+  ["turbo-underground-belt"] = {r = 0.6, g = 0.9, b = 0.25}
+}
+local function bottom_structure(kind)
+  local file = graphics .. "entities/floor-belt-" .. (kind.up and "up" or "down") .. "-bottom"
+  local look = {
+    sheets = {
+      {filename = file .. ".png", width = 192, height = 288, scale = 0.5, shift = {0, -0.75}},
+      {filename = file .. "-band.png", width = 192, height = 288, scale = 0.5, shift = {0, -0.75},
+        tint = tier_colours[kind.belt] or {r = 1, g = 1, b = 1}},
+      {filename = file .. "-shadow.png", width = 384, height = 192, scale = 0.5, shift = {1.5, 0},
+        draw_as_shadow = true}
+    }
+  }
+  return {
+    direction_in = look,
+    direction_out = look,
+    direction_in_side_loading = look,
+    direction_out_side_loading = look
+  }
+end
+
 local function link_item(kind, icons, subgroup, order)
   return {
     type = "item",
@@ -252,7 +283,12 @@ for key, kind in pairs(transfer.kinds) do
       local group = "ttc-floor-belt-" .. (kind.up and "up" or "down")
       local next_kind = next_tier(kind)
       add(linked_belt(underground, kind.top, kind.item, icons, group, next_kind and next_kind.top))
-      add(linked_belt(underground, kind.bottom, kind.item, icons, group .. "-bottom", next_kind and next_kind.bottom))
+      local bottom = linked_belt(underground, kind.bottom, kind.item, icons, group .. "-bottom",
+        next_kind and next_kind.bottom)
+      bottom.structure = bottom_structure(kind)
+      -- The tubes reach up well above the tile.
+      bottom.drawing_box_vertical_extension = 2.5
+      add(bottom)
     else
       local bottom = storage_tank(kind.bottom, kind.item, icons)
       add(pipe_top(kind.top, kind.item, icons, bottom.fluid_box.volume))

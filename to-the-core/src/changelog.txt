@@ -28,6 +28,7 @@ Date: 2026-12-26
     - Low pipe: shows under the cursor while placing it, at its size.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
     - Winnower redrawn: a Dutch windmill whose sails drive a fan, blowing the dust out of a spout.
+    - Floor belts' lower ends: two tubes up to the ceiling, one a lane, ringed in the tier's colour; going up, a screw takes the items in; coming down, they drop out under a hood.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-26

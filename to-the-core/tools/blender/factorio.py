@@ -162,10 +162,11 @@ def render(scene, path, width, height, ground, x=0.0):
     bpy.ops.render.render(write_still=True)
 
 
-def shadow(scene, path, width, height, ground):
+def shadow(scene, path, width, height, ground, x=0.0):
     """The shadow layer: what's built casts onto the ground, unseen itself;
-    black, its darkness in the alpha (draw_as_shadow)."""
-    camera(scene, width, height, ground)
+    black, its darkness in the alpha (draw_as_shadow). `x`: as render()'s,
+    for a frame moved toward where the shadow falls."""
+    camera(scene, width, height, ground, x)
     catcher = bpy.data.objects.get("shadow catcher")
     if catcher is None:
         bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, 0))
