@@ -1,7 +1,8 @@
 -- What can stand on a low pipe (prototypes/low_pipe.lua): belts and what
--- moves items along them, inserters, and normal pipes. Every other building
--- collides with low pipes, so neither goes where the other is. Runs in
--- data-final-fixes, once every mod's buildings are known.
+-- moves items along them, inserters, normal pipes and pumps, lamps and
+-- circuitry. Every other building collides with low pipes, so neither goes
+-- where the other is. Runs in data-final-fixes, once every mod's buildings
+-- are known.
 local collision_mask_util = require("collision-mask-util")
 
 local layer = "ttc_low_pipe"
@@ -18,6 +19,15 @@ local allowed = {
   ["pipe"] = true,
   ["pipe-to-ground"] = true,
   ["infinity-pipe"] = true,
+  ["pump"] = true,
+  ["lamp"] = true,
+  ["arithmetic-combinator"] = true,
+  ["decider-combinator"] = true,
+  ["selector-combinator"] = true,
+  ["constant-combinator"] = true,
+  ["power-switch"] = true,
+  ["programmable-speaker"] = true,
+  ["display-panel"] = true,
   -- Vehicles drive over them, as characters walk over them.
   ["car"] = true,
   ["spider-vehicle"] = true
