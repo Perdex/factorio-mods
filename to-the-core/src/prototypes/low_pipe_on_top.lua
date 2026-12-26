@@ -1,6 +1,6 @@
 -- What can stand on a low pipe (prototypes/low_pipe.lua): belts and what
--- moves items along them, inserters, normal pipes and pumps, lamps and
--- circuitry. Every other building collides with low pipes, so neither goes
+-- moves items along them, inserters, normal pipes and pumps, power poles,
+-- lamps and circuitry. Every other building collides with low pipes, so neither goes
 -- where the other is. Runs in data-final-fixes, once every mod's buildings
 -- are known.
 local collision_mask_util = require("collision-mask-util")
@@ -20,6 +20,7 @@ local allowed = {
   ["pipe-to-ground"] = true,
   ["infinity-pipe"] = true,
   ["pump"] = true,
+  ["electric-pole"] = true,
   ["lamp"] = true,
   ["arithmetic-combinator"] = true,
   ["decider-combinator"] = true,

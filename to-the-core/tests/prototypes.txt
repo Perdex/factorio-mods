@@ -374,7 +374,7 @@ technology effect-transmission: goal reach floor 6; after advanced-material-proc
 technology efficiency-module-3: goal craft efficiency-module-2 50; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway, ttc-reach-floor-6; unlocks efficiency-module-3
 technology electric-energy-accumulators: goal reach floor 5; after battery, electric-energy-distribution-1, ttc-reach-floor-5; unlocks accumulator
 technology electric-energy-distribution-1: goal craft steel-plate 10; after steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
-technology electric-energy-distribution-2: goal reach floor 5; after advanced-circuit, electric-energy-distribution-1, sulfur-processing, ttc-reach-floor-5; unlocks substation
+technology electric-energy-distribution-2: goal craft medium-electric-pole 100, big-electric-pole 50; after advanced-circuit, electric-energy-distribution-1, sulfur-processing; unlocks substation
 technology electric-engine: goal fluid lubricant 1000; after lubricant; unlocks electric-engine-unit, ttc-electric-duster
 technology electric-mining-drill: hidden
 technology electronics: goal craft copper-plate 10; after ttc-reach-floor-3; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter

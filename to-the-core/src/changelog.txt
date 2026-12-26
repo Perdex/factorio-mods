@@ -9,6 +9,7 @@ Date: 2026-12-26
     - Technologies: ore grinding (1000 iron and 200 copper plates, floor 3).
     - Recipes: grind iron ore, grind copper ore (grinder: 1 ore to 5 granules, 3.2 s).
   Changes:
+    - Technologies: electric energy distribution 2 (100 medium and 50 big electric poles made while researching, was reaching floor 5).
     - Technologies: modules (first advanced circuit), speed/efficiency/productivity module (50 advanced circuits each), level-2 modules (50 of their level 1), level-3 modules (50 of their level 2, was 100).
     - Tunnel bores: no built-in loaders, no loader switches; old output loaders become bore unloaders, input ones go.
     - Lane bore (hidden): removed.
@@ -17,7 +18,7 @@ Date: 2026-12-26
     - Stairs: Q picks the stairs from the flight up too.
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
     - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
-    - Low pipe: only belts (undergrounds, splitters, loaders), inserters, pipes, pumps, lamps and circuitry (combinators, power switch, speaker, display panel) can be built on it.
+    - Low pipe: only belts (undergrounds, splitters, loaders), inserters, pipes, pumps, power poles, lamps and circuitry (combinators, power switch, speaker, display panel) can be built on it.
     - Underground belts (all tiers): one item, built going down; R on either end (or its ghost) turns it to come up, and back. Lower ends named "from above" and "up".
     - Recipes: underground belt from below (all tiers) removed; ones in inventories become underground belts.
     - Low pipe riser: builds facing the way it's held, no longer flipped to face the last one placed.

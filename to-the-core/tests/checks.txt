@@ -227,7 +227,7 @@ no technology shown needs a hidden one, unlocks a hidden recipe or costs science
 nothing can be built on the stairs
 nothing open beyond the landing
 nothing spilled on the landing
-on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock
+on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, poles, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock
 on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes
 once they step off, it turns
 only the first floor shows from the start

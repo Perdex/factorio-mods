@@ -113,6 +113,8 @@ return {
     ["steel-processing"] = {floor = 3},
     -- With the power connector (prototypes/technologies.lua).
     ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10},
+    -- Substations once the grid has grown: 100 medium and 50 big poles.
+    ["electric-energy-distribution-2"] = {craft_all = {{"medium-electric-pole", 100}, {"big-electric-pole", 50}}},
 
     -- Biter eggs turn up in floor 3's walls (and more in floor 4's): gun
     -- turrets come with the first copper, turret upgrades once there are a
@@ -216,7 +218,6 @@ return {
     ["nuclear-power"] = {craft = "uranium-235", count = 1},
     ["uranium-processing"] = {discover = "uranium-ore"},
     ["advanced-material-processing-2"] = {floor = 5},
-    ["electric-energy-distribution-2"] = {floor = 5},
     ["inserter-capacity-bonus-3"] = {floor = 5},
     ["mining-productivity-2"] = {craft = "uranium-ore", count = 80000, after = {"ttc-reach-floor-5"}},
     ["distractor"] = {floor = 5},

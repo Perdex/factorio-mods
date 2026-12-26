@@ -2750,14 +2750,15 @@ script.on_event(defines.events.on_tick, function(event)
       decider = fits("decider-combinator", 301, defines.direction.east),
       chest = fits("wooden-chest", 301.5),
       pole = fits("small-electric-pole", 301.5),
+      big_pole = fits("big-electric-pole", 301, defines.direction.north),
       riser = fits("ttc-low-pipe-riser", 300.5, defines.direction.east),
       double = fits("ttc-low-pipe", 300.5),
       rock = S.can_place_entity({name = "ttc-low-pipe", position = {900.5, 900.5}, force = "player"})
     }
-    check("on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock",
+    check("on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, poles, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock",
       low_room.walk and low_room.belt and low_room.underground and low_room.splitter and low_room.inserter
         and low_room.pipe and low_room.pump and low_room.lamp and low_room.combinator and low_room.decider
-        and not low_room.chest and not low_room.pole and not low_room.riser
+        and low_room.pole and low_room.big_pole and not low_room.chest and not low_room.riser
         and not low_room.double and not low_room.rock, low_room)
     -- Drawn on the floor, under what stands on them, in the shape of what
     -- they connect to: an end by the normal pipe, a straight run to the riser.
