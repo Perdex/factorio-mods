@@ -1,7 +1,7 @@
 -- The air vent (runtime/pollution.lua): a hole in the ceiling to the floor
 -- below that blocks radiation but lets air pass. It evens out the pollution
 -- of its chunk and the one below (shaft stairs do the same, twice as well).
--- A slender stack on a pad 0.15 tiles in from the 2x2 footprint's edges,
+-- A low, wide drum filling a pad 0.15 tiles in from the 2x2 footprint's edges,
 -- which the collision box matches. Art from tools/blender/air_vent.py.
 local graphics = "__to-the-core__/graphics/"
 local air = require("shared.air")

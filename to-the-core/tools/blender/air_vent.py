@@ -1,9 +1,9 @@
-"""The air vent (prototypes/air_vent.lua), 2x2: a slender steel stack over
-a hole in the ceiling, braced on a concrete pad that stops PAD tiles short of
-the footprint's edges (the collision box matches it). The air goes up the
-stack and out of the gap under a mushroom cowl, behind a cage of bars: the
+"""The air vent (prototypes/air_vent.lua), 2x2: a low, wide steel drum over
+a hole in the ceiling, filling a concrete pad that stops PAD tiles short of
+the footprint's edges (the collision box matches it). The air comes up the
+drum and out of the gap under a low conical cowl, behind a cage of bars: the
 way round is what keeps the surface's radiation out. A yellow-and-black
-hazard band, flanges, bolts and a ladder up the east side.
+hazard band, flanges, bolts and gussets out to the base plate's corners.
 
 Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/air-vent.png         FRAME tiles (4x3), the footprint's middle
@@ -18,7 +18,7 @@ import math
 import factorio as f
 
 FRAME = (4, 3, 2)
-ICON = (2.5, 1.7)
+ICON = (2.3, 1.4)
 SAMPLES = 96
 LIGHT = dict(f.BASE_LIGHT, sun_strength=3.5)
 
@@ -32,9 +32,9 @@ DARK, DARK_EDGE = (44, 46, 50), (96, 98, 104)
 YELLOW, BLACK = (222, 166, 22), (30, 30, 32)
 GRIME, RUST, SOOT = (46, 40, 34), (110, 62, 34), (28, 26, 24)
 
-STACK_R, STACK_BOTTOM, STACK_TOP = 0.28, 0.24, 1.08
-GAP_TOP = 1.42                    # the caged gap between stack and cowl
-COWL_R, COWL_TOP = 0.36, 1.56
+DRUM_R, DRUM_TOP = 0.74, 0.42
+GAP_TOP = 0.6                     # the caged gap between drum and cowl
+COWL_R, COWL_TOP = 0.8, 0.76
 
 
 def materials():
@@ -74,61 +74,48 @@ def arc_band(name, a0, a1, radius, depth, z0, z1, mat, steps=4):
 
 
 def vent(m):
-    # The pad, and a square base plate the stack is bolted down to.
+    # The pad, and a square base plate the drum is bolted down to.
     f.box("pad", -PAD, PAD, -PAD, PAD, 0, 0.1, m["concrete"], bevel=0.03)
-    f.box("base plate", -0.5, 0.5, -0.5, 0.5, 0.1, 0.16, m["dark"], bevel=0.015)
-    for x in (-0.42, 0.42):
-        for y in (-0.42, 0.42):
-            f.cylinder(f"bolt {x} {y}", (x, y, 0.16), 0.03, 0.025, m["steel"], sides=12)
-    # The stack, flanged at its foot and halfway up.
-    f.cylinder("foot flange", (0, 0, 0.16), STACK_R + 0.07, 0.08, m["steel"], sides=48)
-    f.cylinder("stack", (0, 0, STACK_BOTTOM), STACK_R, STACK_TOP - STACK_BOTTOM, m["steel"], sides=48)
-    f.cylinder("mid flange", (0, 0, 0.82), STACK_R + 0.03, 0.04, m["steel"], sides=48)
-    f.ring_of("mid bolt ", (0, 0), STACK_R + 0.025, 12,
-              lambda name, x, y: f.cylinder(name, (x, y, 0.83), 0.012, 0.02, m["dark"], sides=8))
-    f.cylinder("top flange", (0, 0, STACK_TOP - 0.04), STACK_R + 0.04, 0.04, m["steel"], sides=48)
-    # The hazard band: yellow and black blocks round the stack.
-    blocks = 16
+    f.box("base plate", -0.82, 0.82, -0.82, 0.82, 0.1, 0.15, m["dark"], bevel=0.015)
+    for x in (-0.74, 0.74):
+        for y in (-0.74, 0.74):
+            f.cylinder(f"bolt {x} {y}", (x, y, 0.15), 0.03, 0.025, m["steel"], sides=12)
+    # The drum, flanged at its foot, with gussets out to the plate's corners.
+    f.cylinder("foot flange", (0, 0, 0.15), DRUM_R + 0.05, 0.05, m["steel"], sides=64)
+    f.cylinder("drum", (0, 0, 0.2), DRUM_R, DRUM_TOP - 0.2, m["steel"], sides=64)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        c, s_ = math.cos(a), math.sin(a)
+        f.solid(f"gusset {k}", [[(c * DRUM_R - s_ * 0.012, s_ * DRUM_R + c * 0.012, 0.15),
+                                 (c * 1.1 - s_ * 0.012, s_ * 1.1 + c * 0.012, 0.15),
+                                 (c * DRUM_R - s_ * 0.012, s_ * DRUM_R + c * 0.012, 0.36)],
+                                [(c * DRUM_R + s_ * 0.012, s_ * DRUM_R - c * 0.012, 0.15),
+                                 (c * 1.1 + s_ * 0.012, s_ * 1.1 - c * 0.012, 0.15),
+                                 (c * DRUM_R + s_ * 0.012, s_ * DRUM_R - c * 0.012, 0.36)]], m["dark"])
+    # The hazard band: yellow and black blocks round the drum.
+    blocks = 32
     for k in range(blocks):
         a0, a1 = 2 * math.pi * k / blocks, 2 * math.pi * (k + 1) / blocks
-        arc_band(f"hazard {k}", a0, a1, STACK_R + 0.006, 0.02, 0.32, 0.44,
-                 m["yellow" if k % 2 else "black"])
-    # Four braces from the pad's corners to a collar on the stack.
-    f.cylinder("brace collar", (0, 0, 0.6), STACK_R + 0.025, 0.06, m["dark"], sides=48)
-    for x in (-1, 1):
-        for y in (-1, 1):
-            d = STACK_R / math.sqrt(2) + 0.01
-            f.rod(f"brace {x} {y}", (x * 0.62, y * 0.62, 0.1), (x * d, y * d, 0.62), 0.022, m["dark"], sides=12)
-            f.box(f"brace shoe {x} {y}", x * 0.62 - 0.05, x * 0.62 + 0.05, y * 0.62 - 0.05, y * 0.62 + 0.05,
-                  0.1, 0.13, m["dark"])
+        arc_band(f"hazard {k}", a0, a1, DRUM_R + 0.006, 0.02, 0.22, 0.3, m["yellow" if k % 2 else "black"])
+    f.cylinder("top flange", (0, 0, DRUM_TOP - 0.04), DRUM_R + 0.03, 0.04, m["steel"], sides=64)
+    f.ring_of("top bolt ", (0, 0), DRUM_R + 0.02, 28,
+              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.012, 0.015, m["dark"], sides=8))
     # The gap under the cowl: a dark throat behind a cage of bars.
-    f.cylinder("throat", (0, 0, STACK_TOP), STACK_R - 0.03, GAP_TOP - STACK_TOP, m["hole"], sides=48)
-    f.ring_of("cage bar ", (0, 0), STACK_R + 0.01, 20,
-              lambda name, x, y: f.cylinder(name, (x, y, STACK_TOP), 0.011, GAP_TOP - STACK_TOP, m["dark"],
+    f.cylinder("throat", (0, 0, DRUM_TOP), DRUM_R - 0.04, GAP_TOP - DRUM_TOP, m["hole"], sides=64)
+    f.ring_of("cage bar ", (0, 0), DRUM_R, 40,
+              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.012, GAP_TOP - DRUM_TOP, m["dark"],
                                             sides=8))
-    # The mushroom cowl: wider than the stack, its rim turned down over the
-    # gap, rising to a cap.
+    # The cowl: a low cone, its rim turned down just past the drum.
     rim = GAP_TOP - 0.03
-    f.solid("cowl rim", [disc(COWL_R, rim), disc(COWL_R, GAP_TOP + 0.02)], m["steel"])
-    f.solid("cowl", [disc(COWL_R - 0.01, GAP_TOP + 0.02), disc(0.03, COWL_TOP)], m["cowl"])
-    # Ribs down the cone from a finial at its peak.
-    for k in range(8):
-        a = 2 * math.pi * (k + 0.5) / 8
-        f.rod(f"cowl rib {k}", (0.03 * math.cos(a), 0.03 * math.sin(a), COWL_TOP + 0.005),
+    f.solid("cowl rim", [disc(COWL_R, rim, 64), disc(COWL_R, GAP_TOP + 0.02, 64)], m["steel"])
+    f.solid("cowl", [disc(COWL_R - 0.01, GAP_TOP + 0.02, 64), disc(0.05, COWL_TOP, 64)], m["cowl"])
+    for k in range(16):
+        a = 2 * math.pi * (k + 0.5) / 16
+        f.rod(f"cowl rib {k}", (0.06 * math.cos(a), 0.06 * math.sin(a), COWL_TOP - 0.005),
               ((COWL_R - 0.01) * math.cos(a), (COWL_R - 0.01) * math.sin(a), GAP_TOP + 0.025), 0.012,
               m["steel"], sides=8)
-    f.cylinder("finial", (0, 0, COWL_TOP - 0.01), 0.04, 0.04, m["steel"], sides=16)
-    f.cylinder("cowl underside", (0, 0, rim - 0.005), COWL_R - 0.03, 0.01, m["hole"], sides=48)
-    # The ladder up the east side, to the cowl.
-    for y in (-0.1, 0.1):
-        f.rod(f"ladder rail {y}", (STACK_R + 0.1, y, 0.16), (STACK_R + 0.1, y, STACK_TOP), 0.012, m["dark"],
-              sides=8)
-    z = 0.24
-    while z < STACK_TOP - 0.05:
-        f.rod(f"rung {z:.2f}", (STACK_R + 0.1, -0.1, z), (STACK_R + 0.1, 0.1, z), 0.009, m["dark"], sides=6)
-        z += 0.1
-    for z in (0.5, 0.95):
-        f.box(f"ladder stay {z}", STACK_R - 0.02, STACK_R + 0.1, -0.012, 0.012, z, z + 0.02, m["dark"])
+    f.cylinder("finial", (0, 0, COWL_TOP - 0.01), 0.07, 0.04, m["steel"], sides=24)
+    f.cylinder("cowl underside", (0, 0, rim - 0.005), COWL_R - 0.03, 0.01, m["hole"], sides=64)
 
 
 def main():
