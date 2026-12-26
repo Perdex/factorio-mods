@@ -3,8 +3,9 @@
 -- is told so ("Uh oh"); after `stranded_delay` the desperation sets in (said
 -- in the chat) and it takes `stranded_damage` a second until it dies, or
 -- until it can reach stairs up after all (someone builds stairs down into
--- its pit). Then it respawns, and can come back down for its body: bodies
--- below keep as long as they hold anything.
+-- its pit). Then it respawns on the surface (wherever below a player dies,
+-- they come back up top), and can come back down for its body: bodies below
+-- keep as long as they hold anything.
 local config = require("shared.holes")
 local shaft_config = require("shared.shaft")
 local layers = require("runtime.layers")
@@ -130,6 +131,19 @@ end
 function stranded.state(character)
   local entry = character and character.valid and tracked()[character.unit_number]
   return entry and {since = entry.since, hurting = entry.hurting == true} or nil
+end
+
+-- A player who died below respawns on the surface, at the force's spawn
+-- point there, not on the floor they died on.
+function stranded.on_player_respawned(event)
+  local player = game.get_player(event.player_index)
+  if not (player and player.character and layers.of_surface(player.surface)) then
+    return
+  end
+  local surface = game.surfaces.nauvis
+  local spawn = player.force.get_spawn_position(surface)
+  local position = surface.find_non_colliding_position("character", spawn, 32, 0.5) or spawn
+  player.teleport(position, surface)
 end
 
 -- A body below that would go while it still holds something (vanilla's

@@ -3,6 +3,7 @@ Version: 0.1.3
 Date: 2026-12-26
   Changes:
     - Electric and large tunnel bores: loaders start switched off; bores already built keep theirs.
+    - Respawn: always on the surface, not on the floor the player died on.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-26

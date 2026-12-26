@@ -74,7 +74,7 @@ The loop on every floor:
   too; biters at most half their health); items fall
   as well. A player who lands with no stairs up to walk to is stranded:
   after 10 s they take 10 damage a second (no armour helps) until they die
-  and respawn; bodies below stay as long as they hold anything. Only **scaffolding** goes over a hole (mined, it's open again),
+  and respawn (on the surface, as after any death below); bodies below stay as long as they hold anything. Only **scaffolding** goes over a hole (mined, it's open again),
   and platforms never move onto a bare one. A shaft's pit is a plus (the
   5x5 but its corners) once the core drill is through, its stairs over the
   ends of two arms; on a floor the stairs up from the floor above take the
