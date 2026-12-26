@@ -33,12 +33,14 @@ local transfer = {
 }
 
 -- Linked belts, one pair per underground belt tier: items keep their lane.
--- `belt` names the underground belt a kind replaces.
+-- `belt` names the underground belt a kind replaces. Both ways are built
+-- with one item, the down end's: it places a down end, and R on a placed
+-- end (or its ghost) turns it into the other way's (runtime/transfer.lua).
 for _, underground in ipairs(transfer.undergrounds) do
   for _, way in ipairs({"down", "up"}) do
     local name = "ttc-" .. underground .. "-" .. way
     transfer.kinds[underground .. "-" .. way] = {
-      item = name,
+      item = "ttc-" .. underground .. "-down",
       top = name,
       bottom = name .. (way == "down" and "-outlet" or "-inlet"),
       belt = underground,
@@ -47,11 +49,16 @@ for _, underground in ipairs(transfer.undergrounds) do
   end
 end
 
--- The items that replace each base game item: a down and an up end, or the
--- one pipe.
+-- The item that replaces each base game item: a belt end going either way,
+-- or the one pipe.
 transfer.replaced = {["pipe-to-ground"] = {"ttc-pipe-down"}}
 for _, underground in ipairs(transfer.undergrounds) do
-  transfer.replaced[underground] = {"ttc-" .. underground .. "-down", "ttc-" .. underground .. "-up"}
+  transfer.replaced[underground] = {"ttc-" .. underground .. "-down"}
+end
+
+-- A belt kind's other way, of the same tier.
+function transfer.other_way(kind)
+  return kind.belt and transfer.kinds[kind.belt .. (kind.up and "-down" or "-up")]
 end
 
 -- A top end's ghost shows its bottom end as a ghost below: of a planned copy

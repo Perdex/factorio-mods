@@ -20,9 +20,12 @@ for key, kind in pairs(transfer_config.kinds) do
     top_kinds[kind.top] = kind
     bottom_kinds[kind.bottom] = kind
     plan_names[transfer_config.plan_name(kind.bottom)] = kind
-    item_kinds[kind.item] = kind
+    -- A belt tier's item places its down end; R turns it up once built.
+    if not kind.up then
+      item_kinds[kind.item] = kind
+    end
     local twin = transfer_config.from_below_name(kind.item)
-    if prototypes.entity[twin] and prototypes.item[twin] then
+    if not kind.up and prototypes.entity[twin] and prototypes.item[twin] then
       kind.from_below = twin
       below_kinds[twin] = kind
     end
@@ -600,27 +603,6 @@ function transfer.on_built(entity, player)
   bottoms()[bottom.unit_number] = entity.unit_number
 end
 
--- Turning either belt end turns both, keeping the link. The link remembers
--- its direction, so whichever end no longer matches it was turned.
-local function sync_direction(link, kind)
-  if link.top.direction == link.direction and link.bottom.direction == link.direction then
-    return
-  end
-  if link.top.direction == link.direction then
-    link.top.direction = link.bottom.direction
-  end
-  link.direction = link.top.direction
-  link_belts(kind, link.top, link.bottom)
-end
-
-function transfer.on_rotated(entity)
-  local link = link_of(entity)
-  local kind = link and transfer_config.kinds[link.kind]
-  if kind and kind.belt and link.top.valid and link.bottom.valid then
-    sync_direction(link, kind)
-  end
-end
-
 -- Items still on a belt end, or in a chest.
 local function contents(entity)
   if entity.type == "linked-belt" then
@@ -634,6 +616,129 @@ local function contents(entity)
   end
   local inventory = entity.get_inventory(defines.inventory.chest)
   return inventory and inventory.get_contents() or {}
+end
+
+-- Turning either belt end turns both, keeping the link. The link remembers
+-- its direction, so whichever end no longer matches it was turned.
+local function sync_direction(link, kind)
+  if link.top.direction == link.direction and link.bottom.direction == link.direction then
+    return
+  end
+  if link.top.direction == link.direction then
+    link.top.direction = link.bottom.direction
+  end
+  link.direction = link.top.direction
+  link_belts(kind, link.top, link.bottom)
+end
+
+-- Turning a belt end round (R by a player, on either end): the link goes the
+-- other way, down or up, each end keeping its look (an input facing east
+-- looks like an output facing west), as R does to a base game underground
+-- belt. Its items go to the player, or on the ground.
+local function turn_round(link, top_number, player)
+  local kind = transfer_config.kinds[link.kind]
+  local other = transfer_config.other_way(kind)
+  if not (other and other.key) then
+    return false
+  end
+  local direction = opposite(link.direction or link.top.direction)
+  local ends = {}
+  for _, entity in ipairs({link.top, link.bottom}) do
+    ends[#ends + 1] = {surface = entity.surface, position = entity.position, force = entity.force,
+      quality = entity.quality and entity.quality.name, items = contents(entity)}
+  end
+  links()[top_number] = nil
+  bottoms()[link.bottom.unit_number] = nil
+  link.top.destroy()
+  link.bottom.destroy()
+  local made = {}
+  for index, name in ipairs({other.top, other.bottom}) do
+    local at = ends[index]
+    made[index] = at.surface.create_entity({name = name, position = at.position, direction = direction,
+      force = at.force, quality = at.quality})
+  end
+  local top, bottom = made[1], made[2]
+  for _, at in ipairs(ends) do
+    for _, item in ipairs(at.items) do
+      local stack = {name = item.name, count = item.count, quality = item.quality}
+      local given = player and player.insert(stack) or 0
+      if given < item.count then
+        stack.count = item.count - given
+        at.surface.spill_item_stack({position = at.position, stack = stack, allow_belts = false})
+      end
+    end
+  end
+  if not (top and bottom) then
+    -- Nothing should stand in the way of the same footprint; if something
+    -- does, the piece comes back.
+    for _, entity in ipairs(made) do
+      entity.destroy()
+    end
+    transfer.give_back(player, {name = kind.item, count = 1, quality = ends[1].quality}, ends[1].surface,
+      ends[1].position)
+    return true
+  end
+  -- Changing an end's type turns it round: turned back to face its way.
+  link_belts(other, top, bottom)
+  if top.direction ~= direction then
+    top.direction = direction
+    link_belts(other, top, bottom)
+  end
+  links()[top.unit_number] = {kind = other.key, top = top, bottom = bottom, direction = top.direction}
+  bottoms()[bottom.unit_number] = top.unit_number
+  return true, top
+end
+
+-- A belt end's ghost turned round: the other way's ghost instead, facing back
+-- to the look it had, its planned bottom end below.
+local function turn_ghost_round(ghost, kind, player, previous_direction)
+  local other = transfer_config.other_way(kind)
+  if not (other and other.key) then
+    return
+  end
+  local entry = plans()[ghost.unit_number]
+  if entry and entry.plan.valid then
+    entry.plan.destroy()
+  end
+  plans()[ghost.unit_number] = nil
+  local surface, position, force = ghost.surface, ghost.position, ghost.force
+  local quality = ghost.quality and ghost.quality.name
+  ghost.destroy()
+  local turned = surface.create_entity({name = "entity-ghost", inner_name = other.top, position = position,
+    direction = opposite(previous_direction), force = force, quality = quality})
+  if turned then
+    transfer.on_ghost_built(turned, player)
+  end
+end
+
+-- `player`: who turned it, if a player did (R); `previous_direction`: its
+-- direction before. Ends turned by script turn their other end with them.
+function transfer.on_rotated(entity, player, previous_direction)
+  if entity.type == "entity-ghost" then
+    local kind = top_kinds[entity.ghost_name]
+    if kind and kind.belt and player then
+      turn_ghost_round(entity, kind, player, previous_direction)
+    end
+    return
+  end
+  local link, top_number = link_of(entity)
+  local kind = link and transfer_config.kinds[link.kind]
+  if kind and kind.belt and link.top.valid and link.bottom.valid then
+    if not (player and turn_round(link, top_number, player)) then
+      sync_direction(link, kind)
+    end
+  end
+end
+
+-- As if a player turned a belt end (the engine test has no players): its
+-- link now goes the other way. Returns the new top end.
+function transfer.turn_round(entity)
+  local link, top_number = link_of(entity)
+  local kind = link and transfer_config.kinds[link.kind]
+  if kind and kind.belt then
+    local _, top = turn_round(link, top_number, nil)
+    return top
+  end
 end
 
 -- Removes a link's end, its items going into buffer if given, else on the

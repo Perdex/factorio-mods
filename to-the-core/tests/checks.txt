@@ -4,6 +4,8 @@ Mk3 digs using 100 coolant a second
 Mk3 waits for coolant
 Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles
 Q picks the item of every bottom end between floors
+R again turns a belt end back down
+R on a belt end turns its link the other way, each end keeping its look
 a Mk3 can turn
 a Mk3 digs on floor 5
 a Mk3 on drilling mud digs at half speed
@@ -282,7 +284,7 @@ the electric grinder grinds twice as fast, on electricity
 the first shaft brings up ~90 sand and ~240 clay
 the first shaft takes 10 wooden heads, the spare ones come down
 the floors allow enemies: no no-enemies mode, no peaceful mode
-the game's undergrounds and pipes-to-ground are hidden; faster ends are made from the ends below them
+the game's undergrounds and pipes-to-ground are hidden; faster belt ends are made from the ones below them
 the ground under their partner up turns stairwell
 the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell

@@ -11,12 +11,12 @@ local flags = {"placeable-neutral", "placeable-player", "player-creation"}
 local base_pipe = data.raw.pipe["pipe"]
 
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds;
--- the pipe, which goes both ways, gets both.
-local function arrow_icons(icon, kind)
+-- the pipe, and with `both` a belt tier's item, which go both ways, get both.
+local function arrow_icons(icon, kind, both)
   local function arrow(way, shift)
     return {icon = "__base__/graphics/icons/arrows/" .. way .. "-arrow.png", icon_size = 64, scale = 0.25, shift = shift}
   end
-  if kind.fluid then
+  if kind.fluid or both then
     return {{icon = icon, icon_size = 64}, arrow("up", {-11, -8}), arrow("down", {-4, -8})}
   end
   return {{icon = icon, icon_size = 64}, arrow(kind.up and "up" or "down", {-8, -8})}
@@ -234,14 +234,17 @@ local function next_tier(kind)
 end
 
 -- Underground belts and pipes-to-ground: the base game's are hidden, and
--- data-final-fixes.lua swaps them out of every recipe.
+-- data-final-fixes.lua swaps them out of every recipe. A belt tier's one
+-- item, the down kind's, builds both ways.
 for key, kind in pairs(transfer.kinds) do
   local base_name = kind.belt or (kind.fluid and "pipe-to-ground")
   local base_item = base_name and data.raw.item[base_name]
   if base_item then
     local icons = arrow_icons(base_item.icon, kind)
-    local order = base_item.order .. (kind.up and "-b" or "-a")
-    add(link_item(kind, icons, base_item.subgroup, order))
+    if not kind.up then
+      add(link_item(kind, arrow_icons(base_item.icon, kind, kind.belt ~= nil), base_item.subgroup,
+        base_item.order .. "-a"))
+    end
     if kind.belt then
       -- A faster end built over a slower one upgrades the link, its other
       -- end too (runtime/transfer.lua), from either floor.
@@ -387,7 +390,8 @@ data:extend(plans)
 -- but a belt end in hand is drawn as an input: its copy has the two looks
 -- swapped, so it shows as the output it will be.
 local function from_below(kind)
-  local item = data.raw.item[kind.item]
+  -- A belt tier's twin places its down end's.
+  local item = not kind.up and data.raw.item[kind.item]
   if not item then
     return
   end

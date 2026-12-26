@@ -516,6 +516,32 @@ script.on_event(defines.events.on_tick, function(event)
       and inlet.linked_belt_type == "input" and inlet.direction == east
       and outlet.linked_belt_neighbour == down_top and inlet.linked_belt_neighbour == up_top,
       {outlet and outlet.direction, inlet and inlet.direction})
+    -- R on either end turns the link the other way, each end keeping its
+    -- look: the down end's top (an input facing west) becomes an up end's
+    -- (an output facing east), its outlet the up end's inlet (an input
+    -- facing east). Its items come off. R again turns it back.
+    if outlet then
+      outlet.get_transport_line(1).insert_at_back({name = "wood", count = 1})
+    end
+    local turned_top = outlet and remote.call("to-the-core", "turn_belt_round", outlet)
+    local turned_inlet = S.find_entity("ttc-underground-belt-up-inlet", {61.5, -59.5})
+    local wood_off = S.count_entities_filtered({type = "item-entity", position = {61.5, -59.5}, radius = 1})
+    check("R on a belt end turns its link the other way, each end keeping its look",
+      turned_top and turned_top.name == "ttc-underground-belt-up" and turned_top.surface == nauvis
+      and turned_top.linked_belt_type == "output" and turned_top.direction == east
+      and turned_inlet and turned_inlet.linked_belt_type == "input" and turned_inlet.direction == east
+      and turned_inlet.linked_belt_neighbour == turned_top and not down_top.valid
+      and not S.find_entity("ttc-underground-belt-down-outlet", {61.5, -59.5}) and wood_off == 1,
+      {turned_top and turned_top.name, turned_top and turned_top.direction, turned_inlet and turned_inlet.direction,
+        wood_off})
+    local back_top = turned_top and remote.call("to-the-core", "turn_belt_round", turned_top)
+    local back_outlet = S.find_entity("ttc-underground-belt-down-outlet", {61.5, -59.5})
+    check("R again turns a belt end back down",
+      back_top and back_top.name == "ttc-underground-belt-down" and back_top.linked_belt_type == "input"
+      and back_top.direction == west and back_outlet and back_outlet.linked_belt_type == "output"
+      and back_outlet.direction == west and back_outlet.linked_belt_neighbour == back_top
+      and not S.find_entity("ttc-underground-belt-up-inlet", {61.5, -59.5}),
+      {back_top and back_top.name, back_top and back_top.direction})
     -- Building from below, the hand holds each piece's twin, which places a
     -- copy of its bottom end (a down belt's showing as the output it will
     -- be): placed facing east, the outlet is an output facing west, as above.
