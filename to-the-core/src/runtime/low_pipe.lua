@@ -180,6 +180,32 @@ function low_pipe.on_built(entity)
   end
 end
 
+-- Risers from before they were storage tanks (pipe-to-grounds, renamed by
+-- migrations/0.1.3-low-pipe-riser.json): each swapped for a riser facing
+-- the same way, its fluid kept; ghosts too.
+low_pipe.legacy_riser_name = "ttc-low-pipe-riser-legacy"
+
+function low_pipe.migrate_risers()
+  for _, surface in pairs(game.surfaces) do
+    for _, old in pairs(surface.find_entities_filtered({name = low_pipe.legacy_riser_name})) do
+      local spec = {name = low_pipe.riser_name, position = old.position, direction = old.direction,
+        force = old.force, quality = old.quality}
+      local fluid = old.fluids_count > 0 and old.get_fluid(1)
+      old.destroy()
+      local new = surface.create_entity(spec)
+      if new and fluid then
+        new.set_fluid(1, fluid)
+      end
+    end
+    for _, ghost in pairs(surface.find_entities_filtered({ghost_name = low_pipe.legacy_riser_name})) do
+      local spec = {name = "entity-ghost", inner_name = low_pipe.riser_name, position = ghost.position,
+        direction = ghost.direction, force = ghost.force}
+      ghost.destroy()
+      surface.create_entity(spec)
+    end
+  end
+end
+
 -- Every low pipe drawn: on loading, and for saves from before.
 function low_pipe.rescan()
   for _, surface in pairs(game.surfaces) do

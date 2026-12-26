@@ -14,8 +14,9 @@ Date: 2026-12-26
     - Stairs: Q picks the stairs from the flight up too.
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
     - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
+    - Low pipe riser: builds facing the way it's held, no longer flipped to face the last one placed.
   Graphics:
-    - Low pipe: shows under the cursor while placing it.
+    - Low pipe: shows under the cursor while placing it, at its size.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2

@@ -185,7 +185,7 @@ loader-1x1 ttc-bore-unloader: belt speed 0.0625; health 170
 loader-1x1 ttc-fast-loader: belt speed 0.0625; health 170
 mining-drill ttc-gas-extractor: energy electric 90kW; health 200
 pipe ttc-low-pipe: health 100
-pipe-to-ground ttc-low-pipe-riser: health 150
+pipe-to-ground ttc-low-pipe-riser-legacy: health 150
 pipe-to-ground ttc-pipe-down: health 150
 reactor ttc-magma-tap: energy void; health 500
 recipe assembling-machine-1: time 0.5; in crafting; from iron-gear-wheel 5, iron-plate 9, stone-brick 5; makes assembling-machine-1 1
@@ -347,6 +347,7 @@ simple-entity-with-owner ttc-silo-stake: health 100
 simple-entity-with-owner ttc-stairs: health 300
 simple-entity-with-owner ttc-stairs-up: health 300
 storage-tank ttc-air-discharge: health 150
+storage-tank ttc-low-pipe-riser: health 150
 storage-tank ttc-pipe-down-from-below: health 100
 storage-tank ttc-pipe-down-outlet: health 100
 storage-tank ttc-pipe-down-outlet-plan: health 100

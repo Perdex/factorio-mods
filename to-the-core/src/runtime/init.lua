@@ -266,6 +266,7 @@ local function initialize()
   transfer.migrate()
   radiation.initialize()
   pollution.initialize()
+  low_pipe.migrate_risers()
   low_pipe.rescan()
   for _, layer in ipairs(layer_configs) do
     local surface = game.surfaces[layer.surface_name]

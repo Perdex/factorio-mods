@@ -80,9 +80,10 @@ end
 low.draw_window = false
 data:extend(shape_sprites)
 -- With no picture, the one held in the cursor would show nothing: it shows
--- a lone low pipe as its radius visualisation instead, drawn on the ground
--- (the sprite is 2x2 tiles, the pipe in its middle one). Not when one is
--- selected: the script's drawing already shows it.
+-- a lone low pipe as its radius visualisation instead, drawn on the ground.
+-- The sprite is stretched over 4 x `distance` tiles (seen in game: 1 drew it
+-- twice its size); it's 2 tiles, the pipe in its middle one. Not when one
+-- is selected: the script's drawing already shows it.
 low.radius_visualisation_specification = {
   sprite = {
     filename = graphics .. "entities/low-pipe-straight-vertical-single.png",
@@ -90,34 +91,56 @@ low.radius_visualisation_specification = {
     width = 128,
     height = 128
   },
-  distance = 1,
+  distance = 0.5,
   draw_in_cursor = true,
   draw_on_selection = false
 }
 
--- The riser: a pipe-to-ground's rotation and covers, its normal pipe side
--- ahead (the way it faces) and its low pipe side behind.
-local riser = table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
-riser.name = "ttc-low-pipe-riser"
-riser.icon = graphics .. "icons/low-pipe-riser.png"
-riser.icon_size = 64
-riser.icons = nil
-riser.hidden = nil
-riser.minable = {mining_time = 0.1, result = "ttc-low-pipe-riser"}
-riser.placeable_by = nil
-riser.fast_replaceable_group = nil
-riser.next_upgrade = nil
-riser.fluid_box.volume = base_pipe.fluid_box.volume
-riser.fluid_box.pipe_connections = {
-  {direction = defines.direction.north, position = {0, 0}},
-  {direction = defines.direction.south, position = {0, 0}, connection_category = {category}}
-}
-riser.pictures = {
+-- The riser: a pipe-to-ground's look and covers, its normal pipe side ahead
+-- (the way it faces) and its low pipe side behind.
+local function riser_from_pipe_to_ground(name)
+  local riser = table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
+  riser.name = name
+  riser.icon = graphics .. "icons/low-pipe-riser.png"
+  riser.icon_size = 64
+  riser.icons = nil
+  riser.hidden = nil
+  riser.minable = {mining_time = 0.1, result = "ttc-low-pipe-riser"}
+  riser.placeable_by = {item = "ttc-low-pipe-riser", count = 1}
+  riser.fast_replaceable_group = nil
+  riser.next_upgrade = nil
+  riser.fluid_box.volume = base_pipe.fluid_box.volume
+  riser.fluid_box.pipe_connections = {
+    {direction = defines.direction.north, position = {0, 0}},
+    {direction = defines.direction.south, position = {0, 0}, connection_category = {category}}
+  }
+  return riser
+end
+local riser_pictures = {
   north = picture("low-pipe-riser-north"),
   east = picture("low-pipe-riser-east"),
   south = picture("low-pipe-riser-south"),
   west = picture("low-pipe-riser-west")
 }
+
+-- A storage tank, not a pipe-to-ground: the game turns a pipe-to-ground
+-- built after another to face it (pairing them underground), which a
+-- riser has no use for. A tank turns all four ways and builds as held.
+local riser = riser_from_pipe_to_ground("ttc-low-pipe-riser")
+riser.type = "storage-tank"
+riser.placeable_by = nil
+riser.two_direction_only = false
+riser.pictures = {picture = riser_pictures}
+riser.window_bounding_box = {{0, 0}, {0, 0}}
+riser.flow_length_in_ticks = 1
+riser.show_fluid_icon = false
+
+-- Risers from before (pipe-to-grounds) are renamed to this by
+-- migrations/0.1.3-low-pipe-riser.json, and swapped for risers on loading
+-- (runtime/low_pipe.lua).
+local legacy = riser_from_pipe_to_ground("ttc-low-pipe-riser-legacy")
+legacy.pictures = riser_pictures
+legacy.hidden = true
 
 local function item(name, order)
   return {
@@ -136,6 +159,7 @@ data:extend({
   {type = "collision-layer", name = layer},
   low,
   riser,
+  legacy,
   item("ttc-low-pipe", "a"),
   item("ttc-low-pipe-riser", "b"),
   {
