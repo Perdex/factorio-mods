@@ -266,6 +266,124 @@ def material(name, colour, metallic=0.0, roughness=0.5, grain=0.0, grain_scale=4
     return mat
 
 
+def surface(name, colour, metallic=0.0, roughness=0.5, mottle=0.08, mottle_scale=4.0, grain=0.05,
+            grain_scale=300.0, stain=None, stain_amount=0.0, stain_scale=3.0, edge=None, edge_width=0.012,
+            dirt=None, dirt_amount=0.0, dirt_distance=0.12, bump=0.0, bump_scale=None, emission=0.0,
+            specular=0.5):
+    """A Principled surface for close, realistic detail that still reads
+    smooth at 64 px a tile (material() mottles at a pixel or two, which
+    comes out as speckle). Detail sits either well under a pixel, where it
+    averages into a sheen (`grain`, `bump`), or well over many pixels, where
+    it reads as weathering (`mottle`, `stain`), never in between:
+
+      mottle     broad brightness variation, a fraction (low, a few tiles)
+      grain      fine texture, a fraction, at `grain_scale` (sub-pixel)
+      stain      a second colour in soft broad patches (rust, soot, grime)
+      edge       a colour on worn edges and corners (Bevel node), the paint
+                 or the dirt rubbed off
+      dirt       a colour in crevices and where parts meet (ambient
+                 occlusion within `dirt_distance` tiles)
+      bump       sub-pixel roughness of the surface, its strength
+
+    `colour` and the others are 0-255 sRGB."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Specular IOR Level"].default_value = specular
+    coords = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+
+    def noise(scale, detail=3.0, roughness_=0.5):
+        node = nodes.new("ShaderNodeTexNoise")
+        node.inputs["Scale"].default_value = scale
+        node.inputs["Detail"].default_value = detail
+        node.inputs["Roughness"].default_value = roughness_
+        links.new(coords, node.inputs["Vector"])
+        return node.outputs["Fac"]
+
+    def remap(value, lo, hi, out_lo=0.0, out_hi=1.0):
+        node = nodes.new("ShaderNodeMapRange")
+        node.inputs["From Min"].default_value = lo
+        node.inputs["From Max"].default_value = hi
+        node.inputs["To Min"].default_value = out_lo
+        node.inputs["To Max"].default_value = out_hi
+        links.new(value, node.inputs["Value"])
+        return node.outputs["Result"]
+
+    def mix(a, b, factor, blend="MIX"):
+        node = nodes.new("ShaderNodeMix")
+        node.data_type = "RGBA"
+        node.blend_type = blend
+        if isinstance(factor, float):
+            node.inputs["Factor"].default_value = factor
+        else:
+            links.new(factor, node.inputs["Factor"])
+        for socket, value in (("A", a), ("B", b)):
+            if isinstance(value, tuple):
+                node.inputs[socket].default_value = srgb(value)
+            else:
+                links.new(value, node.inputs[socket])
+        return node.outputs["Result"]
+
+    def times(a, b):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = "MULTIPLY"
+        links.new(a, node.inputs[0])
+        links.new(b, node.inputs[1])
+        return node.outputs[0]
+
+    def gray(value):
+        node = nodes.new("ShaderNodeCombineColor")
+        for channel in ("Red", "Green", "Blue"):
+            links.new(value, node.inputs[channel])
+        return node.outputs["Color"]
+
+    base = nodes.new("ShaderNodeRGB")
+    base.outputs[0].default_value = srgb(colour)
+    out = base.outputs[0]
+    if stain is not None and stain_amount > 0:
+        patches = remap(noise(stain_scale, 5.0, 0.55), 0.62 - stain_amount * 0.25, 0.78 - stain_amount * 0.25)
+        out = mix(out, stain, patches)
+    if dirt is not None and dirt_amount > 0:
+        ao = nodes.new("ShaderNodeAmbientOcclusion")
+        ao.inputs["Distance"].default_value = dirt_distance
+        ao.samples = 8
+        out = mix(out, dirt, remap(ao.outputs["AO"], 1.0, 0.35, 0.0, dirt_amount))
+    if edge is not None:
+        bevel = nodes.new("ShaderNodeBevel")
+        bevel.samples = 8
+        bevel.inputs["Radius"].default_value = edge_width
+        geometry = nodes.new("ShaderNodeNewGeometry")
+        dot = nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        links.new(bevel.outputs["Normal"], dot.inputs[0])
+        links.new(geometry.outputs["Normal"], dot.inputs[1])
+        worn = remap(dot.outputs["Value"], 0.985, 0.9)
+        # Worn in places, not a drawn line.
+        out = mix(out, edge, times(worn, remap(noise(12.0, 4.0), 0.35, 0.6)))
+    if mottle > 0:
+        out = mix(out, gray(remap(noise(mottle_scale, 4.0), 0.3, 0.7, 1 - mottle, 1 + mottle)), 1.0, "MULTIPLY")
+    if grain > 0:
+        out = mix(out, gray(remap(noise(grain_scale, 2.0), 0.35, 0.65, 1 - grain, 1 + grain)), 1.0, "MULTIPLY")
+    links.new(out, bsdf.inputs["Base Color"])
+    # Roughness varies with the broad mottling: polished where worn.
+    bsdf.inputs["Roughness"].default_value = roughness
+    if mottle > 0:
+        links.new(remap(noise(mottle_scale * 1.7, 3.0), 0.3, 0.7, roughness * 0.85, min(1.0, roughness * 1.15)),
+                  bsdf.inputs["Roughness"])
+    if bump > 0:
+        bumped = nodes.new("ShaderNodeBump")
+        bumped.inputs["Strength"].default_value = bump
+        bumped.inputs["Distance"].default_value = 0.01
+        links.new(noise(bump_scale or grain_scale, 4.0, 0.6), bumped.inputs["Height"])
+        links.new(bumped.outputs["Normal"], bsdf.inputs["Normal"])
+    if emission > 0:
+        links.new(out, bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = emission
+    return mat
+
+
 def _shader_only(name, kind):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True

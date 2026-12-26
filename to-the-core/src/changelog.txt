@@ -43,7 +43,7 @@ Date: 2026-12-26
     - Large tunnel bore on drilling mud: 60% speed (was half); its status keeps showing wall progress, the wall panel notes the mud.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.
-    - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
+    - Grinders redrawn: the grinder an edge-runner mill on slate with a chimney, the electric grinder a ball mill with a blue motor on concrete; big working parts, smooth weathered surfaces.
     - Winnower redrawn: a Dutch windmill whose sails drive a fan, blowing the dust out of a cowl on top.
     - Dust, sand, oil sand, gravel, iron and copper granules redrawn in the base game's raw-resource style, with four pictures each for belts; dust the winnower's plume colour.
     - Hardened stone: its own icon and belt pictures, the stones as dark, quartz-veined slate.

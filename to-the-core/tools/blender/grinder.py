@@ -2,11 +2,15 @@
 
   grinder           an edge-runner mill: two upright millstones roll round a
                     stone basin on arms from a turning post, driven from a
-                    brick engine house with a fire door and a chimney. Stone,
-                    brick and timber.
+                    brick engine house with a fire door and a chimney, on a
+                    dark slate base. Sandstone, granite, brick and timber.
   electric-grinder  a ball mill: a steel drum lying on two bearing pedestals,
                     turned through a ring gear by a blue electric motor, fed
-                    from a hopper, on a steel skid. Steel and safety yellow.
+                    from a hopper, on a steel skid on a pale concrete pad.
+                    Steel and safety yellow.
+
+Few parts, each big and one clear colour, so they read at 64 px a tile; the
+surfaces are factorio.surface()'s, detailed below or well above a pixel.
 
 Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/<name>.png         FRAMES frames of 4x4 tiles (256 px), COLUMNS a
@@ -28,20 +32,24 @@ import factorio as f
 
 FRAME = (4, 4, 2.5)             # width, height, ground (tiles)
 # Icon frames: size, ground (tiles); the grinder's chimney stands tall.
-ICON = {"grinder": (3.06, 2.08), "electric-grinder": (2.08, 1.06)}
+ICON = {"grinder": (3.2, 2.2), "electric-grinder": (2.08, 1.06)}
 FRAMES, COLUMNS = 32, 8
-SAMPLES = 48
+SAMPLES = 96
 # The base game's light is fitted to its shiny pipes: these matte, mostly
 # stone and painted machines take a dimmer key.
 LIGHT = dict(f.BASE_LIGHT, sun_strength=3.5)
 
-# Dark and weathered, as the base game's machines are.
-STONE, BED, RUNNER = (104, 96, 84), (66, 60, 52), (128, 120, 106)
-BRICK, TIMBER, IRON = (124, 64, 42), (110, 74, 44), (66, 66, 70)
+# Each machine stands on a base of its own colour, darker or lighter than
+# everything on it, so the working parts read against it at a glance: the
+# grinder on cool slate, the mill on pale concrete. Weathered, as the base
+# game's machines are, but each part one clear colour.
+SLATE, SLATE_EDGE = (60, 64, 70), (104, 108, 114)
+SANDSTONE, BED, GRANITE = (142, 116, 86), (54, 48, 42), (138, 134, 126)
+BRICK, TIMBER, IRON = (138, 62, 40), (134, 90, 50), (52, 52, 56)
 FIRE = (255, 150, 50)
-FOOTING, STEEL, DARK = (70, 66, 60), (124, 128, 132), (46, 48, 52)
-YELLOW, BLUE = (196, 146, 26), (44, 82, 136)
-GRIME, RUST = (52, 44, 36), (96, 60, 36)
+CONCRETE, STEEL, DARK = (134, 130, 120), (168, 174, 182), (36, 38, 42)
+YELLOW, BLUE = (222, 166, 22), (40, 92, 168)
+GRIME, RUST, SOOT = (46, 40, 34), (110, 62, 34), (28, 26, 24)
 
 
 def solid(name, rings, mat, smooth=False):
@@ -63,36 +71,46 @@ def solid(name, rings, mat, smooth=False):
     return f._object(name, mesh, mat, smooth)
 
 
+def spun(ob, angle, axis):
+    """Turn a part built off the axis round it (game x or z through the
+    origin)."""
+    ob.matrix_basis = Matrix.Rotation(angle, 4, axis.upper()) @ ob.matrix_basis
+    return ob
+
+
 # --- the grinder: an edge-runner mill ------------------------------------------
 
-BASIN_R, BASIN_IN, BASIN_TOP = 0.74, 0.62, 0.36
+BASIN_R, BASIN_IN, BASIN_TOP = 0.84, 0.72, 0.38
 BED_TOP = 0.18
-ORBIT, WHEEL_R, WHEEL_W = 0.4, 0.3, 0.17
-AXLE_Z = BED_TOP + WHEEL_R
-GEAR_Z = 0.86
 # Two runners: half a turn of the post looks like a whole one. Rolling half
-# a turn round the basin turns a runner ORBIT / WHEEL_R of a half turn (4/3
-# pi), which its six grooves repeat after.
+# a turn round the basin turns a runner ORBIT / WHEEL_R (4/3) of a half
+# turn, which its six grooves repeat after.
+ORBIT, WHEEL_R, WHEEL_W = 0.44, 0.33, 0.22
 WHEEL_GROOVES = 6
+AXLE_Z = BED_TOP + WHEEL_R
+GEAR_Z = 0.92
 
 
 def grinder_materials():
     return {
-        "stone": f.material("stone", STONE, roughness=0.8, grain=0.25, grain_scale=18, bump=0.25,
-                            tint=GRIME, tint_amount=0.4, tint_scale=16),
-        "footing": f.material("footing", FOOTING, roughness=0.9, grain=0.3, grain_scale=20, bump=0.4,
-                              tint=GRIME, tint_amount=0.45, tint_scale=18),
-        "bed": f.material("bed", BED, roughness=0.95, grain=0.35, grain_scale=60, bump=0.6),
-        "runner": f.material("runner", RUNNER, roughness=0.75, grain=0.2, grain_scale=22, bump=0.2,
-                             tint=GRIME, tint_amount=0.35, tint_scale=9),
-        "groove": f.material("groove", (60, 56, 50), roughness=0.9),
-        "brick": f.material("brick", BRICK, roughness=0.8, grain=0.25, grain_scale=14, bump=0.3,
-                            tint=(110, 58, 40), tint_amount=0.4, tint_scale=9),
-        "timber": f.material("timber", TIMBER, roughness=0.7, grain=0.3, grain_scale=10, bump=0.1,
-                             tint=GRIME, tint_amount=0.3),
-        "iron": f.material("iron", IRON, metallic=0.6, roughness=0.45, grain=0.2, grain_scale=30,
-                           tint=RUST, tint_amount=0.5),
-        "soot": f.material("soot", (30, 28, 26), roughness=0.9),
+        "slate": f.surface("slate", SLATE, roughness=0.85, mottle=0.12, mottle_scale=3, grain=0.06, bump=0.15,
+                           edge=SLATE_EDGE, edge_width=0.02, dirt=GRIME, dirt_amount=0.6),
+        "sandstone": f.surface("sandstone", SANDSTONE, roughness=0.9, mottle=0.1, grain=0.08, bump=0.2,
+                               stain=GRIME, stain_amount=0.35, stain_scale=4, edge=(186, 164, 128),
+                               dirt=GRIME, dirt_amount=0.5),
+        "bed": f.surface("bed", BED, roughness=0.95, mottle=0.15, mottle_scale=6, grain=0.2, grain_scale=160,
+                         bump=0.6),
+        "granite": f.surface("granite", GRANITE, roughness=0.7, mottle=0.1, grain=0.12, grain_scale=220,
+                             bump=0.1, edge=(206, 204, 196), dirt=GRIME, dirt_amount=0.4),
+        "groove": f.surface("groove", (70, 66, 60), roughness=0.9, mottle=0, grain=0.05),
+        "brick": f.surface("brick", BRICK, roughness=0.85, mottle=0.12, mottle_scale=5, grain=0.08, bump=0.2,
+                           stain=SOOT, stain_amount=0.25, stain_scale=3, edge=(170, 92, 64),
+                           dirt=GRIME, dirt_amount=0.5),
+        "timber": f.surface("timber", TIMBER, roughness=0.75, mottle=0.12, mottle_scale=6, grain=0.1,
+                            grain_scale=120, edge=(170, 128, 84), dirt=GRIME, dirt_amount=0.5),
+        "iron": f.surface("iron", IRON, metallic=0.6, roughness=0.5, mottle=0.1, grain=0.05, stain=RUST,
+                          stain_amount=0.3, stain_scale=5, edge=(120, 120, 122), dirt=SOOT, dirt_amount=0.4),
+        "soot": f.surface("soot", SOOT, roughness=0.9, mottle=0.1),
         "fire": f.material("fire", FIRE, roughness=0.5, emission=2.0),
     }
 
@@ -100,53 +118,52 @@ def grinder_materials():
 def runner(name, m):
     """A millstone standing on its edge, its axle along x, about the origin;
     grooves dressed into both faces."""
-    parts = [f.cylinder(name, (-WHEEL_W / 2, 0, 0), WHEEL_R, WHEEL_W, m["runner"], axis="x", sides=40)]
-    parts.append(f.cylinder(name + " hub", (-WHEEL_W / 2 - 0.02, 0, 0), 0.07, WHEEL_W + 0.04, m["iron"], axis="x",
-                            sides=16))
+    parts = [f.cylinder(name, (-WHEEL_W / 2, 0, 0), WHEEL_R, WHEEL_W, m["granite"], axis="x", sides=48)]
+    parts.append(f.cylinder(name + " hub", (-WHEEL_W / 2 - 0.03, 0, 0), 0.09, WHEEL_W + 0.06, m["iron"], axis="x",
+                            sides=20))
     for k in range(WHEEL_GROOVES):
-        a = 2 * math.pi * k / WHEEL_GROOVES
         for side in (-1, 1):
             x = side * (WHEEL_W / 2 + 0.002)
-            inner, outer = 0.1, WHEEL_R - 0.04
-            ob = f.box(f"{name} groove {k} {side}", x - 0.004, x + 0.004, -0.018, 0.018, inner, outer, m["groove"])
-            # Stand it out from the hub at angle a, round the axle (x).
-            ob.matrix_basis = Matrix.Rotation(a, 4, "X") @ ob.matrix_basis
-            parts.append(ob)
+            groove = f.box(f"{name} groove {k} {side}", x - 0.005, x + 0.005, -0.026, 0.026, 0.12, WHEEL_R - 0.045,
+                           m["groove"])
+            parts.append(spun(groove, 2 * math.pi * k / WHEEL_GROOVES, "x"))
     return parts
 
 
 def grinder(m):
     """The fixed parts, and a function setting the turning ones for a frame."""
-    f.box("footing", -0.96, 0.96, -0.96, 0.96, 0, 0.08, m["footing"], bevel=0.02)
-    f.cylinder("basin", (0, 0, 0.08), BASIN_R, BASIN_TOP - 0.08, m["stone"], inner=BASIN_IN, sides=56)
-    f.cylinder("basin lip", (0, 0, BASIN_TOP), BASIN_R + 0.01, 0.03, m["iron"], inner=BASIN_R - 0.04, sides=56)
-    f.cylinder("bed", (0, 0, 0.08), BASIN_IN, BED_TOP - 0.08, m["bed"], sides=56)
+    # A slate base in four flags.
+    for k, (x0, x1, y0, y1) in enumerate(((-0.96, -0.01, -0.96, -0.01), (0.01, 0.96, -0.96, -0.01),
+                                          (-0.96, -0.01, 0.01, 0.96), (0.01, 0.96, 0.01, 0.96))):
+        f.box(f"flag {k}", x0, x1, y0, y1, 0, 0.1, m["slate"], bevel=0.02)
+    f.cylinder("basin", (0, 0, 0.1), BASIN_R, BASIN_TOP - 0.1, m["sandstone"], inner=BASIN_IN, sides=64)
+    f.cylinder("basin band", (0, 0, BASIN_TOP - 0.06), BASIN_R + 0.012, 0.06, m["iron"], inner=BASIN_R - 0.02,
+               sides=64)
+    f.cylinder("bed", (0, 0, 0.1), BASIN_IN, BED_TOP - 0.1, m["bed"], sides=64)
 
     # The engine house in the back corner: a fire door facing the camera, a
-    # chimney, and a shaft over to the crown gear.
-    hx0, hy1 = 0.54, -0.54
-    f.box("engine house", hx0, 0.95, -0.95, hy1, 0.08, 0.7, m["brick"], bevel=0.015)
-    f.box("engine roof", hx0 - 0.02, 0.97, -0.97, hy1 + 0.02, 0.7, 0.75, m["iron"], bevel=0.01)
-    f.box("fire door frame", 0.58, 0.88, hy1, hy1 + 0.02, 0.12, 0.36, m["iron"])
-    f.box("fire door", 0.62, 0.84, hy1 + 0.015, hy1 + 0.03, 0.15, 0.32, m["fire"])
-    f.cylinder("chimney", (0.84, -0.84, 0.75), 0.07, 0.95, m["iron"], sides=20)
-    f.cylinder("chimney cap", (0.84, -0.84, 1.66), 0.09, 0.05, m["soot"], sides=20)
-    f.cylinder("drive column", (0.66, -0.66, 0.75), 0.04, GEAR_Z - 0.75 + 0.02, m["iron"], sides=16)
-    f.rod("drive shaft", (0.66, -0.66, GEAR_Z + 0.02), (0.1, -0.1, GEAR_Z + 0.02), 0.03, m["iron"])
+    # chimney, and the shaft out of its wall to the crown gear.
+    hx0, hy1 = 0.6, -0.6
+    f.box("engine house", hx0, 0.96, -0.96, hy1, 0.1, 1.0, m["brick"], bevel=0.02)
+    f.box("engine roof", hx0 - 0.025, 0.985, -0.985, hy1 + 0.025, 1.0, 1.06, m["iron"], bevel=0.012)
+    f.box("fire door frame", 0.64, 0.92, hy1, hy1 + 0.025, 0.14, 0.44, m["iron"], bevel=0.006)
+    f.box("fire door", 0.68, 0.88, hy1 + 0.02, hy1 + 0.035, 0.17, 0.4, m["fire"])
+    f.cylinder("chimney", (0.82, -0.82, 1.06), 0.095, 0.72, m["iron"], sides=24)
+    f.cylinder("chimney cap", (0.82, -0.82, 1.74), 0.12, 0.06, m["soot"], sides=24)
+    f.rod("drive shaft", (0.66, -0.66, GEAR_Z + 0.03), (0.12, -0.12, GEAR_Z + 0.03), 0.04, m["iron"])
 
     # The turning part: post, crown gear, arms and the two runners.
     turning = [
-        f.cylinder("post", (0, 0, BED_TOP), 0.07, GEAR_Z + 0.12 - BED_TOP, m["iron"], sides=20),
-        f.cylinder("crown gear", (0, 0, GEAR_Z - 0.05), 0.17, 0.06, m["timber"], sides=40),
-        f.rod("arm", (-ORBIT - 0.14, 0, AXLE_Z), (ORBIT + 0.14, 0, AXLE_Z), 0.035, m["iron"]),
-        f.rod("brace a", (0, 0, GEAR_Z - 0.06), (ORBIT, 0, AXLE_Z + 0.03), 0.025, m["timber"]),
-        f.rod("brace b", (0, 0, GEAR_Z - 0.06), (-ORBIT, 0, AXLE_Z + 0.03), 0.025, m["timber"]),
+        f.cylinder("post", (0, 0, BED_TOP), 0.09, GEAR_Z + 0.14 - BED_TOP, m["iron"], sides=24),
+        f.cylinder("crown gear", (0, 0, GEAR_Z - 0.06), 0.22, 0.07, m["timber"], sides=48),
+        f.rod("arm", (-ORBIT - 0.17, 0, AXLE_Z), (ORBIT + 0.17, 0, AXLE_Z), 0.045, m["iron"]),
+        f.rod("brace a", (0, 0, GEAR_Z - 0.07), (ORBIT - 0.04, 0, AXLE_Z + 0.04), 0.035, m["timber"]),
+        f.rod("brace b", (0, 0, GEAR_Z - 0.07), (-ORBIT + 0.04, 0, AXLE_Z + 0.04), 0.035, m["timber"]),
     ]
     for k in range(12):
-        a = 2 * math.pi * k / 12
-        tooth = f.box(f"cog {k}", 0.15, 0.21, -0.025, 0.025, GEAR_Z - 0.04, GEAR_Z + 0.0, m["timber"])
-        tooth.matrix_basis = Matrix.Rotation(a, 4, "Z") @ tooth.matrix_basis
-        turning.append(tooth)
+        tooth = f.box(f"cog {k}", 0.19, 0.27, -0.032, 0.032, GEAR_Z - 0.05, GEAR_Z + 0.01, m["timber"],
+                      bevel=0.006)
+        turning.append(spun(tooth, 2 * math.pi * k / 12, "z"))
     post = f.pivot("post", turning)
     wheels = []
     for side in (1, -1):
@@ -169,107 +186,92 @@ def grinder(m):
 
 # --- the electric grinder: a ball mill -----------------------------------------
 
-DRUM_X0, DRUM_X1, DRUM_R, DRUM_Z = -0.58, 0.3, 0.38, 0.5
-GEAR_X, GEAR_R = 0.2, 0.46
-# A quarter turn a loop: the liner bolts (8 rows) and gear teeth (32) line
-# up again.
+DRUM_X0, DRUM_X1, DRUM_R, DRUM_Z = -0.6, 0.32, 0.44, 0.6
+GEAR_X, GEAR_R = 0.2, 0.53
+# A quarter turn a loop: the ribs (4) and gear teeth (24) line up again.
 DRUM_TURN = math.pi / 2
+GEAR_TEETH = 24
 
 
 def mill_materials():
     return {
-        "footing": f.material("footing", FOOTING, roughness=0.9, grain=0.3, grain_scale=20, bump=0.4,
-                              tint=GRIME, tint_amount=0.45, tint_scale=18),
-        "steel": f.material("steel", STEEL, metallic=0.7, roughness=0.35, grain=0.15, grain_scale=30, bump=0.03,
-                            tint=GRIME, tint_amount=0.35, tint_scale=20),
-        "dark": f.material("dark", DARK, metallic=0.5, roughness=0.5, grain=0.15, grain_scale=30,
-                           tint=RUST, tint_amount=0.3),
-        "yellow": f.material("yellow", YELLOW, roughness=0.45, grain=0.12, grain_scale=30,
-                             tint=GRIME, tint_amount=0.45, tint_scale=8),
-        "gravel": f.material("gravel", (62, 58, 52), roughness=0.95, grain=0.4, grain_scale=70, bump=0.8),
-        "black": f.material("black", (24, 24, 24), roughness=0.5),
-        "blue": f.material("blue", BLUE, metallic=0.2, roughness=0.4, grain=0.1, grain_scale=30,
-                           tint=GRIME, tint_amount=0.3, tint_scale=8),
-        "copper": f.material("copper", (190, 112, 58), metallic=0.8, roughness=0.3),
+        "concrete": f.surface("concrete", CONCRETE, roughness=0.9, mottle=0.1, mottle_scale=3, grain=0.08,
+                              bump=0.2, stain=GRIME, stain_amount=0.12, stain_scale=3, edge=(166, 162, 152),
+                              edge_width=0.02, dirt=GRIME, dirt_amount=0.7),
+        "steel": f.surface("steel", STEEL, metallic=0.7, roughness=0.42, mottle=0.08, mottle_scale=3, grain=0.04,
+                           bump=0.03, edge=(196, 200, 206), dirt=GRIME, dirt_amount=0.4),
+        "dark": f.surface("dark", DARK, metallic=0.5, roughness=0.5, mottle=0.1, grain=0.05,
+                          edge=(92, 94, 98), dirt=SOOT, dirt_amount=0.3),
+        "yellow": f.surface("yellow", YELLOW, roughness=0.45, mottle=0.06, grain=0.04, edge=(120, 110, 92),
+                            edge_width=0.01, dirt=GRIME, dirt_amount=0.45),
+        "gravel": f.surface("gravel", (70, 64, 56), roughness=0.95, mottle=0.15, mottle_scale=8, grain=0.25,
+                            grain_scale=150, bump=0.7),
+        "black": f.surface("black", (22, 22, 22), roughness=0.5, mottle=0),
+        "blue": f.surface("blue", BLUE, metallic=0.2, roughness=0.4, mottle=0.06, grain=0.04,
+                          edge=(110, 140, 180), edge_width=0.008, dirt=GRIME, dirt_amount=0.4),
         "lamp": f.material("lamp", (120, 230, 255), roughness=0.3, emission=1.5),
     }
 
 
 def mill(m):
-    # A footing, and a steel skid on it: two beams and cross members.
-    f.box("footing", -0.96, 0.96, -0.96, 0.96, 0, 0.04, m["footing"], bevel=0.015)
+    # A concrete pad, and a steel skid on it.
+    f.box("pad", -0.96, 0.96, -0.96, 0.96, 0, 0.06, m["concrete"], bevel=0.02)
     for name, y in (("skid n", -0.42), ("skid s", 0.42)):
-        f.box(name, -0.94, 0.94, y - 0.07, y + 0.07, 0.04, 0.1, m["dark"], bevel=0.008)
-    for k, x in enumerate((-0.86, -0.3, 0.3, 0.86)):
-        f.box(f"cross {k}", x - 0.04, x + 0.04, -0.5, 0.5, 0.04, 0.08, m["dark"])
+        f.box(name, -0.92, 0.92, y - 0.07, y + 0.07, 0.06, 0.13, m["dark"], bevel=0.01)
     # Bearing pedestals, safety yellow, either end of the drum.
-    for name, x0, x1 in (("pedestal w", -0.78, -0.62), ("pedestal e", 0.36, 0.5)):
-        f.box(name, x0, x1, -0.26, 0.26, 0.08, DRUM_Z - 0.04, m["yellow"], bevel=0.015)
-        f.box(name + " cap", x0 - 0.01, x1 + 0.01, -0.12, 0.12, DRUM_Z - 0.06, DRUM_Z + 0.08, m["dark"], bevel=0.01)
-    # The feed hopper at the west end, over its trunnion.
-    f.rod("feed trunnion", (-0.94, 0, DRUM_Z), (DRUM_X0, 0, DRUM_Z), 0.1, m["dark"])
-    top, low = 0.22, 0.08
-    solid("hopper", [[(-0.84 + dx * low, dy * low, DRUM_Z + 0.08) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))],
-                     [(-0.84 + dx * top, dy * top, DRUM_Z + 0.52) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]],
-          m["yellow"])
-    # Open at the top: a rim, and the gravel waiting in it.
-    for name, x0, x1, y0, y1 in (("rim n", -1.07, -0.61, -0.25, -0.21), ("rim s", -1.07, -0.61, 0.21, 0.25),
-                                 ("rim w", -1.07, -1.03, -0.25, 0.25), ("rim e", -0.65, -0.61, -0.25, 0.25)):
-        f.box(name, x0, x1, y0, y1, DRUM_Z + 0.5, DRUM_Z + 0.55, m["dark"])
-    f.box("feed", -1.03, -0.65, -0.21, 0.21, DRUM_Z + 0.5, DRUM_Z + 0.535, m["gravel"])
+    for name, x0, x1 in (("pedestal w", -0.82, -0.64), ("pedestal e", 0.38, 0.54)):
+        f.box(name, x0, x1, -0.3, 0.3, 0.06, DRUM_Z - 0.06, m["yellow"], bevel=0.02)
+        f.box(name + " cap", x0 - 0.015, x1 + 0.015, -0.14, 0.14, DRUM_Z - 0.08, DRUM_Z + 0.1, m["dark"],
+              bevel=0.015)
+    # The feed hopper at the west end, over its trunnion, open at the top
+    # with the gravel waiting in it.
+    f.rod("feed trunnion", (-0.94, 0, DRUM_Z), (DRUM_X0, 0, DRUM_Z), 0.12, m["dark"])
+    hx, low, top, z0, z1 = -0.84, 0.1, 0.26, DRUM_Z + 0.1, DRUM_Z + 0.58
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    solid("hopper", [[(hx + dx * low, dy * low, z0) for dx, dy in corners],
+                     [(hx + dx * top, dy * top, z1) for dx, dy in corners]], m["yellow"])
+    edge = 0.045
+    for name, x0, x1, y0, y1 in (("rim n", -top, top, -top, -top + edge), ("rim s", -top, top, top - edge, top),
+                                 ("rim w", -top, -top + edge, -top + edge, top - edge),
+                                 ("rim e", top - edge, top, -top + edge, top - edge)):
+        f.box(name, hx + x0, hx + x1, y0, y1, z1 - 0.01, z1 + 0.05, m["dark"])
+    f.box("feed", hx - top + edge, hx + top - edge, -top + edge, top - edge, z1 - 0.01, z1 + 0.03, m["gravel"])
     # The motor on the east end: blue, finned, a fan cover, a terminal box
-    # with a lamp, and a coupling to the drum.
-    f.rod("coupling", (0.5, 0, DRUM_Z - 0.12), (0.58, 0, DRUM_Z - 0.12), 0.06, m["dark"])
-    f.box("motor foot", 0.56, 0.94, -0.2, 0.2, 0.08, 0.16, m["dark"])
-    f.rod("motor", (0.58, 0, 0.36), (0.9, 0, 0.36), 0.18, m["blue"], sides=32)
-    for k in range(5):
-        x = 0.62 + k * 0.06
-        f.rod(f"fin {k}", (x, 0, 0.36), (x + 0.015, 0, 0.36), 0.2, m["blue"], sides=32)
-    f.rod("fan cover", (0.9, 0, 0.36), (0.95, 0, 0.36), 0.16, m["dark"], sides=32)
-    f.box("terminal box", 0.66, 0.82, -0.08, 0.08, 0.52, 0.62, m["blue"], bevel=0.01)
-    f.cylinder("lamp", (0.74, 0.06, 0.6), 0.025, 0.02, m["lamp"], sides=12)
-    # Discharge chute under the east end, to the south.
-    f.box("chute", 0.05, 0.3, 0.2, 0.62, 0.08, 0.2, m["dark"], bevel=0.01)
+    # with a lamp, and a coupling to the drum's pedestal.
+    mz, mr = 0.36, 0.22
+    f.rod("coupling", (0.52, 0, mz), (0.62, 0, mz), 0.07, m["dark"])
+    f.box("motor foot", 0.6, 0.94, -0.24, 0.24, 0.06, 0.16, m["dark"], bevel=0.01)
+    f.rod("motor", (0.6, 0, mz), (0.9, 0, mz), mr, m["blue"], sides=40)
+    for k in range(4):
+        x = 0.64 + k * 0.07
+        f.rod(f"fin {k}", (x, 0, mz), (x + 0.02, 0, mz), mr + 0.025, m["blue"], sides=40)
+    f.rod("fan cover", (0.9, 0, mz), (0.96, 0, mz), mr - 0.02, m["dark"], sides=40)
+    f.box("terminal box", 0.66, 0.84, -0.1, 0.1, mz + mr - 0.02, mz + mr + 0.12, m["blue"], bevel=0.015)
+    f.cylinder("lamp", (0.75, 0.07, mz + mr + 0.1), 0.035, 0.03, m["lamp"], sides=16)
+    # The discharge chute under the drum, out to the south over the skid.
+    f.box("chute", -0.42, -0.06, 0.3, 0.78, 0.13, 0.28, m["yellow"], bevel=0.015)
 
-    turning = [f.rod("drum", (DRUM_X0, 0, 0), (DRUM_X1, 0, 0), DRUM_R, m["steel"], sides=48)]
-    for name, x in (("flange w", DRUM_X0), ("flange e", DRUM_X1 - 0.05)):
-        turning.append(f.rod(name, (x, 0, 0), (x + 0.05, 0, 0), DRUM_R + 0.04, m["dark"], sides=48))
-    # Rows of liner bolts along the drum, between the flanges.
-    for row in range(8):
-        a = 2 * math.pi * (row + 0.5) / 8
-        for k in range(5):
-            x = DRUM_X0 + 0.12 + k * 0.13
-            if abs(x - GEAR_X) < 0.08:
-                continue
-            bolt = f.box(f"bolt {row} {k}", x - 0.018, x + 0.018, -0.018, 0.018, DRUM_R - 0.01, DRUM_R + 0.02,
-                         m["dark"])
-            bolt.matrix_basis = Matrix.Rotation(a, 4, "X") @ bolt.matrix_basis
-            turning.append(bolt)
+    turning = [f.rod("drum", (DRUM_X0, 0, 0), (DRUM_X1, 0, 0), DRUM_R, m["steel"], sides=64)]
+    for name, x in (("flange w", DRUM_X0), ("flange e", DRUM_X1 - 0.06)):
+        turning.append(f.rod(name, (x, 0, 0), (x + 0.06, 0, 0), DRUM_R + 0.05, m["dark"], sides=64))
     # Four ribs along it, to see it turn (they repeat each quarter turn).
     for k in range(4):
-        a = 2 * math.pi * k / 4
-        rib = f.box(f"rib {k}", DRUM_X0 + 0.05, DRUM_X1 - 0.05, -0.035, 0.035, DRUM_R - 0.01, DRUM_R + 0.035,
-                    m["dark"], bevel=0.01)
-        rib.matrix_basis = Matrix.Rotation(a, 4, "X") @ rib.matrix_basis
-        turning.append(rib)
-    # The ring gear: yellow web, dark teeth.
-    turning.append(f.rod("gear web", (GEAR_X - 0.04, 0, 0), (GEAR_X + 0.04, 0, 0), GEAR_R - 0.03, m["yellow"],
-                         sides=64))
-    for k in range(32):
-        a = 2 * math.pi * k / 32
-        tooth = f.box(f"tooth {k}", GEAR_X - 0.035, GEAR_X + 0.035, -0.022, 0.022, GEAR_R - 0.04, GEAR_R + 0.02,
-                      m["dark"])
-        tooth.matrix_basis = Matrix.Rotation(a, 4, "X") @ tooth.matrix_basis
-        turning.append(tooth)
-    # Black stripes on the web, to see it turn.
+        rib = f.box(f"rib {k}", DRUM_X0 + 0.06, DRUM_X1 - 0.06, -0.045, 0.045, DRUM_R - 0.01, DRUM_R + 0.045,
+                    m["dark"], bevel=0.012)
+        turning.append(spun(rib, 2 * math.pi * k / 4, "x"))
+    # The ring gear: a yellow web, dark teeth, black stripes to see it turn.
+    turning.append(f.rod("gear web", (GEAR_X - 0.05, 0, 0), (GEAR_X + 0.05, 0, 0), GEAR_R - 0.04, m["yellow"],
+                         sides=72))
+    for k in range(GEAR_TEETH):
+        tooth = f.box(f"tooth {k}", GEAR_X - 0.045, GEAR_X + 0.045, -0.03, 0.03, GEAR_R - 0.05, GEAR_R + 0.03,
+                      m["dark"], bevel=0.006)
+        turning.append(spun(tooth, 2 * math.pi * k / GEAR_TEETH, "x"))
     for k in range(4):
-        a = 2 * math.pi * k / 4
         for side in (-1, 1):
-            x = GEAR_X + side * 0.041
-            stripe = f.box(f"stripe {k} {side}", x - 0.002, x + 0.002, -0.05, 0.05, DRUM_R + 0.05, GEAR_R - 0.05,
+            x = GEAR_X + side * 0.051
+            stripe = f.box(f"stripe {k} {side}", x - 0.002, x + 0.002, -0.07, 0.07, DRUM_R + 0.06, GEAR_R - 0.06,
                            m["black"])
-            stripe.matrix_basis = Matrix.Rotation(a, 4, "X") @ stripe.matrix_basis
-            turning.append(stripe)
+            turning.append(spun(stripe, 2 * math.pi * (k + 0.5) / 4, "x"))
     drum = f.pivot("drum", turning)
     lamp = m["lamp"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
 

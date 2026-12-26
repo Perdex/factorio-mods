@@ -35,6 +35,11 @@ side by side:
 - Colours are plain sRGB 0-255 through `material()`, a Principled surface
   with optional grain, rust blotches and bump. The view transform is Standard,
   so a colour comes out as given, lit.
+- `surface()` is the finer material for new models: fine grain and bump
+  well under a pixel (they average into a smooth sheen), mottling and stains
+  well over many pixels, worn edges (a Bevel node) and grime in crevices
+  (ambient occlusion). `material()`'s grain sits at a pixel or two and comes
+  out as speckle at 64 px a tile. The grinders use it.
 
 ## Checking a look
 
