@@ -14,6 +14,8 @@ the floor.
 Outputs (64 px per tile, drawn at scale 0.5):
   silo-section.png, silo-section-bottom.png   704x704 (11x11 tiles, centred)
   silo-section-shadow.png                     704x704
+  silo-section-building.png (and -shadow)     704x704: the walls stage, only
+                                              supports round the open hole
   silo-section-icon.png                       64x64
   hole-drill-<dir>.png                        8 frames of 256x256 (4x4 tiles,
                                               centred on the 1x2 body)
@@ -126,6 +128,67 @@ def bottom_floor(scene):
     scene.box(-trench, trench, -0.08, 0.08, 0.035, 0.2, (90, 70, 56))
 
 
+TIMBER, TIMBER_DARK, TIMBER_LIGHT = (146, 104, 60), (104, 72, 42), (178, 134, 84)
+
+
+def i_beam(scene, axis, at, start, end, z, colour=STEEL):
+    """A steel I-beam lying along u (or v), at `at` across, from `start` to
+    `end`, its foot at height z: two flanges and the web between them."""
+    def box(lo, hi, across0, across1, z0, z1, c):
+        if axis == "u":
+            scene.box(lo, hi, across0, across1, z0, z1, c)
+        else:
+            scene.box(across0, across1, lo, hi, z0, z1, c)
+    box(start, end, at - 0.16, at + 0.16, z, z + 0.04, STEEL_DARK)
+    box(start, end, at - 0.035, at + 0.035, z + 0.04, z + 0.2, colour)
+    box(start, end, at - 0.16, at + 0.16, z + 0.2, z + 0.24, STEEL_LIGHT)
+
+
+def timber(scene, axis, at, start, end, z, size=0.26):
+    """A squared timber lying along u (or v), ends cut lighter."""
+    half = size / 2
+    if axis == "u":
+        scene.box(start, end, at - half, at + half, z, z + size, TIMBER)
+        scene.box(start - 0.01, start + 0.02, at - half, at + half, z, z + size, TIMBER_LIGHT)
+        scene.box(end - 0.02, end + 0.01, at - half, at + half, z, z + size, TIMBER_LIGHT)
+    else:
+        scene.box(at - half, at + half, start, end, z, z + size, TIMBER)
+        scene.box(at - half, at + half, start - 0.01, start + 0.02, z, z + size, TIMBER_LIGHT)
+        scene.box(at - half, at + half, end - 0.02, end + 0.01, z, z + size, TIMBER_LIGHT)
+
+
+def supports(scene):
+    """The shaft while it's built (its walls stage): supports laid any old
+    way round the open hole, which shows through between them. Two steel
+    I-beams across its near and far edges, two timbers across them on the
+    sides, loose beams thrown over the rim at odd angles on top, and a
+    stack of planks on each diagonal."""
+    reach = 4.7
+    i_beam(scene, "u", -3.3, -reach, reach - 0.3, 0)
+    i_beam(scene, "u", 3.4, -reach + 0.4, reach, 0)
+    timber(scene, "v", -3.4, -reach - 0.2, reach - 0.5, 0.24)
+    timber(scene, "v", 3.3, -reach + 0.3, reach + 0.1, 0.24)
+    # Thrown over the rim, each on whatever it fell across: chords of the
+    # hole's edge, one end higher.
+    loose = (
+        (0.35, 1.15, 0.5, 0.3, TIMBER_DARK),
+        (1.9, 2.75, 0.24, 0.5, STEEL),
+        (3.3, 4.05, 0.5, 0.24, TIMBER),
+        (4.6, 5.5, 0.24, 0.55, TIMBER_DARK),
+        (5.7, 6.55, 0.5, 0.26, STEEL),
+    )
+    for a0, a1, z0, z1, colour in loose:
+        r = 4.85
+        scene.strut((r * math.cos(a0), r * math.sin(a0), z0 + 0.1), (r * math.cos(a1), r * math.sin(a1), z1 + 0.1),
+                    0.1, colour)
+    # Plank stacks out on the diagonals, each layer turned a little.
+    for k, (cu, cv) in enumerate(((-4.1, -4.1), (4.1, -4.1), (4.1, 4.1), (-4.1, 4.1))):
+        for layer in range(3 - k % 2):
+            angle = math.pi / 4 + (0.25 if (layer + k) % 2 else -0.2)
+            scene.beam(cu, cv, angle, -0.55, 0.55, 0.13, layer * 0.09, layer * 0.09 + 0.08,
+                       TIMBER if layer % 2 else TIMBER_LIGHT)
+
+
 def section(bottom):
     size = SECTION_FRAME * TILE
     middle = size / 2
@@ -229,6 +292,13 @@ def main():
     render3d.shadow(ring, SECTION_FRAME, SECTION_FRAME, SECTION_FRAME / 2).save(f"{out}/silo-section-shadow.png",
                                                                                optimize=True)
     render3d.icon(section(False)).save(f"{out}/silo-section-icon.png", optimize=True)
+    # While the walls go in: only the supports; the hole tiles show through.
+    building = render3d.Scene()
+    supports(building)
+    render3d.render(building, SECTION_FRAME, SECTION_FRAME, SECTION_FRAME / 2).save(
+        f"{out}/silo-section-building.png", optimize=True)
+    render3d.shadow(building, SECTION_FRAME, SECTION_FRAME, SECTION_FRAME / 2).save(
+        f"{out}/silo-section-building-shadow.png", optimize=True)
     for name, facing in FACINGS.items():
         frames = [render3d.render(hole_drill(facing, f), DRILL_FRAME, DRILL_FRAME, DRILL_FRAME / 2)
                   for f in range(FRAMES)]

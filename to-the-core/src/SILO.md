@@ -2,7 +2,7 @@
 
 Status: **playable, being balanced** (merged to master). Done: holes, the hole drill, scaffolding, shaft
 pits as holes, the manhole's retirement, the survey (stake, outlines, the
-reserved shaft, progress per story, no magma in the round 13), the sections
+shaft outlined, cleared by the player with warnings, progress per story, no magma in the round 13), the sections
 (walls, fit-out, then making segments, each story on its own; placeholder
 costs in `shared/silo.lua`), the silo window, the rocket (the surface
 story ends in a real rocket silo; segments carried up; the launch's
@@ -67,15 +67,10 @@ unlock the stages.
    round 13: while one is held, its outline shows red where
    that is (`runtime/build_preview.lua`). Every story gets the shaft (red)
    and the apron round it (yellow) outlined along the tiles' edges, so the
-   tiles to dig out or break through show one by one, and the shaft
-   **reserved**: no other building can be placed there
-   (refused and given back, as the surface refuses buildings, rather than
-   by collision), except what digs it out: tunnel bores, hole drills,
-   core drills, every Mobile Platforms piece (pushers, rotators, builder and
-   deconstructor inserters, laser rangers, mobile floor), and what feeds and
-   empties them (power poles, belts, loaders and bore unloaders, inserters,
-   pipes and low pipes), with whatever a platform carries through, and
-   scaffolding. Otherwise placing a stake
+   tiles to dig out or break through show one by one. Nothing is refused
+   in the shaft: platforms, drills and whatever feeds them stand there
+   while it's dug; clearing it is the player's job (step 3). Otherwise
+   placing a stake
    checks nothing below: it's a plan. One silo at a time. Mining the stake
    cancels the whole silo, until the first hole in it is broken (holes
    there before the survey, a core drill's pit, don't count); from then on
@@ -85,12 +80,17 @@ unlock the stages.
    drills and scaffolding" below). Nothing about this is special to the
    silo: it's 69 holes side by side, on six stories. A core drill's
    shafts can do part of it (see "The core drill's shafts").
-3. **The section appears** on a story once its whole shaft is open: every
-   tile broken through and no scaffolding left over it (pulling the
-   scaffolding out is the last step), nothing standing there. Floor 6's
-   appears once its shaft is dug out (by floor 5's holes, or bores). A section is an assembling machine
+3. **Clear the shaft, and the section appears.** Once a story is dug
+   (every shaft tile broken through, floor 6's dug out by floor 5's holes
+   or bores; on a floor, the yellow apron round it dug out too), whatever
+   is still in the shaft gets a warning icon: each building standing over
+   it, and each floor tile laid in it (scaffolding, mobile floor,
+   concrete: any tile something places). The silo window counts them. Once
+   none is left, the section appears. A section is an assembling machine
    with a fixed recipe, like every stage after it, and stands over the
-   hole (holes don't block it).
+   hole (holes don't block it). While its walls go in it's a building site:
+   supports laid criss-cross round the open hole, which shows through
+   (`silo-section-building.png`); from the fit-out on, the finished wall.
 4. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    floor 6). Once a story's section stands, nobody can walk into its hole.
@@ -334,7 +334,7 @@ the player's puzzle; there are many ways.
   elsewhere, and biters attack them (either end lost, the pair goes).
   Built from below (the build-from-below toggle), stairs lead up to three
   holes above: a way back up for a stranded player.
-- **For the silo:** a core drill may stand in the reserved shaft, and its
+- **For the silo:** a core drill may stand in the shaft, and its
   pits are holes the silo counts (the plus's corners still need hole
   drills). For a story's section to appear its stairs have to go; the pit and landing markers under a section go by themselves.
   A stake put over a pit isn't locked by the pit's holes.
@@ -431,14 +431,12 @@ and what a stage is waiting for.
 
 ## How it's built (notes)
 
-- **Reservation:** a script check like the surface's
-  (`runtime/radiation.lua`) refusing builds in the round shaft of every floor, with
-  bores and platform pieces allowed; outlines drawn with `rendering`, per
-  floor. A builder inserter or a pushed platform doesn't raise build
-  events, so the refusal has to cover only what players and robots build.
-  The base game's "can't build" preview (`runtime/build_preview.lua`)
-  could shade the reserved tiles too. The magma check asks floor 6's
-  generation (its seeded lookup) about the round 13.
+- **Outlines and warnings:** outlines drawn with `rendering` along the
+  tiles' edges, per story; on a story dug out, a warning sprite on each
+  building over the shaft and each placed tile in it, drawn afresh at each
+  look (`runtime/silo.lua`'s `in_the_way`). Nothing is refused there. The
+  magma check asks floor 6's generation (its seeded lookup) about the
+  round 13.
 - **Sections:** one entity per story per stage, replaced as each stage's
   recipe completes (watched like the core drill's progress, on an
   nth-tick handler). One picture for every stage and story (steel walls

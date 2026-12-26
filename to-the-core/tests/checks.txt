@@ -126,6 +126,7 @@ a single tick's signal turns a charged rotator, once
 a stake mined before that calls its silo off
 a stake over floor 6's magma is refused, and shows red while held
 a story broken through waits for silo shaft lining, researched once one is and its prerequisites are
+a story dug out but not clear warns on each building and floor tile in its shaft, and waits
 a story's open shaft gets its section; walls done, it's fitted out next
 a survey stake goes on any floor; every story outlines the shaft and apron along the tiles' edges
 a turned builder builds turned the same way
@@ -236,6 +237,7 @@ no shaft output spilled beside the pit
 no spilled items
 no technology shown needs a hidden one, unlocks a hidden recipe or costs science
 nothing can be built on the stairs
+nothing is refused in the silo's shaft: chests, drills, poles, belts, inserters, pipes all go in
 nothing open beyond the landing
 nothing spilled on the landing
 on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, poles, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock
@@ -253,7 +255,6 @@ platforms can push a core drill on any floor, its loaders coming along
 players can still walk the stairs
 pollution hurts from 100 up, 2 health a second per 100: 4 at 300
 pollution's damage lands every 9 intervals, before health would regenerate
-power poles, belts, inserters, pipes, low pipes, unloaders and platform pieces go in the silo's shaft
 processing machines and resource radars have rows of their own; the silo stake sits with the rocket silo
 radars for floors 1 and 2 wait in the crashed ship
 radiation: 2 health a second, 80% less in the shielding, 40% in light armor
@@ -316,7 +317,6 @@ the shaft's stairs show among buildings from their top edge
 the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
 the silo's section stands on the round shaft: its 7x7 and four rims
-the silo's shaft is reserved on every story, but not the ring around it, nor for drills
 the silo's technologies go survey, shaft and lining, then one per story: its fit-out and segment
 the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not

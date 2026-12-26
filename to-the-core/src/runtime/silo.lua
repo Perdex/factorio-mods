@@ -2,14 +2,13 @@
 -- survey. A stake on any story (the surface or a floor) marks the shaft, at
 -- the same spot on every story (never over magma, within its round 13);
 -- every story (the surface and floors 1 to the bottom one) gets its outline
--- drawn along the tiles to dig or break through, and the round
--- shaft (9 across, shared/silo.lua) reserved: players and robots can't build
--- there, except what digs it out (bores, hole drills, core drills and
--- platform pieces); what builder inserters build is let through. Mining the
--- stake cancels the silo, until a hole is broken through in it (holes there
--- before the survey, a core drill's pit say, don't count); then the stake
--- stays.
-local bore_config = require("shared.bore")
+-- drawn along the tiles to dig or break through (red) and the apron round
+-- it to dig out (yellow). Nothing is refused there: once a story's shaft
+-- is broken through and its apron dug out, whatever still stands or lies
+-- in the shaft (a building, a floor tile) gets a warning, and once it's
+-- clear the story's section appears. Mining the stake cancels the silo,
+-- until a hole is broken through in it (holes there before the survey, a
+-- core drill's pit say, don't count); then the stake stays.
 local config = require("shared.silo")
 local shaft_config = require("shared.shaft")
 local holes = require("runtime.holes")
@@ -21,47 +20,6 @@ local tunnel = require("runtime.tunnel")
 local veins = require("runtime.veins")
 
 local silo = {}
-
--- What may be built in the reserved 9x9.
-local allowed = {
-  [config.stake] = true,
-  ["ttc-hole-drill"] = true,
-  ["ttc-burner-pusher"] = true,
-  ["ttc-electric-pusher"] = true,
-  ["ttc-rotator"] = true,
-  ["ttc-builder-inserter"] = true,
-  ["ttc-deconstructor-inserter"] = true,
-  ["ttc-laser-ranger"] = true,
-  [shaft_config.drill_name] = true
-}
-for name in pairs(bore_config.tiers) do
-  allowed[name] = true
-end
--- The low pipe's riser is a storage tank (the low pipe itself a pipe).
-allowed["ttc-low-pipe-riser"] = true
--- And by type (runtime/silo.lua's on_built).
-local allowed_types = {
-  ["electric-pole"] = true,
-  ["transport-belt"] = true,
-  ["underground-belt"] = true,
-  ["splitter"] = true,
-  ["loader-1x1"] = true,
-  ["loader"] = true,
-  ["pipe"] = true,
-  ["pipe-to-ground"] = true,
-  ["inserter"] = true
-}
-
--- Every Mobile Platforms piece (pushers, rotators, laser rangers, power
--- connectors, whatever it adds), by the mod that made the prototype.
-local platform_piece = {}
-local function from_mobile_platforms(type, name)
-  if platform_piece[name] == nil then
-    local ok, history = pcall(prototypes.get_history, type, name)
-    platform_piece[name] = ok and history and history.created == "mobile-platforms" or false
-  end
-  return platform_piece[name]
-end
 
 local outline_colours = {
   cleared = {r = 0.9, g = 0.7, b = 0.2, a = 0.6},
@@ -88,21 +46,15 @@ local function stories(record)
   return list
 end
 
-local function story_of(surface)
-  local _, index = layers.of_surface(surface)
-  return index or 0
-end
-
 -- The square round the shaft as a world area.
 local function shaft_area(record)
   local left_top, right_bottom = config.square(record.position, config.shaft_size)
   return {left_top = left_top, right_bottom = {x = right_bottom.x + 1, y = right_bottom.y + 1}}
 end
 
-local function overlaps(box, area)
-  local epsilon = 0.01
-  return box.left_top.x < area.right_bottom.x - epsilon and box.right_bottom.x > area.left_top.x + epsilon
-    and box.left_top.y < area.right_bottom.y - epsilon and box.right_bottom.y > area.left_top.y + epsilon
+-- Whether a floor's tile is dug out.
+local function is_open(surface, tile)
+  return tunnel.is_open(surface, {x = tile.x + 0.5, y = tile.y + 0.5})
 end
 
 -- Whether a box covers any of the round shaft's tiles (not just touches).
@@ -117,21 +69,6 @@ local function covers_shaft(record, box)
     end
   end
   return false
-end
-
--- The silo whose reserved shaft a building on `surface` with `box` would
--- stand in, if any.
-local function reserved_by(surface, box)
-  local index = story_of(surface)
-  if index > config.bottom_floor then
-    return nil
-  end
-  for _, record in pairs(records()) do
-    local on_story = index > 0 or surface.index == record.surface_index
-    if on_story and overlaps(box, shaft_area(record)) and covers_shaft(record, box) then
-      return record
-    end
-  end
 end
 
 -- Magma ---------------------------------------------------------------------------
@@ -261,16 +198,20 @@ local function draw(record, surface)
   record.drawn[surface.index] = ids
 end
 
+-- Takes the outlines away (and any warnings, drawn again at the next look).
 local function erase(record)
-  for _, ids in pairs(record.drawn or {}) do
-    for _, id in ipairs(ids) do
-      local object = rendering.get_object_by_id(id)
-      if object then
-        object.destroy()
+  for _, group in ipairs({record.drawn or {}, record.warnings or {}}) do
+    for _, ids in pairs(group) do
+      for _, id in ipairs(ids) do
+        local object = rendering.get_object_by_id(id)
+        if object then
+          object.destroy()
+        end
       end
     end
   end
   record.drawn = {}
+  record.warnings = {}
 end
 
 -- Progress ------------------------------------------------------------------------
@@ -281,6 +222,7 @@ end
 -- several floors at once.
 function silo.progress(record)
   local tiles = config.shaft_tiles(record.position)
+  local apron = config.apron_tiles(record.position)
   local result = {}
   for _, story in ipairs(stories(record)) do
     local entry = {index = story.index, reached = story.surface ~= nil, needs = (record.waiting or {})[story.index]}
@@ -316,6 +258,18 @@ function silo.progress(record)
         end
       end
     end
+    -- A floor's apron, to dig out round it.
+    if story.index > 0 then
+      entry.apron, entry.apron_total = 0, #apron
+      if surface then
+        for _, tile in ipairs(apron) do
+          if is_open(surface, tile) then
+            entry.apron = entry.apron + 1
+          end
+        end
+      end
+    end
+    entry.blocked = (record.blocked or {})[story.index]
     result[#result + 1] = entry
   end
   return result
@@ -350,25 +304,77 @@ end
 local passing = {character = true, unit = true, ["item-entity"] = true, fish = true, corpse = true,
   ["character-corpse"] = true, ["entity-ghost"] = true, ["tile-ghost"] = true}
 
--- Whether a story's shaft is ready for its section.
-local function shaft_open(record, story, surface)
+-- Whether a story is dug: its shaft broken through (the bottom story's dug
+-- out), and on a floor the apron round it dug out too. The surface's apron
+-- is ordinary ground.
+local function dug(record, story, surface)
   for _, tile in ipairs(config.shaft_tiles(record.position)) do
     if story < config.bottom_floor then
-      if not holes.is_hole(surface, tile.x, tile.y) or surface.get_tile(tile.x, tile.y).name ~= holes_config.tile then
+      if not holes.is_hole(surface, tile.x, tile.y) then
         return false
       end
-    elseif not tunnel.is_open(surface, {x = tile.x + 0.5, y = tile.y + 0.5}) then
+    elseif not is_open(surface, tile) then
       return false
     end
   end
+  if story > 0 then
+    for _, tile in ipairs(config.apron_tiles(record.position)) do
+      if not is_open(surface, tile) then
+        return false
+      end
+    end
+  end
+  return true
+end
+
+-- What keeps a dug story's section out: buildings standing over the shaft
+-- (the stake aside), and floor tiles laid in it (scaffolding, mobile floor,
+-- concrete: any tile something places). {entities = {...}, tiles = {...}}.
+local function in_the_way(record, surface)
+  local found = {entities = {}, tiles = {}}
   local area = shaft_area(record)
   for _, entity in pairs(surface.find_entities_filtered({area = {area.left_top, area.right_bottom}})) do
     if entity.name ~= config.stake and not passing[entity.type] and next(entity.prototype.collision_mask.layers)
       and covers_shaft(record, entity.bounding_box) then
-      return false
+      found.entities[#found.entities + 1] = entity
     end
   end
-  return true
+  for _, tile in ipairs(config.shaft_tiles(record.position)) do
+    local placed_by = surface.get_tile(tile.x, tile.y).prototype.items_to_place_this
+    if placed_by and #placed_by > 0 then
+      found.tiles[#found.tiles + 1] = tile
+    end
+  end
+  return found
+end
+
+-- Warnings on what's in the way, for the force that's building the silo:
+-- drawn afresh at each look, gone once nothing is.
+local function clear_warnings(record, story)
+  record.warnings = record.warnings or {}
+  for _, id in ipairs(record.warnings[story] or {}) do
+    local object = rendering.get_object_by_id(id)
+    if object then
+      object.destroy()
+    end
+  end
+  record.warnings[story] = nil
+end
+
+local function warn(record, story, surface, found)
+  clear_warnings(record, story)
+  local ids = {}
+  local function draw_at(target)
+    ids[#ids + 1] = rendering.draw_sprite({sprite = "utility/warning_icon", target = target, surface = surface,
+      forces = {record.force_index}, x_scale = 0.5, y_scale = 0.5, render_layer = "entity-info-icon-above"}).id
+  end
+  for _, entity in ipairs(found.entities) do
+    draw_at(entity)
+  end
+  for _, tile in ipairs(found.tiles) do
+    draw_at({tile.x + 0.5, tile.y + 0.5})
+  end
+  record.warnings[story] = ids
 end
 
 -- The pit and landing markers of core drills' shafts under the section go:
@@ -438,6 +444,8 @@ end
 local function tend_sections(record)
   record.sections = record.sections or {}
   record.waiting = {}
+  -- Per story not yet built: how many things are in its way.
+  record.blocked = {}
   for _, story in ipairs(stories(record)) do
     local surface = story.surface
     local section = record.sections[story.index]
@@ -461,9 +469,14 @@ local function tend_sections(record)
           record.waiting[story.index] = config.stage_technology(stage, story.index)
         end
       end
-    elseif surface and shaft_open(record, story.index, surface) then
+    elseif surface and dug(record, story.index, surface) then
       record.opened = true
-      if not unlocked(record, "walls", story.index) then
+      local found = in_the_way(record, surface)
+      local count = #found.entities + #found.tiles
+      record.blocked[story.index] = count > 0 and count or nil
+      if count > 0 then
+        warn(record, story.index, surface, found)
+      elseif not unlocked(record, "walls", story.index) then
         record.waiting[story.index] = config.lining
       else
         if story.index == (record.stake_story or 0) and record.stake and record.stake.valid then
@@ -472,6 +485,9 @@ local function tend_sections(record)
         end
         place_section(record, story.index, "walls", surface)
       end
+    end
+    if not record.blocked[story.index] then
+      clear_warnings(record, story.index)
     end
   end
 end
@@ -590,25 +606,13 @@ local function place_stake(entity, player)
   end
 end
 
--- A building by a player or a robot (not by script: builder inserters and
--- the like): refused in a reserved shaft. Returns false if it was.
+-- A building by a player or a robot: only the stake is looked at (nothing
+-- is refused in the shaft). Returns false if the stake was refused.
 function silo.on_built(entity, player)
   local name = entity.type == "entity-ghost" and entity.ghost_name or entity.name
   if name == config.stake and entity.type ~= "entity-ghost" then
     place_stake(entity, player)
     return entity.valid
-  end
-  -- What feeds and empties the drills digging the shaft out, too: power
-  -- poles, belts, loaders (bore unloaders), pipes and low pipes,
-  -- inserters, and every Mobile Platforms piece. Like anything standing
-  -- there, they keep the section out until taken up.
-  local type = entity.type == "entity-ghost" and entity.ghost_type or entity.type
-  if allowed[name] or allowed_types[type] or from_mobile_platforms(type, name) then
-    return true
-  end
-  if reserved_by(entity.surface, entity.bounding_box) then
-    refuse(entity, player, "silo-reserved")
-    return false
   end
   return true
 end
@@ -740,6 +744,12 @@ function silo.row_text(entry)
   end
   if entry.holes and entry.holes < entry.holes_total then
     return {"ttc.silo-row-break", tostring(entry.holes), tostring(entry.holes_total)}
+  end
+  if entry.apron and entry.apron < entry.apron_total then
+    return {"ttc.silo-row-apron", tostring(entry.apron), tostring(entry.apron_total)}
+  end
+  if entry.blocked then
+    return {"ttc.silo-row-in-the-way", tostring(entry.blocked)}
   end
   return {"ttc.silo-row-clear"}
 end

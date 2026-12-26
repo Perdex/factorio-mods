@@ -62,12 +62,18 @@ data:extend({
 local graphics = "__to-the-core__/graphics/"
 local section_icon = {{icon = graphics .. "icons/silo-section.png", icon_size = 64}}
 
-local function section_picture(story)
+-- While its walls go in, a story's section is only supports laid round the
+-- open hole (the hole's own tiles show through); after, the finished wall.
+local function section_picture(story, stage)
   local name = story == silo.bottom_floor and "silo-section-bottom" or "silo-section"
+  local shadow = "silo-section-shadow"
+  if stage == "walls" then
+    name, shadow = "silo-section-building", "silo-section-building-shadow"
+  end
   return {
     layers = {
       {filename = graphics .. "entities/" .. name .. ".png", width = 704, height = 704, scale = 0.5},
-      {filename = graphics .. "entities/silo-section-shadow.png", width = 704, height = 704, scale = 0.5,
+      {filename = graphics .. "entities/" .. shadow .. ".png", width = 704, height = 704, scale = 0.5,
         draw_as_shadow = true}
     }
   }
@@ -186,7 +192,7 @@ for story, config in pairs(silo.stories) do
         energy_usage = stage == "segment" and "2MW" or "1kW",
         energy_source = stage == "segment" and {type = "electric", usage_priority = "secondary-input"}
           or {type = "void"},
-        graphics_set = {animation = section_picture(story)},
+        graphics_set = {animation = section_picture(story, stage)},
         module_slots = 0,
         allowed_effects = {},
         impact_category = "metal"

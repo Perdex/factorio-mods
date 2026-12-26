@@ -48,6 +48,18 @@ function silo.shaft_tiles(position)
   return tiles
 end
 
+-- The apron's tiles: the ring round the shaft, to the round 13.
+function silo.apron_tiles(position)
+  local x, y = math.floor(position.x), math.floor(position.y)
+  local tiles = {}
+  for _, offset in ipairs(silo.disc(silo.cleared_radius)) do
+    if not silo.in_shaft(offset.x, offset.y) then
+      tiles[#tiles + 1] = {x = x + offset.x, y = y + offset.y}
+    end
+  end
+  return tiles
+end
+
 -- A section is a square machine, so it stands on the 7x7 in the middle of
 -- the shaft; four hidden rims, 5x1, cover the rest of it (to the 9 across)
 -- the same way: together exactly the round shaft. Each rim: its name, and

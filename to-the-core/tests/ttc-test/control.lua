@@ -2576,6 +2576,33 @@ script.on_event(defines.events.on_tick, function(event)
         entity.destroy()
       end
     end
+  elseif tick == 21105 then
+    -- Broken through, but a chest stands in the surface's shaft and
+    -- scaffolding lies over one of its holes: both get a warning and the
+    -- section waits; cleared, the warnings go.
+    local nauvis = game.surfaces.nauvis
+    local force = game.forces.player
+    -- (Lining kept back for the next step.)
+    force.technologies["concrete"].researched = false
+    force.technologies["ttc-silo-lining"].researched = false
+    local chest = nauvis.create_entity({name = "wooden-chest", position = {639.5, 599.5}, force = "player"})
+    nauvis.set_tiles({{name = "ttc-scaffolding", position = {642, 601}}})
+    remote.call("to-the-core", "silo_tend", force.index)
+    local function warnings()
+      local count = 0
+      for _, object in pairs(rendering.get_all_objects("to-the-core")) do
+        if object.type == "sprite" and object.surface == nauvis and object.sprite == "utility/warning_icon" then
+          count = count + 1
+        end
+      end
+      return count
+    end
+    hole_test.in_the_way = {row = remote.call("to-the-core", "silo_rows", force.index)[1], warnings = warnings(),
+      section = nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5}) ~= nil}
+    chest.destroy()
+    nauvis.set_tiles({{name = "ttc-hole", position = {642, 601}}})
+    remote.call("to-the-core", "silo_tend", force.index)
+    hole_test.in_the_way.after = warnings()
   elseif tick == 21120 then
     -- Broken through before lining's prerequisites are done: the story waits
     -- for it; once they are, its condition is met and the walls go in.
@@ -2711,16 +2738,17 @@ script.on_event(defines.events.on_tick, function(event)
       and floor_1_story.dug == nil and floor_1_story.holes == 0 and before.stories[7].holes == nil
       and before.stories[7].dug == 0 and before.stories[7].dug_total == 69,
       {before and before.position, hole_test.second_stake ~= nil, floor_1_story})
-    local reserved = hole_test.reserved
-    check("the silo's shaft is reserved on every story, but not the ring around it, nor for drills",
-      reserved.surface_chest == false and reserved.floor_chest == false and reserved.apron_chest == true
-      and reserved.drill == true, reserved)
-    local feeders, all_in = hole_test.feeders, true
-    for _, ok in pairs(feeders) do
+    local reserved, all_in = hole_test.reserved, true
+    for _, ok in pairs(hole_test.feeders) do
       all_in = all_in and ok
     end
-    check("power poles, belts, inserters, pipes, low pipes, unloaders and platform pieces go in the silo's shaft",
-      all_in, feeders)
+    check("nothing is refused in the silo's shaft: chests, drills, poles, belts, inserters, pipes all go in",
+      reserved.surface_chest == true and reserved.floor_chest == true and reserved.apron_chest == true
+      and reserved.drill == true and all_in, {reserved, hole_test.feeders})
+    local in_the_way = hole_test.in_the_way or {}
+    check("a story dug out but not clear warns on each building and floor tile in its shaft, and waits",
+      in_the_way.row and in_the_way.row[1] == "ttc.silo-row-in-the-way" and in_the_way.row[2] == "2"
+      and in_the_way.warnings == 2 and in_the_way.section == false and in_the_way.after == 0, in_the_way)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes >= 1
       and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})
