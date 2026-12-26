@@ -181,8 +181,10 @@ local function pipe_top(name, item, icons, volume)
   return pipe
 end
 
--- A linked belt with an underground belt's speed and looks.
-local function linked_belt(underground, name, item, icons)
+-- A linked belt with an underground belt's speed and looks. `group`: the
+-- ends of one way and floor, built over by each other's tiers;
+-- `next_upgrade`: the next tier's end, if any.
+local function linked_belt(underground, name, item, icons, group, next_upgrade)
   local belt = table.deepcopy(underground)
   belt.type = "linked-belt"
   belt.name = name
@@ -191,8 +193,8 @@ local function linked_belt(underground, name, item, icons)
   belt.hidden = nil
   belt.minable = {mining_time = underground.minable and underground.minable.mining_time or 0.1, result = item}
   belt.placeable_by = {item = item, count = 1}
-  belt.next_upgrade = nil
-  belt.fast_replaceable_group = nil
+  belt.next_upgrade = next_upgrade
+  belt.fast_replaceable_group = group
   belt.max_distance = nil
   belt.underground_sprite = nil
   belt.underground_remove_belts_sprite = nil
@@ -220,6 +222,17 @@ local function add(prototype)
   prototypes[#prototypes + 1] = prototype
 end
 
+-- A belt kind's next tier, of the same way, if the game has it.
+local function next_tier(kind)
+  local passed = false
+  for _, underground in ipairs(transfer.undergrounds) do
+    if passed and data.raw["underground-belt"][underground] then
+      return transfer.kinds[underground .. (kind.up and "-up" or "-down")]
+    end
+    passed = passed or underground == kind.belt
+  end
+end
+
 -- Underground belts and pipes-to-ground: the base game's are hidden, and
 -- data-final-fixes.lua swaps them out of every recipe.
 for key, kind in pairs(transfer.kinds) do
@@ -230,9 +243,13 @@ for key, kind in pairs(transfer.kinds) do
     local order = base_item.order .. (kind.up and "-b" or "-a")
     add(link_item(kind, icons, base_item.subgroup, order))
     if kind.belt then
+      -- A faster end built over a slower one upgrades the link, its other
+      -- end too (runtime/transfer.lua), from either floor.
       local underground = data.raw["underground-belt"][kind.belt]
-      add(linked_belt(underground, kind.top, kind.item, icons))
-      add(linked_belt(underground, kind.bottom, kind.item, icons))
+      local group = "ttc-floor-belt-" .. (kind.up and "up" or "down")
+      local next_kind = next_tier(kind)
+      add(linked_belt(underground, kind.top, kind.item, icons, group, next_kind and next_kind.top))
+      add(linked_belt(underground, kind.bottom, kind.item, icons, group .. "-bottom", next_kind and next_kind.bottom))
     else
       local bottom = storage_tank(kind.bottom, kind.item, icons)
       add(pipe_top(kind.top, kind.item, icons, bottom.fluid_box.volume))

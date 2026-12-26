@@ -148,6 +148,9 @@ data:extend({
   recipe("ttc-winnow-dust", "ttc-winnowing", 13.5, "ttc-dust", nil),
   machine("ttc-grinder", 2, {
     crafting_categories = {"ttc-grinding"},
+    -- Built over by the electric grinder, its contents kept.
+    fast_replaceable_group = "ttc-grinder",
+    next_upgrade = "ttc-electric-grinder",
     -- Gravel and granules from metal-rich rock, room to spare.
     result_inventory_size = 3,
     energy_usage = "90kW",
@@ -166,6 +169,7 @@ data:extend({
   -- engine): a motor where the firebox was.
   machine("ttc-electric-grinder", 2, {
     crafting_categories = {"ttc-grinding"},
+    fast_replaceable_group = "ttc-grinder",
     crafting_speed = 2,
     result_inventory_size = 3,
     -- Modules as in the bores: speed, efficiency, pollution.
@@ -184,6 +188,9 @@ data:extend({
   -- Runs on the wind: no fuel, but only under open sky (runtime/init.lua).
   machine("ttc-winnower", 3, {
     crafting_categories = {"ttc-winnowing"},
+    -- Built over by the electric duster, its contents kept.
+    fast_replaceable_group = "ttc-winnower",
+    next_upgrade = "ttc-electric-duster",
     energy_usage = "1kW",
     energy_source = {type = "void"},
     graphics_set = {animation = shaded_animation("winnower", 384, 320, {0, -1})},
@@ -195,6 +202,7 @@ data:extend({
   machine("ttc-electric-duster", 3, {
     icons = duster_icons,
     crafting_categories = {"ttc-winnowing"},
+    fast_replaceable_group = "ttc-winnower",
     crafting_speed = 10,
     energy_usage = "300kW",
     energy_source = {

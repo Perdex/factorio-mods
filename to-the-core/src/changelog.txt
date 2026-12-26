@@ -10,6 +10,7 @@ Date: 2026-12-26
     - Respawn: always on the surface, not on the floor the player died on.
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
     - Stairs: Q picks the stairs from the flight up too.
+    - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
   Graphics:
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
 ---------------------------------------------------------------------------------------------------

@@ -256,11 +256,106 @@ script.on_event(defines.events.on_surface_created, function(event)
   end
 end)
 
+-- Upgrades: buildings built over by their better tier. The floor belt down
+-- (chute) by script, as other mods would; then by robots, which mine the old
+-- end first, as players do; then its bottom end from below. A pusher and a
+-- grinder by robots too.
+local upgrade = {}
+local function bottom_end_of(top)
+  local found = top.valid and top.linked_belt_neighbour
+  return found and found.valid and found or nil
+end
+local function outlet_items(outlet)
+  return outlet and {outlet.get_transport_line(1).get_item_count("wood"),
+    outlet.get_transport_line(2).get_item_count("stone")}
+end
+
+script.on_event(defines.events.on_robot_mined_entity, function(event)
+  if upgrade.robots then
+    upgrade.mined = (upgrade.mined or 0) + 1
+  end
+end)
+
+local function upgrade_tests(tick)
+  if tick == 9905 then
+    local nauvis = game.surfaces.nauvis
+    upgrade.direction = chute.direction
+    upgrade.items = outlet_items(bottom_end_of(chute))
+    chute = nauvis.create_entity({name = "ttc-fast-underground-belt-down", position = chute.position,
+      direction = chute.direction, force = "player", fast_replace = true, raise_built = true})
+    local outlet = bottom_end_of(chute)
+    check("a faster floor belt built over a slower one upgrades its other end, keeping the items",
+      outlet and outlet.name == "ttc-fast-underground-belt-down-outlet" and chute.linked_belt_type == "input"
+      and outlet.direction == upgrade.direction and chute.direction == upgrade.direction
+      and serpent.line(outlet_items(outlet)) == serpent.line(upgrade.items),
+      {outlet and outlet.name, chute.direction, upgrade.direction, outlet_items(outlet), upgrade.items})
+
+    -- Robots: a roboport, its robots and the better tiers in store.
+    local power = {104.5, 90.5}
+    nauvis.create_entity({name = "ttc-test-generator", position = power, force = "player"})
+    nauvis.create_entity({name = "ttc-test-pole", position = {104.5, 91.5}, force = "player"})
+    local roboport = nauvis.create_entity({name = "roboport", position = {107, 92}, force = "player"})
+    roboport.insert({name = "construction-robot", count = 10})
+    local store = nauvis.create_entity({name = "storage-chest", position = {104.5, 93.5}, force = "player"})
+    store.insert({name = "ttc-express-underground-belt-down", count = 1})
+    store.insert({name = "ttc-electric-pusher", count = 1})
+    store.insert({name = "ttc-electric-grinder", count = 1})
+    upgrade.roboport, upgrade.store = roboport, store
+    upgrade.pusher = nauvis.create_entity({name = "ttc-burner-pusher", position = {108.5, 96.5},
+      direction = defines.direction.south, force = "player", raise_built = true})
+    remote.call("mobile-platforms", "set_pusher_options", upgrade.pusher.unit_number, {read_moved = true})
+    upgrade.grinder = nauvis.create_entity({name = "ttc-grinder", force = "player", raise_built = true,
+      position = nauvis.find_non_colliding_position("ttc-grinder", {111, 96}, 10, 1)})
+    -- Short of a grind (3), so it stays once powered.
+    upgrade.grinder.get_inventory(defines.inventory.crafter_input).insert({name = "ttc-sand", count = 2})
+    upgrade.grinder_position = upgrade.grinder.position
+    upgrade.robots = true
+    for _, entity in ipairs({chute, upgrade.pusher, upgrade.grinder}) do
+      entity.order_upgrade({target = prototypes.entity[entity.name].next_upgrade, force = "player"})
+    end
+  elseif tick == 10300 then
+    local nauvis = game.surfaces.nauvis
+    upgrade.robots = false
+    chute = nauvis.find_entity("ttc-express-underground-belt-down", {100.5, 96.5}) or chute
+    local outlet = bottom_end_of(chute)
+    check("robots upgrading a floor belt mine its end, and the link follows, keeping the items",
+      (upgrade.mined or 0) >= 1 and chute.name == "ttc-express-underground-belt-down"
+      and outlet and outlet.name == "ttc-express-underground-belt-down-outlet"
+      and chute.direction == upgrade.direction and serpent.line(outlet_items(outlet)) == serpent.line(upgrade.items),
+      {upgrade.mined, chute.name, outlet and outlet.name, chute.direction, outlet_items(outlet)})
+    -- Powered, it has pushed itself on south.
+    local pusher = nauvis.find_entities_filtered({name = "ttc-electric-pusher", area = {{108, 96}, {109, 140}}})[1]
+    local settings = pusher and remote.call("mobile-platforms", "get_settings", pusher)
+    check("robots upgrade a pusher, its settings and direction kept", settings and settings.read_moved == true
+      and pusher.direction == defines.direction.south, {pusher and pusher.direction, settings})
+    local grinder = nauvis.find_entity("ttc-electric-grinder", upgrade.grinder_position)
+    check("robots upgrade a grinder, its contents kept", grinder
+      and grinder.get_inventory(defines.inventory.crafter_input).get_item_count("ttc-sand") == 2,
+      grinder and grinder.get_inventory(defines.inventory.crafter_input).get_contents())
+
+    -- From below: the bottom end built over turns the top end back too.
+    local slow = outlet and S.create_entity({name = "ttc-underground-belt-down-outlet", position = outlet.position,
+      direction = outlet.direction, force = "player", fast_replace = true, raise_built = true})
+    local top = nauvis.find_entity("ttc-underground-belt-down", {100.5, 96.5})
+    check("a floor belt's bottom end built over changes its top end to match", slow and top
+      and bottom_end_of(top) == slow and slow.linked_belt_type == "output" and top.direction == upgrade.direction
+      and serpent.line(outlet_items(slow)) == serpent.line(upgrade.items),
+      {slow and slow.name, top and top.name, outlet_items(slow)})
+    chute = top or chute
+    for _, entity in pairs(nauvis.find_entities_filtered({name = {"construction-robot", "roboport", "storage-chest",
+      "ttc-test-generator", "ttc-test-pole", "ttc-electric-pusher", "ttc-electric-grinder"},
+      area = {{98, 86}, {116, 140}}})) do
+      entity.destroy()
+    end
+  end
+end
+
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
   if tick == last_tick then
     helpers.write_file(results_file, "DONE\n", true)
   end
+  upgrade_tests(tick)
   -- Keep the first Mk3 cooled while it digs; from tick 589 on its use is
   -- measured.
   if C and C.valid and tick > 300 and tick < 590 then

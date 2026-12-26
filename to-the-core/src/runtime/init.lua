@@ -208,7 +208,7 @@ local function on_removed(event)
   elseif hole_drill.handles(entity) then
     hole_drill.unregister(entity)
   elseif transfer.handles(entity) then
-    transfer.on_removed(entity, event.buffer)
+    transfer.on_removed(entity, event.buffer, transfer.is_replaced(entity, event))
   elseif entity.name == stairs.names[1] or entity.name == stairs.names[2] then
     stairs.on_removed(entity)
   else
@@ -550,6 +550,7 @@ script.on_event(defines.events.on_player_used_capsule, radar.on_player_used_caps
 script.on_event(defines.events.on_chunk_generated, layers.on_chunk_generated)
 script.on_event(defines.events.on_trigger_created_entity, eggs.on_trigger_created_entity)
 script.on_event(defines.events.on_player_pipette, transfer.on_player_pipette)
+script.on_event(defines.events.on_pre_build, transfer.on_pre_build)
 -- Building through-floor pieces from below: the hotkey and the shortcut.
 local build_from_below = require("shared.transfer").build_from_below
 script.on_event(build_from_below, function(event)

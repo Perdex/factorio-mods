@@ -58,6 +58,8 @@ a core drill uses no loaders until told to
 a core drill without its shaft's fluid stops and says what it needs
 a counted goal finishes once met
 a counted goal starts from nothing
+a faster floor belt built over a slower one upgrades its other end, keeping the items
+a floor belt's bottom end built over changes its top end to match
 a floor pipe brings fluid up from below too
 a floor pipe built from below carries fluid
 a floor pipe built from below has its top end above
@@ -245,6 +247,9 @@ radiation: 2 health a second, 80% less in the shielding, 40% in light armor
 reaching floor 1 unlocks the bore
 reaching floor 2 researches its technologies, and what waited only for it
 removing an inlet removes its outlet
+robots upgrade a grinder, its contents kept
+robots upgrade a pusher, its settings and direction kept
+robots upgrading a floor belt mine its end, and the link follows, keeping the items
 rock walls can be rebuilt from the tiles alone
 scaffolding holds
 shaft bottom on layer 1

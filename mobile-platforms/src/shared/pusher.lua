@@ -35,7 +35,9 @@ return {
     anticlockwise_signal = {type = "virtual", name = "signal-anticlockwise-circle-arrow"}
   },
   tiers = {
-    ["ttc-burner-pusher"] = {sprite = "burner", push_time = 5, energy = "67kW", burner = true},
+    -- `upgrade`: the tier built over this one (by hand or upgrade planner).
+    ["ttc-burner-pusher"] = {sprite = "burner", push_time = 5, energy = "67kW", burner = true,
+      upgrade = "ttc-electric-pusher"},
     ["ttc-electric-pusher"] = {sprite = "electric", push_time = 1, energy = "300kW"}
   }
 }

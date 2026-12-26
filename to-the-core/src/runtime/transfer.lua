@@ -315,7 +315,12 @@ end
 
 function transfer.fits_other_floor(player, kind, surface, position, force)
   local spot = builds_from_below(player) and spot_above or spot_below
-  return spot(surface, position, kind, defines.direction.north, force) ~= nil
+  if spot(surface, position, kind, defines.direction.north, force) ~= nil then
+    return true
+  end
+  -- Over another tier's end, which it upgrades.
+  return kind.belt ~= nil and not builds_from_below(player)
+    and surface.can_fast_replace({name = kind.top, position = position, force = force})
 end
 
 function transfer.builds_from_below(player)
@@ -449,6 +454,96 @@ function transfer.on_player_pipette(event)
   end
 end
 
+local function link_of(entity)
+  local top_number = top_kinds[entity.name] and entity.unit_number or bottoms()[entity.unit_number]
+  return top_number and links()[top_number], top_number
+end
+
+-- Upgrades -----------------------------------------------------------------
+-- A belt end built over by another tier's (by hand, or by robots with the
+-- upgrade planner), on either floor, takes over its link: the other end is
+-- built over to match, keeping its items, and the two are linked again. The
+-- engine mines the old end first, so its other end has to stay then: a
+-- player's on_pre_build says where they're building, and robots only build
+-- over what is marked for upgrade. If no new end comes, the other end goes
+-- after all (transfer.tick).
+
+-- on_pre_build: where each player is building, this tick.
+function transfer.on_pre_build(event)
+  local player = game.get_player(event.player_index)
+  if player then
+    storage.ttc.transfer_building = storage.ttc.transfer_building or {}
+    storage.ttc.transfer_building[event.player_index] = {tick = game.tick, surface = player.surface_index,
+      position = event.position}
+  end
+end
+
+-- Whether a belt end being mined (event: the mined event) is being built
+-- over.
+function transfer.is_replaced(entity, event)
+  if entity.type ~= "linked-belt" then
+    return false
+  end
+  if event.name == defines.events.on_robot_mined_entity then
+    return entity.to_be_upgraded()
+  end
+  local building = event.name == defines.events.on_player_mined_entity and storage.ttc.transfer_building
+    and storage.ttc.transfer_building[event.player_index]
+  local at, position = building and building.position, entity.position
+  return building ~= nil and building.tick == game.tick and building.surface == entity.surface_index
+    and math.abs(at.x - position.x) < 0.5 and math.abs(at.y - position.y) < 0.5
+end
+
+-- A new belt end (`is_top`: a top end) where one of the same way was built
+-- over: takes over that end's link. Returns whether it did.
+local function take_over(entity, kind, is_top)
+  local other_surface
+  if is_top then
+    local below = layers.below(entity.surface)
+    other_surface = below and game.surfaces[below.surface_name]
+  else
+    other_surface = layers.above(entity.surface)
+  end
+  if not other_surface then
+    return false
+  end
+  for _, other in pairs(other_surface.find_entities_filtered({type = "linked-belt", position = entity.position})) do
+    local link, top_number = link_of(other)
+    local old_kind = link and transfer_config.kinds[link.kind]
+    local gone = link and (is_top and link.top or link.bottom)
+    if old_kind and old_kind.belt and old_kind.up == kind.up and other == (is_top and link.bottom or link.top)
+      and not (gone and gone.valid) then
+      -- The other end, built over to match.
+      local upgraded = other
+      local other_name = is_top and kind.bottom or kind.top
+      if other.name ~= other_name then
+        if is_top then
+          bottoms()[other.unit_number] = nil
+        end
+        upgraded = other_surface.create_entity({name = other_name, position = other.position,
+          direction = other.direction, force = other.force, quality = entity.quality, fast_replace = true,
+          spill = false}) or other
+      end
+      local top, bottom = upgraded, entity
+      if is_top then
+        top, bottom = entity, upgraded
+      end
+      -- The link keeps its way: the new end turns to it.
+      link_belts(kind, top, bottom)
+      if link.direction and top.direction ~= link.direction then
+        top.direction = link.direction
+        link_belts(kind, top, bottom)
+      end
+      links()[top_number] = nil
+      link.kind, link.top, link.bottom, link.replaced, link.direction = kind.key, top, bottom, nil, top.direction
+      links()[top.unit_number] = link
+      bottoms()[bottom.unit_number] = top.unit_number
+      return true
+    end
+  end
+  return false
+end
+
 function transfer.on_built(entity, player)
   -- A twin, placed building from below: its top end goes above, and the
   -- hand refills as it would with the piece's own item.
@@ -463,10 +558,15 @@ function transfer.on_built(entity, player)
   end
   local kind = top_kinds[entity.name]
   if not kind then
-    -- A bottom end only comes from its top end (e.g. not from a blueprint).
-    if not bottoms()[entity.unit_number] then
-      refund(entity, bottom_kinds[entity.name], player, "transfer-bottom-alone")
+    -- A bottom end only comes from its top end (e.g. not from a blueprint),
+    -- or over another tier's.
+    local bottom_kind = bottom_kinds[entity.name]
+    if not bottoms()[entity.unit_number] and not (bottom_kind.belt and take_over(entity, bottom_kind, false)) then
+      refund(entity, bottom_kind, player, "transfer-bottom-alone")
     end
+    return
+  end
+  if kind.belt and take_over(entity, kind, true) then
     return
   end
   if build_from_below(entity, kind, player, false) then
@@ -498,11 +598,6 @@ function transfer.on_built(entity, player)
   end
   links()[entity.unit_number] = link
   bottoms()[bottom.unit_number] = entity.unit_number
-end
-
-local function link_of(entity)
-  local top_number = top_kinds[entity.name] and entity.unit_number or bottoms()[entity.unit_number]
-  return top_number and links()[top_number], top_number
 end
 
 -- Turning either belt end turns both, keeping the link. The link remembers
@@ -541,22 +636,9 @@ local function contents(entity)
   return inventory and inventory.get_contents() or {}
 end
 
--- Removes the other end of a removed top or bottom end. Its items go to the
--- mining player's buffer when there is one.
-function transfer.on_removed(entity, buffer)
-  local link, top_number = link_of(entity)
-  if not link then
-    return
-  end
-  links()[top_number] = nil
-  if link.bottom.valid then
-    bottoms()[link.bottom.unit_number] = nil
-  end
-
-  local other = entity == link.top and link.bottom or link.top
-  if not other.valid then
-    return
-  end
+-- Removes a link's end, its items going into buffer if given, else on the
+-- ground.
+local function remove_end(other, buffer)
   for _, item in ipairs(contents(other)) do
     local moved = buffer and buffer.insert(item) or 0
     if moved < item.count then
@@ -570,11 +652,43 @@ function transfer.on_removed(entity, buffer)
   other.destroy()
 end
 
+-- Removes the other end of a removed top or bottom end. Its items go to the
+-- mining player's buffer when there is one. `replaced`: the end is being
+-- built over (transfer.is_replaced), so the other end stays for the new one.
+function transfer.on_removed(entity, buffer, replaced)
+  local link, top_number = link_of(entity)
+  if not link then
+    return
+  end
+  if replaced then
+    link.replaced = true
+    return
+  end
+  links()[top_number] = nil
+  if link.bottom.valid then
+    bottoms()[link.bottom.unit_number] = nil
+  end
+
+  local other = entity == link.top and link.bottom or link.top
+  if other.valid then
+    remove_end(other, buffer)
+  end
+end
+
 function transfer.tick()
   tend_plans()
   for top_number, link in pairs(links()) do
     local kind = transfer_config.kinds[link.kind]
     if not (kind and link.top and link.top.valid and link.bottom and link.bottom.valid) then
+      -- An end built over by nothing after all: the other end goes too.
+      if link.replaced then
+        for _, other in ipairs({link.top, link.bottom}) do
+          if other.valid then
+            bottoms()[other.unit_number] = nil
+            remove_end(other)
+          end
+        end
+      end
       -- Also drops links from saves with the old chutes and lifts.
       links()[top_number] = nil
     elseif kind.belt then

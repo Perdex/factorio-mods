@@ -70,6 +70,10 @@ function entity_settings.is_ghost(entity)
   return is_ghost(entity)
 end
 
+local function same_position(a, b)
+  return math.abs(a.x - b.x) < 0.01 and math.abs(a.y - b.y) < 0.01
+end
+
 -- Only the known keys, with values that pass their check: tags come from
 -- blueprints anyone can edit.
 local function checked(kind, values)
@@ -125,12 +129,45 @@ function entity_settings.set(entity, values)
   end
 end
 
--- A building built from a ghost or blueprint takes on its tags' settings.
+-- Built over -----------------------------------------------------------------
+-- A building built over by another of its kind (a pusher by a faster one, by
+-- hand or by robots) keeps its settings. The engine mines the old one first:
+-- its settings wait for whatever is built in its place that same tick.
+
+-- on_player_mined_entity, on_robot_mined_entity; before the mod forgets it.
+function entity_settings.on_mined(entity)
+  local kind = kind_of(entity)
+  local values = kind and not is_ghost(entity) and entity_settings.get(entity)
+  if values and next(values) then
+    storage.entity_settings_mined = {tick = game.tick, surface_index = entity.surface_index,
+      position = entity.position, tag_key = kind.tag_key, values = values}
+  end
+end
+
+-- The settings of a building of entity's kind mined where it stands this
+-- tick, if any.
+local function built_over(entity, kind)
+  local mined = storage.entity_settings_mined
+  storage.entity_settings_mined = nil
+  if mined and mined.tick == game.tick and mined.surface_index == entity.surface_index
+    and mined.tag_key == kind.tag_key and same_position(mined.position, entity.position) then
+    return mined.values
+  end
+end
+
+-- A building built from a ghost or blueprint takes on its tags' settings; one
+-- built over another of its kind, that one's.
 function entity_settings.on_built(entity, tags)
   local kind = kind_of(entity)
-  if kind and tags and tags[kind.tag_key] and not is_ghost(entity) then
+  if not kind or is_ghost(entity) then
+    return
+  end
+  local over = built_over(entity, kind)
+  if tags and tags[kind.tag_key] then
     local values = checked(kind, tags[kind.tag_key])
     kind.set(entity, kind.from_tags and kind.from_tags(entity, values) or values)
+  elseif over then
+    kind.set(entity, checked(kind, over))
   end
 end
 
@@ -195,10 +232,6 @@ end
 -- stack, and undo brings back its ghost; but the game keeps no script
 -- settings there. So they are written as a tag on the undo action, once the
 -- game has pushed it (the tick after), and put on the ghost when it is undone.
-
-local function same_position(a, b)
-  return math.abs(a.x - b.x) < 0.01 and math.abs(a.y - b.y) < 0.01
-end
 
 -- on_pre_player_mined_item and on_marked_for_deconstruction.
 function entity_settings.on_removed_by_player(event)

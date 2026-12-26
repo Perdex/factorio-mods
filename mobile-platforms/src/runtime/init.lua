@@ -39,6 +39,10 @@ local function on_removed(event)
   if not (entity and entity.valid) then
     return
   end
+  -- Its settings, for what may be built over it (a faster tier).
+  if event.name == defines.events.on_player_mined_entity or event.name == defines.events.on_robot_mined_entity then
+    entity_settings.on_mined(entity)
+  end
   if pusher.handles(entity) then
     pusher.unregister(entity)
   elseif rotator.handles(entity) then

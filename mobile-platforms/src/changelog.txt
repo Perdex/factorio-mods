@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.8
+Date: 2026-12-26
+  Changes:
+    - Burner pusher: built over by the electric pusher (by hand or upgrade planner), its settings kept.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.7
 Date: 2026-12-25
   Changes:

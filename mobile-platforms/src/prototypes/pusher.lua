@@ -43,6 +43,9 @@ for name, tier in pairs(pusher.tiers) do
     icon_size = 64,
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
     minable = {mining_time = 0.3, result = name},
+    -- Tiers build over each other; settings carry over (runtime/entity_settings.lua).
+    fast_replaceable_group = "ttc-pusher",
+    next_upgrade = tier.upgrade,
     max_health = 200,
     collision_box = {{-0.4, -0.4}, {0.4, 0.4}},
     selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
