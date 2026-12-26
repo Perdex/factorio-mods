@@ -5,8 +5,8 @@ the prototype gives the item for how it looks on belts and on the ground
 (prototypes/items.lua); the first is also its icon.
 
   dust             one soft clump of powder, the winnower's plume colour
-  sand             a few crumbly clumps of golden sand
-  oil-sand         the same, soaked dark and glossy with oil
+  sand             low spills of fine golden sand
+  oil-sand         sand soaked dark and glossy with oil, sticking in clumps
   gravel           small angular stones in mixed greys
   iron-granules    a loose scatter of small iron pellets
   copper-granules  the same in copper
@@ -96,10 +96,19 @@ def dust(rng, k):
             lump(f"crumb {i}", (x, y), (r, r, r * 0.8), mat, detail=2, rough=0.25, seed=k * 10 + i)
 
 
+def centred(spots):
+    """The spots moved so their middle is the frame's, for balance."""
+    if not spots:
+        return spots
+    mx = sum(x for x, _, _ in spots) / len(spots)
+    my = sum(y for _, y, _ in spots) / len(spots) - 0.04
+    return [(x - mx, y - my, r) for x, y, r in spots]
+
+
 def clumps(rng, k, colour, name, roughness, grain_col=None):
     mat = f.material(f"{name} {k}", colour, roughness=roughness, grain=0.35, grain_scale=140, bump=0.9,
                      tint=grain_col, tint_amount=0.4 if grain_col else 0, tint_scale=40)
-    for i, (x, y, r) in enumerate(scatter(rng, 4, 0.2, spread=0.3, gap=0.85)):
+    for i, (x, y, r) in enumerate(centred(scatter(rng, 4, 0.2, spread=0.3, gap=0.85))):
         lump(f"{name} {i}", (x, y), (r * 1.1, r * 0.95, r * 0.8), mat, detail=3, rough=0.3, freq=3.0,
              seed=k * 10 + i, turn=rng.uniform(0, math.pi))
     # Loose grains about them.
@@ -108,7 +117,16 @@ def clumps(rng, k, colour, name, roughness, grain_col=None):
 
 
 def sand(rng, k):
-    clumps(rng, k, (226, 186, 110), "sand", 0.95, grain_col=(176, 132, 70))
+    """Not lumps (which look like stones) but low, smooth spills of fine
+    grains run together, more grains strewn about them."""
+    mat = f.material(f"sand {k}", (226, 186, 110), roughness=0.95, grain=0.45, grain_scale=260, bump=1.2,
+                     tint=(176, 132, 70), tint_amount=0.4, tint_scale=60)
+    for i, (x, y, r) in enumerate(centred(scatter(rng, 4, 0.17, spread=0.2, gap=0.6, tries=2000))):
+        lump(f"sand {i}", (x, y), (r * 1.4, r * 1.2, r * 0.5), mat, detail=4, rough=0.22, freq=2.6,
+             squash=0.45, seed=k * 10 + i, turn=rng.uniform(0, math.pi))
+    # Grains strewn about, thickest at the spill's edge.
+    for i, (x, y, r) in enumerate(scatter(rng, 30, 0.016, spread=0.44, gap=1.0, tries=3000, round_=True)):
+        lump(f"grain {i}", (x, y), (r, r, r), mat, detail=1, rough=0.2, seed=k * 20 + i)
 
 
 def oil_sand(rng, k):
@@ -131,7 +149,7 @@ def granules(colour, rust):
                          bump=0.15, tint=rust, tint_amount=0.3, tint_scale=12)
         # Pellets packed close, filling the frame as the base game's ores do.
         # A clump: touching, a few resting on the others.
-        spots = scatter(rng, 18, 0.078, spread=0.36, gap=0.8, tries=4000, round_=True)
+        spots = scatter(rng, 18, 0.088, spread=0.37, gap=0.74, tries=6000, round_=True)
         for i, (x, y, r) in enumerate(spots):
             ob = lump(f"pellet {i}", (x, y), (r, r * 0.92, r), mat, detail=2, rough=0.2, freq=2, squash=0.85,
                       seed=k * 30 + i, turn=rng.uniform(0, math.pi))
@@ -145,8 +163,8 @@ ITEMS = {
     "sand": sand,
     "oil-sand": oil_sand,
     "gravel": gravel,
-    "iron-granules": granules((168, 172, 180), (120, 84, 60)),
-    "copper-granules": granules((214, 126, 76), (90, 120, 100)),
+    "iron-granules": granules((162, 170, 186), (128, 82, 52)),
+    "copper-granules": granules((232, 116, 54), (70, 128, 100)),
 }
 
 
