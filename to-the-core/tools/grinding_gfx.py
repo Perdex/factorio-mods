@@ -1,14 +1,8 @@
-"""Render the grinder (2x2) and the winnower (3x3, a brick platform with a
-sweeper), 8-frame animations, with
-the shared 3D renderer (render3d.py). 64 px per tile
-(scale 0.5). Outputs into <out>:
-  grinder.png          8 frames of 256x256 (4x4 tiles; footprint centre 0.5
-                       tiles below the frame centre)
-  grinder-shadow.png   1 frame of 256x256, same layout
-  grinder-icon.png     64x64
-  electric-grinder.png, electric-grinder-shadow.png, electric-grinder-icon.png
-                       the same, with a motor for the firebox
-  winnower.png         8 frames of 384x320 (6x5 tiles; footprint centre 1
+"""Render the winnower (3x3, a brick platform with a sweeper) and the oil
+separator, 8-frame animations, with the shared 3D renderer (render3d.py).
+64 px per tile (scale 0.5). (The grinders are Blender models:
+tools/blender/grinder.py.) Outputs into <out>:
+  winnower.png        8 frames of 384x320 (6x5 tiles; footprint centre 1
                        tile below the frame centre)
   winnower-shadow.png  1 frame of 384x320, same layout
   winnower-icon.png    64x64
@@ -31,72 +25,22 @@ TILE = 64
 FRAMES = 8
 HEIGHT = 0.85
 
-
 def projector(cx, cy):
     def P(x, y, z=0):
         return (int((x + cx) * TILE * SS), int((y + cy - z * HEIGHT) * TILE * SS))
     return P
 
-
-def grinder_scene(frame, electric=False):
-    """An open brick tub with a millstone turning inside: what it grinds stays
-    in there. Burning fuel in a firebox, or (`electric`) driven by a
-    copper-wound motor."""
-    scene = render3d.Scene()
-    brick, dark_brick, iron = (160, 84, 56), (112, 58, 40), (84, 86, 92)
-    stone, groove = (168, 162, 150), (120, 114, 104)
-    # Stone footing, the tub (eight-sided, so it sits square on the footprint)
-    # and an iron band round it.
-    scene.box(-0.95, 0.95, -0.95, 0.95, 0, 0.12, (116, 112, 106))
-    turn = math.pi / 8
-    scene.ring(0, 0, 0.93, 0.76, 0.12, 0.56, brick, sides=8, turn=turn, top=dark_brick)
-    scene.ring(0, 0, 0.945, 0.76, 0.38, 0.44, iron, sides=8, turn=turn)
-    scene.cylinder(0, 0, 0.76, 0.12, 0.3, (58, 54, 50))
-    # The runner stone, its grooves showing it turn. Both patterns repeat every
-    # quarter turn, which the 8 frames make up.
-    angle = math.pi / 2 * frame / FRAMES
-    scene.cylinder(0, 0, 0.68, 0.3, 0.47, (138, 132, 122), sides=24, turn=angle,
-                   top=lambda side: stone if side % 2 else groove)
-    scene.cylinder(0, 0, 0.09, 0.47, 0.76, iron, sides=12)
-    for arm in range(4):
-        scene.beam(0, 0, angle + arm * math.pi / 2, 0.05, 0.6, 0.06, 0.55, 0.63, (132, 92, 54))
-    if electric:
-        # The motor at the front: copper windings between brass caps, a
-        # glowing valve, a cable trunk going off at the back.
-        copper, copper_dark, brass = (186, 112, 58), (140, 80, 40), (206, 166, 72)
-        for k in range(4):
-            u = -0.3 + k * 0.15 + 0.075
-            scene.lying_cylinder("u", (u, 0.8, 0.3), 0.13, 0.07, copper if k % 2 else copper_dark, sides=14)
-        for u in (-0.33, 0.33):
-            scene.lying_cylinder("u", (u, 0.8, 0.3), 0.15, 0.03, brass, sides=14)
-        glow = 0.85 + 0.15 * math.sin(2 * math.pi * frame / FRAMES)
-        scene.cylinder(0, 0.8, 0.04, 0.43, 0.55, (110 * glow, 220 * glow, 255 * glow), sides=10, glow=True)
-        scene.cylinder(0, 0.8, 0.06, 0.4, 0.44, brass, sides=10)
-        scene.cylinder(0.74, -0.74, 0.07, 0.12, 0.5, copper, sides=10, top=copper_dark)
-        return scene
-    # Firebox at the front, its fire flickering, and a chimney at the back.
-    scene.box(-0.34, 0.34, 0.66, 0.95, 0.12, 0.42, dark_brick)
-    scene.box(-0.22, 0.22, 0.94, 0.955, 0.16, 0.36, (34, 30, 28))
-    flicker = 0.85 + 0.15 * math.sin(2 * math.pi * frame / FRAMES)
-    scene.box(-0.17, 0.17, 0.95, 0.96, 0.18, 0.32, (255 * flicker, 150 * flicker, 50 * flicker), glow=True)
-    scene.cylinder(0.74, -0.74, 0.1, 0.12, 0.92, (70, 68, 66), sides=12, top=(30, 28, 26))
-    return scene
-
-
 # The winnower: frames 6 tiles wide (room for its shadow to fall east) and 5
 # tall, the 3x3 footprint's centre 1 tile below the frame's centre.
 WINNOWER_W, WINNOWER_H, WINNOWER_GROUND = 6, 5, 3.5
-
 
 PLATFORM_TOP = 0.5   # the brick platform's height, tiles
 BLADE_REACH = 1.18   # from the hub to a blade's tip
 BLADE_Z = 0.56       # the blades' height, just over the dust bed
 
-
 def blade_turn(frame):
     """The sweeper's angle: two blades, so half a turn makes the loop."""
     return math.pi * frame / FRAMES
-
 
 def winnower_scene(frame):
     """A low brick platform round a bed of dust, a two-bladed steel sweeper
@@ -182,7 +126,6 @@ def winnower_scene(frame):
         scene.cylinder(cu, cv, 0.09, z - 0.07, z + 0.07, steel_edge, sides=12, top=steel)
     return scene
 
-
 def winnower_frame(frame):
     image = render3d.render(winnower_scene(frame), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND)
     # Puffs of dust kicked up at the blade tips, rising and drifting east as
@@ -213,7 +156,6 @@ def winnower_frame(frame):
         d.ellipse([x - r * 0.6, y - r * 0.7, x + r * 0.05, y - r * 0.1], fill=(240, 236, 226, int(alpha * 0.8)))
     image.alpha_composite(dust)
     return image
-
 
 def separator_scene(frame):
     """The oil separator: a riveted iron base with a hopper for oil sand at
@@ -258,24 +200,12 @@ def separator_scene(frame):
     scene.box(-0.2, 0.2, -1.48, -1.36, 0.4, 0.8, brass_dark)
     return scene
 
-
 def sheet_of(frames):
     w, h = frames[0].size
     sheet = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
     for i, f in enumerate(frames):
         sheet.paste(f, (w * i, 0))
     return sheet
-
-
-grinder_frames = [render3d.render(grinder_scene(f), 4, 4, 2.5) for f in range(FRAMES)]
-sheet_of(grinder_frames).save(f"{out}/grinder.png", optimize=True)
-render3d.shadow(grinder_scene(0), 4, 4, 2.5).save(f"{out}/grinder-shadow.png", optimize=True)
-render3d.icon(grinder_frames[0]).save(f"{out}/grinder-icon.png", optimize=True)
-
-electric_frames = [render3d.render(grinder_scene(f, electric=True), 4, 4, 2.5) for f in range(FRAMES)]
-sheet_of(electric_frames).save(f"{out}/electric-grinder.png", optimize=True)
-render3d.shadow(grinder_scene(0, electric=True), 4, 4, 2.5).save(f"{out}/electric-grinder-shadow.png", optimize=True)
-render3d.icon(electric_frames[0]).save(f"{out}/electric-grinder-icon.png", optimize=True)
 
 winnower_frames = [winnower_frame(f) for f in range(FRAMES)]
 sheet_of(winnower_frames).save(f"{out}/winnower.png", optimize=True)

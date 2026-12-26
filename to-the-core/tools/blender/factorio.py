@@ -363,3 +363,67 @@ def ring_of(name, centre, radius, count, make):
     cx, cy = centre
     return [make(f"{name}{i}", cx + radius * math.cos(2 * math.pi * (i + 0.5) / count),
                  cy + radius * math.sin(2 * math.pi * (i + 0.5) / count)) for i in range(count)]
+
+
+def rod(name, start, end, radius, mat, sides=24):
+    """A cylinder from game point `start` to `end` (a shaft, a stay)."""
+    a, b = to_blender(*start), to_blender(*end)
+    ob = cylinder(name, (0, 0, 0), radius, (b - a).length, mat, sides=sides)
+    ob.matrix_world = Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    return ob
+
+
+def pivot(name, parts):
+    """An empty that `parts` (built about the origin, in game coordinates)
+    hang from: move or turn it, and they go with it, for animation frames.
+    Set its matrix_world in Blender coordinates."""
+    bpy.context.view_layer.update()
+    empty = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(empty)
+    for part in parts:
+        local = part.matrix_world.copy()
+        part.parent = empty
+        part.matrix_parent_inverse = Matrix.Identity(4)
+        part.matrix_basis = local
+    return empty
+
+
+# --- animation sheets -------------------------------------------------------
+
+def sheet(paths, out, columns):
+    """The frames at `paths` (same size), left to right and top to bottom,
+    `columns` a row, as one PNG at `out` (an animation's sprite sheet)."""
+    import numpy as np
+    images = [bpy.data.images.load(os.path.abspath(path)) for path in paths]
+    width, height = images[0].size
+    rows = -(-len(images) // columns)
+    pixels = np.zeros((rows * height, columns * width, 4), dtype=np.float32)
+    for index, image in enumerate(images):
+        frame = np.empty(width * height * 4, dtype=np.float32)
+        image.pixels.foreach_get(frame)
+        row, column = divmod(index, columns)
+        # Blender's rows run bottom to top.
+        top = (rows - 1 - row) * height
+        pixels[top:top + height, column * width:(column + 1) * width] = frame.reshape(height, width, 4)
+    result = bpy.data.images.new("sheet", columns * width, rows * height, alpha=True)
+    result.pixels.foreach_set(pixels.ravel())
+    result.filepath_raw = os.path.abspath(out)
+    result.file_format = "PNG"
+    result.save()
+    for image in images:
+        bpy.data.images.remove(image)
+    bpy.data.images.remove(result)
+
+
+def icon(scene, path, size, ground):
+    """A 64 px icon: the sprite over a `size` x `size` tile frame, the
+    footprint's middle `ground` tiles down from its top."""
+    camera(scene, size, size, ground)
+    scene.render.resolution_x = scene.render.resolution_y = TILE
+    catcher = bpy.data.objects.get("shadow catcher")
+    if catcher:
+        catcher.hide_render = True
+    _lights(sprite=True)
+    _visible(models(scene), True)
+    scene.render.filepath = os.path.abspath(path)
+    bpy.ops.render.render(write_still=True)

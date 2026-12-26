@@ -1,17 +1,18 @@
 -- Getting rid of rock: grinders crush stone to gravel, gravel to sand and sand
 -- to dust, each step turning 3 items into 2 and taking three times as long,
 -- so the later steps need many more grinders. Winnowers, which only work under open sky,
--- let the wind carry the dust away. Sprites from tools/grinding_gfx.py.
+-- let the wind carry the dust away. Sprites from tools/grinding_gfx.py; the
+-- grinders' from tools/blender/grinder.py, 32 frames.
 local graphics = "__to-the-core__/graphics/"
 local bore = require("shared.bore")
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
 
-local function animation(name, width, height, shift)
+local function animation(name, width, height, shift, frames)
   return {
     filename = graphics .. "entities/" .. name .. ".png",
     width = width,
     height = height,
-    frame_count = 8,
+    frame_count = frames or 8,
     line_length = 8,
     animation_speed = 0.25,
     scale = 0.5,
@@ -19,17 +20,17 @@ local function animation(name, width, height, shift)
   }
 end
 
--- With a shadow layer, drawn by tools/render3d.py.
-local function shaded_animation(name, width, height, shift)
+-- With a shadow layer; `frames` (8 if left out), 8 a row.
+local function shaded_animation(name, width, height, shift, frames)
   return {
     layers = {
-      animation(name, width, height, shift),
+      animation(name, width, height, shift, frames),
       {
         filename = graphics .. "entities/" .. name .. "-shadow.png",
         width = width,
         height = height,
         frame_count = 1,
-        repeat_count = 8,
+        repeat_count = frames or 8,
         scale = 0.5,
         shift = shift,
         draw_as_shadow = true
@@ -157,7 +158,7 @@ data:extend({
       fuel_inventory_size = 1,
       emissions_per_minute = {pollution = 4}
     },
-    graphics_set = {animation = shaded_animation("grinder", 256, 256, {0, -0.5})},
+    graphics_set = {animation = shaded_animation("grinder", 256, 256, {0, -0.5}, 32)},
     drawing_box_vertical_extension = 0.5,
     working_sound = burner_drill and burner_drill.working_sound
   }),
@@ -176,7 +177,7 @@ data:extend({
       usage_priority = "secondary-input",
       emissions_per_minute = {pollution = 2}
     },
-    graphics_set = {animation = shaded_animation("electric-grinder", 256, 256, {0, -0.5})},
+    graphics_set = {animation = shaded_animation("electric-grinder", 256, 256, {0, -0.5}, 32)},
     drawing_box_vertical_extension = 0.5,
     working_sound = burner_drill and burner_drill.working_sound
   }),
