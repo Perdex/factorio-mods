@@ -56,6 +56,7 @@ inserter burner-inserter: energy void 50kJ; turns 0.01105; reaches 0.02975; heal
 inserter inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
 inserter ttc-builder-inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
 inserter ttc-deconstructor-inserter: energy electric 5kJ; turns 0.0168; reaches 0.042; health 150
+inventory-bonus-equipment ttc-active-radiation-shielding: energy electric
 item automation-science-pack: stack 200; hidden
 item chemical-science-pack: stack 200; hidden
 item electric-mining-drill: stack 50; places electric-mining-drill; hidden
@@ -69,6 +70,7 @@ item production-science-pack: stack 200; hidden
 item space-science-pack: stack 2000; hidden
 item stone: stack 20
 item stone-furnace: stack 5; places stone-furnace
+item ttc-active-radiation-shielding: stack 20
 item ttc-air-discharge: stack 10; places ttc-air-discharge
 item ttc-air-exchanger: stack 10; places ttc-air-exchanger
 item ttc-air-pump: stack 10; places ttc-air-pump
@@ -124,6 +126,7 @@ item ttc-mobile-floor: stack 100
 item ttc-oil-sand: stack 100
 item ttc-oil-separator: stack 20; places ttc-oil-separator
 item ttc-oily-rock: stack 50
+item ttc-passive-radiation-shielding: stack 20
 item ttc-pipe-down: stack 50; places ttc-pipe-down
 item ttc-pipe-down-from-below: stack 50; places ttc-pipe-down-from-below; hidden
 item ttc-pollution-monitor: stack 50; places ttc-pollution-monitor
@@ -215,6 +218,7 @@ recipe steam-engine: time 0.5; in crafting; from iron-gear-wheel 8, pipe 5, iron
 recipe stone-brick: time 3.2; in smelting; from ttc-clay 4; makes stone-brick 1; enabled
 recipe submachine-gun: time 10; in crafting; from iron-gear-wheel 10, iron-plate 15; makes submachine-gun 1
 recipe transport-belt: time 0.5; in crafting; from iron-plate 1, iron-gear-wheel 1; makes transport-belt 2
+recipe ttc-active-radiation-shielding: time 20; in crafting; from ttc-passive-radiation-shielding 5, processing-unit 20; makes ttc-active-radiation-shielding 1
 recipe ttc-air-discharge: time 5; in crafting; from pipe 10, stone-brick 10, iron-plate 5; makes ttc-air-discharge 1
 recipe ttc-air-exchanger: time 5; in crafting; from steel-plate 10, iron-gear-wheel 10, electronic-circuit 10, pipe 10; makes ttc-air-exchanger 1
 recipe ttc-air-pump: time 5; in crafting; from iron-plate 20, iron-gear-wheel 10, electronic-circuit 5, pipe 5; makes ttc-air-pump 1
@@ -280,6 +284,7 @@ recipe ttc-mk2-bore: time 8; in crafting; from iron-plate 20, iron-gear-wheel 10
 recipe ttc-mk3-bore: time 8; in crafting; from ttc-mk2-bore 1, steel-plate 50, iron-gear-wheel 40, electronic-circuit 20, pipe 20; makes ttc-mk3-bore 1
 recipe ttc-mobile-floor: time 1; in crafting; from stone-brick 4, iron-plate 2; makes ttc-mobile-floor 1
 recipe ttc-oil-separator: time 5; in crafting; from steel-plate 10, pipe 10, electronic-circuit 5, stone-brick 10; makes ttc-oil-separator 1
+recipe ttc-passive-radiation-shielding: time 10; in crafting; from steel-plate 20, low-density-structure 5; makes ttc-passive-radiation-shielding 1
 recipe ttc-pipe-down: time 0.5; in crafting; from pipe 5, iron-plate 3; makes ttc-pipe-down 1
 recipe ttc-pollution-monitor: time 2; in crafting; from iron-plate 5, ttc-glass 2, stone-brick 2; makes ttc-pollution-monitor 1
 recipe ttc-power-connector: time 2; in crafting; from medium-electric-pole 2, copper-cable 20, stone-brick 10; makes ttc-power-connector 1
@@ -497,6 +502,7 @@ technology stronger-explosives-7: hidden
 technology sulfur-processing: goal reach floor 4; after oil-processing, ttc-reach-floor-4; unlocks sulfuric-acid, sulfur, sulfuric-acid-barrel, empty-sulfuric-acid-barrel
 technology tank: goal reach floor 5; after automobilism, explosives, military-3, ttc-reach-floor-5; unlocks tank, cannon-shell, explosive-cannon-shell
 technology toolbelt: goal reach floor 3; after ttc-reach-floor-3; unlocks character-inventory-slots-bonus
+technology ttc-active-radiation-shielding: goal craft ttc-passive-radiation-shielding 5; after processing-unit, ttc-passive-radiation-shielding; unlocks ttc-active-radiation-shielding
 technology ttc-builder-inserter: goal craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter
 technology ttc-burner-pusher: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-burner-pusher
 technology ttc-clay-drill-head: goal craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-unfired-clay-drill-head, ttc-clay-drill-head
@@ -507,6 +513,7 @@ technology ttc-firearms: goal craft iron-plate 20; after ttc-first-iron; unlocks
 technology ttc-first-iron: goal craft iron-plate 1; after ttc-reach-floor-2; unlocks transport-belt, burner-inserter, ttc-iron-tipped-clay-drill-head
 technology ttc-iron-discovery: goal discover ttc-iron-rich-rock 1; after ttc-reach-floor-1; unlocks ttc-sort-iron-rich-rock
 technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs, ttc-landing-pad
+technology ttc-passive-radiation-shielding: goal craft low-density-structure 10; after low-density-structure, modular-armor; unlocks ttc-passive-radiation-shielding
 technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
 technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-grinder, ttc-iron-plate-from-granules, ttc-resource-radar-2, ttc-pollution-monitor
 technology ttc-reach-floor-3: trigger ["ttc-trigger.ttc-reach-floor-3"]; after ttc-reach-floor-2; unlocks ttc-copper-plate-from-granules, ttc-resource-radar-3, ttc-low-pipe, ttc-low-pipe-riser

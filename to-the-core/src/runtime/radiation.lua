@@ -10,6 +10,26 @@ local function level(surface)
   return surface.get_property(config.property)
 end
 
+-- The shielding equipment in an armor's grid, for one interval on a
+-- radioactive surface: the share of the radiation it adds, and how much of
+-- the armor's wear it takes off (1: all of it). A powered active shield
+-- draws its interval's energy and keeps everything off.
+local function equipment_shielding(grid)
+  local passive, active = config.passive_equipment, config.active_equipment
+  local cost = active.power * config.interval / 60
+  local added, spared = 0, 0
+  for _, equipment in pairs(grid.equipment) do
+    if equipment.name == active.name and equipment.energy >= cost - 1e-6 then
+      equipment.energy = equipment.energy - cost
+      return 1, 1
+    elseif equipment.name == passive.name then
+      added = added + passive.player
+      spared = spared + passive.wear
+    end
+  end
+  return added, math.min(1, spared)
+end
+
 -- One interval's exposure for a character: the damage, and the wear on the
 -- armor it wears. Returns the damage dealt.
 function radiation.expose(character)
@@ -19,10 +39,20 @@ function radiation.expose(character)
   end
   local armor = character.get_inventory(defines.inventory.character_armor)
   local stack = armor and armor[1]
-  local share = stack and stack.valid_for_read and config.shielding[stack.name] or 0
+  local worn_armor = stack and stack.valid_for_read
+  local base = worn_armor and config.shielding[stack.name] or 0
+  local added, spared = 0, 0
+  if worn_armor and stack.grid then
+    added, spared = equipment_shielding(stack.grid)
+  end
+  -- Shares that add up to all of it (0.9 + 0.05 + 0.05) are all of it.
+  local share = base + added
+  if share > 1 - 1e-9 then
+    share = 1
+  end
   local damage = strength * config.damage_per_second * config.interval / 60 * (1 - share)
-  if share > 0 then
-    local worn = stack.health - config.interval / 60 / config.lasts
+  if base > 0 and spared < 1 - 1e-9 then
+    local worn = stack.health - config.interval / 60 / config.lasts * (1 - spared)
     if worn <= 0.0001 then
       local name = stack.name
       stack.clear()

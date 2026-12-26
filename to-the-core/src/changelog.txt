@@ -1,6 +1,10 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-26
+  Features:
+    - Technologies: passive radiation shielding (10 low density structures), active radiation shielding (5 passive shielding).
+    - Recipes: passive radiation shielding (20 steel plates, 5 low density structures), active radiation shielding (5 passive shielding, 20 processing units).
+    - Radiation shielding equipment (2x2): passive keeps 5% more off and slows armor wear 20% each; active (50 kW) keeps it all off.
   Changes:
     - Electric and large tunnel bores: loaders start switched off; bores already built keep theirs.
     - Respawn: always on the surface, not on the floor the player died on.

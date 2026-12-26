@@ -188,6 +188,9 @@ def find_missing(raw, keys):
             kind = "mod-setting"
         elif type_name in ("recipe", "technology", "fluid", "tile"):
             kind = type_name
+        elif type_name.endswith("-equipment") or type_name == "equipment-ghost":
+            # Armor grid equipment: named from equipment-name.
+            kind = "equipment"
         elif type_name not in NOT_ENTITIES:
             kind = "entity"
         else:

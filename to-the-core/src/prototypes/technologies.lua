@@ -198,6 +198,26 @@ local technologies = {
     recipes = {}
   },
   {
+    -- Radiation shielding for the modular armor's grid
+    -- (prototypes/shielding_equipment.lua), once low density structures are
+    -- being made: the surface becomes somewhere to stay.
+    name = "ttc-passive-radiation-shielding",
+    prerequisites = {"modular-armor", "low-density-structure"},
+    icons = {{icon = "__base__/graphics/icons/energy-shield-equipment.png", icon_size = 64,
+      tint = {r = 0.75, g = 1, b = 0.55}}},
+    recipes = {"ttc-passive-radiation-shielding"},
+    trigger = {type = "craft-item", item = "low-density-structure", count = 10}
+  },
+  {
+    -- One powered module does what five passive ones do, and more.
+    name = "ttc-active-radiation-shielding",
+    prerequisites = {"ttc-passive-radiation-shielding", "processing-unit"},
+    icons = {{icon = "__base__/graphics/icons/energy-shield-mk2-equipment.png", icon_size = 64,
+      tint = {r = 0.75, g = 1, b = 0.55}}},
+    recipes = {"ttc-active-radiation-shielding"},
+    trigger = {type = "craft-item", item = "ttc-passive-radiation-shielding", count = 5}
+  },
+  {
     -- The deepest floor, for now: geothermal power from its magma, gas from
     -- its fissures.
     name = "ttc-reach-floor-6",

@@ -25,6 +25,14 @@ return {
     ["power-armor"] = 0.8,
     ["power-armor-mk2"] = 0.9
   },
+  -- Shielding equipment for an armor's grid (prototypes/shielding_equipment.lua).
+  -- Each passive one keeps another `player` of the radiation off the player
+  -- (up to all of it) and slows the armor's wear by `wear` (five: none).
+  passive_equipment = {name = "ttc-passive-radiation-shielding", player = 0.05, wear = 0.2},
+  -- An active one keeps it all off, the player and the armor, while the grid
+  -- powers it: `power` watts, drawn from its own buffer every interval on a
+  -- radioactive surface.
+  active_equipment = {name = "ttc-active-radiation-shielding", power = 50000},
   -- Every player starts in this (nothing on respawn: fish from the lake
   -- heal, and the stairs are near).
   starting_armor = "ttc-radiation-shielding",

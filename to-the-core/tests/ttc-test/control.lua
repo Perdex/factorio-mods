@@ -86,6 +86,9 @@ local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
 local stuck_pusher, paired_pusher, paired_digging, paired_idle
 local deep_test
+-- A character on the surface in power armor MK2 with an active radiation
+-- shield and a charged battery, and the shield's energy when put in.
+local shield_test
 local pulse_turner, pulse_marker, pulser, crowded_turner, crowded_marker, bystander, turner, stuck_turner, stuck_chest, lost_turner, signal_turner, signal_turns, turned_builder_inserter, dropped_plan_spot, landing_pusher, chest_pusher, headless_bore, soft_bore, wide_label, regrown_bore, regrown_label, regrown_x, flip_bore, crowded_bore, crowded_chest, uranium_bore, wide_bore, half_bore, rock_grinder, hole, stray_hole, lift, lift_pump, hot_mk2, hot_mk3, egg_chest, beside, grinder, winnower, T, pulses
 local drill_position = {x = 100.5, y = 100.5}
 local east = defines.direction.east
@@ -2997,6 +3000,62 @@ script.on_event(defines.events.on_tick, function(event)
       and fine_below, {harmed, furnace_lost, kept, fine_below})
     check("turrets, walls, gates and radars stand the surface", defences["gun-turret"] and defences["stone-wall"]
       and defences["gate"] and defences["radar"], defences)
+  elseif tick == 21255 then
+    -- Radiation shielding equipment in an armor's grid (runtime/radiation.lua).
+    local nauvis = game.surfaces.nauvis
+    local function suited(armor_name, x)
+      local spot = nauvis.find_non_colliding_position("character", {x, -170}, 50, 1)
+      local body = nauvis.create_entity({name = "character", position = spot, force = "player"})
+      local armor = body.get_inventory(defines.inventory.character_armor)
+      armor.insert({name = armor_name, count = 1})
+      return body, armor[1]
+    end
+    local passive, active = "ttc-passive-radiation-shielding", "ttc-active-radiation-shielding"
+    -- Modular armor (60%) with two plates, then four (all its grid holds).
+    local body, stack = suited("modular-armor", 0)
+    stack.grid.put({name = passive})
+    stack.grid.put({name = passive})
+    local two = remote.call("to-the-core", "expose_to_radiation", body)
+    local two_worn = 1 - stack.health
+    stack.grid.put({name = passive})
+    stack.grid.put({name = passive})
+    local four = remote.call("to-the-core", "expose_to_radiation", body)
+    body.destroy()
+    -- Power armor MK2 (90%) with five: nothing gets through, no wear.
+    body, stack = suited("power-armor-mk2", 10)
+    for _ = 1, 5 do
+      stack.grid.put({name = passive})
+    end
+    local five = remote.call("to-the-core", "expose_to_radiation", body)
+    local five_health = stack.health
+    body.destroy()
+    -- Dealt every 2 s, 4 health bare.
+    check("passive radiation shielding: 5% more kept off each, up to all of it",
+      math.abs(two - 1.2) < 1e-6 and math.abs(four - 0.8) < 1e-6 and five == 0, {two, four, five})
+    check("passive radiation shielding: armor wears 20% slower each, not at all with five",
+      math.abs(two_worn - 2 / 360 * 0.6) < 1e-6 and five_health == 1, {two_worn, five_health})
+    -- An active shield: nothing without power, everything with it.
+    body, stack = suited("modular-armor", 20)
+    local shield = stack.grid.put({name = active})
+    local unpowered = remote.call("to-the-core", "expose_to_radiation", body)
+    local unpowered_health = stack.health
+    shield.energy = shield.max_energy
+    local powered = remote.call("to-the-core", "expose_to_radiation", body)
+    local drawn = shield.max_energy - shield.energy
+    check("active radiation shielding: none unpowered, all of it powered, 50 kW drawn",
+      math.abs(unpowered - 1.6) < 1e-6 and unpowered_health < 1 and powered == 0
+      and stack.health == unpowered_health and math.abs(drawn - 100000) < 1,
+      {unpowered, powered, unpowered_health, stack.health, drawn})
+    body.destroy()
+    -- The grid charges it, here from a battery.
+    body, stack = suited("power-armor-mk2", 30)
+    local battery = stack.grid.put({name = "battery-mk2-equipment"})
+    battery.energy = battery.max_energy
+    shield_test = {body = body, shield = stack.grid.put({name = active})}
+  elseif tick == 21275 then
+    local charged = shield_test.shield.valid and shield_test.shield.energy
+    check("an active radiation shield charges from its grid", charged and charged > 0, charged)
+    shield_test.body.destroy()
   elseif tick == 21210 then
     local force = game.forces.player
     check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched

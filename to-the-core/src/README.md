@@ -14,7 +14,8 @@ and drill heads.
    iron plates and a floor 3 resource radar from the wreckage (you carry only a pistol and 10 rounds), and gather wood and
    stone. Be quick: the surface is radioactive. Your radiation shielding
    keeps most of it off but falls apart after 6 minutes up there, armor
-   helps less, and only belts, inserters, chests, pipes, power poles, lamps,
+   helps less (until radiation shielding modules for its grid, on floor 5),
+   and only belts, inserters, chests, pipes, power poles, lamps,
    radars and winnowers can be built on the surface. Used on its floor, a radar shows the
    nearest vein no tunnel has found yet (not stone) and says which way it is.
    Each floor has a radar of its own, dearly made of what that floor brings. Wooden drill

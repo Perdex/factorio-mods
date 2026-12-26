@@ -126,6 +126,8 @@ a winnower lets dust blow away on the surface
 a winnower underground is taken back
 a wire stretches however far a platform goes
 a wired core drill reads its heads and fuel, its drops, hits dug and hits remaining
+active radiation shielding: none unpowered, all of it powered, 50 kW drawn
+an active radiation shield charges from its grid
 an air discharge point lets out the pollution its air carries: 1000 at 300 °C is 30
 an air exchanger swaps the air piped in for its chunk's: out comes air as hot as the chunk is polluted
 an air pump draws compressed air as hot as its surface chunk is polluted, out into its pipes
@@ -229,6 +231,8 @@ only the first floor shows from the start
 ore and coal only come from veins: no floor's walls or shaft give any
 origin platform survives generation
 origin platform walled
+passive radiation shielding: 5% more kept off each, up to all of it
+passive radiation shielding: armor wears 20% slower each, not at all with five
 plain rock beside a vein breaks first
 platforms can push a core drill on any floor, its loaders coming along
 players can still walk the stairs
