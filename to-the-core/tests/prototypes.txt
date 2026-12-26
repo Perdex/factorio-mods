@@ -372,7 +372,7 @@ technology electric-mining-drill: hidden
 technology electronics: goal craft copper-plate 10; after steam-power; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
 technology energy-shield-equipment: goal craft solar-panel-equipment 5; after military-2, solar-panel-equipment, ttc-firearms; unlocks energy-shield-equipment
 technology engine: goal craft steel-plate 100; after steel-processing; unlocks engine-unit
-technology fast-inserter: goal craft inserter 200; after electronics; unlocks fast-inserter
+technology fast-inserter: goal craft inserter 100; after electronics; unlocks fast-inserter
 technology fission-reactor-equipment: goal craft uranium-fuel-cell 50; after low-density-structure, military-2, nuclear-power, power-armor, processing-unit, robotics, ttc-firearms; unlocks fission-reactor-equipment
 technology flamethrower: goal fluid light-oil 10000; after advanced-oil-processing, flammables, military-2, ttc-firearms; unlocks flamethrower, flamethrower-ammo, flamethrower-turret
 technology fluid-handling: goal craft engine-unit 10; after engine, ttc-electric-machinery; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel
@@ -403,7 +403,7 @@ technology logistics-3: goal craft fast-transport-belt 500; after advanced-mater
 technology low-density-structure: goal craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
 technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant, lubricant-barrel, empty-lubricant-barrel
 technology military: goal craft firearm-magazine 20; after ttc-firearms; unlocks submachine-gun, shotgun, shotgun-shell
-technology military-2: goal kill 100; after military, steam-power, steel-processing; unlocks piercing-rounds-magazine, grenade
+technology military-2: goal craft firearm-magazine 200; after military, steam-power, steel-processing; unlocks piercing-rounds-magazine, grenade
 technology military-3: goal kill 500; after advanced-circuit, military-2, sulfur-processing, ttc-firearms; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
 technology military-4: goal kill 1000; after explosives, low-density-structure, military-3, processing-unit, robotics; unlocks cluster-grenade, combat-shotgun
 technology military-science-pack: hidden
@@ -418,11 +418,11 @@ technology nuclear-fuel-reprocessing: goal craft uranium-fuel-cell 100; after ad
 technology oil-gathering: trigger discover ttc-oily-rock 1; after ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand, crude-oil-barrel, empty-crude-oil-barrel
 technology oil-processing: goal fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum, petroleum-gas-barrel, empty-petroleum-gas-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
 technology personal-roboport-mk2-equipment: goal craft personal-roboport-equipment 10; after low-density-structure, personal-roboport-equipment, processing-unit, robotics; unlocks personal-roboport-mk2-equipment
-technology physical-projectile-damage-1: goal craft firearm-magazine 100; after gun-turret, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-2: goal craft firearm-magazine 300; after physical-projectile-damage-1; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-3: goal craft piercing-rounds-magazine 300; after military-2, physical-projectile-damage-2, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-5: goal craft piercing-rounds-magazine 2000; after advanced-circuit, physical-projectile-damage-4, sulfur-processing; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
-technology physical-projectile-damage-6: goal craft piercing-rounds-magazine 4000; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology physical-projectile-damage-1: goal kill 50; after gun-turret; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-2: goal kill 250; after physical-projectile-damage-1; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-3: goal kill 500; after military-2, physical-projectile-damage-2, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-5: goal kill 1500; after advanced-circuit, physical-projectile-damage-4, sulfur-processing; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology physical-projectile-damage-6: goal kill 2500; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
 technology physical-projectile-damage-7: hidden
 technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
 technology production-science-pack: hidden

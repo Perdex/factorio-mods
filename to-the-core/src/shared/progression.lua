@@ -115,7 +115,7 @@ return {
     ["repair-pack"] = {craft = "electronic-circuit", count = 50, after = {"electronics"}},
     -- Lamps take circuits: they come with them, not with the glass.
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
-    ["fast-inserter"] = {craft = "inserter", count = 200, after = {"electronics"}},
+    ["fast-inserter"] = {craft = "inserter", count = 100, after = {"electronics"}},
     ["circuit-network"] = {craft = "electronic-circuit", count = 20, after = {"electronics"}},
     ["steel-processing"] = {craft = "iron-plate", count = 500, after = {"ttc-iron-discovery"}},
     -- Mining productivity, by the ore dug while it's researched, a floor's
@@ -137,22 +137,21 @@ return {
     -- Biter eggs turn up in floor 3's walls (and more in floor 4's): gun
     -- turrets come with the first copper.
     -- Each bonus series counts one thing all the way up, what it makes
-    -- better: bullet damage magazines, shooting speed gun turrets, explosives
-    -- grenades, flammables flamethrower ammo, lasers laser turrets; the
-    -- military technologies (and artillery) kills. Worker robot speed counts
+    -- better: shooting speed gun turrets, explosives grenades, flammables
+    -- flamethrower ammo, lasers laser turrets; bullet damage kills. Military
+    -- 1-2 count magazines, 3-4 (and artillery) kills. Worker robot speed counts
     -- construction robots, their cargo logistic robots, braking force
     -- locomotives, inserter capacity bulk inserters; each inserter and belt
     -- tier the one before.
     ["gun-turret"] = {craft = "copper-plate", count = 20, after = {"steam-power"}},
-    ["physical-projectile-damage-1"] = {craft = "firearm-magazine", count = 100,
-      prerequisites = {"gun-turret", "ttc-firearms"}},
+    ["physical-projectile-damage-1"] = {kill = 50, prerequisites = {"gun-turret"}},
     ["weapon-shooting-speed-1"] = {craft = "gun-turret", count = 10, prerequisites = {"gun-turret"}},
 
     -- Floor 4: sulfur and oil in the walls; the green tier completes.
-    ["physical-projectile-damage-2"] = {craft = "firearm-magazine", count = 300},
+    ["physical-projectile-damage-2"] = {kill = 250},
     ["weapon-shooting-speed-2"] = {craft = "gun-turret", count = 25},
     ["heavy-armor"] = {craft = "steel-plate", count = 20, after = {"steam-power"}},
-    ["military-2"] = {kill = 100, after = {"steam-power"}},
+    ["military-2"] = {craft = "firearm-magazine", count = 200, after = {"steam-power"}},
     ["engine"] = {craft = "steel-plate", count = 100},
     ["solar-energy"] = {craft = "steel-plate", count = 100, after = {"electronics"}},
     ["advanced-material-processing"] = {craft = "steel-plate", count = 200},
@@ -205,8 +204,8 @@ return {
     ["refined-flammables-2"] = {craft = "flamethrower-ammo", count = 200},
     ["land-mine"] = {craft = "explosives", count = 100},
     ["rocketry"] = {craft = "explosives", count = 200},
-    ["physical-projectile-damage-3"] = {craft = "piercing-rounds-magazine", count = 300},
-    ["physical-projectile-damage-4"] = {craft = "piercing-rounds-magazine", count = 1000},
+    ["physical-projectile-damage-3"] = {kill = 500},
+    ["physical-projectile-damage-4"] = {kill = 1000},
     ["weapon-shooting-speed-3"] = {craft = "gun-turret", count = 50},
     ["weapon-shooting-speed-4"] = {craft = "gun-turret", count = 100},
     ["stronger-explosives-2"] = {craft = "grenade", count = 200},
@@ -244,7 +243,7 @@ return {
     ["explosive-rocketry"] = {craft = "rocket", count = 200},
     ["follower-robot-count-3"] = {craft = "distractor-capsule", count = 50, after = {"distractor"}},
     ["refined-flammables-3"] = {craft = "flamethrower-ammo", count = 500},
-    ["physical-projectile-damage-5"] = {craft = "piercing-rounds-magazine", count = 2000},
+    ["physical-projectile-damage-5"] = {kill = 1500},
     ["weapon-shooting-speed-5"] = {craft = "gun-turret", count = 200},
     ["stronger-explosives-3"] = {craft = "grenade", count = 500},
     ["laser-shooting-speed-1"] = {craft = "laser-turret", count = 20, after = {"laser-turret"}},
@@ -283,7 +282,7 @@ return {
     ["destroyer"] = {craft = "distractor-capsule", count = 100},
     ["follower-robot-count-4"] = {craft = "destroyer-capsule", count = 50},
     ["stronger-explosives-4"] = {craft = "cluster-grenade", count = 100, after = {"military-4"}},
-    ["physical-projectile-damage-6"] = {craft = "piercing-rounds-magazine", count = 4000},
+    ["physical-projectile-damage-6"] = {kill = 2500},
     ["weapon-shooting-speed-6"] = {craft = "gun-turret", count = 400},
     ["refined-flammables-4"] = {craft = "flamethrower-ammo", count = 1000},
     ["laser-weapons-damage-5"] = {craft = "laser-turret", count = 300},
