@@ -4,6 +4,7 @@
 -- end is rendered by tools/blender/floor_pipe.py, the power connector by
 -- tools/transfer_gfx.py.
 local transfer = require("shared.transfer")
+local floor_arrows = require("prototypes.floor_arrows")
 
 local graphics = "__to-the-core__/graphics/"
 local flags = {"placeable-neutral", "placeable-player", "player-creation"}
@@ -13,13 +14,8 @@ local base_pipe = data.raw.pipe["pipe"]
 -- A base game icon with an arrow in its corner: down, or up for `up` kinds;
 -- the pipe, and with `both` a belt tier's item, which go both ways, get both.
 local function arrow_icons(icon, kind, both)
-  local function arrow(way, shift)
-    return {icon = "__base__/graphics/icons/arrows/" .. way .. "-arrow.png", icon_size = 64, scale = 0.25, shift = shift}
-  end
-  if kind.fluid or both then
-    return {{icon = icon, icon_size = 64}, arrow("up", {-11, -8}), arrow("down", {-4, -8})}
-  end
-  return {{icon = icon, icon_size = 64}, arrow(kind.up and "up" or "down", {-8, -8})}
+  local way = (kind.fluid or both) and "both" or (kind.up and "up" or "down")
+  return floor_arrows.icons(icon, way)
 end
 
 -- The connection the script links to the pipe's other end, on the other
@@ -310,15 +306,16 @@ for base_name in pairs(transfer.replaced) do
 end
 
 local power = transfer.kinds.power
+-- Links the floors both ways.
+local power_icons = floor_arrows.icons(graphics .. "icons/power-connector.png", "both")
 
 -- `picture`: the top or bottom pole's sprite, its indicator's arrow pointing
 -- to the other floor.
 local function power_pole(name, picture)
   local pole = table.deepcopy(data.raw["electric-pole"]["medium-electric-pole"])
   pole.name = name
-  pole.icon = graphics .. "icons/power-connector.png"
-  pole.icon_size = 64
-  pole.icons = nil
+  pole.icon = nil
+  pole.icons = power_icons
   pole.minable = {mining_time = 0.3, result = power.item}
   pole.placeable_by = {item = power.item, count = 1}
   pole.next_upgrade = nil
@@ -362,8 +359,7 @@ add(power_pole(power.bottom, "power-connector-bottom"))
 add({
   type = "item",
   name = power.item,
-  icon = graphics .. "icons/power-connector.png",
-  icon_size = 64,
+  icons = power_icons,
   -- With the electric poles, after the substation.
   subgroup = "energy-pipe-distribution",
   order = "a[energy]-e[ttc-power-connector]",

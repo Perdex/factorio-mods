@@ -6,7 +6,8 @@
 local shaft = require("shared.shaft")
 
 local graphics = "__to-the-core__/graphics/"
-local icon = {{icon = graphics .. "icons/stairs.png", icon_size = 64}}
+-- Up and down both.
+local icon = require("prototypes.floor_arrows").icons(graphics .. "icons/stairs.png", "both")
 
 -- Rendered by tools/core_drill_gfx.py: 4x4-tile frames centred on the
 -- stairs, one per direction. `from_top`: drawn from a point at the stairs'
