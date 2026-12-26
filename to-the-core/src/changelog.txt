@@ -18,6 +18,7 @@ Date: 2026-12-26
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
     - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
     - Low pipe riser: builds facing the way it's held, no longer flipped to face the last one placed.
+    - Crafting menu: grinders, winnowers, dusters and the oil separator get a row of their own, resource radars another; the silo survey stake sits beside the rocket silo.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.

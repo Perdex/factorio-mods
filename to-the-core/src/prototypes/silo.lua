@@ -31,8 +31,9 @@ data:extend({
     type = "item",
     name = silo.stake,
     icons = icon,
-    subgroup = "ttc-boring",
-    order = "f[silo]-a[stake]",
+    -- Beside the rocket silo, in the space row.
+    subgroup = "space-related",
+    order = "a[rocket-silo]-b[ttc-stake]",
     place_result = silo.stake,
     stack_size = 1
   },

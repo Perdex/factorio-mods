@@ -9,6 +9,7 @@ local layers = require("__to-the-core__/shared/layers")
 local bore = require("__to-the-core__/shared/bore")
 local transfer = require("__to-the-core__/shared/transfer")
 local shaft = require("__to-the-core__/shared/shaft")
+local radar = require("__to-the-core__/shared/radar")
 
 local function unlocked_by()
   local by = {}
@@ -395,6 +396,23 @@ return function(check, research_trigger)
   end
   check("drill head recipes have a row of their own", head_rows["ttc-drill-heads"] and table_size(head_rows) == 1
     and prototypes.recipe["ttc-mk1-bore"].subgroup.name == "ttc-boring", head_rows)
+  local rows = {}
+  for _, name in ipairs({"ttc-grinder", "ttc-electric-grinder", "ttc-winnower", "ttc-electric-duster",
+    "ttc-oil-separator"}) do
+    rows[name] = prototypes.recipe[name].subgroup.name
+  end
+  for _, entry in ipairs(radar.radars) do
+    rows[entry.item] = prototypes.recipe[entry.item].subgroup.name
+  end
+  rows["ttc-silo-stake"] = prototypes.recipe["ttc-silo-stake"].subgroup.name
+  local rows_ok = rows["ttc-silo-stake"] == prototypes.item["rocket-silo"].subgroup.name
+  for name, row in pairs(rows) do
+    if name ~= "ttc-silo-stake" then
+      rows_ok = rows_ok and row == (name:find("radar") and "ttc-resource-radars" or "ttc-processing")
+    end
+  end
+  check("processing machines and resource radars have rows of their own; the silo stake sits with the rocket silo",
+    rows_ok, rows)
   local platform_row = prototypes.item["ttc-burner-pusher"].subgroup
   local connector, substation = prototypes.item["ttc-power-connector"], prototypes.item["substation"]
   check("Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles",

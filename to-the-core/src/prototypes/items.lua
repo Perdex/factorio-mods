@@ -1,6 +1,8 @@
 local subgroup_name = "ttc-boring"
 -- Drill heads (and so their recipes) get a row of their own, under the rest.
 local heads_subgroup = "ttc-drill-heads"
+-- Grinders, winnowers and the like, then the resource radars, get rows of
+-- their own between the two.
 local icons = "__to-the-core__/graphics/icons/"
 
 data:extend({
@@ -12,9 +14,21 @@ data:extend({
   },
   {
     type = "item-subgroup",
-    name = heads_subgroup,
+    name = "ttc-processing",
     group = "production",
     order = "z[ttc]-b"
+  },
+  {
+    type = "item-subgroup",
+    name = "ttc-resource-radars",
+    group = "production",
+    order = "z[ttc]-c"
+  },
+  {
+    type = "item-subgroup",
+    name = heads_subgroup,
+    group = "production",
+    order = "z[ttc]-d"
   }
 })
 

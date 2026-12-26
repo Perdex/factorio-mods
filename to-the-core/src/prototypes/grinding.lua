@@ -79,7 +79,7 @@ local function item(name, order)
     name = name,
     icon = graphics .. "icons/" .. name:gsub("^ttc%-", "") .. ".png",
     icon_size = 64,
-    subgroup = "ttc-boring",
+    subgroup = "ttc-processing",
     order = order,
     place_result = name,
     stack_size = 20

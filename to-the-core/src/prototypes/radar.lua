@@ -42,7 +42,7 @@ for _, entry in ipairs(radar.radars) do
       localised_name = {"item-name.ttc-resource-radar", tostring(entry.floor)},
       localised_description = {"item-description.ttc-resource-radar", tostring(entry.floor)},
       icons = icons(entry.floor),
-      subgroup = "ttc-boring",
+      subgroup = "ttc-resource-radars",
       order = "e[radar]-" .. entry.floor,
       stack_size = 10,
       capsule_action = action

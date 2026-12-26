@@ -238,6 +238,7 @@ platforms can push a core drill on any floor, its loaders coming along
 players can still walk the stairs
 pollution hurts from 100 up, 2 health a second per 100: 4 at 300
 pollution's damage lands every 9 intervals, before health would regenerate
+processing machines and resource radars have rows of their own; the silo stake sits with the rocket silo
 radars for floors 1 and 2 wait in the crashed ship
 radiation: 2 health a second, 80% less in the shielding, 40% in light armor
 reaching floor 1 unlocks the bore
