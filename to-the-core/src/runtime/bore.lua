@@ -88,10 +88,9 @@ local function set_status(state, status_key, ...)
 end
 
 -- Sets the bore's own circuit outputs (shared by the wall panel's options).
-local function output_signals(state, remaining, rock_ahead)
+local function output_signals(state, remaining)
   signals.output(state, {
-    {state.read_hits and state.hits_signal or nil, remaining},
-    {state.read_blocked and rock_ahead and state.blocked_signal or nil, 1}
+    {state.read_hits and state.hits_signal or nil, remaining}
   })
 end
 
@@ -260,7 +259,6 @@ function bore.register(entity)
   state.entity = entity
   state.coolant = bore_config.tiers[entity.name].coolant
   state.hits_signal = bore_config.hits_signal
-  state.blocked_signal = bore_config.blocked_signal
   bores()[entity.unit_number] = state
 end
 
@@ -330,9 +328,7 @@ end
 local tag_key = "ttc_bore"
 local setting_keys = {
   read_hits = entity_settings.boolean,
-  read_blocked = entity_settings.boolean,
   hits_signal = entity_settings.signal,
-  blocked_signal = entity_settings.signal,
   mine_walls = entity_settings.boolean,
   mine_veins = entity_settings.boolean,
   crush_veins = entity_settings.boolean
@@ -342,7 +338,7 @@ local setting_keys = {
 local function refresh_signals(state)
   local layer = layers_by_surface[state.entity.surface.name]
   if layer then
-    output_signals(state, hits_to_dig(state, layer), #face(state.entity, layer) > 0)
+    output_signals(state, hits_to_dig(state, layer))
   end
 end
 
@@ -422,7 +418,7 @@ local function wall_panel(player)
     local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
     circuit.add({type = "line"})
     circuit.add({type = "label", caption = {"ttc.bore-circuit-title"}, style = "caption_label"})
-    for _, option in ipairs({"hits", "blocked"}) do
+    for _, option in ipairs({"hits"}) do
       local option_row = circuit.add({type = "flow", name = option, direction = "horizontal"})
       option_row.style.vertical_align = "center"
       option_row.add({type = "checkbox", name = "ttc-bore-read-" .. option, state = false,
@@ -456,7 +452,7 @@ local function show_wall(player, entity)
     crush.state = settings.crush_veins or false
     crush.enabled = settings.mine_veins ~= false
     crush.visible = can_crush(entity.force)
-    for _, option in ipairs({"hits", "blocked"}) do
+    for _, option in ipairs({"hits"}) do
       frame.circuit[option]["ttc-bore-read-" .. option].state = settings["read_" .. option] or false
       frame.circuit[option]["ttc-bore-signal-" .. option].elem_value = settings[option .. "_signal"]
         or bore_config[option .. "_signal"]
@@ -520,12 +516,12 @@ function bore.on_gui_changed(event)
   end
 end
 
--- What the wall panel sets: read_hits, read_blocked, mine_walls, mine_veins
+-- What the wall panel sets: read_hits, mine_walls, mine_veins
 -- and crush_veins. Options left out keep their setting.
 function bore.set_options(unit_number, options)
   local state = bores()[unit_number]
   if state then
-    for _, key in ipairs({"read_hits", "read_blocked", "mine_walls", "mine_veins", "crush_veins"}) do
+    for _, key in ipairs({"read_hits", "mine_walls", "mine_veins", "crush_veins"}) do
       if options[key] ~= nil then
         state[key] = options[key]
       end
@@ -777,7 +773,7 @@ local function update(state)
   end
   local stop = dig(state, layer, whole)
   show_rates(state, layer)
-  output_signals(state, hits_to_dig(state, layer), stop ~= "waiting-push")
+  output_signals(state, hits_to_dig(state, layer))
   local delivered_all = wear.deliver(state, entity)
   if not delivered_all and entity.get_recipe() then
     set_status(state, "output-full")

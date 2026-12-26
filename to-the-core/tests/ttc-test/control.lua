@@ -1195,7 +1195,7 @@ script.on_event(defines.events.on_tick, function(event)
     local hub = S.create_entity({name = "constant-combinator", position = {58.5, 44.5}, force = "player"})
     hub.get_wire_connector(red, true).connect_to(T.get_wire_connector(red, true), false)
     hub.get_wire_connector(red, true).connect_to(T_pusher.get_wire_connector(red, true), false)
-    remote.call("to-the-core", "set_bore_options", T.unit_number, {read_hits = true, read_blocked = true})
+    remote.call("to-the-core", "set_bore_options", T.unit_number, {read_hits = true})
     remote.call("mobile-platforms", "set_pusher_options", T_pusher.unit_number, {read_moved = true})
     pulses = 0
     -- A pusher in a short corridor, with nothing to push.
@@ -1249,7 +1249,7 @@ script.on_event(defines.events.on_tick, function(event)
     local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
-      {mine_veins = false, read_hits = true, read_blocked = true})
+      {mine_veins = false, read_hits = true})
     check_settings("mobile-platforms", source_pusher, {220.5, 44.5})
     check_settings("to-the-core", source_bore, {218, 47})
     for _, placed in pairs({source_pusher, source_bore}) do
@@ -1952,8 +1952,6 @@ script.on_event(defines.events.on_tick, function(event)
     -- 10 hits a tile on floor 1, 40 times that if the map put a vein there.
     check("the bore outputs the hits remaining", remaining and remaining > 0 and remaining <= 800, remaining)
     check("a pusher pulses for one tick per real push, none when blocked", pulses == 2, pulses)
-    check("the bore outputs that it can't move", T and T.get_signal({type = "virtual", name = "signal-X"},
-      defines.wire_connector_id.circuit_red) == 1)
     local plain = vein_tile and {x = vein_tile.x, y = vein_tile.y + 1}
     check("plain rock beside a vein breaks first", plain and not tunnel.is_void(S, plain)
       and tunnel.is_void(S, vein_tile), V and V.custom_status and V.custom_status.label)

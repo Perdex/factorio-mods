@@ -34,12 +34,10 @@ local bore = {
   -- Drilling mud cools too, but a large bore runs at half speed on it.
   mud_fluid = "ttc-drilling-mud",
   -- A hidden constant combinator (runtime/signals.lua) puts machines' own
-  -- signals on their circuit network: a bore's hits remaining and "cannot
-  -- move" (rock ahead); contents, ingredients and fuel are the furnace's own
-  -- circuit settings.
+  -- signals on their circuit network: a bore's hits remaining; contents,
+  -- ingredients and fuel are the furnace's own circuit settings.
   signal_entity = "ttc-bore-signals",
   hits_signal = {type = "virtual", name = "signal-H"},
-  blocked_signal = {type = "virtual", name = "signal-X"},
   -- Drill heads wear out like repair packs: a head lasts `durability` hits,
   -- each taking `hit_time` seconds at crafting speed 1. A dig recipe craft is
   -- one head's whole life, so its progress bar shows the head wearing down.

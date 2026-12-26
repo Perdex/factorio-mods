@@ -1,5 +1,5 @@
--- A machine's own circuit signals (bores' hits and "cannot move", pushers'
--- moved pulse): a hidden constant combinator wired to the machine puts them on
+-- A machine's own circuit signals (bores' hits remaining, pushers' moved
+-- pulse): a hidden constant combinator wired to the machine puts them on
 -- its circuit network. It only exists while a player has wired the machine and
 -- an output is on, so the machine's own circuit settings only show once wired.
 -- `state` is the machine's record: `state.entity`, and `state.signals` here.

@@ -13,6 +13,7 @@ Date: 2026-12-26
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
     - Stairs: Q picks the stairs from the flight up too.
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.
+    - Tunnel bores: "read cannot move" circuit option removed; hits remaining covers it.
   Graphics:
     - Low pipe: shows under the cursor while placing it.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.

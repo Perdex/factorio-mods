@@ -385,8 +385,8 @@ remote.add_interface("to-the-core", {
     local _, key = veins.at(game.surfaces[surface_index], position)
     return key
   end,
-  -- What a bore's wall panel sets: options = {read_hits, read_blocked,
-  -- mine_walls, mine_veins, crush_veins}.
+  -- What a bore's wall panel sets: options = {read_hits, mine_walls,
+  -- mine_veins, crush_veins}.
   set_bore_options = function(unit_number, options)
     bore.set_options(unit_number, options)
   end,

@@ -265,7 +265,6 @@ technologies keep what the science packs needed
 the base game's rocket silo can't be crafted: the way out is the silo through the floors
 the blinking stops once it has a head
 the bore keeps at the vein
-the bore outputs that it can't move
 the bore outputs the hits remaining
 the build preview shades red where the other floor refuses a building
 the core drill can't be mined; only its plans make another

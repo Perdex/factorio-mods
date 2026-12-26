@@ -338,7 +338,7 @@ heads, for something to move it:
   keeps power and signals; poles laid behind it are only for show or for tapping
   the line along the way.
 - **Signals:** pushers have a circuit enable condition and can pulse when they
-  really move something; bores can read hits remaining and "cannot move".
+  really move something; bores can read hits remaining.
 
 Corner bores, for platforms moving in several directions, are next.
 
