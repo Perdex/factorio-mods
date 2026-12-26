@@ -4,8 +4,9 @@
 -- there; if it can't, the top end goes back into the player's hand. A top
 -- end's ghost is refused there too, else its bottom end shows planned below. Removing
 -- either end removes both. Belt ends are linked belts, so items cross at belt
--- speed on their own lane; every transfer tick fluid moves whichever way
--- evens out the pipe's two ends; power connectors' poles share a hidden wire.
+-- speed on their own lane; the pipe's two ends share a linked fluidbox
+-- connection, so the pipes on both floors are one fluid network; power
+-- connectors' poles share a hidden wire.
 local transfer_config = require("shared.transfer")
 local layers = require("runtime.layers")
 local tunnel = require("runtime.tunnel")
@@ -57,11 +58,19 @@ local function wire_poles(top, bottom)
   top.get_wire_connector(id, true).connect_to(bottom.get_wire_connector(id, true), false, defines.wire_origin.script)
 end
 
+-- Joins a floor pipe's two ends: one pipe, across the floors.
+local function link_pipes(top, bottom)
+  if not top.get_fluid_box_linked_connection(1) then
+    top.add_fluid_box_linked_connection(1, bottom, 1)
+  end
+end
+
 -- Saves from when there was a pipe down and a pipe up: their links become
 -- the pipe's, and pipes whose link the prototype migration lost (pipes up
 -- became pipes down) are linked again to the end below them. Power
 -- connectors from before their wire moved power through hidden buffers
--- (gone with their prototypes): their poles are wired instead.
+-- (gone with their prototypes): their poles are wired instead. Pipes from
+-- when the script moved fluid between their ends get linked.
 function transfer.migrate()
   for _, link in pairs(links()) do
     if link.kind == "pipe_down" or link.kind == "pipe_up" then
@@ -69,8 +78,12 @@ function transfer.migrate()
     end
     link.sink, link.source, link.top_buffer, link.bottom_buffer = nil, nil, nil, nil
     local kind = transfer_config.kinds[link.kind]
-    if kind and kind.wired and link.top and link.top.valid and link.bottom and link.bottom.valid then
-      wire_poles(link.top, link.bottom)
+    if kind and link.top and link.top.valid and link.bottom and link.bottom.valid then
+      if kind.wired then
+        wire_poles(link.top, link.bottom)
+      elseif kind.fluid then
+        link_pipes(link.top, link.bottom)
+      end
     end
   end
   local kind = transfer_config.kinds.pipe
@@ -87,6 +100,7 @@ function transfer.migrate()
           if bottom then
             links()[top.unit_number] = {kind = "pipe", top = top, bottom = bottom}
             bottoms()[bottom.unit_number] = top.unit_number
+            link_pipes(top, bottom)
           end
         end
       end
@@ -479,6 +493,8 @@ function transfer.on_built(entity, player)
   end
   if kind.wired then
     wire_poles(entity, bottom)
+  elseif kind.fluid then
+    link_pipes(entity, bottom)
   end
   links()[entity.unit_number] = link
   bottoms()[bottom.unit_number] = entity.unit_number
@@ -554,25 +570,6 @@ function transfer.on_removed(entity, buffer)
   other.destroy()
 end
 
--- Moves fluid from the fuller pipe end to the emptier one, until both are as
--- full as each other, at most kind.flow at a time. Different fluids don't mix.
-local function even_fluid(link, kind)
-  local top, bottom = link.top, link.bottom
-  local above, below = top.get_fluid(1), bottom.get_fluid(1)
-  if above and below and above.name ~= below.name then
-    return
-  end
-  local top_capacity, bottom_capacity = top.get_fluid_capacity(1), bottom.get_fluid_capacity(1)
-  local top_amount, bottom_amount = above and above.amount or 0, below and below.amount or 0
-  -- What the top end has over its share.
-  local excess = (top_amount * bottom_capacity - bottom_amount * top_capacity) / (top_capacity + bottom_capacity)
-  if excess > 0.01 then
-    bottom.add_fluid(1, top.remove_fluid(1, math.min(excess, kind.flow)))
-  elseif excess < -0.01 then
-    top.add_fluid(1, bottom.remove_fluid(1, math.min(-excess, kind.flow)))
-  end
-end
-
 function transfer.tick()
   tend_plans()
   for top_number, link in pairs(links()) do
@@ -583,8 +580,6 @@ function transfer.tick()
     elseif kind.belt then
       -- Script turns raise no event.
       sync_direction(link, kind)
-    elseif kind.flow then
-      even_fluid(link, kind)
     end
   end
 end

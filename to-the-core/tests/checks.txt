@@ -62,6 +62,7 @@ a floor pipe built from below carries fluid
 a floor pipe built from below has its top end above
 a floor pipe evens water out down to the floor below
 a floor pipe's top end is a pipe-to-ground: one side, no underground link, and it turns
+a floor pipe's two ends are one fluid network
 a floor's pit is a 3x3 hole, stairs up and down over stairwell all round it
 a floor's pit is railed all round: no falling from the stairs up
 a gas extractor caps the fissure: no more pollution, petroleum gas instead

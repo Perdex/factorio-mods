@@ -378,13 +378,14 @@ script.on_event(defines.events.on_tick, function(event)
     check("a floor pipe built from below has its top end above", raised_pipe and raised_pipe.valid
       and raised_pipe.surface == nauvis and lower_pipe ~= nil and not placed_pipe.valid)
     -- The top end is a pipe-to-ground: one side connects, no underground
-    -- link of its own, and it turns.
+    -- link of its own (only the linked one to its bottom end), and it turns.
     local top_connections = raised_pipe.get_fluid_box_pipe_connections(1)
     local facing = raised_pipe.direction
     local turned = raised_pipe.rotate()
     check("a floor pipe's top end is a pipe-to-ground: one side, no underground link, and it turns",
-      raised_pipe.type == "pipe-to-ground" and #top_connections == 1
-        and top_connections[1].connection_type == "normal" and turned and raised_pipe.direction ~= facing,
+      raised_pipe.type == "pipe-to-ground" and #top_connections == 2
+        and top_connections[1].connection_type == "normal" and top_connections[2].connection_type == "linked"
+        and top_connections[2].target == lower_pipe and turned and raised_pipe.direction ~= facing,
       {raised_pipe.type, top_connections, facing, raised_pipe.direction})
     raised_pipe.set_fluid(1, {name = "water", amount = 200})
     from_below_pipe = lower_pipe
@@ -728,6 +729,11 @@ script.on_event(defines.events.on_tick, function(event)
       check("a floor pipe evens water out down to the floor below", fluid and fluid.name == "water"
         and math.abs(fluid.amount - 150) < 1 and above and math.abs(above.amount - 150) < 1,
         serpent.line({fluid, above}))
+      local linked = pipe.get_fluid_box_linked_connection(1)
+      check("a floor pipe's two ends are one fluid network", pipe_outlet ~= nil and linked == pipe_outlet
+        and pipe.get_fluid_segment_id(1) == pipe_outlet.get_fluid_segment_id(1),
+        pipe_outlet and serpent.line({linked and linked.name, pipe.get_fluid_segment_id(1),
+          pipe_outlet.get_fluid_segment_id(1)}))
       check("a belt end over solid rock is refunded", not (stray and stray.valid)
         and game.surfaces.nauvis.count_entities_filtered({type = "item-entity", position = {150.5, 150.5}, radius = 2}) == 1)
       game.surfaces.nauvis.find_entities_filtered({type = "item-entity", position = {150.5, 150.5}, radius = 2})[1].destroy()

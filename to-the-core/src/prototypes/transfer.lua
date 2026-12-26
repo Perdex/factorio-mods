@@ -16,19 +16,24 @@ local function arrow_icons(icon, kind)
   local function arrow(way, shift)
     return {icon = "__base__/graphics/icons/arrows/" .. way .. "-arrow.png", icon_size = 64, scale = 0.25, shift = shift}
   end
-  if kind.flow then
+  if kind.fluid then
     return {{icon = icon, icon_size = 64}, arrow("up", {-11, -8}), arrow("down", {-4, -8})}
   end
   return {{icon = icon, icon_size = 64}, arrow(kind.up and "up" or "down", {-8, -8})}
 end
 
--- Storage tanks only take two-way connections; the script moves fluid
--- between the two ends.
+-- The connection the script links to the pipe's other end, on the other
+-- floor (runtime/transfer.lua): the same id on both ends.
+local floor_link = {connection_type = "linked", linked_connection_id = 1}
+
+-- Storage tanks only take two-way connections; the floor link joins them to
+-- the top end.
 local function pipe_connections()
   local connections = {}
   for _, direction in ipairs({defines.direction.north, defines.direction.east, defines.direction.south, defines.direction.west}) do
     connections[#connections + 1] = {direction = direction, position = {0, 0}}
   end
+  connections[#connections + 1] = floor_link
   return connections
 end
 
@@ -153,7 +158,7 @@ end
 -- The floor pipe's top end: the base game's pipe-to-ground, in looks and
 -- in use (one side connects, it turns), but with no underground connection
 -- of its own: the script links it to its bottom end on the floor below. Holds
--- as much as the bottom end, so the two even out half and half.
+-- as much as the bottom end.
 local function pipe_top(name, item, icons, volume)
   local pipe = table.deepcopy(data.raw["pipe-to-ground"]["pipe-to-ground"])
   pipe.name = name
@@ -170,6 +175,7 @@ local function pipe_top(name, item, icons, volume)
       connections[#connections + 1] = connection
     end
   end
+  connections[#connections + 1] = table.deepcopy(floor_link)
   pipe.fluid_box.pipe_connections = connections
   pipe.fluid_box.volume = volume
   return pipe
@@ -217,7 +223,7 @@ end
 -- Underground belts and pipes-to-ground: the base game's are hidden, and
 -- data-final-fixes.lua swaps them out of every recipe.
 for key, kind in pairs(transfer.kinds) do
-  local base_name = kind.belt or (kind.flow and "pipe-to-ground")
+  local base_name = kind.belt or (kind.fluid and "pipe-to-ground")
   local base_item = base_name and data.raw.item[base_name]
   if base_item then
     local icons = arrow_icons(base_item.icon, kind)

@@ -1,7 +1,8 @@
 -- Links between a floor and the one below it, shared by the data and control
 -- stages. Placing a link's top end creates its bottom end directly below on
 -- the next floor. Belts and power only go one way: down, or for the `up`
--- kinds from the bottom end up to the top one. The pipe evens out both ways.
+-- kinds from the bottom end up to the top one. The pipe's two ends are one
+-- pipe, fluid going either way.
 local transfer = {
   -- The base game's underground belts are replaced by a down and an up end
   -- each, and pipes-to-ground by one pipe between floors, so going under
@@ -9,14 +10,15 @@ local transfer = {
   -- the game are skipped.
   undergrounds = {"underground-belt", "fast-underground-belt", "express-underground-belt", "turbo-underground-belt"},
   kinds = {
-    -- Fluid goes whichever way evens the two ends out, as in a pipe. Named
-    -- after the pipe down it grew out of, so old saves' pipes stay as built.
+    -- The two ends, a linked fluidbox connection between them, are one pipe:
+    -- the pipes on both floors one fluid network, fluid going either way.
+    -- Named after the pipe down it grew out of, so old saves' pipes stay as
+    -- built.
     pipe = {
       item = "ttc-pipe-down",
       top = "ttc-pipe-down",
       bottom = "ttc-pipe-down-outlet",
-      -- Most fluid moved per transfer tick (every 10 ticks): 1200/s.
-      flow = 200
+      fluid = true
     },
     -- Electric poles, a top and a bottom one, joined by a hidden copper wire
     -- across the floors: one power network, power going either way, its
