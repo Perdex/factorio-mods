@@ -1,7 +1,8 @@
 -- The air vent (runtime/pollution.lua): a hole in the ceiling to the floor
 -- below that blocks radiation but lets air pass. It evens out the pollution
 -- of its chunk and the one below (shaft stairs do the same, twice as well).
--- Art from tools/air_vent_gfx.py.
+-- A slender stack on a pad 0.15 tiles in from the 2x2 footprint's edges,
+-- which the collision box matches. Art from tools/blender/air_vent.py.
 local graphics = "__to-the-core__/graphics/"
 local air = require("shared.air")
 
@@ -15,7 +16,7 @@ data:extend({
     minable = {mining_time = 0.5, result = "ttc-air-vent"},
     max_health = 300,
     corpse = "small-remnants",
-    collision_box = {{-0.9, -0.9}, {0.9, 0.9}},
+    collision_box = {{-0.85, -0.85}, {0.85, 0.85}},
     selection_box = {{-1, -1}, {1, 1}},
     render_layer = "object",
     impact_category = "metal",
@@ -23,7 +24,7 @@ data:extend({
       layers = {
         {
           filename = graphics .. "entities/air-vent.png",
-          width = 192,
+          width = 256,
           height = 192,
           shift = {0, -0.5},
           scale = 0.5
