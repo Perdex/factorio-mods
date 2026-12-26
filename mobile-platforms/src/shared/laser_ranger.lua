@@ -7,5 +7,10 @@ return {
   -- The distance, in tiles: 1 for something right beside it. Nothing
   -- within `range`: no signal.
   signal = {type = "virtual", name = "signal-R"},
-  range = 64
+  range = 64,
+  -- Where the laser leaves the lens, in tiles: `forward` of the middle and
+  -- `height` up (to-the-core/tools/blender/laser_ranger.py's lens). Turned
+  -- north, it shows from `clear` forward, past the barrel, which hides the
+  -- lens from the camera.
+  lens = {forward = 0.3, height = 0.33, clear = 0.42}
 }

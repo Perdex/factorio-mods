@@ -15,6 +15,9 @@ local ranger = {}
 local signal = {type = config.signal.type, name = config.signal.name, quality = "normal"}
 local laser_color = {r = 0.9, g = 0.08, b = 0.05, a = 0.7}
 
+-- Height lifts a point this many tiles up the screen a tile.
+local rise = 0.7
+
 local steps = {
   [defines.direction.north] = {x = 0, y = -1},
   [defines.direction.east] = {x = 1, y = 0},
@@ -86,6 +89,16 @@ function ranger.measure(entity)
   end
 end
 
+-- The laser, level at the lens's height: from the lens (where it shows) to
+-- `hit`, both as drawn on the screen.
+local function laser_ends(entity, hit)
+  local step = steps[entity.direction] or steps[defines.direction.north]
+  local lens = config.lens
+  local forward = entity.direction == defines.direction.north and lens.clear or lens.forward
+  local lift = lens.height * rise
+  return {entity = entity, offset = {step.x * forward, step.y * forward - lift}}, {x = hit.x, y = hit.y - lift}
+end
+
 -- Measures and shows it: its signal and its laser. Returns the distance.
 function ranger.read(entity)
   local record = rangers()[entity.unit_number]
@@ -109,13 +122,16 @@ function ranger.read(entity)
   end
   local laser = record.laser
   if hit then
+    local from, to = laser_ends(entity, hit)
     if laser and laser.valid and laser.surface == entity.surface then
-      laser.to = hit
+      -- It may have turned since.
+      laser.from = from
+      laser.to = to
     else
       if laser and laser.valid then
         laser.destroy()
       end
-      record.laser = rendering.draw_line({color = laser_color, width = 1, from = entity, to = hit,
+      record.laser = rendering.draw_line({color = laser_color, width = 1, from = from, to = to,
         surface = entity.surface})
     end
   elseif laser and laser.valid then

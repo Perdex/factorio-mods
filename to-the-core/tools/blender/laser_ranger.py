@@ -1,7 +1,8 @@
 """The laser ranger (Mobile Platforms, prototypes/laser_ranger.lua), 1x1: a
 red rangefinder head on a post on a dark plinth, looking the way it's
-turned, which is the way it measures: on its front plate a glowing red laser
-emitter beside a larger glass receiver lens. The circuit wires go to two
+turned, which is the way it measures: a lens barrel out in front, the laser
+glowing red in the middle of the receiver's glass (the runtime's laser starts
+there: Mobile Platforms' shared/laser_ranger.lua `lens`). The circuit wires go to two
 terminals at its back, red and green (TERMINALS: the prototype's wire
 connection points are worked out from them).
 
