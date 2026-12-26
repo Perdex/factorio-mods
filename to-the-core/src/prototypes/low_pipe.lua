@@ -79,6 +79,21 @@ for key in pairs(low.pictures) do
 end
 low.draw_window = false
 data:extend(shape_sprites)
+-- With no picture, the one held in the cursor would show nothing: it shows
+-- a lone low pipe as its radius visualisation instead, drawn on the ground
+-- (the sprite is 2x2 tiles, the pipe in its middle one). Not when one is
+-- selected: the script's drawing already shows it.
+low.radius_visualisation_specification = {
+  sprite = {
+    filename = graphics .. "entities/low-pipe-straight-vertical-single.png",
+    priority = "extra-high",
+    width = 128,
+    height = 128
+  },
+  distance = 1,
+  draw_in_cursor = true,
+  draw_on_selection = false
+}
 
 -- The riser: a pipe-to-ground's rotation and covers, its normal pipe side
 -- ahead (the way it faces) and its low pipe side behind.
