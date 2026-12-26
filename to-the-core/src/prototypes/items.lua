@@ -104,7 +104,7 @@ data.raw.item["stone"].stack_size = 20
 make_item("ttc-hardened-stone", "hardened-stone", "z[ttc]-hardened-stone", 1, "raw-resource")
 -- Metal-rich rock from the walls (iron from floor 2, copper from floor 3),
 -- ground (prototypes/grinding.lua), and iron-rich rock sorted by hand too;
--- the granules smelt 4:1 to plates. Icons from tools/ore_gfx.py.
+-- the granules smelt 4:1 to plates. The rocks' icons from tools/ore_gfx.py.
 for index, metal in ipairs({"iron", "copper"}) do
   local rock = "ttc-" .. metal .. "-rich-rock"
   local granules = "ttc-" .. metal .. "-granules"
@@ -143,6 +143,20 @@ end
 -- oil sand, which the oil separator splits into sand and crude oil.
 make_item("ttc-oily-rock", "oily-rock", "z[ttc]-rich-rock-3", 50, "raw-resource")
 make_item("ttc-oil-sand", "oil-sand", "z[ttc]-granules-3", 100, "raw-resource")
+
+-- The loose materials look as the base game's ores do on belts and on the
+-- ground: four pictures in turn (tools/blender/raw_items.py, and
+-- tools/ore_gfx.py for hardened stone), each with mipmaps.
+for _, name in ipairs({"sand", "gravel", "dust", "hardened-stone", "iron-granules", "copper-granules", "oil-sand"}) do
+  local pictures = {}
+  for k = 0, 3 do
+    pictures[#pictures + 1] = {
+      filename = icons .. name .. (k > 0 and "-" .. k or "") .. ".png",
+      size = 64, scale = 0.5, mipmap_count = 4
+    }
+  end
+  data.raw.item["ttc-" .. name].pictures = pictures
+end
 
 -- Biter eggs, now and then in the walls from floor 3 on (medium ones from
 -- floor 4). They hatch after a while wherever they are (a bore's output, a

@@ -6,7 +6,9 @@ Outputs into <out>:
   iron-rich-rock.png    the base game's stones, the two small ones iron
   copper-rich-rock.png  the same, the two small ones copper
   oily-rock.png         the stones, the two small ones black with oil
-  hardened-stone.png    the stones turned about, dark slate, quartz veined
+  hardened-stone.png    the stones turned about, dark slate, quartz veined;
+                        with -1 .. -3, from the stone's own variants, for
+                        belts (these four with mipmaps)
   biter-egg.png         a pale, veined egg
 
 Usage: python3 ore_gfx.py <output-dir> [base stone icon]
@@ -116,7 +118,23 @@ def hardened_stone(stone_icon):
     return out_img
 
 
-save(hardened_stone(stone_icon), "hardened-stone")
+
+
+def save_mipmapped(img, name):
+    """As save(), with mipmaps (64, 32, 16, 8 side by side, the base game's
+    layout), for an icon that's also a picture on belts."""
+    img = img.filter(ImageFilter.GaussianBlur(SS * 0.3))
+    strip, x = Image.new("RGBA", (120, 64), (0, 0, 0, 0)), 0
+    for size in (64, 32, 16, 8):
+        strip.paste(img.resize((size, size), Image.LANCZOS), (x, 0))
+        x += size
+    strip.save(f"{out}/{name}.png", optimize=True)
+
+
+# Hardened stone has four pictures for belts, as stone has, from its four.
+for k in range(4):
+    base = stone_icon if k == 0 else stone_icon.replace("stone.png", f"stone-{k}.png")
+    save_mipmapped(hardened_stone(base), "hardened-stone" + (f"-{k}" if k else ""))
 
 
 def biter_egg():
