@@ -51,6 +51,10 @@ DIRT, RUST = (54, 46, 38), (112, 62, 34)
 # TUBE_Y (north negative); BOOT_TOP to TOP, then its lid.
 HALF_W, R, TUBE_Y = 0.38, 0.19, -0.25
 BOOT_TOP, TOP = 0.36, 1.9
+# The boot's half width, past the belt's edges: seen from the side (the east
+# and west frames) it reaches as far south as the base underground's, over
+# the belt's cut-off end.
+BOOT_W, BOOT_BACK = 0.57, -0.58      # and its back, likewise for the south frame
 RINGS = ((BOOT_TOP, 0.07), (1.08, 0.06), (TOP - 0.07, 0.07))   # z, height
 CHEVRON_FREQ, CHEVRON_SLOPE = 4.0, 0.9                         # a tile up; rise across
 
@@ -260,8 +264,9 @@ def rivets(name, z, grow, mat, spacing=0.1):
 
 def model(m):
     parts = [
-        f.box("boot", -0.44, 0.44, -0.5, -0.02, 0, BOOT_TOP, m["boot"], bevel=0.03),
-        f.box("boot cap", -0.46, 0.46, -0.52, 0.0, BOOT_TOP - 0.04, BOOT_TOP, m["frame"], bevel=0.01),
+        f.box("boot", -BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP, m["boot"], bevel=0.03),
+        f.box("boot cap", -BOOT_W - 0.02, BOOT_W + 0.02, BOOT_BACK - 0.02, 0.0, BOOT_TOP - 0.04, BOOT_TOP, m["frame"],
+              bevel=0.01),
         oblong("tube", BOOT_TOP, TOP, 0, m["paint"]),
         # The lid: a dark rusty plate over the top ring.
         oblong("lid", TOP, TOP + 0.03, 0.03, m["lid"]),
@@ -271,9 +276,10 @@ def model(m):
         parts.append(rivets(f"rivets {i}", z + height / 2, 0.03, m["frame"]))
     # The slot in the boot's face the items go through, under a hood.
     parts.append(f.box("slot", -0.4, 0.4, -0.03, -0.01, 0.03, 0.22, m["slot"]))
-    parts.append(f.box("hood", -0.46, 0.46, -0.04, 0.16, 0.22, 0.27, m["frame"], bevel=0.01))
+    edge = BOOT_W + 0.02
+    parts.append(f.box("hood", -edge, edge, -0.04, 0.16, 0.22, 0.27, m["frame"], bevel=0.01))
     for side in (-1, 1):
-        parts.append(f.box(f"hood cheek {side}", side * 0.46 - 0.02, side * 0.46 + 0.02, -0.04, 0.16, 0.06, 0.27,
+        parts.append(f.box(f"hood cheek {side}", side * edge - 0.02, side * edge + 0.02, -0.04, 0.16, 0.06, 0.27,
                            m["frame"]))
     return parts
 
