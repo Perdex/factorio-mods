@@ -8,14 +8,14 @@ Date: 2026-12-26
     - Bore unloader: a red 1x1 loader for any tunnel bore; always unloads, idle against anything else.
     - Technologies: ore grinding (1000 iron and 200 copper plates, after steam power).
     - Recipes: grind iron ore, grind copper ore (grinder: 1 ore to 5 granules, 3.2 s).
-    - Technologies, the rocket silo in three stages: 1/3 survey (was silo survey); 2/3 shaft and lining (a story of the silo broken through); 3/3, one per floor after the lining: floor 1 guidance (100 processing units), floor 2 upper stage (100 rocket fuel), floor 3 interstage (100 explosives), floor 4 fuel tank (20 storage tanks), floor 5 oxidizer tank (20000 bore coolant), floor 6 engines (200 engines).
+    - Technologies, the rocket silo in three stages: 1/3 survey (was silo survey); 2/3 shaft and lining (a level of the silo broken through); 3/3, one per floor after the lining: floor 1 guidance (100 processing units), floor 2 upper stage (100 rocket fuel), floor 3 interstage (100 explosives), floor 4 fuel tank (20 storage tanks), floor 5 oxidizer tank (20000 bore coolant), floor 6 engines (200 engines).
     - Rare earths: rare-earth veins on floor 5; rock ground to concentrate, leached to oxide, reduced to neodymium, made into magnets.
     - Technologies: rare-earth processing (dig up rare-earth rock; after sulfur and advanced oil processing).
     - Recipes: grind rare-earth rock (grinder: gravel and 0.8 concentrate); rare-earth oxide (chemical plant: 5 concentrate, 50 sulfuric acid, 20 light oil to 2); neodymium (furnace: 2 oxide); magnet (neodymium, 2 iron plates to 4).
-    - Silo: each stage waits for its technology (2/3: the walls; 3/3: its story's fit-out and segment); the silo window says which, with a button to it.
-    - Silo survey stake: goes on any floor as well as the surface; every story outlines the shaft and apron tile by tile.
-    - Silo shaft: nothing is refused there; once a story is dug (shaft broken through, apron dug out on floors), whatever is left in its shaft gets a warning, and once it's clear the section appears. While the walls go in, the section is supports laid round the open hole.
-    - Silo stage recipes: named with their story, e.g. "Walls: guidance (Floor 1)"; what a stage makes is named.
+    - Silo: each stage waits for its technology (2/3: the walls; 3/3: its floor's fit-out and segment); the silo window says which, with a button to it.
+    - Silo survey stake: goes on any floor as well as the surface; every floor outlines the shaft and apron tile by tile.
+    - Silo shaft: nothing is refused there; once a floor is dug (shaft broken through, apron dug out on floors), whatever is left in its shaft gets a warning, and once it's clear the section appears. While the walls go in, the section is supports laid round the open hole.
+    - Silo stage recipes: named with their floor, e.g. "Walls: guidance (Floor 1)"; what a stage makes is named.
     - Hole drill: circuit wires (enable condition, contents; tile hits dealt and left from its panel); each tile keeps the hits dealt to it.
     - Bore unloader: also unloads the core drill and hole drills.
   Changes:
