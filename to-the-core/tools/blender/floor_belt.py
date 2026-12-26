@@ -55,6 +55,9 @@ BOOT_TOP, TOP = 0.36, 1.9
 # and west frames) it reaches as far south as the base underground's, over
 # the belt's cut-off end.
 BOOT_W, BOOT_BACK = 0.57, -0.58      # and its back, likewise for the south frame
+# A low footplate under it reaching further, so those frames end a little
+# below the belt's lower edge.
+FOOT_W, FOOT_BACK, FOOT_TOP = 0.68, -0.68, 0.05
 RINGS = ((BOOT_TOP, 0.07), (1.08, 0.06), (TOP - 0.07, 0.07))   # z, height
 CHEVRON_FREQ, CHEVRON_SLOPE = 4.0, 0.9                         # a tile up; rise across
 
@@ -264,7 +267,8 @@ def rivets(name, z, grow, mat, spacing=0.1):
 
 def model(m):
     parts = [
-        f.box("boot", -BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP, m["boot"], bevel=0.03),
+        f.box("footplate", -FOOT_W, FOOT_W, FOOT_BACK, -0.02, 0, FOOT_TOP, m["frame"], bevel=0.012),
+        f.box("boot",-BOOT_W, BOOT_W, BOOT_BACK, -0.02, 0, BOOT_TOP, m["boot"], bevel=0.03),
         f.box("boot cap", -BOOT_W - 0.02, BOOT_W + 0.02, BOOT_BACK - 0.02, 0.0, BOOT_TOP - 0.04, BOOT_TOP, m["frame"],
               bevel=0.01),
         oblong("tube", BOOT_TOP, TOP, 0, m["paint"]),
