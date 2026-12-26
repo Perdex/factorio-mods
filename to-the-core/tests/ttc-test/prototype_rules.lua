@@ -197,6 +197,27 @@ return function(check, research_trigger)
   table.sort(pieces_wrong)
   check("every piece between floors makes one of itself, has its bottom end, a twin to build from below and says so",
     pieces >= 5 and #pieces_wrong == 0, pieces_wrong)
+
+  -- Q over the bottom end of anything between floors picks its item, as
+  -- over its top end.
+  local bottom_items = {[shaft.stairs_up_name] = shaft.stairs_name}
+  for _, kind in pairs(transfer.kinds) do
+    if prototypes.item[kind.item] then
+      bottom_items[kind.bottom] = kind.item
+    end
+  end
+  local unpickable = {}
+  for name, item in pairs(bottom_items) do
+    local entity = prototypes.entity[name]
+    local places = entity and entity.items_to_place_this and entity.items_to_place_this[1]
+    local picked = places and (type(places) == "string" and places or places.name)
+    if picked ~= item then
+      unpickable[#unpickable + 1] = name
+    end
+  end
+  table.sort(unpickable)
+  check("Q picks the item of every bottom end between floors", table_size(bottom_items) >= 6 and #unpickable == 0,
+    unpickable)
   local still_there = {}
   for replaced in pairs(transfer.replaced) do
     for _, prototype in ipairs({prototypes.item[replaced], prototypes.recipe[replaced]}) do

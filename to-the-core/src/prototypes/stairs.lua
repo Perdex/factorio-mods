@@ -101,11 +101,16 @@ data:extend({
     minable = {mining_time = 5, result = shaft.stairs_name},
     placeable_by = {item = shaft.stairs_name, count = 1}
   }),
-  -- Picked up from either end: the pair goes, and it's one stairs item.
+  -- Picked up from either end: the pair goes, and it's one stairs item,
+  -- which Q picks from either end too. Only ever made with its flight down:
+  -- destroyed, it leaves no ghost of its own (its flight down's ghost brings
+  -- the pair back).
   stairs(shaft.stairs_up_name, "up", {
     hidden = true,
     flags = {"placeable-neutral", "not-blueprintable", "not-flammable"},
-    minable = {mining_time = 5, result = shaft.stairs_name}
+    minable = {mining_time = 5, result = shaft.stairs_name},
+    placeable_by = {item = shaft.stairs_name, count = 1},
+    create_ghost_on_death = false
   }),
   {
     type = "item",

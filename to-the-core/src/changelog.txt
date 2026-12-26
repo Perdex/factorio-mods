@@ -9,6 +9,7 @@ Date: 2026-12-26
     - Electric and large tunnel bores: loaders start switched off; bores already built keep theirs.
     - Respawn: always on the surface, not on the floor the player died on.
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
+    - Stairs: Q picks the stairs from the flight up too.
   Graphics:
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
 ---------------------------------------------------------------------------------------------------

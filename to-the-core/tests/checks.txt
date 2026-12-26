@@ -3,6 +3,7 @@
 Mk3 digs using 100 coolant a second
 Mk3 waits for coolant
 Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles
+Q picks the item of every bottom end between floors
 a Mk2 has its loaders
 a Mk3 can turn
 a Mk3 digs on floor 5
