@@ -1,11 +1,12 @@
-"""Render the winnower (3x3, a brick platform with a sweeper) and the oil
+"""Render the electric duster (3x3, a brick platform with a sweeper: the
+winnower's old look, which the duster keeps, tinted, for now) and the oil
 separator, 8-frame animations, with the shared 3D renderer (render3d.py).
-64 px per tile (scale 0.5). (The grinders are Blender models:
-tools/blender/grinder.py.) Outputs into <out>:
-  winnower.png        8 frames of 384x320 (6x5 tiles; footprint centre 1
+64 px per tile (scale 0.5). (The grinders and the winnower are Blender
+models: tools/blender/grinder.py, winnower.py.) Outputs into <out>:
+  electric-duster.png  8 frames of 384x320 (6x5 tiles; footprint centre 1
                        tile below the frame centre)
-  winnower-shadow.png  1 frame of 384x320, same layout
-  winnower-icon.png    64x64
+  electric-duster-shadow.png  1 frame of 384x320, same layout
+  electric-duster-icon.png    64x64
   oil-separator.png, oil-separator-shadow.png, oil-separator-icon.png
                        the same layout as the winnower's: a settling tank
                        with a stirrer, its oil pipe to the north
@@ -208,11 +209,11 @@ def sheet_of(frames):
     return sheet
 
 winnower_frames = [winnower_frame(f) for f in range(FRAMES)]
-sheet_of(winnower_frames).save(f"{out}/winnower.png", optimize=True)
-render3d.shadow(winnower_scene(0), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND).save(f"{out}/winnower-shadow.png",
+sheet_of(winnower_frames).save(f"{out}/electric-duster.png", optimize=True)
+render3d.shadow(winnower_scene(0), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND).save(f"{out}/electric-duster-shadow.png",
                                                                                optimize=True)
 render3d.icon(winnower_frames[0]).save(
-    f"{out}/winnower-icon.png", optimize=True)
+    f"{out}/electric-duster-icon.png", optimize=True)
 
 separator_frames = [render3d.render(separator_scene(f), WINNOWER_W, WINNOWER_H, WINNOWER_GROUND)
                     for f in range(FRAMES)]

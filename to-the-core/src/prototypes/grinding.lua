@@ -2,7 +2,8 @@
 -- to dust, each step turning 3 items into 2 and taking three times as long,
 -- so the later steps need many more grinders. Winnowers, which only work under open sky,
 -- let the wind carry the dust away. Sprites from tools/grinding_gfx.py; the
--- grinders' from tools/blender/grinder.py, 32 frames.
+-- grinders' from tools/blender/grinder.py and the winnower's from
+-- tools/blender/winnower.py, 32 frames.
 local graphics = "__to-the-core__/graphics/"
 local bore = require("shared.bore")
 local burner_drill = data.raw["mining-drill"]["burner-mining-drill"]
@@ -121,11 +122,32 @@ end
 
 local electric_item = item("ttc-electric-grinder", "f[grinding]-b[electric-grinder]")
 
--- The electric duster: the winnower's sprites and icon, tinted, its fan
--- turning faster.
+-- The winnower: a Dutch windmill (tools/blender/winnower.py), its sails
+-- turning, so its shadow turns with them.
+local winnower_animation = {
+  layers = {
+    animation("winnower", 576, 384, {0, -1.2}, 32),
+    {
+      filename = graphics .. "entities/winnower-shadow.png",
+      width = 576,
+      height = 384,
+      frame_count = 32,
+      line_length = 8,
+      scale = 0.5,
+      shift = {0, -1.2},
+      draw_as_shadow = true
+    }
+  }
+}
+for _, layer in ipairs(winnower_animation.layers) do
+  layer.animation_speed = 0.4
+end
+
+-- The electric duster: for now the winnower's old look (a brick platform
+-- with a sweeper, tools/grinding_gfx.py), tinted, its sweeper turning faster.
 local duster_tint = {r = 0.7, g = 0.8, b = 1}
-local duster_icons = {{icon = graphics .. "icons/winnower.png", icon_size = 64, tint = duster_tint}}
-local duster_animation = shaded_animation("winnower", 384, 320, {0, -1})
+local duster_icons = {{icon = graphics .. "icons/electric-duster.png", icon_size = 64, tint = duster_tint}}
+local duster_animation = shaded_animation("electric-duster", 384, 320, {0, -1})
 duster_animation.layers[1].tint = duster_tint
 for _, layer in ipairs(duster_animation.layers) do
   layer.animation_speed = 1
@@ -193,12 +215,13 @@ data:extend({
     next_upgrade = "ttc-electric-duster",
     energy_usage = "1kW",
     energy_source = {type = "void"},
-    graphics_set = {animation = shaded_animation("winnower", 384, 320, {0, -1})},
-    drawing_box_vertical_extension = 1,
+    graphics_set = {animation = winnower_animation},
+    -- The sails reach well above it.
+    drawing_box_vertical_extension = 2.5,
     impact_category = "stone"
   }),
   -- The winnower with an electric fan: ten times as fast, on electricity,
-  -- still only under open sky. For now the winnower's look, tinted.
+  -- still only under open sky.
   machine("ttc-electric-duster", 3, {
     icons = duster_icons,
     crafting_categories = {"ttc-winnowing"},
@@ -227,7 +250,7 @@ data:extend({
     {{"ttc-winnower", 1}, {"electric-engine-unit", 1}, {"steel-plate", 10}, {"advanced-circuit", 1}})
 })
 
--- No icon of its own yet: only the tinted winnower one.
+-- No icon of its own yet: only the tinted one.
 data.raw.furnace["ttc-electric-duster"].icon = nil
 
 -- Metal-rich rock grinds to gravel, shaking out granules of its metal.
