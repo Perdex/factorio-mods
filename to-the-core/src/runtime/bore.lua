@@ -80,11 +80,17 @@ local function set_status(state, status_key, ...)
   local entity = state.entity
   entity.disabled_by_script = status_key ~= nil
   entity.custom_status = status_key and {
-    diode = (status_key == "waiting-push" or status_key == "mud-half-speed" or status_key == "soft-rock")
+    diode = (status_key == "waiting-push" or status_key == "soft-rock")
       and defines.entity_status_diode.yellow
       or defines.entity_status_diode.red,
     label = {"ttc-status." .. status_key, ...}
   } or nil
+end
+
+-- A coolant-cooled bore with drilling mud in it digs slower (shared/bore.lua).
+local function on_mud(state)
+  local fluid = state.coolant and state.entity.get_fluid(1)
+  return fluid and fluid.name == bore_config.mud_fluid or false
 end
 
 -- Sets the bore's own circuit outputs (shared by the wall panel's options).
@@ -299,15 +305,17 @@ local function progress_label(state, layer)
 end
 
 -- While digging, a head too soft for the rock (shared/bore.lua) turns the
--- status yellow and says so after the progress.
-local function show_progress(state, layer)
+-- status yellow and says so after the progress. Drilling mud turns it yellow
+-- too, resting updates included, so the text holds still; the wall panel
+-- says why.
+local function show_progress(state, layer, resting)
   local entity = state.entity
-  if entity.status == defines.entity_status.working then
+  if resting or entity.status == defines.entity_status.working then
     local head = bore_config.recipe_heads[wear.recipe_name(entity)]
     local soft = head and bore_config.too_soft(head, floor_of[entity.surface.name])
     local label = progress_label(state, layer)
     entity.custom_status = {
-      diode = soft and defines.entity_status_diode.yellow or defines.entity_status_diode.green,
+      diode = (soft or on_mud(state)) and defines.entity_status_diode.yellow or defines.entity_status_diode.green,
       label = soft and {"ttc-status.head-too-soft", label} or label
     }
   else
@@ -384,7 +392,7 @@ local wall_anchor = {
 
 -- The panel stays in the player's GUI between saves: bump this whenever what
 -- it holds changes, so panels built by an older version are built anew.
-local wall_panel_version = 4
+local wall_panel_version = 5
 
 local function wall_panel(player)
   local frame = player.gui.relative[wall_frame]
@@ -406,6 +414,7 @@ local function wall_panel(player)
     row.add({type = "sprite", name = "vein"})
     row.add({type = "label", name = "wall"})
     frame.add({type = "progressbar", name = "bar"}).style.width = 220
+    frame.add({type = "label", name = "mud", caption = {"ttc.bore-mud-speed", bore_config.mud_speed * 100}})
     local stops = frame.add({type = "flow", name = "stops", direction = "vertical"})
     stops.add({type = "line"})
     stops.add({type = "checkbox", name = "ttc-bore-mine-walls", state = true,
@@ -460,6 +469,7 @@ local function show_wall(player, entity)
   end
   row.visible = not ghost
   frame.bar.visible = not ghost
+  frame.mud.visible = state and on_mud(state) or false
   if ghost then
     return
   end
@@ -650,6 +660,9 @@ function bore.drop_rates(entity, state, rock)
   -- The machine's own speed: modules and beacons count.
   local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
+  if on_mud(state) then
+    hits_per_minute = hits_per_minute * bore_config.mud_speed
+  end
   local cap = hit_cap(layers_by_surface[entity.surface.name], tiles)
   if cap then
     hits_per_minute = math.min(hits_per_minute, 60 * cap)
@@ -743,14 +756,16 @@ local function update(state)
     set_status(state, "needs-coolant")
     return
   end
-  -- On drilling mud it digs every other update: half speed (and half the
-  -- mud a second).
+  -- On drilling mud it digs only some updates (shared/bore.lua: 3 in 5),
+  -- using that much less mud a second. Resting keeps the progress status.
   if coolant and coolant.name == bore_config.mud_fluid then
-    state.mud_rest = not state.mud_rest
-    if state.mud_rest then
-      set_status(state, "mud-half-speed")
+    state.mud_credit = (state.mud_credit or 0) + bore_config.mud_speed
+    if state.mud_credit < 1 - 1e-6 then
+      entity.disabled_by_script = true
+      show_progress(state, layer, true)
       return
     end
+    state.mud_credit = state.mud_credit - 1
   end
 
   -- A head faster than the floor allows (two wall tiles a second) rests in turn:

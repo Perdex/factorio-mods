@@ -28,6 +28,7 @@ Date: 2026-12-26
     - Technologies: silo survey needs circuit network, ventilation water pipes, stronger explosives 4 military 4,
       worker robot speed 1 and storage 1 logistic robotics (each the technology that makes its goal).
     - Technology descriptions: the goal comes first.
+    - Large tunnel bore on drilling mud: 60% speed (was half); its status keeps showing wall progress, the wall panel notes the mud.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.

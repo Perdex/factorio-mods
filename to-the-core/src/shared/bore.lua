@@ -31,8 +31,9 @@ local bore = {
   -- Mostly water, with a little petroleum gas or lubricant and dust
   -- (prototypes/bore.lua).
   coolant_fluid = "ttc-coolant",
-  -- Drilling mud cools too, but a large bore runs at half speed on it.
+  -- Drilling mud cools too, but a large bore digs at 60% speed on it.
   mud_fluid = "ttc-drilling-mud",
+  mud_speed = 0.6,
   -- A hidden constant combinator (runtime/signals.lua) puts machines' own
   -- signals on their circuit network: a bore's hits remaining; contents,
   -- ingredients and fuel are the furnace's own circuit settings.

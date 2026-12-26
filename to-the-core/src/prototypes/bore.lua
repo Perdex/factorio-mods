@@ -116,7 +116,7 @@ local function bore_entity(name, tier)
         tier.coolant and {
           production_type = "input",
           volume = 200,
-          -- Coolant, or drilling mud at half speed (runtime/bore.lua): no
+          -- Coolant, or drilling mud at 60% speed (runtime/bore.lua): no
           -- filter.
           pipe_connections = {
             {flow_direction = "input", direction = defines.direction.south, position = {0, half_length - 0.5}}

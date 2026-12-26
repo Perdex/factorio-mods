@@ -245,7 +245,7 @@ for head_name in pairs(require("shared.bore").heads) do
   })
 end
 
--- Drilling mud for the shaft to floor 4 (and the large bore, at half speed):
+-- Drilling mud for the shaft to floor 4 (and the large bore, at 60% speed):
 -- water thickened with rock dust, mixed in an assembling machine 2 (electric
 -- machinery).
 local water = data.raw.fluid["water"]

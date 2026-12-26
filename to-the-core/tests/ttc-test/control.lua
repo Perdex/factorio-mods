@@ -1587,7 +1587,7 @@ script.on_event(defines.events.on_tick, function(event)
     hot_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
     hot_mk3.set_fluid(1, {name = "ttc-coolant", amount = 200})
-    -- One beside it on drilling mud: half speed.
+    -- One beside it on drilling mud: 60% speed.
     tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
     mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
       force = "player", raise_built = true})
@@ -2005,8 +2005,11 @@ script.on_event(defines.events.on_tick, function(event)
       and hot_mk2.custom_status.label[1] == "ttc-status.too-hot")
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)
     local ratio = mud_mk3.crafting_progress / hot_mk3.crafting_progress
-    check("a Mk3 on drilling mud digs at half speed", ratio > 0.4 and ratio < 0.6,
+    check("a Mk3 on drilling mud digs at 60% speed", ratio > 0.5 and ratio < 0.7,
       {mud_mk3.crafting_progress, hot_mk3.crafting_progress})
+    local mud_label = mud_mk3.custom_status and mud_mk3.custom_status.label
+    check("a Mk3 on drilling mud shows its wall progress, not a speed notice",
+      mud_label and mud_label[1]:find("^ttc%-status%.digging") ~= nil, serpent.line(mud_label))
     local hatchlings = game.surfaces["ttc-floor-4"].find_entities_filtered({name = "small-biter", force = "enemy",
       position = {4.5, -45.5}, radius = 30})
     -- It goes for the chest it hatched in.

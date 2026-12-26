@@ -8,7 +8,8 @@ R again turns a belt end back down
 R on a belt end turns its link the other way, each end keeping its look
 a Mk3 can turn
 a Mk3 digs on floor 5
-a Mk3 on drilling mud digs at half speed
+a Mk3 on drilling mud digs at 60% speed
+a Mk3 on drilling mud shows its wall progress, not a speed notice
 a Mk3's tiles take as many hits as anyone's
 a belt end over solid rock is refunded
 a belt end's ghost built from below goes above, its other end planned where it was placed
