@@ -9,6 +9,9 @@ Date: 2026-12-26
     - Electric and large tunnel bores: loaders start switched off; bores already built keep theirs.
     - Respawn: always on the surface, not on the floor the player died on.
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
+    - Technologies: silo survey needs circuit network, ventilation water pipes, stronger explosives 4 military 4,
+      worker robot speed 1 and storage 1 logistic robotics (each the technology that makes its goal).
+    - Technology descriptions: the goal comes first.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-26

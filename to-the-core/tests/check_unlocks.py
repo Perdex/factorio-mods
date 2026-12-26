@@ -20,6 +20,10 @@ technology that shows as available (its prerequisites done) on a floor before
 its trigger can fire. Trunk technologies are exempt: reaching the next floor
 is what a player works on, and that one is meant to show.
 
+A milestone technology whose goal (an item to produce or build, a fluid) only
+comes from recipes that technologies unlock is reported unless one of those
+technologies is among its prerequisites, direct or not.
+
 Usage: python3 check_unlocks.py --dump data-raw-dump.json --config config.json
 Exits 1 if anything is reported.
 """
@@ -262,6 +266,49 @@ for name, floor in sorted(available_on.items()):
         continue
     fires = f"floor {researched_on[name]}" if name in researched_on else "never"
     problems.append(f"{name}: shows as available on floor {floor}, can only be researched on {fires}")
+
+# A milestone's target comes with its prerequisites: if only technologies
+# unlock what makes (or places) it, one of them is a prerequisite, direct or
+# not. Otherwise the goal shows before it can be worked on (the simulation
+# above only catches that when the two land on different floors).
+def ancestors(name):
+    seen, stack = set(), list(technologies.get(name, {}).get("prerequisites", []))
+    while stack:
+        prerequisite = stack.pop()
+        if prerequisite not in seen:
+            seen.add(prerequisite)
+            stack.extend(raw["technology"].get(prerequisite, {}).get("prerequisites", []))
+    return seen
+
+
+# Had without any technology: the start, what's dug up or mined, what the
+# recipes enabled from the start make, water and steam.
+untaught = set(START) | {"water", "steam"}
+for floor in range(1, len(layers) + 1):
+    items, resources = floor_drops(floor)
+    untaught |= items | set(names(layers[floor - 1]["shaft"].get("drops")))
+    for resource in resources:
+        untaught |= set(names(raw["resource"].get(resource, {}).get("minable", {}).get("results")))
+for name, recipe in recipes.items():
+    if recipe.get("enabled", True) is not False:
+        untaught |= set(names(recipe.get("results")))
+teachers = {}  # item or fluid -> technologies unlocking a recipe that makes it
+for name, technology in technologies.items():
+    for effect in technology.get("effects", []):
+        if effect.get("type") == "unlock-recipe" and effect["recipe"] in recipes:
+            for result in names(recipes[effect["recipe"]].get("results")):
+                teachers.setdefault(result, set()).add(name)
+
+for name, goal in sorted(milestone_goals.items()):
+    if name not in technologies or goal["kind"] not in ("craft", "fluid", "build"):
+        continue
+    targets = sorted(item_places.get(goal["name"], ())) if goal["kind"] == "build" else [goal["name"]]
+    if any(target in untaught for target in targets):
+        continue
+    taught_by = set().union(*(teachers.get(target, set()) for target in targets))
+    if taught_by and not taught_by & ancestors(name):
+        problems.append(f"{name}: its goal {goal['name']} comes with {', '.join(sorted(taught_by))}, "
+                        "not a prerequisite")
 
 # The whole tree unlocks by the deepest floor.
 for name in sorted(set(technologies) - researched):

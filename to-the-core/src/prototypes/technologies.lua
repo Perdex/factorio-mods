@@ -161,7 +161,7 @@ local technologies = {
     -- floor pipes, swapped for polluted air and let out up top. Comes once
     -- there are floor pipes to carry it.
     name = "ttc-ventilation",
-    prerequisites = {"ttc-electric-machinery"},
+    prerequisites = {"ttc-electric-machinery", "ttc-water-pipes"},
     icon = icons .. "air-pump.png",
     recipes = {"ttc-air-pump", "ttc-pump-air", "ttc-air-exchanger", "ttc-exchange-air", "ttc-air-discharge"},
     trigger = {type = "craft-item", item = "ttc-pipe-down", count = 4}
@@ -185,7 +185,7 @@ local technologies = {
     -- The way out, marked well before it can be built: the silo goes down
     -- to floor 6, so floors 5 and 6 are dug with it in mind (SILO.md).
     name = "ttc-silo-survey",
-    prerequisites = {"ttc-reach-floor-4", "ttc-manhole"},
+    prerequisites = {"ttc-reach-floor-4", "ttc-manhole", "circuit-network"},
     icon = "__base__/graphics/icons/rocket-silo.png",
     recipes = {"ttc-silo-stake"},
     -- Surveying is measuring: a laser ranger for each corner of the shaft.

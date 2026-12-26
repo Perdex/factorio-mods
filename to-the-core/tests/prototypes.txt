@@ -495,7 +495,7 @@ technology steel-processing: goal reach floor 3; after ttc-reach-floor-3; unlock
 technology stone-wall: hidden
 technology stronger-explosives-2: goal craft grenade 200; after military-2, stronger-explosives-1, ttc-firearms; unlocks ammo-damage, ammo-damage
 technology stronger-explosives-3: goal reach floor 5; after advanced-circuit, stronger-explosives-2, sulfur-processing, ttc-reach-floor-5; unlocks ammo-damage, ammo-damage, ammo-damage
-technology stronger-explosives-4: goal craft cluster-grenade 100; after low-density-structure, processing-unit, robotics, stronger-explosives-3; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-4: goal craft cluster-grenade 100; after low-density-structure, military-4, processing-unit, robotics, stronger-explosives-3; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-5: goal kill 2500; after stronger-explosives-4, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-6: goal kill 5000; after stronger-explosives-5, ttc-reach-floor-6; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-7: hidden
@@ -521,10 +521,10 @@ technology ttc-reach-floor-4: trigger ["ttc-trigger.ttc-reach-floor-4"]; after t
 technology ttc-reach-floor-5: trigger ["ttc-trigger.ttc-reach-floor-5"]; after ttc-reach-floor-4; unlocks nothing
 technology ttc-reach-floor-6: trigger ["ttc-trigger.ttc-reach-floor-6"]; after ttc-reach-floor-5; unlocks ttc-magma-tap, heat-pipe, heat-exchanger, steam-turbine, ttc-gas-extractor, ttc-resource-radar-6
 technology ttc-resource-radar-5: goal craft processing-unit 10; after processing-unit, ttc-reach-floor-5; unlocks ttc-resource-radar-5
-technology ttc-silo-survey: goal craft ttc-laser-ranger 4; after ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
+technology ttc-silo-survey: goal craft ttc-laser-ranger 4; after circuit-network, ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
 technology ttc-splitter: goal craft transport-belt 50; after logistics; unlocks splitter
 technology ttc-vein-crushing: goal craft copper-plate 100; after ttc-reach-floor-3; unlocks nothing
-technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machinery; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge
+technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machinery, ttc-water-pipes; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge
 technology ttc-water-pipes: goal craft iron-plate 50; after ttc-first-iron; unlocks pipe, ttc-pipe-down, offshore-pump
 technology ttc-winnower: goal craft ttc-grinder 2; after ttc-reach-floor-2; unlocks ttc-winnower
 technology uranium-mining: hidden
@@ -535,9 +535,11 @@ technology weapon-shooting-speed-2: goal kill 250; after weapon-shooting-speed-1
 technology weapon-shooting-speed-3: goal craft piercing-rounds-magazine 300; after military-2, ttc-firearms, weapon-shooting-speed-2; unlocks gun-speed, gun-speed, gun-speed
 technology weapon-shooting-speed-5: goal reach floor 5; after advanced-circuit, sulfur-processing, ttc-reach-floor-5, weapon-shooting-speed-4; unlocks gun-speed, gun-speed, gun-speed, gun-speed
 technology weapon-shooting-speed-6: goal kill 1500; after low-density-structure, processing-unit, robotics, ttc-reach-floor-5, weapon-shooting-speed-5; unlocks gun-speed, gun-speed, gun-speed, gun-speed
+technology worker-robots-speed-1: goal craft logistic-robot 50; after logistic-robotics, robotics; unlocks worker-robot-speed
 technology worker-robots-speed-3: goal craft logistic-robot 400; after low-density-structure, processing-unit, robotics, worker-robots-speed-2; unlocks worker-robot-speed
 technology worker-robots-speed-5: goal reach floor 6; after advanced-material-processing-2, productivity-module, railway, ttc-reach-floor-6, worker-robots-speed-4; unlocks worker-robot-speed
 technology worker-robots-speed-6: hidden
+technology worker-robots-storage-1: goal craft logistic-robot 100; after logistic-robotics, robotics; unlocks worker-robot-storage
 technology worker-robots-storage-2: goal craft logistic-robot 300; after advanced-material-processing-2, productivity-module, railway, worker-robots-storage-1; unlocks worker-robot-storage
 technology worker-robots-storage-3: goal reach floor 6; after low-density-structure, processing-unit, robotics, ttc-reach-floor-6, worker-robots-storage-2; unlocks worker-robot-storage
 tool ttc-milestone: stack 1

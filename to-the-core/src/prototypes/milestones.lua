@@ -99,8 +99,9 @@ for name, technology in pairs(data.raw.technology) do
     goals[name] = goal
     technology.research_trigger = nil
     technology.unit = {count = 1, time = 1, ingredients = {{"ttc-milestone", 1}}}
-    technology.localised_description = {"", technology.localised_description or base_description(name), "\n\n",
-      goal_text(goal)}
+    -- The goal first: it's what the player is after.
+    technology.localised_description = {"", goal_text(goal), "\n\n",
+      technology.localised_description or base_description(name)}
   end
 end
 
