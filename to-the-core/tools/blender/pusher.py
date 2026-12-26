@@ -3,7 +3,7 @@ treads, its wedge of a hull rising to a tall ram plate at the front, which
 pushes. Two tiers:
 
   burner    rust-brown hull, a steel ram plate, a chimney and a firebox
-  electric  blue hull, a ram plate in yellow and black, a finned motor and a
+  electric  muted blue hull, the same steel ram plate, a finned motor and a
             lamp
 
 Few parts, each big and one clear colour, on dark treads; the surfaces are
@@ -30,13 +30,13 @@ SAMPLES = 96
 LIGHT = dict(f.BASE_LIGHT, sun_strength=3.5)
 
 TREAD, STEEL, DARK = (40, 40, 42), (150, 154, 160), (36, 38, 42)
-RUST_BROWN, BLUE, YELLOW = (132, 78, 44), (40, 92, 168), (222, 166, 22)
+RUST_BROWN, BLUE = (132, 78, 44), (52, 90, 146)
 FIRE = (255, 120, 40)
 GRIME, RUST, SOOT = (46, 40, 34), (110, 62, 34), (28, 26, 24)
 
 TIERS = {
     "burner": dict(hull=RUST_BROWN, edge=(176, 116, 76)),
-    "electric": dict(hull=BLUE, edge=(110, 140, 180)),
+    "electric": dict(hull=BLUE, edge=(112, 136, 166)),
 }
 
 
@@ -54,9 +54,6 @@ def materials(tier):
                            dirt_distance=0.06),
         "dark": f.surface("dark", DARK, metallic=0.5, roughness=0.5, mottle=0.1, grain=0.05,
                           edge=(92, 94, 98), edge_width=0.006, dirt=SOOT, dirt_amount=0.3, dirt_distance=0.05),
-        "yellow": f.surface("yellow", YELLOW, roughness=0.45, mottle=0.06, grain=0.04, edge=(240, 206, 120),
-                            edge_width=0.006, dirt=GRIME, dirt_amount=0.35, dirt_distance=0.05),
-        "black": f.surface("black", (24, 24, 24), roughness=0.5, mottle=0.05, grain=0.03),
         "soot": f.surface("soot", SOOT, roughness=0.9, mottle=0.1),
         "fire": f.material("fire", FIRE, roughness=0.5, emission=1.5),
         "lamp": f.material("lamp", (120, 230, 255), roughness=0.3, emission=1.5),
@@ -96,21 +93,16 @@ def hull(m, tier):
                              @ part.matrix_world)
     # The ram plate: wider than the hull, standing proud of it.
     x0, x1, y, z0, z1 = 0.3, 0.42, 0.44, 0.04, 0.58
+    f.box("ram", x0, x1, -y, y, z0, z1, m["steel"], bevel=0.015)
+    for k in (-1, 1):
+        f.box(f"ram rib {k}", x0 - 0.04, x0, k * 0.2 - 0.03, k * 0.2 + 0.03, 0.12, 0.54, m["dark"])
     if tier == "burner":
-        f.box("ram", x0, x1, -y, y, z0, z1, m["steel"], bevel=0.015)
-        for k in (-1, 1):
-            f.box(f"ram rib {k}", x0 - 0.04, x0, k * 0.2 - 0.03, k * 0.2 + 0.03, 0.12, 0.54, m["dark"])
         # The chimney at the back, the firebox under it glowing.
         f.cylinder("chimney", (-0.3, 0.14, 0.2), 0.065, 0.5, m["dark"], sides=24)
         f.cylinder("chimney cap", (-0.3, 0.14, 0.7), 0.085, 0.04, m["soot"], sides=24)
         f.box("firebox", -0.47, -0.42, -0.18, 0.04, 0.12, 0.25, m["dark"], bevel=0.008)
         f.box("fire", -0.475, -0.465, -0.14, 0.0, 0.14, 0.22, m["fire"])
     else:
-        # Yellow and black, in slices across.
-        stripes = 9
-        for k in range(stripes):
-            ya, yb = -y + 2 * y * k / stripes, -y + 2 * y * (k + 1) / stripes
-            f.box(f"ram {k}", x0, x1, ya, yb, z0, z1, m["yellow" if k % 2 == 0 else "black"])
         # The motor at the back, finned, and a lamp on it.
         f.box("motor", -0.46, -0.2, -0.2, 0.2, 0.14, 0.36, m["dark"], bevel=0.02)
         for k in range(4):
