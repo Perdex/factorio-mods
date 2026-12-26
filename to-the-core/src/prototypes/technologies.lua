@@ -220,12 +220,12 @@ local technologies = {
     -- Surveying is measuring: a laser ranger for each corner of the shaft.
     trigger = {type = "craft-item", item = "ttc-laser-ranger", count = 4}
   },
-  -- The way to the silo (SILO.md): every step after the survey has its own
-  -- technology, all of them straight after it, side by side. Lining comes
-  -- once a story of the shaft is broken through; the rocket's parts, each a
-  -- story's fit-out and segment, as their materials come, in any order.
-  -- (The surface's own part is the base game's rocket silo technology,
-  -- shared/progression.lua.)
+  -- The rocket silo in three stages (SILO.md), named "Rocket silo 1/3",
+  -- "2/3", "3/3" so the tree reads as one build: the survey, then the shaft
+  -- and its lining (once a story is broken through), then one technology
+  -- per story, side by side after the lining, in any order: that story's
+  -- fit-out and the rocket segment it makes. (The surface's is the base
+  -- game's rocket silo technology, shared/progression.lua.)
   {
     name = silo.lining,
     prerequisites = {silo.survey, "concrete"},
@@ -233,36 +233,43 @@ local technologies = {
     recipes = silo.technology_recipes(silo.lining)
   },
   {
-    name = "ttc-silo-separation",
-    prerequisites = {silo.survey, "explosives", "electric-engine"},
-    icons = silo_icons("__base__/graphics/icons/explosives.png"),
-    recipes = silo.technology_recipes("ttc-silo-separation"),
-    trigger = {type = "craft-item", item = "explosives", count = 100}
-  },
-  {
-    name = "ttc-silo-propellant",
-    prerequisites = {silo.survey, "rocket-fuel", "low-density-structure", "fluid-handling"},
-    icons = silo_icons("__base__/graphics/icons/rocket-fuel.png"),
-    recipes = silo.technology_recipes("ttc-silo-propellant"),
-    trigger = {type = "craft-item", item = "rocket-fuel", count = 100}
-  },
-  {
     name = "ttc-silo-guidance",
-    prerequisites = {silo.survey, "processing-unit", "electric-engine"},
+    prerequisites = {silo.lining, "processing-unit", "electric-engine"},
     icons = silo_icons("__base__/graphics/icons/processing-unit.png"),
     recipes = silo.technology_recipes("ttc-silo-guidance"),
     trigger = {type = "craft-item", item = "processing-unit", count = 100}
   },
   {
+    name = "ttc-silo-upper-stage",
+    prerequisites = {silo.lining, "rocket-fuel", "low-density-structure", "fluid-handling"},
+    icons = silo_icons("__base__/graphics/icons/rocket-fuel.png"),
+    recipes = silo.technology_recipes("ttc-silo-upper-stage"),
+    trigger = {type = "craft-item", item = "rocket-fuel", count = 100}
+  },
+  {
+    name = "ttc-silo-interstage",
+    prerequisites = {silo.lining, "explosives", "electric-engine"},
+    icons = silo_icons("__base__/graphics/icons/explosives.png"),
+    recipes = silo.technology_recipes("ttc-silo-interstage"),
+    trigger = {type = "craft-item", item = "explosives", count = 100}
+  },
+  {
+    name = "ttc-silo-fuel-tank",
+    prerequisites = {silo.lining, "rocket-fuel", "fluid-handling"},
+    icons = silo_icons("__base__/graphics/icons/storage-tank.png"),
+    recipes = silo.technology_recipes("ttc-silo-fuel-tank"),
+    trigger = {type = "craft-item", item = "storage-tank", count = 20}
+  },
+  {
     name = "ttc-silo-oxidizer",
-    prerequisites = {silo.survey, "oil-processing", "low-density-structure", "fluid-handling"},
+    prerequisites = {silo.lining, "oil-processing", "low-density-structure", "fluid-handling"},
     icons = silo_icons("__base__/graphics/icons/fluid/water.png", {r = 0.55, g = 1, b = 0.85}),
     recipes = silo.technology_recipes("ttc-silo-oxidizer"),
     trigger = {type = "craft-fluid", fluid = "ttc-coolant", amount = 20000}
   },
   {
     name = "ttc-silo-engines",
-    prerequisites = {silo.survey, "engine", "concrete", "processing-unit", "low-density-structure", "fluid-handling"},
+    prerequisites = {silo.lining, "engine", "processing-unit", "low-density-structure", "fluid-handling"},
     icons = silo_icons("__base__/graphics/icons/engine-unit.png"),
     recipes = silo.technology_recipes("ttc-silo-engines"),
     trigger = {type = "craft-item", item = "engine-unit", count = 200}

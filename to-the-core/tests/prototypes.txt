@@ -439,7 +439,7 @@ technology research-speed-3: hidden
 technology research-speed-4: hidden
 technology research-speed-5: hidden
 technology research-speed-6: hidden
-technology rocket-silo: goal craft low-density-structure 100; after electric-engine, low-density-structure, ttc-silo-survey; unlocks rocket-part, cargo-landing-pad, satellite, ttc-silo-fit-out-0, ttc-rocket
+technology rocket-silo: goal craft low-density-structure 100; after electric-engine, low-density-structure, ttc-silo-lining; unlocks rocket-part, cargo-landing-pad, satellite, ttc-silo-fit-out-0, ttc-rocket
 technology rocketry: goal craft explosives 200; after explosives, flammables, military-2, ttc-firearms; unlocks rocket-launcher, rocket
 technology solar-energy: goal craft steel-plate 100; after electronics, steel-processing; unlocks solar-panel
 technology space-science-pack: hidden
@@ -474,13 +474,14 @@ technology ttc-reach-floor-4: trigger ["ttc-trigger.ttc-reach-floor-4"]; after t
 technology ttc-reach-floor-5: trigger ["ttc-trigger.ttc-reach-floor-5"]; after ttc-reach-floor-4; unlocks nothing
 technology ttc-reach-floor-6: trigger ["ttc-trigger.ttc-reach-floor-6"]; after ttc-reach-floor-5; unlocks ttc-magma-tap, heat-pipe, heat-exchanger, steam-turbine, ttc-gas-extractor, ttc-resource-radar-6
 technology ttc-resource-radar-5: goal craft processing-unit 10; after processing-unit, ttc-reach-floor-5; unlocks ttc-resource-radar-5
-technology ttc-silo-engines: goal craft engine-unit 200; after concrete, engine, fluid-handling, low-density-structure, processing-unit, ttc-silo-survey; unlocks ttc-silo-fit-out-6, ttc-silo-segment-6
-technology ttc-silo-guidance: goal craft processing-unit 100; after electric-engine, processing-unit, ttc-silo-survey; unlocks ttc-silo-fit-out-1, ttc-silo-segment-1
+technology ttc-silo-engines: goal craft engine-unit 200; after engine, fluid-handling, low-density-structure, processing-unit, ttc-silo-lining; unlocks ttc-silo-fit-out-6, ttc-silo-segment-6
+technology ttc-silo-fuel-tank: goal craft storage-tank 20; after fluid-handling, rocket-fuel, ttc-silo-lining; unlocks ttc-silo-fit-out-4, ttc-silo-segment-4
+technology ttc-silo-guidance: goal craft processing-unit 100; after electric-engine, processing-unit, ttc-silo-lining; unlocks ttc-silo-fit-out-1, ttc-silo-segment-1
+technology ttc-silo-interstage: goal craft explosives 100; after electric-engine, explosives, ttc-silo-lining; unlocks ttc-silo-fit-out-3, ttc-silo-segment-3
 technology ttc-silo-lining: trigger ["ttc-trigger.ttc-silo-lining"]; after concrete, ttc-silo-survey; unlocks ttc-silo-walls-0, ttc-silo-walls-1, ttc-silo-walls-2, ttc-silo-walls-3, ttc-silo-walls-4, ttc-silo-walls-5, ttc-silo-walls-6
-technology ttc-silo-oxidizer: goal fluid ttc-coolant 20000; after fluid-handling, low-density-structure, oil-processing, ttc-silo-survey; unlocks ttc-silo-fit-out-5, ttc-silo-segment-5
-technology ttc-silo-propellant: goal craft rocket-fuel 100; after fluid-handling, low-density-structure, rocket-fuel, ttc-silo-survey; unlocks ttc-silo-fit-out-2, ttc-silo-segment-2, ttc-silo-fit-out-4, ttc-silo-segment-4
-technology ttc-silo-separation: goal craft explosives 100; after electric-engine, explosives, ttc-silo-survey; unlocks ttc-silo-fit-out-3, ttc-silo-segment-3
+technology ttc-silo-oxidizer: goal fluid ttc-coolant 20000; after fluid-handling, low-density-structure, oil-processing, ttc-silo-lining; unlocks ttc-silo-fit-out-5, ttc-silo-segment-5
 technology ttc-silo-survey: goal craft ttc-laser-ranger 4; after circuit-network, ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
+technology ttc-silo-upper-stage: goal craft rocket-fuel 100; after fluid-handling, low-density-structure, rocket-fuel, ttc-silo-lining; unlocks ttc-silo-fit-out-2, ttc-silo-segment-2
 technology ttc-splitter: goal craft transport-belt 50; after logistics; unlocks splitter
 technology ttc-vein-crushing: goal craft copper-plate 100; after steam-power; unlocks nothing
 technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machinery, ttc-water-pipes; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge

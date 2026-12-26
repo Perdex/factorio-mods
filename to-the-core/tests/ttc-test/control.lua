@@ -2638,31 +2638,32 @@ script.on_event(defines.events.on_tick, function(event)
       part_wait.walls == 1 and part_wait.idle == true and part_wait.row
       and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.rocket-silo"
       and nauvis_section ~= nil, {part_wait, nauvis_section ~= nil})
-    -- The way to the silo: lining and the rocket's parts all straight after
-    -- the survey, each unlocking its stories' stages.
-    local parts = {"ttc-silo-lining", "ttc-silo-separation", "ttc-silo-propellant", "ttc-silo-guidance",
-      "ttc-silo-oxidizer", "ttc-silo-engines", "rocket-silo"}
-    local unlocks, after_survey = {}, true
-    for _, name in ipairs(parts) do
-      local technology = prototypes.technology[name]
-      after_survey = after_survey and technology.prerequisites["ttc-silo-survey"] ~= nil
-      for _, effect in ipairs(technology.effects) do
+    -- The rocket silo in three stages: the survey, then the shaft and
+    -- lining (every story's walls), then one technology per story after the
+    -- lining, side by side: that story's fit-out and segment.
+    local stories = {[0] = "rocket-silo", "ttc-silo-guidance", "ttc-silo-upper-stage", "ttc-silo-interstage",
+      "ttc-silo-fuel-tank", "ttc-silo-oxidizer", "ttc-silo-engines"}
+    local unlocks = {}
+    for _, name in pairs(stories) do
+      for _, effect in ipairs(prototypes.technology[name].effects) do
         if effect.type == "unlock-recipe" then
           unlocks[effect.recipe] = name
         end
       end
     end
-    local every_stage = true
-    for story = 0, 6 do
-      every_stage = every_stage and unlocks["ttc-silo-walls-" .. story] == "ttc-silo-lining"
-        and unlocks["ttc-silo-fit-out-" .. story] ~= nil
-        and (unlocks["ttc-silo-segment-" .. story] or unlocks["ttc-rocket"]) ~= nil
+    for _, effect in ipairs(prototypes.technology["ttc-silo-lining"].effects) do
+      unlocks[effect.recipe] = "ttc-silo-lining"
     end
-    check("the silo's technologies all follow the survey, and unlock every story's stages", after_survey
-      and every_stage and unlocks["ttc-rocket"] == "rocket-silo" and unlocks["ttc-silo-fit-out-3"] == "ttc-silo-separation"
-      and unlocks["ttc-silo-segment-4"] == "ttc-silo-propellant"
-      and research_trigger("ttc-silo-lining").type == "scripted",
-      unlocks)
+    local staged = prototypes.technology["ttc-silo-lining"].prerequisites["ttc-silo-survey"] ~= nil
+    for story = 0, 6 do
+      local own = stories[story]
+      staged = staged and prototypes.technology[own].prerequisites["ttc-silo-lining"] ~= nil
+        and unlocks["ttc-silo-walls-" .. story] == "ttc-silo-lining"
+        and unlocks["ttc-silo-fit-out-" .. story] == own
+        and unlocks[story == 0 and "ttc-rocket" or "ttc-silo-segment-" .. story] == own
+    end
+    check("the silo's technologies go survey, shaft and lining, then one per story: its fit-out and segment",
+      staged and research_trigger("ttc-silo-lining").type == "scripted", unlocks)
     local oxidizer = prototypes.recipe["ttc-silo-segment-5"]
     local coolant_in = false
     for _, ingredient in ipairs(oxidizer.ingredients) do

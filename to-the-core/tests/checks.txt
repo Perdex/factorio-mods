@@ -311,7 +311,7 @@ the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
 the silo's section stands on the round shaft: its 7x7 and four rims
 the silo's shaft is reserved on every story, but not the ring around it, nor for drills
-the silo's technologies all follow the survey, and unlock every story's stages
+the silo's technologies go survey, shaft and lining, then one per story: its fit-out and segment
 the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it

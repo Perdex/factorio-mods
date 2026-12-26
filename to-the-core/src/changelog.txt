@@ -8,10 +8,10 @@ Date: 2026-12-26
     - Bore unloader: a red 1x1 loader for any tunnel bore; always unloads, idle against anything else.
     - Technologies: ore grinding (1000 iron and 200 copper plates, after steam power).
     - Recipes: grind iron ore, grind copper ore (grinder: 1 ore to 5 granules, 3.2 s).
-    - Technologies, all after the silo survey: silo shaft lining (a story of the silo broken through), rocket stage separation (100 explosives), rocket propellant tanks (100 rocket fuel), rocket guidance (100 processing units), rocket oxidizer tank (20000 bore coolant), rocket engines (200 engines).
-    - Silo: each stage waits for its technology (lining: the walls; each part: its stories' fit-out and segment); the silo window says which, with a button to it.
+    - Technologies, the rocket silo in three stages: 1/3 survey (was silo survey); 2/3 shaft and lining (a story of the silo broken through); 3/3, one per floor after the lining: floor 1 guidance (100 processing units), floor 2 upper stage (100 rocket fuel), floor 3 interstage (100 explosives), floor 4 fuel tank (20 storage tanks), floor 5 oxidizer tank (20000 bore coolant), floor 6 engines (200 engines).
+    - Silo: each stage waits for its technology (2/3: the walls; 3/3: its story's fit-out and segment); the silo window says which, with a button to it.
   Changes:
-    - Technologies: rocket silo (100 low density structures, after the silo survey; was floor 6): the surface's fit-out and the rocket.
+    - Technologies: rocket silo, now 3/3 surface (100 low density structures, after the lining; was floor 6): the surface's fit-out and the rocket.
     - Recipes: silo fit-out floor 5 (pumps, not heat exchangers); silo segment floor 5 (+1000 bore coolant, piped in).
     - Technologies: only counted goals (so many of something, fluids, kills) are milestones to choose; first of a kind, discoveries and floors are trigger technologies again, researched by themselves.
     - Technologies: mining productivity 1 (20000 iron ore, floor 3), 2 (20000 oily rock, floor 4), 3 (50000 uranium ore, floor 5); endless levels from 4 (100000 uranium ore, doubling each level).

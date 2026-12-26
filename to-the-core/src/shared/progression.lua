@@ -283,11 +283,12 @@ return {
     ["laser-shooting-speed-5"] = {kill = 1500},
 
     -- The rocket silo: the surface's part of the silo through the floors
-    -- (SILO.md), beside the other parts after the survey. Its fit-out
+    -- (SILO.md): stage 3 for the surface, beside the floors' after the
+    -- lining. Its fit-out
     -- becomes the rocket silo, which takes the fairing's low density
     -- structure. A launch wins the game.
     ["rocket-silo"] = {craft = "low-density-structure", count = 100,
-      prerequisites = {"ttc-silo-survey", "low-density-structure", "electric-engine"}},
+      prerequisites = {"ttc-silo-lining", "low-density-structure", "electric-engine"}},
 
     -- Floor 6, the deepest: the rest of the production and utility tiers.
     ["spidertron"] = {craft = "exoskeleton-equipment", count = 20},
