@@ -111,7 +111,7 @@ digging is, and only leaves through air vents.
   units of it, so a unit at T carries T / 10 000 pollution, and that moves
   with the air; pipes and tanks mix it by amount, which keeps the total
   exact (`shared/air.lua`, `runtime/pollution.lua`).
-  - **Electric air pump** (2x2, surface only: it needs open sky): draws 200 a
+  - **Air intake** (2x2, surface only: it needs open sky): draws 200 a
     second from its chunk, as hot as the chunk is polluted (30-50 near a
     busy base: take the intake further out for cleaner air), and takes that
     pollution with it.
@@ -770,7 +770,7 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft 10 copper plates (floor 3) | electronics, steel drill heads, iron sticks |
 | Craft 1 000 iron and 200 copper plates (floor 3, while researching) | ore grinding: ore to 5 granules in a grinder |
 | Craft the first steam engine (floor 3) | electric machinery: electric grinder, assembling machine 2 |
-| Craft 4 floor pipes (after electric machinery) | ventilation: air pump, air exchanger, air discharge point |
+| Craft 4 floor pipes (after electric machinery) | ventilation: air intake, air exchanger, air discharge point |
 | Reach floor 3 | radar, toolbelt, steel |
 | Craft circuits (20/25/50/100) | circuit network, lamps, repair packs, fast inserters |
 | Craft 10 steel plates (floor 3) | electric energy distribution 1, power connector |
