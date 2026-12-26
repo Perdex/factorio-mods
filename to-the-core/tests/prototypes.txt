@@ -150,6 +150,7 @@ item ttc-winnower: stack 20; places ttc-winnower
 item ttc-wooden-drill-head: stack 100
 item underground-belt: stack 50; places underground-belt; hidden
 item utility-science-pack: stack 200; hidden
+lab ttc-milestone-lab: energy electric 60kW; health 150
 linked-belt ttc-express-underground-belt-down: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-down-from-below: belt speed 0.09375; health 170
 linked-belt ttc-express-underground-belt-down-outlet: belt speed 0.09375; health 170
@@ -341,219 +342,157 @@ storage-tank ttc-low-pipe-riser: health 150
 storage-tank ttc-pipe-down-from-below: health 100
 storage-tank ttc-pipe-down-outlet: health 100
 storage-tank ttc-pipe-down-outlet-plan: health 100
-technology advanced-circuit: trigger craft plastic-bar 100; after plastics; unlocks advanced-circuit, ttc-reinforced-drill-head
-technology advanced-combinators: trigger craft advanced-circuit 50; after advanced-circuit, circuit-network, sulfur-processing; unlocks selector-combinator
-technology advanced-material-processing: trigger craft steel-plate 200; after steel-processing; unlocks steel-furnace
-technology advanced-material-processing-2: trigger craft steel-furnace 20; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks electric-furnace
-technology advanced-oil-processing: trigger craft plastic-bar 500; after advanced-circuit, sulfur-processing; unlocks advanced-oil-processing, heavy-oil-cracking, light-oil-cracking, solid-fuel-from-heavy-oil, solid-fuel-from-light-oil, heavy-oil-barrel, empty-heavy-oil-barrel, light-oil-barrel, empty-light-oil-barrel
-technology artillery: trigger kill 2500; after concrete, military-4, radar, tank, ttc-reach-floor-6; unlocks artillery-wagon, artillery-turret, artillery-shell
+technology advanced-circuit: goal craft plastic-bar 100; after plastics; unlocks advanced-circuit, ttc-reinforced-drill-head
+technology advanced-combinators: goal craft advanced-circuit 50; after advanced-circuit, circuit-network, sulfur-processing; unlocks selector-combinator
+technology advanced-material-processing: goal craft steel-plate 200; after steel-processing; unlocks steel-furnace
+technology advanced-material-processing-2: goal craft steel-furnace 20; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks electric-furnace
+technology advanced-oil-processing: goal craft plastic-bar 500; after advanced-circuit, sulfur-processing; unlocks advanced-oil-processing, heavy-oil-cracking, light-oil-cracking, solid-fuel-from-heavy-oil, solid-fuel-from-light-oil, heavy-oil-barrel, empty-heavy-oil-barrel, light-oil-barrel, empty-light-oil-barrel
+technology artillery: goal kill 2500; after concrete, military-4, radar, tank, ttc-reach-floor-6; unlocks artillery-wagon, artillery-turret, artillery-shell
 technology artillery-shell-range-1: hidden
 technology artillery-shell-speed-1: hidden
-technology atomic-bomb: trigger craft uranium-235 500; after kovarex-enrichment-process, military-4, rocketry; unlocks atomic-bomb
-technology automated-rail-transportation: trigger build locomotive; after railway; unlocks train-stop, rail-signal, rail-chain-signal
 technology automation: trigger craft ttc-grinder 1; after ttc-iron-discovery; unlocks assembling-machine-1, ttc-mobile-floor, ttc-air-vent, ttc-pollution-monitor
 technology automation-2: hidden
-technology automation-3: trigger craft speed-module 50; after advanced-material-processing-2, electric-engine, productivity-module, railway, speed-module; unlocks assembling-machine-3
+technology automation-3: goal craft speed-module 50; after advanced-material-processing-2, electric-engine, productivity-module, railway, speed-module; unlocks assembling-machine-3
 technology automation-science-pack: hidden
-technology automobilism: trigger craft engine-unit 20; after engine, logistics-2; unlocks car
-technology battery: trigger craft fluid sulfuric-acid 10000; after sulfur-processing; unlocks battery
-technology battery-equipment: trigger craft battery 100; after battery, solar-panel-equipment; unlocks battery-equipment
-technology battery-mk2-equipment: trigger craft battery-equipment 10; after battery-equipment, low-density-structure, power-armor; unlocks battery-mk2-equipment
-technology belt-immunity-equipment: trigger craft fast-transport-belt 200; after logistics-2, solar-panel-equipment; unlocks belt-immunity-equipment
-technology braking-force-1: trigger craft locomotive 10; after advanced-circuit, railway, sulfur-processing; unlocks train-braking-force-bonus
-technology braking-force-2: trigger craft locomotive 20; after braking-force-1; unlocks train-braking-force-bonus
-technology braking-force-3: trigger craft locomotive 40; after advanced-material-processing-2, braking-force-2, productivity-module, railway; unlocks train-braking-force-bonus
-technology braking-force-4: trigger craft locomotive 60; after braking-force-3; unlocks train-braking-force-bonus
-technology braking-force-5: trigger craft locomotive 80; after braking-force-4; unlocks train-braking-force-bonus
-technology braking-force-6: trigger craft locomotive 100; after braking-force-5, low-density-structure, processing-unit, robotics; unlocks train-braking-force-bonus
-technology braking-force-7: trigger craft locomotive 120; after braking-force-6; unlocks train-braking-force-bonus
-technology bulk-inserter: trigger craft fast-inserter 500; after advanced-circuit, fast-inserter, logistics-2; unlocks bulk-inserter, bulk-inserter-capacity-bonus
+technology belt-immunity-equipment: goal craft fast-transport-belt 200; after logistics-2, solar-panel-equipment; unlocks belt-immunity-equipment
+technology braking-force-1: goal craft locomotive 10; after advanced-circuit, railway, sulfur-processing; unlocks train-braking-force-bonus
+technology braking-force-3: goal craft locomotive 40; after advanced-material-processing-2, braking-force-2, productivity-module, railway; unlocks train-braking-force-bonus
+technology braking-force-6: goal craft locomotive 100; after braking-force-5, low-density-structure, processing-unit, robotics; unlocks train-braking-force-bonus
 technology chemical-science-pack: hidden
-technology circuit-network: trigger craft electronic-circuit 20; after electronics; unlocks unlock-circuit-network, arithmetic-combinator, decider-combinator, constant-combinator, power-switch, programmable-speaker, display-panel, iron-stick, ttc-laser-ranger
-technology cliff-explosives: trigger craft explosives 50; after explosives, military-2; unlocks cliff-explosives, cliff-deconstruction-enabled
-technology coal-liquefaction: trigger craft fluid heavy-oil 10000; after advanced-material-processing-2, advanced-oil-processing, productivity-module, railway; unlocks coal-liquefaction
-technology concrete: trigger craft stone-brick 200; after advanced-material-processing, ttc-electric-machinery; unlocks concrete, hazard-concrete, refined-concrete, refined-hazard-concrete, iron-stick
-technology construction-robotics: trigger craft flying-robot-frame 20; after robotics; unlocks roboport, passive-provider-chest, storage-chest, construction-robot, create-ghost-on-entity-death, unlock-logistic-network
-technology defender: trigger craft piercing-rounds-magazine 200; after military-2, ttc-firearms; unlocks defender-capsule, maximum-following-robots-count
-technology destroyer: trigger craft distractor-capsule 100; after distractor, military-4, speed-module; unlocks destroyer-capsule
-technology discharge-defense-equipment: trigger craft laser-turret 20; after laser-turret, military-3, power-armor, solar-panel-equipment; unlocks discharge-defense-equipment
-technology distractor: trigger craft defender-capsule 300; after defender, laser, military-3; unlocks distractor-capsule
-technology effect-transmission: trigger craft speed-module-2 50; after advanced-material-processing-2, processing-unit, productivity-module, railway, speed-module-2; unlocks beacon
-technology efficiency-module: trigger craft advanced-circuit 50; after modules; unlocks efficiency-module
-technology efficiency-module-2: trigger craft efficiency-module 50; after efficiency-module, processing-unit; unlocks efficiency-module-2
-technology efficiency-module-3: trigger craft efficiency-module-2 50; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway; unlocks efficiency-module-3
-technology electric-energy-accumulators: trigger craft battery 50; after battery, electric-energy-distribution-1; unlocks accumulator
-technology electric-energy-distribution-1: trigger craft steel-plate 10; after steam-power, steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
-technology electric-energy-distribution-2: trigger craft medium-electric-pole 100, big-electric-pole 50; after advanced-circuit, electric-energy-distribution-1, sulfur-processing; unlocks substation
-technology electric-engine: trigger craft fluid lubricant 1000; after lubricant; unlocks electric-engine-unit, ttc-electric-duster
+technology circuit-network: goal craft electronic-circuit 20; after electronics; unlocks unlock-circuit-network, arithmetic-combinator, decider-combinator, constant-combinator, power-switch, programmable-speaker, display-panel, iron-stick, ttc-laser-ranger
+technology coal-liquefaction: goal fluid heavy-oil 10000; after advanced-material-processing-2, advanced-oil-processing, productivity-module, railway; unlocks coal-liquefaction
+technology concrete: goal craft stone-brick 200; after advanced-material-processing, ttc-electric-machinery; unlocks concrete, hazard-concrete, refined-concrete, refined-hazard-concrete, iron-stick
+technology defender: goal craft piercing-rounds-magazine 200; after military-2, ttc-firearms; unlocks defender-capsule, maximum-following-robots-count
+technology effect-transmission: goal craft speed-module-2 50; after advanced-material-processing-2, processing-unit, productivity-module, railway, speed-module-2; unlocks beacon
+technology efficiency-module-3: goal craft efficiency-module-2 50; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway; unlocks efficiency-module-3
+technology electric-energy-distribution-1: goal craft steel-plate 10; after steam-power, steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
+technology electric-energy-distribution-2: goal craft medium-electric-pole 100, big-electric-pole 50; after advanced-circuit, electric-energy-distribution-1, sulfur-processing; unlocks substation
+technology electric-engine: goal fluid lubricant 1000; after lubricant; unlocks electric-engine-unit, ttc-electric-duster
 technology electric-mining-drill: hidden
-technology electronics: trigger craft copper-plate 10; after steam-power; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
-technology energy-shield-equipment: trigger craft solar-panel-equipment 5; after military-2, solar-panel-equipment, ttc-firearms; unlocks energy-shield-equipment
-technology energy-shield-mk2-equipment: trigger craft energy-shield-equipment 10; after energy-shield-equipment, low-density-structure, military-3, power-armor; unlocks energy-shield-mk2-equipment
-technology engine: trigger craft steel-plate 100; after steel-processing; unlocks engine-unit
-technology exoskeleton-equipment: trigger craft electric-engine-unit 100; after electric-engine, processing-unit, solar-panel-equipment; unlocks exoskeleton-equipment
-technology explosive-rocketry: trigger craft rocket 200; after military-3, rocketry; unlocks explosive-rocket
-technology fast-inserter: trigger craft electronic-circuit 100; after electronics; unlocks fast-inserter
-technology fission-reactor-equipment: trigger craft uranium-fuel-cell 50; after low-density-structure, military-2, nuclear-power, power-armor, processing-unit, robotics, ttc-firearms; unlocks fission-reactor-equipment
-technology flamethrower: trigger craft fluid light-oil 10000; after advanced-oil-processing, flammables, military-2, ttc-firearms; unlocks flamethrower, flamethrower-ammo, flamethrower-turret
-technology flammables: trigger craft fluid petroleum-gas 10000; after oil-processing; unlocks nothing
-technology fluid-handling: trigger craft engine-unit 10; after engine, ttc-electric-machinery; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel
-technology fluid-wagon: trigger build cargo-wagon; after fluid-handling, railway; unlocks fluid-wagon
-technology follower-robot-count-1: trigger craft defender-capsule 50; after defender; unlocks maximum-following-robots-count
-technology follower-robot-count-2: trigger craft defender-capsule 150; after follower-robot-count-1; unlocks maximum-following-robots-count
-technology follower-robot-count-3: trigger craft distractor-capsule 50; after advanced-circuit, distractor, follower-robot-count-2, sulfur-processing; unlocks maximum-following-robots-count
-technology follower-robot-count-4: trigger craft destroyer-capsule 50; after destroyer, follower-robot-count-3; unlocks maximum-following-robots-count
+technology electronics: goal craft copper-plate 10; after steam-power; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
+technology energy-shield-equipment: goal craft solar-panel-equipment 5; after military-2, solar-panel-equipment, ttc-firearms; unlocks energy-shield-equipment
+technology engine: goal craft steel-plate 100; after steel-processing; unlocks engine-unit
+technology fast-inserter: goal craft electronic-circuit 100; after electronics; unlocks fast-inserter
+technology fission-reactor-equipment: goal craft uranium-fuel-cell 50; after low-density-structure, military-2, nuclear-power, power-armor, processing-unit, robotics, ttc-firearms; unlocks fission-reactor-equipment
+technology flamethrower: goal fluid light-oil 10000; after advanced-oil-processing, flammables, military-2, ttc-firearms; unlocks flamethrower, flamethrower-ammo, flamethrower-turret
+technology fluid-handling: goal craft engine-unit 10; after engine, ttc-electric-machinery; unlocks storage-tank, pump, barrel, water-barrel, empty-water-barrel, ttc-drilling-mud-barrel, empty-ttc-drilling-mud-barrel
+technology follower-robot-count-3: goal craft distractor-capsule 50; after advanced-circuit, distractor, follower-robot-count-2, sulfur-processing; unlocks maximum-following-robots-count
 technology follower-robot-count-5: hidden
-technology gate: trigger craft stone-wall 100; after electronics, military-2, ttc-firearms; unlocks gate
-technology gun-turret: trigger craft copper-plate 20; after steam-power; unlocks gun-turret
-technology heavy-armor: trigger craft steel-plate 20; after military, steam-power, steel-processing; unlocks heavy-armor
-technology inserter-capacity-bonus-1: trigger craft bulk-inserter 50; after bulk-inserter; unlocks bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-2: trigger craft bulk-inserter 100; after inserter-capacity-bonus-1; unlocks inserter-stack-size-bonus, bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-3: trigger craft bulk-inserter 200; after advanced-circuit, inserter-capacity-bonus-2, sulfur-processing; unlocks bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-4: trigger craft bulk-inserter 300; after advanced-material-processing-2, inserter-capacity-bonus-3, productivity-module, railway; unlocks bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-5: trigger craft bulk-inserter 450; after inserter-capacity-bonus-4; unlocks bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-6: trigger craft bulk-inserter 700; after inserter-capacity-bonus-5; unlocks bulk-inserter-capacity-bonus
-technology inserter-capacity-bonus-7: trigger craft bulk-inserter 1000; after inserter-capacity-bonus-6, low-density-structure, processing-unit, robotics; unlocks inserter-stack-size-bonus, bulk-inserter-capacity-bonus
-technology kovarex-enrichment-process: trigger craft uranium-235 40; after advanced-material-processing-2, productivity-module, railway, rocket-fuel, uranium-processing; unlocks kovarex-enrichment-process, nuclear-fuel
-technology lamp: trigger craft electronic-circuit 25; after electronics; unlocks small-lamp
-technology land-mine: trigger craft explosives 100; after explosives, military-2, ttc-firearms; unlocks land-mine
-technology landfill: trigger craft stone-brick 2000; after ttc-reach-floor-1; unlocks landfill
-technology laser: trigger craft battery 100; after advanced-circuit, battery, sulfur-processing; unlocks nothing
-technology laser-shooting-speed-1: trigger craft laser-turret 20; after laser, laser-turret, military-2, ttc-firearms; unlocks gun-speed
-technology laser-shooting-speed-2: trigger craft laser-turret 50; after laser-shooting-speed-1; unlocks gun-speed
-technology laser-shooting-speed-3: trigger craft laser-turret 100; after laser-shooting-speed-2; unlocks gun-speed
-technology laser-shooting-speed-4: trigger craft laser-turret 200; after laser-shooting-speed-3; unlocks gun-speed
-technology laser-shooting-speed-5: trigger kill 1500; after laser-shooting-speed-4, low-density-structure, processing-unit, robotics; unlocks gun-speed
-technology laser-turret: trigger craft battery 300; after laser, military-2, ttc-firearms; unlocks laser-turret
-technology laser-weapons-damage-1: trigger craft laser-turret 20; after laser, laser-turret, military-2, ttc-firearms; unlocks ammo-damage
-technology laser-weapons-damage-2: trigger craft laser-turret 50; after laser-weapons-damage-1; unlocks ammo-damage
-technology laser-weapons-damage-3: trigger craft laser-turret 100; after laser-weapons-damage-2; unlocks ammo-damage
-technology laser-weapons-damage-4: trigger craft laser-turret 200; after laser-weapons-damage-3; unlocks ammo-damage
-technology laser-weapons-damage-5: trigger kill 1500; after laser-weapons-damage-4, low-density-structure, processing-unit, robotics; unlocks ammo-damage, ammo-damage
+technology gate: goal craft stone-wall 100; after electronics, military-2, ttc-firearms; unlocks gate
+technology gun-turret: goal craft copper-plate 20; after steam-power; unlocks gun-turret
+technology heavy-armor: goal craft steel-plate 20; after military, steam-power, steel-processing; unlocks heavy-armor
+technology inserter-capacity-bonus-3: goal craft bulk-inserter 200; after advanced-circuit, inserter-capacity-bonus-2, sulfur-processing; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-4: goal craft bulk-inserter 300; after advanced-material-processing-2, inserter-capacity-bonus-3, productivity-module, railway; unlocks bulk-inserter-capacity-bonus
+technology inserter-capacity-bonus-7: goal craft bulk-inserter 1000; after inserter-capacity-bonus-6, low-density-structure, processing-unit, robotics; unlocks inserter-stack-size-bonus, bulk-inserter-capacity-bonus
+technology kovarex-enrichment-process: goal craft uranium-235 40; after advanced-material-processing-2, productivity-module, railway, rocket-fuel, uranium-processing; unlocks kovarex-enrichment-process, nuclear-fuel
+technology lamp: goal craft electronic-circuit 25; after electronics; unlocks small-lamp
+technology land-mine: goal craft explosives 100; after explosives, military-2, ttc-firearms; unlocks land-mine
+technology landfill: goal craft stone-brick 2000; after ttc-reach-floor-1; unlocks landfill
+technology laser: goal craft battery 100; after advanced-circuit, battery, sulfur-processing; unlocks nothing
+technology laser-shooting-speed-1: goal craft laser-turret 20; after laser, laser-turret, military-2, ttc-firearms; unlocks gun-speed
+technology laser-shooting-speed-5: goal kill 1500; after laser-shooting-speed-4, low-density-structure, processing-unit, robotics; unlocks gun-speed
+technology laser-turret: goal craft battery 300; after laser, military-2, ttc-firearms; unlocks laser-turret
+technology laser-weapons-damage-1: goal craft laser-turret 20; after laser, laser-turret, military-2, ttc-firearms; unlocks ammo-damage
+technology laser-weapons-damage-5: goal kill 1500; after laser-weapons-damage-4, low-density-structure, processing-unit, robotics; unlocks ammo-damage, ammo-damage
 technology laser-weapons-damage-7: hidden
-technology logistic-robotics: trigger craft flying-robot-frame 50; after robotics; unlocks roboport, passive-provider-chest, storage-chest, logistic-robot, character-logistic-requests, character-logistic-trash-slots, unlock-logistic-network
 technology logistic-science-pack: hidden
-technology logistic-system: trigger craft logistic-robot 50; after logistic-robotics, low-density-structure, processing-unit, robotics; unlocks active-provider-chest, requester-chest, buffer-chest, vehicle-logistics
-technology logistics: trigger craft transport-belt 10; after ttc-first-iron; unlocks ttc-underground-belt-down
-technology logistics-2: trigger craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, fast-splitter
-technology logistics-3: trigger craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway; unlocks express-transport-belt, ttc-express-underground-belt-down, express-splitter
-technology low-density-structure: trigger craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
-technology lubricant: trigger craft fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant, lubricant-barrel, empty-lubricant-barrel
-technology military: trigger craft firearm-magazine 20; after ttc-firearms; unlocks submachine-gun, shotgun, shotgun-shell
-technology military-2: trigger craft steel-plate 50; after military, steam-power, steel-processing; unlocks piercing-rounds-magazine, grenade
-technology military-3: trigger kill 500; after advanced-circuit, military-2, sulfur-processing, ttc-firearms; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
-technology military-4: trigger kill 1000; after explosives, low-density-structure, military-3, processing-unit, robotics; unlocks cluster-grenade, combat-shotgun
+technology logistic-system: goal craft logistic-robot 50; after logistic-robotics, low-density-structure, processing-unit, robotics; unlocks active-provider-chest, requester-chest, buffer-chest, vehicle-logistics
+technology logistics: goal craft transport-belt 10; after ttc-first-iron; unlocks ttc-underground-belt-down
+technology logistics-2: goal craft transport-belt 200; after logistics; unlocks fast-transport-belt, ttc-fast-underground-belt-down, fast-splitter
+technology logistics-3: goal craft fast-transport-belt 500; after advanced-material-processing-2, lubricant, productivity-module, railway; unlocks express-transport-belt, ttc-express-underground-belt-down, express-splitter
+technology low-density-structure: goal craft steel-plate 1000; after advanced-circuit, advanced-material-processing, sulfur-processing; unlocks low-density-structure
+technology lubricant: goal fluid heavy-oil 1000; after advanced-oil-processing; unlocks lubricant, ttc-coolant-from-lubricant, lubricant-barrel, empty-lubricant-barrel
+technology military: goal craft firearm-magazine 20; after ttc-firearms; unlocks submachine-gun, shotgun, shotgun-shell
+technology military-2: goal craft steel-plate 50; after military, steam-power, steel-processing; unlocks piercing-rounds-magazine, grenade
+technology military-3: goal kill 500; after advanced-circuit, military-2, sulfur-processing, ttc-firearms; unlocks poison-capsule, slowdown-capsule, piercing-shotgun-shell
+technology military-4: goal kill 1000; after explosives, low-density-structure, military-3, processing-unit, robotics; unlocks cluster-grenade, combat-shotgun
 technology military-science-pack: hidden
-technology mining-productivity-1: trigger produce uranium-ore 40000; after advanced-circuit, uranium-processing; unlocks mining-drill-productivity-bonus
-technology mining-productivity-2: trigger produce uranium-ore 80000; after advanced-circuit, mining-productivity-1, sulfur-processing; unlocks mining-drill-productivity-bonus
-technology mining-productivity-3: trigger produce uranium-ore 160000; after advanced-material-processing-2, low-density-structure, mining-productivity-2, processing-unit, productivity-module, railway, robotics; unlocks mining-drill-productivity-bonus
+technology mining-productivity-1: goal craft iron-ore 20000; after ttc-reach-floor-3; unlocks mining-drill-productivity-bonus
+technology mining-productivity-2: goal craft ttc-oily-rock 20000; after mining-productivity-1, ttc-reach-floor-4; unlocks mining-drill-productivity-bonus
+technology mining-productivity-3: goal craft uranium-ore 50000; after mining-productivity-2, ttc-reach-floor-5; unlocks mining-drill-productivity-bonus
 technology mining-productivity-4: hidden
 technology mobile-platforms: hidden
 technology mobile-platforms-2: hidden
-technology modular-armor: trigger craft advanced-circuit 100; after advanced-circuit, heavy-armor; unlocks modular-armor
-technology modules: trigger craft advanced-circuit 1; after advanced-circuit; unlocks nothing
-technology night-vision-equipment: trigger craft small-lamp 100; after lamp, solar-panel-equipment; unlocks night-vision-equipment
-technology nuclear-fuel-reprocessing: trigger craft uranium-fuel-cell 100; after advanced-material-processing-2, nuclear-power, productivity-module, railway; unlocks nuclear-fuel-reprocessing
-technology nuclear-power: trigger craft uranium-235 1; after uranium-processing; unlocks nuclear-reactor, heat-exchanger, heat-pipe, steam-turbine, uranium-fuel-cell
+technology night-vision-equipment: goal craft small-lamp 100; after lamp, solar-panel-equipment; unlocks night-vision-equipment
+technology nuclear-fuel-reprocessing: goal craft uranium-fuel-cell 100; after advanced-material-processing-2, nuclear-power, productivity-module, railway; unlocks nuclear-fuel-reprocessing
 technology oil-gathering: trigger discover ttc-oily-rock 1; after ttc-reach-floor-4; unlocks ttc-oil-separator, ttc-separate-oil-sand, crude-oil-barrel, empty-crude-oil-barrel
-technology oil-processing: trigger craft fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum, petroleum-gas-barrel, empty-petroleum-gas-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
-technology personal-laser-defense-equipment: trigger craft laser-turret 50; after laser-turret, low-density-structure, military-3, power-armor, solar-panel-equipment; unlocks personal-laser-defense-equipment
-technology personal-roboport-equipment: trigger craft construction-robot 50; after construction-robotics, solar-panel-equipment; unlocks personal-roboport-equipment
-technology personal-roboport-mk2-equipment: trigger craft personal-roboport-equipment 10; after low-density-structure, personal-roboport-equipment, processing-unit, robotics; unlocks personal-roboport-mk2-equipment
-technology physical-projectile-damage-1: trigger kill 50; after gun-turret; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-2: trigger kill 250; after physical-projectile-damage-1; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-3: trigger craft piercing-rounds-magazine 300; after military-2, physical-projectile-damage-2, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-4: trigger craft piercing-rounds-magazine 1000; after physical-projectile-damage-3; unlocks ammo-damage, turret-attack, ammo-damage
-technology physical-projectile-damage-5: trigger kill 1000; after advanced-circuit, physical-projectile-damage-4, sulfur-processing; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
-technology physical-projectile-damage-6: trigger kill 1500; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology oil-processing: goal fluid crude-oil 100; after oil-gathering; unlocks oil-refinery, chemical-plant, basic-oil-processing, solid-fuel-from-petroleum-gas, ttc-mk3-bore, ttc-coolant-from-petroleum, petroleum-gas-barrel, empty-petroleum-gas-barrel, ttc-coolant-barrel, empty-ttc-coolant-barrel
+technology personal-roboport-mk2-equipment: goal craft personal-roboport-equipment 10; after low-density-structure, personal-roboport-equipment, processing-unit, robotics; unlocks personal-roboport-mk2-equipment
+technology physical-projectile-damage-1: goal kill 50; after gun-turret; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-2: goal kill 250; after physical-projectile-damage-1; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-3: goal craft piercing-rounds-magazine 300; after military-2, physical-projectile-damage-2, ttc-firearms; unlocks ammo-damage, turret-attack, ammo-damage
+technology physical-projectile-damage-5: goal kill 1000; after advanced-circuit, physical-projectile-damage-4, sulfur-processing; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
+technology physical-projectile-damage-6: goal kill 1500; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
 technology physical-projectile-damage-7: hidden
-technology plastics: trigger craft fluid petroleum-gas 1000; after oil-processing; unlocks plastic-bar
-technology power-armor: trigger craft processing-unit 100; after electric-engine, modular-armor, processing-unit; unlocks power-armor
-technology power-armor-mk2: trigger craft processing-unit 500; after efficiency-module-2, military-4, power-armor, speed-module-2; unlocks power-armor-mk2
-technology processing-unit: trigger craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
+technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
 technology production-science-pack: hidden
-technology productivity-module: trigger craft advanced-circuit 50; after modules; unlocks productivity-module
-technology productivity-module-2: trigger craft productivity-module 50; after processing-unit, productivity-module; unlocks productivity-module-2
-technology productivity-module-3: trigger craft productivity-module-2 50; after advanced-material-processing-2, productivity-module, productivity-module-2, railway; unlocks productivity-module-3
-technology radar: trigger craft electronic-circuit 50; after electronics; unlocks radar
-technology railway: trigger craft engine-unit 50; after electronics, engine, logistics-2; unlocks rail, locomotive, cargo-wagon, iron-stick
-technology refined-flammables-1: trigger craft flamethrower-ammo 50; after flamethrower; unlocks ammo-damage, turret-attack
-technology refined-flammables-2: trigger craft flamethrower-ammo 200; after refined-flammables-1; unlocks ammo-damage, turret-attack
-technology refined-flammables-3: trigger kill 500; after advanced-circuit, refined-flammables-2, sulfur-processing; unlocks ammo-damage, turret-attack
-technology refined-flammables-4: trigger kill 1000; after low-density-structure, processing-unit, refined-flammables-3, robotics; unlocks ammo-damage, turret-attack
+technology productivity-module-3: goal craft productivity-module-2 50; after advanced-material-processing-2, productivity-module, productivity-module-2, railway; unlocks productivity-module-3
+technology radar: goal craft electronic-circuit 50; after electronics; unlocks radar
+technology railway: goal craft engine-unit 50; after electronics, engine, logistics-2; unlocks rail, locomotive, cargo-wagon, iron-stick
+technology refined-flammables-3: goal kill 500; after advanced-circuit, refined-flammables-2, sulfur-processing; unlocks ammo-damage, turret-attack
+technology refined-flammables-4: goal kill 1000; after low-density-structure, processing-unit, refined-flammables-3, robotics; unlocks ammo-damage, turret-attack
 technology refined-flammables-7: hidden
-technology repair-pack: trigger craft electronic-circuit 50; after electronics; unlocks repair-pack
+technology repair-pack: goal craft electronic-circuit 50; after electronics; unlocks repair-pack
 technology research-speed-1: hidden
 technology research-speed-2: hidden
 technology research-speed-3: hidden
 technology research-speed-4: hidden
 technology research-speed-5: hidden
 technology research-speed-6: hidden
-technology robotics: trigger craft electric-engine-unit 50; after battery, electric-engine; unlocks flying-robot-frame
-technology rocket-fuel: trigger craft solid-fuel 100; after advanced-oil-processing, flammables; unlocks rocket-fuel
 technology rocket-silo: trigger reach floor 6; after concrete, electric-energy-accumulators, low-density-structure, processing-unit, productivity-module-3, radar, robotics, rocket-fuel, solar-energy, speed-module-3, ttc-reach-floor-6; unlocks rocket-part, cargo-landing-pad, satellite
-technology rocketry: trigger craft explosives 200; after explosives, flammables, military-2, ttc-firearms; unlocks rocket-launcher, rocket
-technology solar-energy: trigger craft steel-plate 100; after electronics, steel-processing; unlocks solar-panel
-technology solar-panel-equipment: trigger craft modular-armor 1; after modular-armor, solar-energy; unlocks solar-panel-equipment
+technology rocketry: goal craft explosives 200; after explosives, flammables, military-2, ttc-firearms; unlocks rocket-launcher, rocket
+technology solar-energy: goal craft steel-plate 100; after electronics, steel-processing; unlocks solar-panel
 technology space-science-pack: hidden
-technology speed-module: trigger craft advanced-circuit 50; after modules; unlocks speed-module
-technology speed-module-2: trigger craft speed-module 50; after processing-unit, speed-module; unlocks speed-module-2
-technology speed-module-3: trigger craft speed-module-2 50; after advanced-material-processing-2, productivity-module, railway, speed-module-2; unlocks speed-module-3
-technology spidertron: trigger craft exoskeleton-equipment 20; after efficiency-module-3, exoskeleton-equipment, fission-reactor-equipment, military-4, radar, rocketry; unlocks spidertron
+technology speed-module-3: goal craft speed-module-2 50; after advanced-material-processing-2, productivity-module, railway, speed-module-2; unlocks speed-module-3
 technology steam-power: trigger discover ttc-copper-rich-rock 1; after ttc-reach-floor-3; unlocks boiler, steam-engine, ttc-copper-plate-from-granules, ttc-low-pipe, ttc-low-pipe-riser
-technology steel-processing: trigger craft iron-plate 200; after ttc-iron-discovery; unlocks steel-plate, steel-chest
+technology steel-processing: goal craft iron-plate 500; after ttc-iron-discovery; unlocks steel-plate, steel-chest
 technology stone-wall: hidden
-technology stronger-explosives-1: trigger craft grenade 50; after military-2; unlocks ammo-damage
-technology stronger-explosives-2: trigger craft grenade 200; after military-2, stronger-explosives-1, ttc-firearms; unlocks ammo-damage, ammo-damage
-technology stronger-explosives-3: trigger kill 1000; after advanced-circuit, stronger-explosives-2, sulfur-processing; unlocks ammo-damage, ammo-damage, ammo-damage
-technology stronger-explosives-4: trigger craft cluster-grenade 100; after low-density-structure, military-4, processing-unit, robotics, stronger-explosives-3; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-2: goal craft grenade 200; after military-2, stronger-explosives-1, ttc-firearms; unlocks ammo-damage, ammo-damage
+technology stronger-explosives-3: goal kill 1000; after advanced-circuit, stronger-explosives-2, sulfur-processing; unlocks ammo-damage, ammo-damage, ammo-damage
+technology stronger-explosives-4: goal craft cluster-grenade 100; after low-density-structure, military-4, processing-unit, robotics, stronger-explosives-3; unlocks ammo-damage, ammo-damage, ammo-damage
 technology stronger-explosives-7: hidden
 technology sulfur-processing: trigger discover sulfur 1; after ttc-reach-floor-4; unlocks sulfuric-acid, sulfur, sulfuric-acid-barrel, empty-sulfuric-acid-barrel
-technology tank: trigger craft car 5; after automobilism, explosives, military-3; unlocks tank, cannon-shell, explosive-cannon-shell
-technology toolbelt: trigger craft iron-chest 20; after ttc-iron-discovery; unlocks character-inventory-slots-bonus
-technology ttc-active-radiation-shielding: trigger craft ttc-passive-radiation-shielding 5; after processing-unit, ttc-passive-radiation-shielding; unlocks ttc-active-radiation-shielding
-technology ttc-bore-unloader: trigger craft ttc-mk2-bore 4; after ttc-electric-machinery; unlocks ttc-bore-unloader
-technology ttc-builder-inserter: trigger craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter
+technology toolbelt: goal craft iron-chest 20; after ttc-iron-discovery; unlocks character-inventory-slots-bonus
+technology ttc-active-radiation-shielding: goal craft ttc-passive-radiation-shielding 5; after processing-unit, ttc-passive-radiation-shielding; unlocks ttc-active-radiation-shielding
+technology ttc-bore-unloader: goal craft ttc-mk2-bore 4; after ttc-electric-machinery; unlocks ttc-bore-unloader
+technology ttc-builder-inserter: goal craft ttc-mobile-floor 10; after automation, electronics, steam-power; unlocks ttc-builder-inserter, ttc-deconstructor-inserter
 technology ttc-burner-pusher: trigger craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-burner-pusher
 technology ttc-clay-drill-head: trigger craft ttc-mk1-bore 1; after ttc-reach-floor-1; unlocks ttc-unfired-clay-drill-head, ttc-clay-drill-head
 technology ttc-clay-pot: trigger craft ttc-clay-drill-head 1; after ttc-clay-drill-head; unlocks ttc-unfired-clay-pot, ttc-clay-pot
-technology ttc-core-drill-plans: trigger craft iron-plate 2000; after ttc-first-iron; unlocks ttc-core-drill
+technology ttc-core-drill-plans: goal craft iron-plate 2000; after ttc-first-iron; unlocks ttc-core-drill
 technology ttc-electric-machinery: trigger craft steam-engine 1; after electronics, steam-power, steel-processing; unlocks ttc-electric-grinder, ttc-mk2-bore, assembling-machine-2, ttc-rotator, ttc-drilling-mud
-technology ttc-firearms: trigger craft iron-plate 20; after ttc-first-iron; unlocks firearm-magazine, light-armor, stone-wall
+technology ttc-firearms: goal craft iron-plate 20; after ttc-first-iron; unlocks firearm-magazine, light-armor, stone-wall
 technology ttc-first-iron: trigger craft iron-plate 1; after ttc-iron-discovery; unlocks transport-belt, burner-inserter, ttc-iron-tipped-clay-drill-head
 technology ttc-iron-discovery: trigger discover ttc-iron-rich-rock 1; after ttc-reach-floor-1; unlocks ttc-sort-iron-rich-rock, ttc-grinder, ttc-iron-plate-from-granules
 technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs, ttc-landing-pad
-technology ttc-ore-grinding: trigger craft iron-plate 1000, copper-plate 200; after steam-power; unlocks ttc-grind-iron-ore, ttc-grind-copper-ore
-technology ttc-passive-radiation-shielding: trigger craft low-density-structure 10; after low-density-structure, modular-armor; unlocks ttc-passive-radiation-shielding
+technology ttc-ore-grinding: goal craft iron-plate 1000, copper-plate 200; after steam-power; unlocks ttc-grind-iron-ore, ttc-grind-copper-ore
+technology ttc-passive-radiation-shielding: goal craft low-density-structure 10; after low-density-structure, modular-armor; unlocks ttc-passive-radiation-shielding
 technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
 technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-resource-radar-2
 technology ttc-reach-floor-3: trigger ["ttc-trigger.ttc-reach-floor-3"]; after ttc-reach-floor-2; unlocks ttc-resource-radar-3
 technology ttc-reach-floor-4: trigger ["ttc-trigger.ttc-reach-floor-4"]; after ttc-reach-floor-3; unlocks nothing
 technology ttc-reach-floor-5: trigger ["ttc-trigger.ttc-reach-floor-5"]; after ttc-reach-floor-4; unlocks nothing
 technology ttc-reach-floor-6: trigger ["ttc-trigger.ttc-reach-floor-6"]; after ttc-reach-floor-5; unlocks ttc-magma-tap, heat-pipe, heat-exchanger, steam-turbine, ttc-gas-extractor, ttc-resource-radar-6
-technology ttc-resource-radar-5: trigger craft processing-unit 10; after processing-unit, ttc-reach-floor-5; unlocks ttc-resource-radar-5
-technology ttc-silo-survey: trigger craft ttc-laser-ranger 4; after circuit-network, ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
-technology ttc-splitter: trigger craft transport-belt 50; after logistics; unlocks splitter
-technology ttc-vein-crushing: trigger craft copper-plate 100; after steam-power; unlocks nothing
-technology ttc-ventilation: trigger craft ttc-pipe-down 4; after ttc-electric-machinery, ttc-water-pipes; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge
-technology ttc-water-pipes: trigger craft iron-plate 50; after ttc-first-iron; unlocks pipe, ttc-pipe-down, offshore-pump
-technology ttc-winnower: trigger craft ttc-grinder 2; after ttc-iron-discovery; unlocks ttc-winnower
-technology uranium-ammo: trigger craft uranium-238 200; after military-4, tank, uranium-processing; unlocks uranium-rounds-magazine, uranium-cannon-shell, explosive-uranium-cannon-shell
+technology ttc-resource-radar-5: goal craft processing-unit 10; after processing-unit, ttc-reach-floor-5; unlocks ttc-resource-radar-5
+technology ttc-silo-survey: goal craft ttc-laser-ranger 4; after circuit-network, ttc-manhole, ttc-reach-floor-4; unlocks ttc-silo-stake
+technology ttc-splitter: goal craft transport-belt 50; after logistics; unlocks splitter
+technology ttc-vein-crushing: goal craft copper-plate 100; after steam-power; unlocks nothing
+technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machinery, ttc-water-pipes; unlocks ttc-air-pump, ttc-pump-air, ttc-air-exchanger, ttc-exchange-air, ttc-air-discharge
+technology ttc-water-pipes: goal craft iron-plate 50; after ttc-first-iron; unlocks pipe, ttc-pipe-down, offshore-pump
+technology ttc-winnower: goal craft ttc-grinder 2; after ttc-iron-discovery; unlocks ttc-winnower
 technology uranium-mining: hidden
 technology uranium-processing: trigger discover uranium-ore 1; after ttc-reach-floor-5; unlocks centrifuge, uranium-processing, ttc-depleted-uranium-drill-head
 technology utility-science-pack: hidden
-technology weapon-shooting-speed-1: trigger kill 50; after gun-turret; unlocks gun-speed, gun-speed
-technology weapon-shooting-speed-2: trigger kill 250; after weapon-shooting-speed-1; unlocks gun-speed, gun-speed
-technology weapon-shooting-speed-3: trigger craft piercing-rounds-magazine 300; after military-2, ttc-firearms, weapon-shooting-speed-2; unlocks gun-speed, gun-speed, gun-speed
-technology weapon-shooting-speed-4: trigger craft piercing-rounds-magazine 1000; after weapon-shooting-speed-3; unlocks gun-speed, gun-speed, gun-speed
-technology weapon-shooting-speed-5: trigger kill 1000; after advanced-circuit, sulfur-processing, weapon-shooting-speed-4; unlocks gun-speed, gun-speed, gun-speed, gun-speed
-technology weapon-shooting-speed-6: trigger kill 1500; after low-density-structure, processing-unit, robotics, weapon-shooting-speed-5; unlocks gun-speed, gun-speed, gun-speed, gun-speed
-technology worker-robots-speed-1: trigger craft logistic-robot 50; after logistic-robotics, robotics; unlocks worker-robot-speed
-technology worker-robots-speed-2: trigger craft logistic-robot 200; after worker-robots-speed-1; unlocks worker-robot-speed
-technology worker-robots-speed-3: trigger craft logistic-robot 400; after low-density-structure, processing-unit, robotics, worker-robots-speed-2; unlocks worker-robot-speed
-technology worker-robots-speed-4: trigger craft logistic-robot 800; after worker-robots-speed-3; unlocks worker-robot-speed
-technology worker-robots-speed-5: trigger craft logistic-robot 1200; after advanced-material-processing-2, productivity-module, railway, worker-robots-speed-4; unlocks worker-robot-speed
+technology weapon-shooting-speed-1: goal kill 50; after gun-turret; unlocks gun-speed, gun-speed
+technology weapon-shooting-speed-2: goal kill 250; after weapon-shooting-speed-1; unlocks gun-speed, gun-speed
+technology weapon-shooting-speed-3: goal craft piercing-rounds-magazine 300; after military-2, ttc-firearms, weapon-shooting-speed-2; unlocks gun-speed, gun-speed, gun-speed
+technology weapon-shooting-speed-5: goal kill 1000; after advanced-circuit, sulfur-processing, weapon-shooting-speed-4; unlocks gun-speed, gun-speed, gun-speed, gun-speed
+technology weapon-shooting-speed-6: goal kill 1500; after low-density-structure, processing-unit, robotics, weapon-shooting-speed-5; unlocks gun-speed, gun-speed, gun-speed, gun-speed
+technology worker-robots-speed-1: goal craft logistic-robot 50; after logistic-robotics, robotics; unlocks worker-robot-speed
+technology worker-robots-speed-3: goal craft logistic-robot 400; after low-density-structure, processing-unit, robotics, worker-robots-speed-2; unlocks worker-robot-speed
+technology worker-robots-speed-5: goal craft logistic-robot 1200; after advanced-material-processing-2, productivity-module, railway, worker-robots-speed-4; unlocks worker-robot-speed
 technology worker-robots-speed-6: hidden
-technology worker-robots-storage-1: trigger craft logistic-robot 100; after logistic-robotics, robotics; unlocks worker-robot-storage
-technology worker-robots-storage-2: trigger craft logistic-robot 300; after advanced-material-processing-2, productivity-module, railway, worker-robots-storage-1; unlocks worker-robot-storage
-technology worker-robots-storage-3: trigger craft logistic-robot 600; after low-density-structure, processing-unit, robotics, worker-robots-storage-2; unlocks worker-robot-storage
+technology worker-robots-storage-1: goal craft logistic-robot 100; after logistic-robotics, robotics; unlocks worker-robot-storage
+technology worker-robots-storage-2: goal craft logistic-robot 300; after advanced-material-processing-2, productivity-module, railway, worker-robots-storage-1; unlocks worker-robot-storage
+technology worker-robots-storage-3: goal craft logistic-robot 600; after low-density-structure, processing-unit, robotics, worker-robots-storage-2; unlocks worker-robot-storage
+tool ttc-milestone: stack 1

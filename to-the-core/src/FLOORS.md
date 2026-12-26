@@ -739,24 +739,24 @@ military, blue or later packs needs what those packs needed. The tree's
 trunk is reaching each floor, so only reaching floor 1 shows at the start,
 and a technology only shows once it can actually be worked on.
 
-**Technologies are trigger technologies**, like the base game's first
-ones: none is selected or queued, and each is researched once its trigger is
-met and its prerequisites are done.
+**Counted goals are chosen** (`prototypes/milestones.lua`,
+`runtime/progression.lua`), so working on one is a choice, one at a time.
+Each costs one "milestone", which no lab makes: the player selects it in the
+research screen (or queues it), its description states the goal, and the
+script moves its bar as the goal is reached:
 
-- **Crafting, fluids and building** use the game's own triggers.
-- **Scripted triggers** (`runtime/progression.lua`): enemies killed, so many
-  of each of a few items, and items the bores dig up (which the game's
-  crafting trigger doesn't see) count from when the technology becomes
-  available. A floor reached and something dug up count everything so far:
-  the moment can pass (the iron-rich rock the shaft to floor 2 brings up
-  stops once the core drill moves on).
-- **Floor arrivals** and holes halfway down to floor 4 come with an event of
-  their own.
-
-A floor is a prerequisite only where what a technology wants can't be had
-before it: otherwise a technology hangs off the one that teaches what it
-wants, or the discovery of its material (iron, copper, oil, sulfur,
-uranium).
+- **Counted goals** (produce, build or kill so many, any amount of a fluid,
+  so many of each of a few items) count only what's done while the
+  technology is the current research; switching away keeps what it had.
+- **One thing to happen** (the first bore, grinder, iron plate or steam
+  engine, a floor reached, something dug up) stays a trigger technology, as
+  the base game's first ones: not chosen, researched by itself once met and
+  its prerequisites are done, counting everything so far. (Otherwise the
+  moment can pass: the iron-rich rock the shaft to floor 2 brings up stops
+  once the core drill moves on, and everything after iron would stay
+  locked.)
+- **Floor arrivals** and holes halfway down to floor 4 stay
+  automatic: they come with an event of their own.
 
 Production is read from the force's statistics on every surface, so
 machines, hand crafting and what bores dig all count. Examples:

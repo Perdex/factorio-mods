@@ -6,8 +6,8 @@ player plays by:
 
 - recipes: time, categories, ingredients, results, hidden or not, enabled
   from the start or not;
-- technologies: the trigger that unlocks them (a To the Core scripted
-  trigger's goal from its mod-data), prerequisites, what they unlock;
+- technologies: the goal or trigger that unlocks them (a To the Core
+  milestone's goal from its mod-data), prerequisites, what they unlock;
 - items: stack size, fuel value, spoil time, what they place, hidden or not;
 - buildings: energy source, crafting speed and categories, fixed recipe,
   inserter speeds, belt speed, inventory size, health.
@@ -82,7 +82,7 @@ def recipe_line(recipe):
     return fields
 
 
-goals = mod.get("mod-data", {}).get("ttc-triggers", {}).get("data", {}).get("goals", {})
+goals = mod.get("mod-data", {}).get("ttc-milestones", {}).get("data", {}).get("goals", {})
 
 
 def goal_text(goal):
@@ -116,7 +116,8 @@ def technology_line(name, technology):
     if technology.get("hidden"):
         return ["hidden"]
     if name in goals:
-        unlock = "trigger " + goal_text(goals[name])
+        # Milestones are chosen goals; the rest stay trigger technologies.
+        unlock = ("trigger " if goals[name].get("steer") else "goal ") + goal_text(goals[name])
     elif technology.get("research_trigger"):
         unlock = "trigger " + trigger_text(technology["research_trigger"])
     else:
@@ -176,7 +177,7 @@ def project(dump):
 
 
 before, after = project(base), project(mod)
-# Technologies all unlock by triggers now: compare them in full, base ones too.
+# Technologies are all milestones now: compare them in full, base ones too.
 lines = []
 for key in sorted(set(before) | set(after)):
     if key not in after:

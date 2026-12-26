@@ -70,3 +70,5 @@ for _, technology in pairs(data.raw.technology) do
     end
   end
 end
+-- Last: turns the milestone technologies into ones to select.
+require("prototypes.milestones")

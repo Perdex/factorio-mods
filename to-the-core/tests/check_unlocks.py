@@ -20,8 +20,8 @@ technology that shows as available (its prerequisites done) on a floor before
 its trigger can fire. Trunk technologies are exempt: reaching the next floor
 is what a player works on, and that one is meant to show.
 
-A technology whose trigger (an item to produce or build, a fluid) only comes
-from recipes that technologies unlock is reported unless one of those
+A milestone technology whose goal (an item to produce or build, a fluid) only
+comes from recipes that technologies unlock is reported unless one of those
 technologies is among its prerequisites, direct or not.
 
 Usage: python3 check_unlocks.py --dump data-raw-dump.json --config config.json
@@ -83,6 +83,25 @@ for type_name, prototypes in raw.items():
             item_places.setdefault(prototype["place_result"], set()).add(name)
 hand_categories = set(raw["character"]["character"].get("crafting_categories", ["crafting"]))
 
+# Milestone technologies (prototypes/milestones.lua) cost a "milestone" no lab
+# makes; the script researches them once their goal is met (and they're
+# chosen). Read back as the triggers they stand for.
+GOAL_TRIGGERS = {
+    "craft": lambda goal: {"type": "craft-item", "item": goal["name"]},
+    "fluid": lambda goal: {"type": "craft-fluid", "fluid": goal["name"]},
+    "build": lambda goal: {"type": "build-entity", "entity": goal["name"]},
+    # Enemies are about from the start: met once its prerequisites (the
+    # turret to kill them with) are done.
+    "kill": lambda goal: {"type": "kill"},
+    "craft-all": lambda goal: {"type": "craft-all", "items": [part["name"] for part in goal["parts"]]},
+}
+milestone_goals = raw.get("mod-data", {}).get("ttc-milestones", {}).get("data", {}).get("goals", {})
+for name, goal in milestone_goals.items():
+    technology = raw["technology"].get(name)
+    if technology and goal["kind"] in GOAL_TRIGGERS:
+        technology.pop("unit", None)
+        technology["research_trigger"] = GOAL_TRIGGERS[goal["kind"]](goal)
+
 # Scripted technologies: what fires them.
 scripted = {}
 for index, layer in enumerate(layers, 1):
@@ -97,13 +116,6 @@ for technology, trigger in config["triggers"].items():
         scripted[technology] = ("tree-floor", trigger["floor"])
     elif "discover" in trigger:
         scripted[technology] = ("discover", trigger["discover"])
-    elif "kill" in trigger:
-        scripted[technology] = ("kill",)
-    elif "craft_all" in trigger:
-        scripted[technology] = ("craft-all", [part[0] for part in trigger["craft_all"]])
-    elif "craft" in trigger and raw["technology"].get(technology, {}).get("research_trigger", {}).get("type") == "scripted":
-        # Dug up: counted from the statistics, not the game's craft trigger.
-        scripted[technology] = ("produce", trigger["craft"])
 
 
 def floor_drops(floor):
@@ -141,7 +153,8 @@ def can_place(entity):
 
 
 def produced(item, dug):
-    """Produced: crafted, or dug up by bores (on any floor reached by then)."""
+    """Produced, as the milestones count it: crafted, or dug up by bores (on
+    any floor reached by then)."""
     return item in dug or item in have or any(item in names(recipes[r].get("results")) for r in enabled if r in recipes
                                               and craftable(recipes[r]))
 
@@ -151,17 +164,8 @@ def trigger_fires(name, technology, floor, dug):
         kind = scripted[name]
         if kind[0] == "floor":
             return floor >= kind[1]
-        if kind[0] in ("tree-floor", "kill", "craft-all", "produce"):
-            if not all(p in researched for p in technology.get("prerequisites", [])):
-                return False
-            if kind[0] == "tree-floor":
-                return floor >= kind[1]
-            if kind[0] == "kill":
-                # Enemies are about from the start.
-                return True
-            if kind[0] == "craft-all":
-                return all(produced(item, dug) for item in kind[1])
-            return produced(kind[1], dug)
+        if kind[0] == "tree-floor":
+            return floor >= kind[1] and all(p in researched for p in technology.get("prerequisites", []))
         if kind[0] == "dug":
             # Found wherever it's dug up first: a floor's walls, or the shaft
             # dug into it from the floor above (the game counts both).
@@ -175,12 +179,16 @@ def trigger_fires(name, technology, floor, dug):
     kind = trigger.get("type")
     if kind == "craft-item":
         return produced(item_name(trigger["item"]), dug)
+    if kind == "craft-all":
+        return all(produced(item, dug) for item in trigger["items"])
     if kind == "craft-fluid":
         fluid = item_name(trigger["fluid"])
         return any(fluid in names(recipes[r].get("results")) for r in enabled if r in recipes
                    and craftable(recipes[r]))
     if kind == "build-entity":
         return can_place(item_name(trigger["entity"]))
+    if kind == "kill":
+        return True
     if kind == "mine-entity":
         entities = trigger.get("entities") or [trigger.get("entity")]
         return any(item_name(entity) in mined for entity in entities)
@@ -265,7 +273,7 @@ for name, floor in sorted(available_on.items()):
     fires = f"floor {researched_on[name]}" if name in researched_on else "never"
     problems.append(f"{name}: shows as available on floor {floor}, can only be researched on {fires}")
 
-# A trigger's target comes with its prerequisites: if only technologies
+# A milestone's target comes with its prerequisites: if only technologies
 # unlock what makes (or places) it, one of them is a prerequisite, direct or
 # not. Otherwise the goal shows before it can be worked on (the simulation
 # above only catches that when the two land on different floors).
@@ -297,35 +305,16 @@ for name, technology in technologies.items():
             for result in names(recipes[effect["recipe"]].get("results")):
                 teachers.setdefault(result, set()).add(name)
 
-def trigger_targets(name, technology):
-    """What a technology's trigger has made, built or produced: the items,
-    fluids or entities, or None for other triggers."""
-    kind = scripted.get(name)
-    if kind and kind[0] == "craft-all":
-        return kind[1]
-    if kind and kind[0] == "produce":
-        return [kind[1]]
-    if kind:
-        return None
-    trigger = technology.get("research_trigger") or {}
-    if trigger.get("type") == "craft-item":
-        return [item_name(trigger["item"])]
-    if trigger.get("type") == "craft-fluid":
-        return [item_name(trigger["fluid"])]
-    if trigger.get("type") == "build-entity":
-        return sorted(item_places.get(item_name(trigger["entity"]), ()))
-    return None
-
-
-for name, technology in sorted(technologies.items()):
-    targets = trigger_targets(name, technology)
-    for target in targets or []:
-        if target in untaught:
-            continue
-        taught_by = teachers.get(target, set())
-        if taught_by and not taught_by & ancestors(name):
-            problems.append(f"{name}: its trigger's {target} comes with {', '.join(sorted(taught_by))}, "
-                            "not a prerequisite")
+for name, goal in sorted(milestone_goals.items()):
+    if name not in technologies or goal["kind"] not in ("craft", "fluid", "build"):
+        continue
+    targets = sorted(item_places.get(goal["name"], ())) if goal["kind"] == "build" else [goal["name"]]
+    if any(target in untaught for target in targets):
+        continue
+    taught_by = set().union(*(teachers.get(target, set()) for target in targets))
+    if taught_by and not taught_by & ancestors(name):
+        problems.append(f"{name}: its goal {goal['name']} comes with {', '.join(sorted(taught_by))}, "
+                        "not a prerequisite")
 
 # The whole tree unlocks by the deepest floor.
 for name in sorted(set(technologies) - researched):

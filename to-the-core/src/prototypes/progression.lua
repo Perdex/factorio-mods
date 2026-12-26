@@ -67,12 +67,6 @@ local function drop_floor(item)
   end
 end
 
--- Dug up by the bores: the game's own craft trigger doesn't see it (the
--- script puts it in the statistics, runtime/wear.lua).
-local function dug(item)
-  return drop_floor(item) ~= nil
-end
-
 local function floor_technology(floor)
   assert(floor <= #layers, "no floor " .. floor)
   return "ttc-reach-floor-" .. floor
@@ -111,8 +105,6 @@ for name, technology in pairs(data.raw.technology) do
   end
 end
 
--- Scripted triggers: technology -> what the script waits for.
-local goals = {}
 for name, technology in pairs(data.raw.technology) do
   local trigger = progression.triggers[name] or {}
   if name:sub(1, 4) ~= "ttc-" then
@@ -129,16 +121,6 @@ for name, technology in pairs(data.raw.technology) do
         icon = "__to-the-core__/graphics/icons/core-drill.png",
         icon_size = 64
       }
-      goals[name] = {kind = "floor", floor = trigger.floor, count = 1}
-    elseif trigger.craft and dug(trigger.craft) then
-      local item = data.raw.item[trigger.craft]
-      technology.research_trigger = {
-        type = "scripted",
-        trigger_description = {"ttc-trigger.produce", tostring(trigger.count), "[item=" .. trigger.craft .. "]"},
-        icon = item.icon,
-        icon_size = item.icon_size or 64
-      }
-      goals[name] = {kind = "produce", name = trigger.craft, count = trigger.count}
     elseif trigger.craft then
       technology.research_trigger = {type = "craft-item", item = trigger.craft, count = trigger.count}
     elseif trigger.craft_fluid then
@@ -152,16 +134,12 @@ for name, technology in pairs(data.raw.technology) do
         icon = "__base__/graphics/icons/small-biter.png",
         icon_size = 64
       }
-      goals[name] = {kind = "kill", count = trigger.kill}
     elseif trigger.craft_all then
       local first = data.raw.item[trigger.craft_all[1][1]]
       local list
-      local goal = {kind = "craft-all", parts = {}, count = 0}
       for _, part in ipairs(trigger.craft_all) do
         local text = part[2] .. " [item=" .. part[1] .. "]"
-        list = list and {"ttc-trigger.and", list, text} or text
-        goal.parts[#goal.parts + 1] = {name = part[1], count = part[2]}
-        goal.count = goal.count + part[2]
+        list = list and {"ttc-goal.and", list, text} or text
       end
       technology.research_trigger = {
         type = "scripted",
@@ -169,7 +147,6 @@ for name, technology in pairs(data.raw.technology) do
         icon = first.icon,
         icon_size = first.icon_size or 64
       }
-      goals[name] = goal
     elseif trigger.discover then
       technology.research_trigger = {
         type = "scripted",
@@ -177,18 +154,6 @@ for name, technology in pairs(data.raw.technology) do
         icon = data.raw.item[trigger.discover].icon,
         icon_size = 64
       }
-      goals[name] = {kind = "discover", name = trigger.discover, count = 1}
     end
   end
 end
-
--- The first of a resource dug up (`unlocks` in shared/layers.lua).
-for _, layer in ipairs(layers) do
-  for _, unlock in ipairs(layer.unlocks or {}) do
-    goals[unlock.technology] = {kind = "discover", name = unlock.item, count = 1}
-  end
-end
-
--- The scripted triggers, for the runtime (runtime/progression.lua) and the
--- tests.
-data:extend({{type = "mod-data", name = "ttc-triggers", data = {goals = goals}}})

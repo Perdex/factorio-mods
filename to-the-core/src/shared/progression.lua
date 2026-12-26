@@ -115,7 +115,15 @@ return {
     ["lamp"] = {craft = "electronic-circuit", count = 25, after = {"electronics"}},
     ["fast-inserter"] = {craft = "electronic-circuit", count = 100, after = {"electronics"}},
     ["circuit-network"] = {craft = "electronic-circuit", count = 20, after = {"electronics"}},
-    ["steel-processing"] = {craft = "iron-plate", count = 200, after = {"ttc-iron-discovery"}},
+    ["steel-processing"] = {craft = "iron-plate", count = 500, after = {"ttc-iron-discovery"}},
+    -- Mining productivity, by the ore dug while it's researched, a floor's
+    -- own each level: floor 3's iron, floor 4's oily rock, floor 5's
+    -- uranium. Hand-set: retune from playtests.
+    ["mining-productivity-1"] = {craft = "iron-ore", count = 20000, prerequisites = {"ttc-reach-floor-3"}},
+    ["mining-productivity-2"] = {craft = "ttc-oily-rock", count = 20000,
+      prerequisites = {"mining-productivity-1", "ttc-reach-floor-4"}},
+    ["mining-productivity-3"] = {craft = "uranium-ore", count = 50000,
+      prerequisites = {"mining-productivity-2", "ttc-reach-floor-5"}},
     -- With the power connector (prototypes/technologies.lua).
     ["electric-energy-distribution-1"] = {craft = "steel-plate", count = 10, after = {"steam-power"}},
     -- Substations once the grid has grown: 100 medium and 50 big poles.
@@ -163,11 +171,6 @@ return {
     -- Floor 5: into the blue tier.
     ["battery"] = {craft_fluid = "sulfuric-acid", amount = 10000},
     ["electric-energy-accumulators"] = {craft = "battery", count = 50},
-    -- Mining productivity, by the uranium ore dug while it's researched: the
-    -- first ~10 min of floor 5's reference operation (3 large bores on
-    -- uranium veins, ~4 300 a minute; tests/drilling_time.sh), each level
-    -- twice the one before. Hand-set: retune from playtests.
-    ["mining-productivity-1"] = {craft = "uranium-ore", count = 40000, after = {"uranium-processing"}},
     ["bulk-inserter"] = {craft = "fast-inserter", count = 500},
     ["inserter-capacity-bonus-1"] = {craft = "bulk-inserter", count = 50},
     ["inserter-capacity-bonus-2"] = {craft = "bulk-inserter", count = 100},
@@ -224,7 +227,6 @@ return {
     ["uranium-processing"] = {discover = "uranium-ore"},
     ["advanced-material-processing-2"] = {craft = "steel-furnace", count = 20},
     ["inserter-capacity-bonus-3"] = {craft = "bulk-inserter", count = 200},
-    ["mining-productivity-2"] = {craft = "uranium-ore", count = 80000},
     ["distractor"] = {craft = "defender-capsule", count = 300},
     ["tank"] = {craft = "car", count = 5},
     ["explosive-rocketry"] = {craft = "rocket", count = 200},
@@ -294,7 +296,6 @@ return {
     ["braking-force-7"] = {craft = "locomotive", count = 120},
     ["worker-robots-storage-3"] = {craft = "logistic-robot", count = 600},
     ["worker-robots-speed-5"] = {craft = "logistic-robot", count = 1200},
-    ["mining-productivity-3"] = {craft = "uranium-ore", count = 160000},
     ["artillery"] = {kill = 2500, after = {"ttc-reach-floor-6"}},
     ["atomic-bomb"] = {craft = "uranium-235", count = 500},
     ["stronger-explosives-5"] = {kill = 2500},

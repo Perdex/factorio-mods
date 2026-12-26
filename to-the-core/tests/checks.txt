@@ -58,8 +58,8 @@ a core drill loader turned to input feeds the drill's output
 a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock
 a core drill uses no loaders until told to
 a core drill without its shaft's fluid stops and says what it needs
-a counted trigger starts from nothing once available
-a discovery researches itself once met, unlocking what it found
+a counted goal finishes once met
+a counted goal starts from nothing
 a faster floor belt built over a slower one upgrades its other end, keeping the items
 a floor belt's bottom end built over changes its top end to match
 a floor pipe brings fluid up from below too
@@ -71,6 +71,8 @@ a floor pipe's two ends are one fluid network
 a floor's pit is a 3x3 hole, stairs up and down over stairwell all round it
 a floor's pit is railed all round: no falling from the stairs up
 a gas extractor caps the fissure: no more pollution, petroleum gas instead
+a goal of two items counts each up to its own amount, and waits for both
+a goal of two items finishes once both are met, unlocking ore grinding
 a grinder grinds stone to gravel
 a half-open face takes half the hits
 a head faster than two tiles a second of soft rock rests; a slow one doesn't
@@ -78,8 +80,8 @@ a hole broken through locks the silo: its stake stays
 a hole drill breaks through the tile in front of it and waits
 a hole drill over rock digs the tile out below and breaks through
 a hole under mobile floor waits as its hidden tile
-a kill trigger counts enemies killed since it's available, not trees
-a kill trigger researches itself once met, never queued
+a kill goal counts enemies killed while it's chosen, not trees
+a kill goal finishes once met
 a landing pad under a hole: falling onto it does no harm
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6
@@ -121,8 +123,6 @@ a single tick's signal turns a charged rotator, once
 a stake mined before that calls its silo off
 a stake over floor 6's magma is refused, and shows red while held
 a story's open shaft gets its section; walls done, it's fitted out next
-a trigger of two items counts each up to its own amount, and waits for both
-a trigger of two items researches itself once both are met, unlocking ore grinding
 a turned builder builds turned the same way
 a vein takes 40 times the hits
 a waiting bore burns no head
@@ -171,6 +171,7 @@ core drill left the starting surface
 core drill moved down to layer 1
 core drill reaches floor 2
 core drill waits in the crashed ship
+counted goals wait to be chosen, whatever's been made
 drill head recipes have a row of their own
 dug chunks marked generated
 each rock wall shows the shape of its open neighbours
@@ -184,6 +185,7 @@ every removed technology, science pack and building is hidden
 every technology unlocks by its trigger in shared/progression.lua, after what it lists
 exposed vein rock shows its ore
 falling onto stairs goes on to the floor they lead to
+first-of-a-kind goals and discoveries finish by themselves once met
 floor 1 has clay veins
 floor 1 has stone veins
 floor 1's stairs up and its pit's stairs down both work
@@ -205,6 +207,7 @@ hits accrue while the head wears
 holes let pollution through to the floor below
 holes open over dug-out ground below, not over rock
 inserting a drill head picks the bore's dig recipe
+it counts what's made while it's chosen, and its bar shows it
 items go down on their own lane
 items on the ground fall
 landing is the shaft's 5x5 and two rows beyond each stairs, stairwell under the stairs up
@@ -228,6 +231,7 @@ nothing spilled on the landing
 on a low pipe can be walked and built belts, splitters, inserters, pipes, pumps, poles, lamps and combinators; nothing else, no second low pipe, and it can't be laid on rock
 on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes
 once they step off, it turns
+one thing to happen stays a trigger technology; counts are milestones to choose
 only the first floor shows from the start
 ore and coal only come from veins: no floor's walls or shaft give any
 origin platform survives generation
@@ -264,6 +268,7 @@ stairs removed take their partner with them, and their pictures, and leave their
 stairs take 10 rock and 5 iron, with holes
 stairs taken from a pit can be built back, over the pit's arm below too; either end picks them up
 stairs' rails go with them; where they stood, their neighbours' rails
+switching away keeps what a counted goal had, and what's made meanwhile doesn't count
 technologies keep what the science packs needed
 the base game's rocket silo can't be crafted: the way out is the silo through the floors
 the blinking stops once it has a head
@@ -286,6 +291,7 @@ the ground under their partner up turns stairwell
 the head being worn keeps its wear on the floor below
 the holes under stairs turn stairwell
 the mods' machines with a direction can all be flipped
+the other counted goal counts what's made while it's chosen
 the pit is a plus, its stairs over stairwell at two ends, railed where they border the hole
 the player starts with a pistol and 10 rounds
 the radar finds a vein through the rock
