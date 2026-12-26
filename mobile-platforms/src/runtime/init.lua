@@ -7,6 +7,7 @@ local deconstructor = require("runtime.deconstructor")
 local entity_settings = require("runtime.entity_settings")
 local laser_ranger = require("runtime.laser_ranger")
 local laser_ranger_config = require("shared.laser_ranger")
+local platform = require("runtime.platform")
 local pusher = require("runtime.pusher")
 local pusher_config = require("shared.pusher")
 local rotator = require("runtime.rotator")
@@ -141,6 +142,36 @@ script.on_event({
   defines.events.on_entity_died,
   defines.events.script_raised_destroy
 }, on_removed)
+-- Mobile floor taken up by hand or robot: what it had moved over comes back.
+script.on_event({
+  defines.events.on_player_mined_tile,
+  defines.events.on_robot_mined_tile
+}, function(event)
+  local names = platform.forget(event.surface_index, event.tiles)
+  local back = {}
+  for i, tile in ipairs(event.tiles) do
+    if names[i] and tile.old_tile.name == pusher_config.floor_tile then
+      back[#back + 1] = {name = names[i], position = tile.position}
+    end
+  end
+  if #back > 0 then
+    game.surfaces[event.surface_index].set_tiles(back, true, false, true, true)
+  end
+end)
+-- Anything else built there: what was under the floor is gone.
+script.on_event({
+  defines.events.on_player_built_tile,
+  defines.events.on_robot_built_tile,
+  defines.events.script_raised_set_tiles
+}, function(event)
+  platform.forget(event.surface_index, event.tiles)
+end)
+script.on_event({
+  defines.events.on_surface_deleted,
+  defines.events.on_surface_cleared
+}, function(event)
+  platform.forget_surface(event.surface_index)
+end)
 script.on_event(defines.events.on_gui_opened, function(event)
   pusher.on_gui_opened(event)
   builder.on_gui_opened(event)

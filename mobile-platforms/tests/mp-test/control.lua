@@ -23,6 +23,7 @@ local grower, grower_source
 local long_builder
 local reroute
 local natural_takings = {}
+local paver
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -101,6 +102,21 @@ script.on_event(defines.events.on_tick, function(event)
       force = "player", raise_built = true})
     floor_pusher.insert({name = "coal", count = 5})
     floor_chest = s.create_entity({name = "iron-chest", position = {1.5, 0.5}, force = "player"})
+    -- A burner pusher on a 2x1 platform, concrete and a stone path ahead.
+    local ground = {}
+    for x = 40, 52 do
+      ground[#ground + 1] = {name = "grass-1", position = {x, 24}}
+    end
+    s.set_tiles(ground)
+    for _, entity in pairs(s.find_entities_filtered({area = {{40, 23}, {53, 26}}, type = {"tree", "simple-entity",
+      "cliff"}})) do
+      entity.destroy()
+    end
+    s.set_tiles({{name = "concrete", position = {42, 24}}, {name = "stone-path", position = {43, 24}}})
+    floor(40, 24, 41, 24)
+    paver = s.create_entity({name = "ttc-burner-pusher", position = {40.5, 24.5}, direction = east,
+      force = "player", raise_built = true})
+    paver.insert({name = "coal", count = 5})
     -- A burner pusher off mobile floor, with a chest in front.
     plain_pusher = s.create_entity({name = "ttc-burner-pusher", position = {0.5, 5.5}, direction = east,
       force = "player", raise_built = true})
@@ -406,6 +422,9 @@ script.on_event(defines.events.on_tick, function(event)
           or not case.item and #contents == 0), {tile, contents})
     end
   elseif tick == 1400 then
+    local passed = {s.get_tile(42, 24).name, s.get_tile(43, 24).name, s.get_tile(41, 24).name, paver.position.x, paver.custom_status}
+    check("a platform puts back the concrete and stone path it went over", paver.position.x >= 44.5
+      and passed[1] == "concrete" and passed[2] == "stone-path" and passed[3] == "grass-1", passed)
     local laid = s.count_tiles_filtered({area = {{9, -9}, {30, -8}}, name = "ttc-mobile-floor"})
     check("a stationary builder lays mobile floor behind a platform moving away, which grows as it goes",
       grower.position.x > 13.5 and laid > 2 and laid == 1 + 20 - grower_source.get_item_count("ttc-mobile-floor"),

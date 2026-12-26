@@ -17,6 +17,7 @@ a deconstructor takes apart a tree-01 at its pickup spot, even off the tile's mi
 a laser ranger reads the distance to the nearest building the way it's turned, as signal R, not seeing water
 a long-handed builder keeps its reach when turned
 a long-handed builder picks up two tiles behind and builds two tiles in front
+a platform puts back the concrete and stone path it went over
 a platform with a tree on it doesn't move
 a player a chest is pushed onto is nudged free
 a player riding a platform goes along, not nudged

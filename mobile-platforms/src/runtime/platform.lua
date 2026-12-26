@@ -90,9 +90,79 @@ local function passive(entity)
 end
 platform.passive = passive
 
--- What a placed tile at (x, y) covers: the ground it leaves when taken up.
+-- Placed tiles (concrete, paths) mobile floor has moved over, by surface
+-- index and square: the game keeps only natural ground under a tile, so the
+-- floor remembers them to put back.
+local function under_floor(surface_index)
+  storage.under_floor = storage.under_floor or {}
+  local squares = storage.under_floor[surface_index]
+  if not squares then
+    squares = {}
+    storage.under_floor[surface_index] = squares
+  end
+  return squares
+end
+
+-- What a placed tile at (x, y) covers: the tile it leaves when taken up.
 function platform.covered(surface, x, y)
-  return surface.get_tile(x, y).hidden_tile or ground_tile(surface)
+  local remembered = storage.under_floor and storage.under_floor[surface.index]
+  return remembered and remembered[key(x, y)] or surface.get_tile(x, y).hidden_tile or ground_tile(surface)
+end
+
+-- Forgets what was under the floor at these tiles ({position = {x, y} or
+-- {x = , y = }}), giving back the names.
+function platform.forget(surface_index, tiles)
+  local remembered = storage.under_floor and storage.under_floor[surface_index]
+  local names = {}
+  if remembered then
+    for i, tile in ipairs(tiles) do
+      local position = tile.position
+      local k = key(position.x or position[1], position.y or position[2])
+      names[i] = remembered[k]
+      remembered[k] = nil
+    end
+  end
+  return names
+end
+
+-- A surface gone or cleared: nothing under its floor any more.
+function platform.forget_surface(surface_index)
+  if storage.under_floor then
+    storage.under_floor[surface_index] = nil
+  end
+end
+
+-- Lays mobile floor on squares ({x, y}), remembering the placed tiles it
+-- covers that the game won't keep as the hidden tile.
+local function lay_floor(surface, positions)
+  local remembered = under_floor(surface.index)
+  local tiles = {}
+  for i, position in ipairs(positions) do
+    local tile = surface.get_tile(position[1], position[2])
+    local k = key(position[1], position[2])
+    remembered[k] = nil
+    if tile.name ~= floor_tile and tile.prototype.mineable_properties.minable then
+      remembered[k] = tile.name
+    end
+    tiles[i] = {name = floor_tile, position = position}
+  end
+  surface.set_tiles(tiles, true, false, false)
+  for _, position in ipairs(positions) do
+    local k = key(position[1], position[2])
+    if remembered[k] and surface.get_tile(position[1], position[2]).hidden_tile == remembered[k] then
+      remembered[k] = nil
+    end
+  end
+end
+
+-- Takes mobile floor up from squares ({x, y}), putting back what it covered.
+local function lift_floor(surface, positions)
+  local tiles = {}
+  for i, position in ipairs(positions) do
+    tiles[i] = {name = platform.covered(surface, position[1], position[2]), position = position}
+  end
+  platform.forget(surface.index, tiles)
+  surface.set_tiles(tiles, true, false, false)
 end
 
 -- Whether `force` may move an entity of another force: always its own, a
@@ -310,16 +380,14 @@ local function move_tiles(surface, squares, vector)
   for _, square in pairs(squares) do
     local x, y = square[1] + vector.x, square[2] + vector.y
     if not squares[key(x, y)] then
-      ahead[#ahead + 1] = {name = floor_tile, position = {x, y}}
+      ahead[#ahead + 1] = {x, y}
     end
     if not squares[key(square[1] - vector.x, square[2] - vector.y)] then
-      local tile = surface.get_tile(square[1], square[2])
-      local covered = tile.hidden_tile or ground_tile(surface)
-      behind[#behind + 1] = {name = covered, position = {square[1], square[2]}}
+      behind[#behind + 1] = {square[1], square[2]}
     end
   end
-  surface.set_tiles(ahead, true, false, false)
-  surface.set_tiles(behind, true, false, false)
+  lay_floor(surface, ahead)
+  lift_floor(surface, behind)
 end
 
 -- Moves everything, frontmost first so each spot is free for the one behind.
@@ -466,18 +534,16 @@ function platform.turn(surface, centre, clockwise, hooks, force)
   local laid, uncovered = {}, {}
   for name, square in pairs(turned) do
     if not squares[name] then
-      laid[#laid + 1] = {name = floor_tile, position = {square[1], square[2]}}
+      laid[#laid + 1] = {square[1], square[2]}
     end
   end
   for name, square in pairs(squares) do
     if not turned[name] then
-      local tile = surface.get_tile(square[1], square[2])
-      local covered = tile.hidden_tile or ground_tile(surface)
-      uncovered[#uncovered + 1] = {name = covered, position = {square[1], square[2]}}
+      uncovered[#uncovered + 1] = {square[1], square[2]}
     end
   end
-  surface.set_tiles(laid, true, false, false)
-  surface.set_tiles(uncovered, true, false, false)
+  lay_floor(surface, laid)
+  lift_floor(surface, uncovered)
 
   -- Most things teleport and turn. Belts can't teleport, and their new
   -- spots may still hold belts that haven't moved yet: they're all taken up
