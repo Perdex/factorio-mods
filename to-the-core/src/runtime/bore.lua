@@ -104,7 +104,8 @@ end
 -- switched on and off in the wall panel. They are kept under their old names:
 -- input_loader is the left one, output_loader the right one; both are
 -- inputs until a player turns them. A bore (or a blueprint) from before they
--- were separate has one switch for both, use_loaders.
+-- were separate has one switch for both, use_loaders. A new bore's loaders
+-- are off unless its tier says loaders_on.
 local LOADER_SWITCH = {input_loader = "use_left_loader", output_loader = "use_right_loader"}
 
 local function uses_loader(state, key)
@@ -115,7 +116,7 @@ local function uses_loader(state, key)
   if own ~= nil then
     return own
   end
-  return state.use_loaders ~= false
+  return state.use_loaders == true
 end
 
 -- Remembers which way the loader was turned (a player may flip it), so it
@@ -358,6 +359,7 @@ function bore.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
   state.has_loaders = bore_config.tiers[entity.name].has_loaders
+  state.use_loaders = bore_config.tiers[entity.name].loaders_on == true
   state.coolant = bore_config.tiers[entity.name].coolant
   state.hits_signal = bore_config.hits_signal
   state.blocked_signal = bore_config.blocked_signal
@@ -619,12 +621,15 @@ local function show_wall(player, entity)
     crush.state = settings.crush_veins or false
     crush.enabled = settings.mine_veins ~= false
     crush.visible = can_crush(entity.force)
-    local has_loaders = bore_config.tiers[ghost and entity.ghost_name or entity.name].has_loaders or false
+    local tier = bore_config.tiers[ghost and entity.ghost_name or entity.name]
+    local use_loaders = settings.use_loaders
+    if use_loaders == nil then
+      use_loaders = tier.loaders_on == true
+    end
     for key, switch in pairs(LOADER_SWITCH) do
       local box = frame.stops["ttc-bore-" .. switch:gsub("_", "-")]
-      box.visible = has_loaders
-      box.state = uses_loader({has_loaders = true, use_loaders = settings.use_loaders,
-        [switch] = settings[switch]}, key)
+      box.visible = tier.has_loaders or false
+      box.state = uses_loader({has_loaders = true, use_loaders = use_loaders, [switch] = settings[switch]}, key)
     end
     for _, option in ipairs({"hits", "blocked"}) do
       frame.circuit[option]["ttc-bore-read-" .. option].state = settings["read_" .. option] or false
@@ -1186,10 +1191,16 @@ function bore.rescan()
   for unit_number, state in pairs(known) do
     if not state.entity or not state.entity.valid then
       known[unit_number] = nil
-    elseif state.stop_at_vein then
-      -- Saves from before the mine walls and veins options.
-      state.stop_at_vein = nil
-      state.mine_veins = false
+    else
+      if state.stop_at_vein then
+        -- Saves from before the mine walls and veins options.
+        state.stop_at_vein = nil
+        state.mine_veins = false
+      end
+      if state.use_loaders == nil then
+        -- Saves from when loaders started on: the bore keeps them.
+        state.use_loaders = true
+      end
     end
   end
   for _, surface in pairs(game.surfaces) do

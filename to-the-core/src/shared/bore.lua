@@ -3,7 +3,8 @@ local bore = {
   -- In game: the burner tunnel bore (Mk1: wood and clay bricks, burns fuel)
   -- only digs; the electric tunnel bore (Mk2) also has loaders at its rear;
   -- the large tunnel bore (Mk3) is much faster but needs bore coolant
-  -- (`coolant_fluid`), `coolant` units a second while it digs. `electric`:
+  -- (`coolant_fluid`), `coolant` units a second while it digs. Loaders start
+  -- switched off unless `loaders_on`. `electric`:
   -- runs on electricity instead of fuel. `width` across the digging direction and
   -- `length` along it, in tiles (2 each by default). `hidden`: no recipe, not
   -- shown anywhere. `modules`: module slots (`module_effects`).
@@ -15,8 +16,9 @@ local bore = {
     ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", has_loaders = true, loader = "ttc-fast-loader", coolant = 100,
       width = 3, length = 3, electric = true, modules = 3},
     -- The Mk2 as it was before pushers, kept for possible reuse: it moves
-    -- itself and lays its own supply and output belt lanes.
-    ["ttc-lane-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, lays_belts = true,
+    -- itself and lays its own supply and output belt lanes, which its loaders
+    -- feed.
+    ["ttc-lane-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", has_loaders = true, loaders_on = true, lays_belts = true,
       hidden = true, electric = true}
   },
   recipe_category = "ttc-dig",

@@ -336,6 +336,7 @@ script.on_event(defines.events.on_tick, function(event)
     -- No heads of its own: they come down a belt into its input loader.
     fed_bore = S.create_entity({name = "ttc-mk2-bore", position = spot(-36), direction = east, force = "player",
       raise_built = true})
+    remote.call("to-the-core", "set_bore_options", fed_bore.unit_number, {use_loaders = true})
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = fed_bore.position, radius = 3})) do
       if loader.loader_type == "input" then
         local belt = S.create_entity({name = "transport-belt", position = {loader.position.x - 1, loader.position.y},
@@ -1061,6 +1062,7 @@ script.on_event(defines.events.on_tick, function(event)
     tunnel.open_area(S, {x = stocker_x - 2, y = 44}, {x = stocker_x + 1, y = 45}, "stone-path")
     stocker = S.create_entity({name = "ttc-mk2-bore", position = {stocker_x + 1, 45}, direction = east, force = "player",
       raise_built = true})
+    remote.call("to-the-core", "set_bore_options", stocker.unit_number, {use_loaders = true})
     local stocker_hub = S.create_entity({name = "constant-combinator", position = {stocker_x - 1.5, 44.5}, force = "player"})
     stocker_hub.get_wire_connector(defines.wire_connector_id.circuit_red, true)
       .connect_to(stocker.get_wire_connector(defines.wire_connector_id.circuit_red, true), false)
@@ -1146,7 +1148,7 @@ script.on_event(defines.events.on_tick, function(event)
     local source_bore = S.create_entity({name = "ttc-mk2-bore", position = {205, 47}, direction = east,
       force = "player", raise_built = true})
     remote.call("to-the-core", "set_bore_options", source_bore.unit_number,
-      {mine_veins = false, read_hits = true, read_blocked = true})
+      {mine_veins = false, read_hits = true, read_blocked = true, use_loaders = true})
     local fresh_types = {}
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = source_bore.position, radius = 3})) do
       fresh_types[#fresh_types + 1] = loader.loader_type
@@ -1184,6 +1186,8 @@ script.on_event(defines.events.on_tick, function(event)
     local function loaders_at(entity)
       return S.find_entities_filtered({name = "ttc-loader", position = entity.position, radius = 3})
     end
+    check("an electric tunnel bore's loaders start off", #loaders_at(switched) == 0, #loaders_at(switched))
+    remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_loaders = true})
     local both_at_first = #loaders_at(switched)
     remote.call("to-the-core", "set_bore_options", switched.unit_number, {use_left_loader = false})
     local right_only = loaders_at(switched)
@@ -1215,6 +1219,7 @@ script.on_event(defines.events.on_tick, function(event)
     pusher_at(S, {150.5, 78.5})
     flip_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 79}, direction = east, force = "player",
       raise_built = true})
+    remote.call("to-the-core", "set_bore_options", flip_bore.unit_number, {use_loaders = true})
     -- A bore taken away mid-face and put back (checked at 10351 and 10391).
     -- Vein rock ahead would take far longer: plain rock, wherever that is.
     regrown_x = 200
@@ -1241,6 +1246,7 @@ script.on_event(defines.events.on_tick, function(event)
     crowded_chest = S.create_entity({name = "iron-chest", position = {151.5, 82.5}, force = "player"})
     crowded_bore = S.create_entity({name = "ttc-mk2-bore", position = {153, 82}, direction = east, force = "player",
       raise_built = true})
+    remote.call("to-the-core", "set_bore_options", crowded_bore.unit_number, {use_loaders = true})
     for _, loader in pairs(S.find_entities_filtered({name = "ttc-loader", position = flip_bore.position, radius = 2})) do
       if loader.loader_type == "output" then
         loader.rotate()
