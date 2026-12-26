@@ -2,8 +2,8 @@
 a hole in the ceiling, filling a concrete pad that stops PAD tiles short of
 the footprint's edges (the collision box matches it). The air comes up the
 drum and out of the gap under a low conical cowl, behind a cage of bars: the
-way round is what keeps the surface's radiation out. A yellow-and-black
-hazard band, flanges, bolts and gussets out to the base plate's corners.
+way round is what keeps the surface's radiation out. Flanges, bolts
+and gussets out to the base plate's corners.
 
 Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/air-vent.png         FRAME tiles (4x3), the footprint's middle
@@ -29,12 +29,11 @@ PAD = 0.85
 CONCRETE, CONCRETE_EDGE = (134, 130, 120), (170, 166, 156)
 STEEL, STEEL_EDGE = (120, 128, 132), (178, 184, 188)
 DARK, DARK_EDGE = (44, 46, 50), (96, 98, 104)
-YELLOW, BLACK = (222, 166, 22), (30, 30, 32)
 GRIME, RUST, SOOT = (46, 40, 34), (110, 62, 34), (28, 26, 24)
 
-DRUM_R, DRUM_TOP = 0.74, 0.42
-GAP_TOP = 0.6                     # the caged gap between drum and cowl
-COWL_R, COWL_TOP = 0.8, 0.76
+DRUM_R, DRUM_TOP = 0.68, 0.32
+GAP_TOP = 0.46                    # the caged gap between drum and cowl
+COWL_R, COWL_TOP = 0.73, 0.57
 
 
 def materials():
@@ -47,9 +46,6 @@ def materials():
                            dirt=GRIME, dirt_amount=0.4, dirt_distance=0.06),
         "dark": f.surface("dark steel", DARK, metallic=0.5, roughness=0.5, mottle=0.08, grain=0.04,
                           edge=DARK_EDGE, edge_width=0.006, dirt=SOOT, dirt_amount=0.3, dirt_distance=0.04),
-        "yellow": f.surface("hazard yellow", YELLOW, roughness=0.5, mottle=0.06, grain=0.04,
-                            edge=(240, 214, 140), edge_width=0.005, dirt=GRIME, dirt_amount=0.3),
-        "black": f.surface("hazard black", BLACK, roughness=0.5, mottle=0.04, grain=0.04),
         "cowl": f.surface("cowl", (104, 110, 114), metallic=0.4, roughness=0.6, mottle=0.1, grain=0.05,
                           bump=0.08, stain=RUST, stain_amount=0.25,
                           dirt=GRIME, dirt_amount=0.3),
@@ -62,48 +58,30 @@ def disc(radius, z, sides=48):
             for k in range(sides)]
 
 
-def arc_band(name, a0, a1, radius, depth, z0, z1, mat, steps=4):
-    """A curved strip on the stack, from angle a0 to a1 (radians), `depth`
-    thick inward from `radius`."""
-    outer = [(radius * math.cos(a0 + (a1 - a0) * k / steps), radius * math.sin(a0 + (a1 - a0) * k / steps))
-             for k in range(steps + 1)]
-    inner = [((radius - depth) * math.cos(a), (radius - depth) * math.sin(a))
-             for a in (a1 - (a1 - a0) * k / steps for k in range(steps + 1))]
-    loop = outer + inner
-    return f.solid(name, [[(x, y, z0) for x, y in loop], [(x, y, z1) for x, y in loop]], mat)
-
-
 def vent(m):
     # The pad, and a square base plate the drum is bolted down to.
     f.box("pad", -PAD, PAD, -PAD, PAD, 0, 0.1, m["concrete"], bevel=0.03)
-    f.box("base plate", -0.82, 0.82, -0.82, 0.82, 0.1, 0.15, m["dark"], bevel=0.015)
-    for x in (-0.74, 0.74):
-        for y in (-0.74, 0.74):
-            f.cylinder(f"bolt {x} {y}", (x, y, 0.15), 0.03, 0.025, m["steel"], sides=12)
+    f.box("base plate", -0.77, 0.77, -0.77, 0.77, 0.1, 0.14, m["dark"], bevel=0.012)
+    for x in (-0.69, 0.69):
+        for y in (-0.69, 0.69):
+            f.cylinder(f"bolt {x} {y}", (x, y, 0.14), 0.028, 0.02, m["steel"], sides=12)
     # The drum, flanged at its foot, with gussets out to the plate's corners.
-    f.cylinder("foot flange", (0, 0, 0.15), DRUM_R + 0.05, 0.05, m["steel"], sides=64)
-    f.cylinder("drum", (0, 0, 0.2), DRUM_R, DRUM_TOP - 0.2, m["steel"], sides=64)
+    f.cylinder("foot flange", (0, 0, 0.14), DRUM_R + 0.03, 0.04, m["steel"], sides=64)
+    f.cylinder("drum", (0, 0, 0.18), DRUM_R, DRUM_TOP - 0.18, m["steel"], sides=64)
+    t = 0.008
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         c, s_ = math.cos(a), math.sin(a)
-        f.solid(f"gusset {k}", [[(c * DRUM_R - s_ * 0.012, s_ * DRUM_R + c * 0.012, 0.15),
-                                 (c * 1.1 - s_ * 0.012, s_ * 1.1 + c * 0.012, 0.15),
-                                 (c * DRUM_R - s_ * 0.012, s_ * DRUM_R + c * 0.012, 0.36)],
-                                [(c * DRUM_R + s_ * 0.012, s_ * DRUM_R - c * 0.012, 0.15),
-                                 (c * 1.1 + s_ * 0.012, s_ * 1.1 - c * 0.012, 0.15),
-                                 (c * DRUM_R + s_ * 0.012, s_ * DRUM_R - c * 0.012, 0.36)]], m["dark"])
-    # The hazard band: yellow and black blocks round the drum.
-    blocks = 32
-    for k in range(blocks):
-        a0, a1 = 2 * math.pi * k / blocks, 2 * math.pi * (k + 1) / blocks
-        arc_band(f"hazard {k}", a0, a1, DRUM_R + 0.006, 0.02, 0.22, 0.3, m["yellow" if k % 2 else "black"])
-    f.cylinder("top flange", (0, 0, DRUM_TOP - 0.04), DRUM_R + 0.03, 0.04, m["steel"], sides=64)
-    f.ring_of("top bolt ", (0, 0), DRUM_R + 0.02, 28,
-              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.012, 0.015, m["dark"], sides=8))
+        f.solid(f"gusset {k}", [[(c * r - s_ * side, s_ * r + c * side, z)
+                                 for r, z in ((DRUM_R, 0.14), (1.02, 0.14), (DRUM_R, 0.27))]
+                                for side in (t, -t)], m["dark"])
+    f.cylinder("top flange", (0, 0, DRUM_TOP - 0.03), DRUM_R + 0.02, 0.03, m["steel"], sides=64)
+    f.ring_of("top bolt ", (0, 0), DRUM_R + 0.015, 20,
+              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.011, 0.012, m["dark"], sides=8))
     # The gap under the cowl: a dark throat behind a cage of bars.
     f.cylinder("throat", (0, 0, DRUM_TOP), DRUM_R - 0.04, GAP_TOP - DRUM_TOP, m["hole"], sides=64)
     f.ring_of("cage bar ", (0, 0), DRUM_R, 40,
-              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.012, GAP_TOP - DRUM_TOP, m["dark"],
+              lambda name, x, y: f.cylinder(name, (x, y, DRUM_TOP), 0.009, GAP_TOP - DRUM_TOP, m["dark"],
                                             sides=8))
     # The cowl: a low cone, its rim turned down just past the drum.
     rim = GAP_TOP - 0.03
