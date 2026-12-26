@@ -3,7 +3,8 @@
 round it, and a cap whose four canvas sails face the camera. What it does
 shows: dust goes into the hopper on the west side; on the east, the sails
 drive a winnowing fan through a belt (its pulley turns), and the fan blows
-the dust out of a flared spout, a plume drifting away east.
+the dust up through the mill and out of a cowl on top of the cap, a plume
+drifting away east.
 
 Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/winnower.png         FRAMES frames of FRAME tiles, COLUMNS a row
@@ -44,8 +45,10 @@ SAIL_R, SAIL_IN, SAIL_W = 2.1, 0.45, 0.46
 # every quarter turn, which the loop makes.
 SAIL_TURN = -math.pi / 2
 
-SPOUT = (1.78, 0.42, 0.42)           # the fan's spout mouth
-PLUME = (1.9, 0.2, 0.9)            # where a puff ends up, from the mouth
+COWL = (0.14, -0.12, 3.62)           # the dust cowl's foot, in the cap
+COWL_TOP, COWL_BEND = 4.0, 0.18      # where it bends east, and how wide
+SPOUT = (0.14 + COWL_BEND + 0.24, -0.12, 4.0 + COWL_BEND)   # its mouth
+PLUME = (2.0, 0.1, 0.55)             # where a puff ends up, from the mouth
 PUFFS = 14
 
 
@@ -132,35 +135,52 @@ def mill(m):
           m["timber"])
     f.box("hopper dust", -1.58, -1.02, -0.28, 0.28, 0.6, 0.65, m["dust"])
     f.box("hopper legs", -1.42, -1.18, -0.08, 0.08, 0, 0.3, m["timber"])
-    # The winnowing fan on the east side: a round housing, the belt down to
-    # it from the body, and the spout blowing east.
+    # The winnowing fan on the east side: a round housing against the base,
+    # the belt down to it from the body.
     f.cylinder("fan housing", (1.3, 0.14, 0.38), 0.3, 0.32, m["timber"], axis="y", sides=24)
     f.rod("fan axle", (1.3, 0.48, 0.38), (1.3, 0.56, 0.38), 0.03, m["iron"], sides=12)
     f.rod("belt a", (1.0, 0.54, 1.05), (1.24, 0.54, 0.4), 0.015, m["dark"], sides=8)
     f.rod("belt b", (1.08, 0.54, 1.1), (1.36, 0.54, 0.43), 0.015, m["dark"], sides=8)
-    mouth = SPOUT
-    neck = (1.5, 0.22, 0.4)
-    spout = []
-    for k, (cx, cy, cz, r) in enumerate(((neck[0], neck[1], neck[2], 0.12), (1.66, 0.33, 0.41, 0.15),
-                                          (mouth[0], mouth[1], mouth[2], 0.22))):
-        ring = [(cx, cy + r * math.cos(2 * math.pi * i / 16), cz + r * math.sin(2 * math.pi * i / 16))
-                for i in range(16)]
-        spout.append(ring)
-    # A flared tube: rings in planes across x, stacked along it.
+    # The fan blows the dust up through the body and out of a cowl on the
+    # cap's crown, turned east: up out of the cap, a bend, a flared mouth.
+    x, y, z = COWL
+    path = [((x, y, z), 0.09), ((x, y, COWL_TOP), 0.09)]
+    for k in range(1, 7):
+        a = math.pi / 2 * k / 6
+        path.append(((x + COWL_BEND * (1 - math.cos(a)), y, COWL_TOP + COWL_BEND * math.sin(a)), 0.09))
+    path += [((SPOUT[0] - 0.1, y, SPOUT[2]), 0.12), (SPOUT, 0.18)]
+    tube("cowl", path, m["iron"]).modifiers.new("thick", "SOLIDIFY").thickness = 0.02
+    f.cylinder("cowl collar", (x, y, z), 0.13, 0.08, m["iron"], sides=16)
+    f.cylinder("spout dark", (SPOUT[0] - 0.02, y, SPOUT[2]), 0.15, 0.01, m["dark"], axis="x", sides=16)
+
+
+def tube(name, path, mat, sides=16):
+    """An open tube swept along `path`, a list of (game point, radius): a
+    ring across the path at each point."""
     import bmesh
-    mesh = bpy.data.meshes.new("spout")
+    from mathutils import Vector
+    points = [Vector(f.to_blender(*p)) for p, _ in path]
+    mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
-    verts = [[bm.verts.new(f.to_blender(*p)) for p in ring] for ring in spout]
-    for low_ring, high_ring in zip(verts, verts[1:]):
-        for i in range(16):
-            j = (i + 1) % 16
-            bm.faces.new((low_ring[i], low_ring[j], high_ring[j], high_ring[i]))
+    rings = []
+    for i, (p, (_, r)) in enumerate(zip(points, path)):
+        along = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+        side = along.cross(Vector((0, 1, 0)))
+        if side.length < 1e-6:
+            side = along.cross(Vector((1, 0, 0)))
+        side.normalize()
+        up = along.cross(side)
+        rings.append([bm.verts.new(p + r * (math.cos(2 * math.pi * k / sides) * side
+                                            + math.sin(2 * math.pi * k / sides) * up))
+                      for k in range(sides)])
+    for low, high in zip(rings, rings[1:]):
+        for k in range(sides):
+            j = (k + 1) % sides
+            bm.faces.new((low[k], low[j], high[j], high[k]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
     bm.free()
-    spout_ob = f._object("spout", mesh, m["iron"])
-    spout_ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.02
-    f.cylinder("spout dark", (mouth[0] - 0.02, mouth[1], mouth[2]), 0.19, 0.01, m["dark"], axis="x", sides=16)
+    return f._object(name, mesh, mat)
 
 
 def sails(m):
