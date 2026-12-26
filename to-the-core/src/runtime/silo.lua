@@ -37,6 +37,31 @@ local allowed = {
 for name in pairs(bore_config.tiers) do
   allowed[name] = true
 end
+-- The low pipe's riser is a storage tank (the low pipe itself a pipe).
+allowed["ttc-low-pipe-riser"] = true
+-- And by type (runtime/silo.lua's on_built).
+local allowed_types = {
+  ["electric-pole"] = true,
+  ["transport-belt"] = true,
+  ["underground-belt"] = true,
+  ["splitter"] = true,
+  ["loader-1x1"] = true,
+  ["loader"] = true,
+  ["pipe"] = true,
+  ["pipe-to-ground"] = true,
+  ["inserter"] = true
+}
+
+-- Every Mobile Platforms piece (pushers, rotators, laser rangers, power
+-- connectors, whatever it adds), by the mod that made the prototype.
+local platform_piece = {}
+local function from_mobile_platforms(type, name)
+  if platform_piece[name] == nil then
+    local ok, history = pcall(prototypes.get_history, type, name)
+    platform_piece[name] = ok and history and history.created == "mobile-platforms" or false
+  end
+  return platform_piece[name]
+end
 
 local outline_colours = {
   cleared = {r = 0.9, g = 0.7, b = 0.2, a = 0.6},
@@ -573,7 +598,12 @@ function silo.on_built(entity, player)
     place_stake(entity, player)
     return entity.valid
   end
-  if allowed[name] then
+  -- What feeds and empties the drills digging the shaft out, too: power
+  -- poles, belts, loaders (bore unloaders), pipes and low pipes,
+  -- inserters, and every Mobile Platforms piece. Like anything standing
+  -- there, they keep the section out until taken up.
+  local type = entity.type == "entity-ghost" and entity.ghost_type or entity.type
+  if allowed[name] or allowed_types[type] or from_mobile_platforms(type, name) then
     return true
   end
   if reserved_by(entity.surface, entity.bounding_box) then

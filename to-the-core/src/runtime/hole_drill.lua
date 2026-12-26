@@ -3,20 +3,44 @@
 -- floor (its hits, drops and fluid per hit), and opens a hole there
 -- (runtime/holes.lua), digging out the tile below first if it's rock (as a
 -- bore would: veins, caverns and all). Then it waits, burning no heads,
--- until it's moved over solid floor again; moved halfway through a tile,
--- that tile's hits are lost.
+-- until it's moved over solid floor again. Each tile remembers the hits
+-- dealt to it: a drill moved off halfway, or taken up, leaves them there
+-- for whichever drill comes back to it. Wired, it reads the furnace's own
+-- settings (enable condition, contents) and, by its panel, the tile's hits
+-- dealt and left.
 local bore = require("runtime.bore")
 local bore_config = require("shared.bore")
 local config = require("shared.hole_drill")
+local entity_settings = require("runtime.entity_settings")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
+local signals = require("runtime.signals")
 local wear = require("runtime.wear")
 
 local hole_drill = {}
 
+hole_drill.circuit_options = {"read_hits_done", "read_hits_left"}
+local option_signals = {
+  read_hits_done = {type = "virtual", name = "signal-D"},
+  read_hits_left = {type = "virtual", name = "signal-H"}
+}
+
 local function drills()
   storage.ttc.hole_drills = storage.ttc.hole_drills or {}
   return storage.ttc.hole_drills
+end
+
+-- Hits dealt to tiles not yet broken through, per surface: "x,y" -> hits.
+local function tile_hits(surface)
+  storage.ttc.hole_progress = storage.ttc.hole_progress or {}
+  local all = storage.ttc.hole_progress
+  all[surface.index] = all[surface.index] or {}
+  return all[surface.index]
+end
+
+-- The hits dealt so far to a tile (for the engine test and scenarios).
+function hole_drill.tile_hits(surface, tile)
+  return tile_hits(surface)[tile.x .. "," .. tile.y] or 0
 end
 
 function hole_drill.handles(entity)
@@ -32,6 +56,10 @@ function hole_drill.register(entity)
 end
 
 function hole_drill.unregister(entity)
+  local state = drills()[entity.unit_number]
+  if state then
+    signals.remove(state)
+  end
   drills()[entity.unit_number] = nil
 end
 
@@ -95,18 +123,24 @@ local function update(state)
   local _, floor = layers.of_surface(surface)
   local tile = hole_drill.bit_tile(drill)
   local tile_key = tile.x .. "," .. tile.y
+  local progress = tile_hits(surface)
   if state.tile_key ~= tile_key then
-    -- Moved (or new): a fresh tile.
+    -- Moved (or new): the tile's own hits so far.
     state.tile_key = tile_key
-    state.hits = 0
+    state.hits = progress[tile_key] or 0
   end
   -- Count what the head dealt since last time, even if it stops now.
   local dealt, whole = wear.update(state, drill, config.recipe_heads, floor or 0)
   if holes.is_hole(surface, tile.x, tile.y) then
+    progress[tile_key] = nil
+    state.hits = 0
     set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
   end
   state.hits = state.hits + dealt
+  if state.hits > 0 then
+    progress[tile_key] = state.hits
+  end
   if whole > 0 then
     wear.roll(state, below.shaft.drops, whole)
   end
@@ -126,6 +160,7 @@ local function update(state)
     bore.break_rock(layers.surface(below), {{x = tile.x + 0.5, y = tile.y + 0.5}}, below)
     holes.open(surface, {tile})
     state.hits = 0
+    progress[tile_key] = nil
     set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
   end
@@ -140,12 +175,153 @@ local function update(state)
   end
 end
 
+-- Circuit network ------------------------------------------------------------
+-- Through a hidden combinator (runtime/signals.lua), once wired: the hits
+-- dealt to the tile under the bit (D) and those left to break it (H).
+local function output_signals(state)
+  local drill = state.entity
+  local below = layers.below(drill.surface)
+  local outputs = {}
+  if below then
+    local hits = math.floor(state.hits or 0)
+    if state.read_hits_done then
+      outputs[#outputs + 1] = {option_signals.read_hits_done, hits}
+    end
+    if state.read_hits_left then
+      outputs[#outputs + 1] = {option_signals.read_hits_left, math.max(0, config.tile_hits(below) - hits)}
+    end
+  end
+  local key = {}
+  for index, output in ipairs(outputs) do
+    key[index] = output[1].name
+  end
+  key = table.concat(key, ",")
+  if key ~= state.signal_key then
+    signals.clear(state)
+    state.signal_key = key
+  end
+  signals.output(state, outputs)
+end
+
+-- Panel ----------------------------------------------------------------------
+-- Beside the drill's window: the crafting bar there is the head's wear, so
+-- the tile's own progress gets a bar, and once wired, what it reads.
+local panel_name = "ttc-hole-drill-panel"
+local panel_version = 1
+
+local function panel(player)
+  local frame = player.gui.relative[panel_name]
+  if frame and frame.tags.version ~= panel_version then
+    frame.destroy()
+    frame = nil
+  end
+  if not frame then
+    frame = player.gui.relative.add({type = "frame", name = panel_name, caption = {"ttc.hole-drill-panel-title"},
+      direction = "vertical", tags = {version = panel_version},
+      anchor = {gui = defines.relative_gui_type.furnace_gui, position = defines.relative_gui_position.right,
+        name = config.name}})
+    frame.add({type = "label", name = "progress"})
+    frame.add({type = "progressbar", name = "bar"}).style.width = 220
+    local circuit = frame.add({type = "flow", name = "circuit", direction = "vertical"})
+    circuit.add({type = "line"})
+    circuit.add({type = "label", caption = {"ttc.bore-circuit-title"}, style = "caption_label"})
+    for _, option in ipairs(hole_drill.circuit_options) do
+      circuit.add({type = "checkbox", name = "ttc-hole-drill-" .. option:gsub("_", "-"), state = false,
+        caption = {"ttc.core-drill-" .. option:gsub("_", "-")}, tags = {setting = option}})
+    end
+  end
+  return frame
+end
+
+local function show_panel(player, drill)
+  local frame = panel(player)
+  local state = drills()[drill.unit_number]
+  frame.circuit.visible = state ~= nil and signals.wired(drill)
+  for _, option in ipairs(hole_drill.circuit_options) do
+    frame.circuit["ttc-hole-drill-" .. option:gsub("_", "-")].state = state and state[option] or false
+  end
+  local below = layers.below(drill.surface)
+  if not (state and below) then
+    frame.progress.caption = {"ttc-status.deepest-layer"}
+    frame.bar.value = 0
+    return
+  end
+  local needed = config.tile_hits(below)
+  frame.progress.caption = {"ttc-status.hole-progress", math.floor(state.hits or 0), needed}
+  frame.bar.value = math.min(1, (state.hits or 0) / needed)
+end
+
+function hole_drill.on_gui_opened(event)
+  local entity = event.entity
+  if entity and entity.valid and entity.name == config.name then
+    show_panel(game.get_player(event.player_index), entity)
+  end
+end
+
+-- What the panel sets: the circuit options. For scenarios and the engine
+-- test too.
+function hole_drill.set_options(unit_number, options)
+  local state = drills()[unit_number]
+  if not state then
+    return
+  end
+  for _, key in ipairs(hole_drill.circuit_options) do
+    if options[key] ~= nil then
+      state[key] = options[key]
+    end
+  end
+  output_signals(state)
+end
+
+function hole_drill.on_gui_changed(event)
+  local element = event.element
+  if not (element.valid and element.name:find("^ttc%-hole%-drill%-") and element.tags.setting) then
+    return
+  end
+  local opened = game.get_player(event.player_index).opened
+  if opened and opened.object_name == "LuaEntity" and opened.valid and opened.name == config.name then
+    hole_drill.set_options(opened.unit_number, {[element.tags.setting] = element.state})
+  end
+end
+
+-- Settings live on in copy-paste and blueprints (runtime/entity_settings.lua).
+entity_settings.register("ttc_hole_drill", {
+  names = {config.name},
+  keys = {read_hits_done = entity_settings.boolean, read_hits_left = entity_settings.boolean},
+  get = function(entity)
+    local state = drills()[entity.unit_number]
+    if not state then
+      return nil
+    end
+    return {read_hits_done = state.read_hits_done, read_hits_left = state.read_hits_left}
+  end,
+  set = function(entity, settings)
+    hole_drill.set_options(entity.unit_number, settings)
+  end
+})
+
+-- Moved with its platform: the combinator comes along.
+function hole_drill.after_move(entity)
+  local state = drills()[entity.unit_number]
+  if state then
+    signals.follow(state)
+  end
+end
+
 function hole_drill.tick()
   for unit_number, state in pairs(drills()) do
     if state.entity.valid then
       update(state)
+      output_signals(state)
     else
+      signals.remove(state)
       drills()[unit_number] = nil
+    end
+  end
+  for _, player in pairs(game.connected_players) do
+    local opened = player.opened
+    if player.opened_gui_type == defines.gui_type.entity and opened and opened.valid and opened.name == config.name then
+      show_panel(player, opened)
     end
   end
 end

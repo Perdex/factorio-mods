@@ -78,6 +78,11 @@ data:extend({
       }
     },
     return_ingredients_on_change = true,
+    -- Wires as a pump's (also 1x2, turned the same ways): the furnace's own
+    -- circuit settings (enable condition, contents), and the panel's hits
+    -- on the tile under the bit (runtime/hole_drill.lua).
+    circuit_wire_max_distance = default_circuit_wire_max_distance,
+    circuit_connector = circuit_connector_definitions["pump"],
     module_slots = 0,
     allowed_effects = {},
     working_sound = pump.working_sound,

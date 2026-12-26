@@ -1,6 +1,6 @@
 -- Bore unloaders (prototypes/loader.lua): 1x1 loaders built against a
--- tunnel bore, taking its drops out onto a belt. Always outputs: one built or
--- turned to load is turned back. Against anything but a bore (or nothing) it
+-- tunnel bore, core drill or hole drill, taking its drops out onto a belt. Always outputs: one built or
+-- turned to load is turned back. Against anything else (or nothing) it
 -- stands still and says so. Platforms move it like any belt: put it on the
 -- bore's platform and it comes along.
 local bore_config = require("shared.bore")
@@ -16,7 +16,9 @@ end
 
 local idle_status = {diode = defines.entity_status_diode.red, label = {"ttc-status.unloader-needs-bore"}}
 
-local bore_names = {}
+-- What it unloads: tunnel bores, the core drill and hole drills (their
+-- drops, from their output slots, as the game's loaders take them).
+local bore_names = {require("shared.shaft").drill_name, require("shared.hole_drill").name}
 for name in pairs(bore_config.tiers) do
   bore_names[#bore_names + 1] = name
 end

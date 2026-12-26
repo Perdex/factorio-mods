@@ -71,8 +71,10 @@ unlock the stages.
    **reserved**: no other building can be placed there
    (refused and given back, as the surface refuses buildings, rather than
    by collision), except what digs it out: tunnel bores, hole drills,
-   core drills, pushers, rotators, builder and deconstructor inserters,
-   laser rangers and mobile floor, with whatever a platform carries through, and
+   core drills, every Mobile Platforms piece (pushers, rotators, builder and
+   deconstructor inserters, laser rangers, mobile floor), and what feeds and
+   empties them (power poles, belts, loaders and bore unloaders, inserters,
+   pipes and low pipes), with whatever a platform carries through, and
    scaffolding. Otherwise placing a stake
    checks nothing below: it's a plan. One silo at a time. Mining the stake
    cancels the whole silo, until the first hole in it is broken (holes
@@ -225,7 +227,13 @@ Holes are a general mechanic, anywhere, not just for the silo. They
   core drill took for that floor's shaft, times 1.3.
 - With its tile broken the drill waits, burning no heads, until it's
   moved over solid floor again (as a bore waits with nothing in front).
-  A circuit enable condition, as pushers have, switches single drills off.
+- **Each tile remembers its hits** (`storage.ttc.hole_progress`, per
+  surface): a drill moved off a tile halfway, or taken up, leaves them, and
+  whichever drill comes back to the tile goes on from there.
+- **Wires**, as a pump's: the furnace's own enable condition (to switch
+  single drills off on a pass) and contents, and from its panel (the tile's
+  progress bar beside its window) the hits dealt to the tile (D) and left
+  (H). A bore unloader at its side takes its drops out onto a belt.
 
 | Through the floor | A tile: hits | The silo's 69 tiles | Fluid in all | With |
 |---|---|---|---|---|

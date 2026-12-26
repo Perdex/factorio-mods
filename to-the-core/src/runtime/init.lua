@@ -322,6 +322,14 @@ remote.add_interface("to-the-core", {
   open_holes = function(surface_index, positions)
     return holes.open(game.surfaces[surface_index], positions)
   end,
+  -- The hits dealt so far to a tile not yet broken through.
+  hole_tile_hits = function(surface_index, tile)
+    return hole_drill.tile_hits(game.surfaces[surface_index], tile)
+  end,
+  -- What a hole drill's panel sets (its circuit options).
+  hole_drill_options = function(unit_number, options)
+    hole_drill.set_options(unit_number, options)
+  end,
   -- Drops an entity standing on a hole through it now, without waiting for
   -- the next look: the surface it landed on.
   fall = function(entity)
@@ -466,6 +474,8 @@ remote.add_interface("to-the-core", {
       bore.after_move(entity)
     elseif entity.valid and shaft.handles(entity) then
       shaft.after_move(entity)
+    elseif entity.valid and hole_drill.handles(entity) then
+      hole_drill.after_move(entity)
     end
     if entity.valid then
       low_pipe.later(entity)
@@ -562,6 +572,7 @@ script.on_event(defines.events.on_gui_opened, function(event)
   shaft.on_gui_opened(event)
   bore.on_gui_opened(event)
   silo.on_gui_opened(event)
+  hole_drill.on_gui_opened(event)
 end)
 -- A pollution monitor's window (runtime/pollution.lua).
 script.on_event("ttc-open-pollution-monitor", pollution.on_open_input)
@@ -604,6 +615,7 @@ script.on_event({
 }, function(event)
   bore.on_gui_changed(event)
   shaft.on_gui_changed(event)
+  hole_drill.on_gui_changed(event)
   if event.name == defines.events.on_gui_elem_changed then
     pollution.on_gui_elem_changed(event)
   end

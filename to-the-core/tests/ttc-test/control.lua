@@ -84,7 +84,7 @@ local picky_tile, picky, wall_shy, arrival_spare, lone_pusher
 local departing_wear, arrival_tick, arrival_wear
 -- A bore with its output full, one with an unloader built turned to load, an
 -- unloader against a chest, and a bore of another force.
-local blocked_bore, blocked_wear, fed_bore, fed_unloader, chest_unloader, rival_bore, crumbly_bore, from_below_pipe
+local blocked_bore, blocked_wear, fed_bore, fed_unloader, chest_unloader, rival_bore, crumbly_bore, from_below_pipe, memory_test
 -- Two winnowers handing dust on, and a chest beside them.
 local pass_source, pass_target, pass_chest, pass_inserter
 local refused_chest, wire_pole, travelling_pole, belt_wire_source, built_pole_source
@@ -2429,6 +2429,28 @@ script.on_event(defines.events.on_tick, function(event)
       apron_chest = as_player(floor_1, "iron-chest", {645.5, 600.5}),
       drill = as_player(floor_1, "ttc-hole-drill", {639.5, 603})
     }
+    -- What feeds the drills goes in too (taken up again at once).
+    local function allowed_here(name, position, extra)
+      local spec = {name = name, position = position, force = "player"}
+      for key, value in pairs(extra or {}) do
+        spec[key] = value
+      end
+      local built = floor_1.create_entity(spec)
+      local ok = built and remote.call("to-the-core", "build_as_player", built) and built.valid
+      if built and built.valid then
+        built.destroy()
+      end
+      return ok == true
+    end
+    hole_test.feeders = {
+      pole = allowed_here("small-electric-pole", {638.5, 599.5}),
+      belt = allowed_here("transport-belt", {639.5, 599.5}),
+      inserter = allowed_here("inserter", {641.5, 599.5}),
+      pipe = allowed_here("pipe", {642.5, 600.5}),
+      low_pipe = allowed_here("ttc-low-pipe", {642.5, 601.5}),
+      unloader = allowed_here("ttc-bore-unloader", {638.5, 601.5}, {type = "output"}),
+      ranger = allowed_here("ttc-laser-ranger", {640.5, 602.5})
+    }
     hole_test.progress_before = remote.call("to-the-core", "silo", game.forces.player.index)
     remote.call("to-the-core", "open_holes", nauvis.index, {{638, 598}})
     -- Another force's stake, on a floor this time (any story will do): every
@@ -2498,6 +2520,43 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.rock_drill = nauvis.create_entity({name = "ttc-hole-drill", position = {620.5, 604}, force = "player",
       raise_built = true})
     hole_test.rock_drill.insert({name = "ttc-reinforced-drill-head", count = 1})
+  elseif tick == 21030 then
+    -- A hole drill on floor 1, wired to a pole and reading the hits dealt to
+    -- its tile, with a bore unloader at its side.
+    local floor_1 = game.surfaces["ttc-floor-1"]
+    local drill = floor_1.create_entity({name = "ttc-hole-drill", position = {600.5, 605},
+      direction = defines.direction.north, force = "player", raise_built = true})
+    drill.insert({name = "ttc-reinforced-drill-head", count = 1})
+    local pole = floor_1.create_entity({name = "small-electric-pole", position = {599.5, 605.5}, force = "player"})
+    drill.get_wire_connector(defines.wire_connector_id.circuit_red, true).connect_to(
+      pole.get_wire_connector(defines.wire_connector_id.circuit_red, true), false, defines.wire_origin.player)
+    remote.call("to-the-core", "hole_drill_options", drill.unit_number, {read_hits_done = true})
+    memory_test = {drill = drill, unloader = floor_1.create_entity({name = "ttc-bore-unloader",
+      position = {601.5, 605.5}, direction = defines.direction.east, type = "output", force = "player",
+      raise_built = true})}
+  elseif tick == 21075 then
+    -- Taken up halfway through its tile: the tile keeps its hits, and a new
+    -- drill there goes on from them.
+    local floor_1 = game.surfaces["ttc-floor-1"]
+    local drill = memory_test.drill
+    memory_test.hits = remote.call("to-the-core", "hole_tile_hits", floor_1.index, {x = 600, y = 604})
+    memory_test.signal = drill.get_signal({type = "virtual", name = "signal-D"}, defines.wire_connector_id.circuit_red)
+    memory_test.unloading = memory_test.unloader.valid and not memory_test.unloader.disabled_by_script
+      and memory_test.unloader.loader_container == drill
+    drill.destroy({raise_destroy = true})
+    memory_test.kept = remote.call("to-the-core", "hole_tile_hits", floor_1.index, {x = 600, y = 604})
+    memory_test.drill = floor_1.create_entity({name = "ttc-hole-drill", position = {600.5, 605},
+      direction = defines.direction.north, force = "player", raise_built = true})
+    memory_test.drill.insert({name = "ttc-reinforced-drill-head", count = 1})
+  elseif tick == 21090 then
+    local label = memory_test.drill.custom_status and memory_test.drill.custom_status.label
+    local hits = memory_test.hits
+    check("a hole drill's tile keeps its hits when the drill is taken up; the next drill goes on from them",
+      hits > 0 and hits < 80 and memory_test.kept == hits and label and label[1] == "ttc-status.hole-progress"
+      and tonumber(label[2]) >= math.floor(hits), {hits, memory_test.kept, label})
+    check("a wired hole drill reads the hits dealt to its tile", memory_test.signal > 0
+      and math.abs(memory_test.signal - hits) <= 10, {memory_test.signal, hits})
+    check("a bore unloader unloads a hole drill", memory_test.unloading == true, memory_test.unloading)
   elseif tick == 21065 then
     -- The silo's surface shaft broken through whole (the stake is locked by
     -- now): its section appears.
@@ -2656,6 +2715,12 @@ script.on_event(defines.events.on_tick, function(event)
     check("the silo's shaft is reserved on every story, but not the ring around it, nor for drills",
       reserved.surface_chest == false and reserved.floor_chest == false and reserved.apron_chest == true
       and reserved.drill == true, reserved)
+    local feeders, all_in = hole_test.feeders, true
+    for _, ok in pairs(feeders) do
+      all_in = all_in and ok
+    end
+    check("power poles, belts, inserters, pipes, low pipes, unloaders and platform pieces go in the silo's shaft",
+      all_in, feeders)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes >= 1
       and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})
