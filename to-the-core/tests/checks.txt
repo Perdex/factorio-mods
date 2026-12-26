@@ -82,7 +82,6 @@ a kill goal finishes once met
 a landing pad under a hole: falling onto it does no harm
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6
-a low pipe can be walked on and built on, but not doubled up or laid on rock
 a magma pocket fills with magma, which only a magma tap stands on
 a magma tap heats up for nothing
 a new floor's landing opens with no vein showing
@@ -226,6 +225,7 @@ no technology shown needs a hidden one, unlocks a hidden recipe or costs science
 nothing can be built on the stairs
 nothing open beyond the landing
 nothing spilled on the landing
+on a low pipe can be walked and built belts, splitters, inserters and pipes; nothing else, no second low pipe, and it can't be laid on rock
 on the surface a furnace stays but loses 1 health a second, a belt is unharmed; below, anything goes
 once they step off, it turns
 only the first floor shows from the start

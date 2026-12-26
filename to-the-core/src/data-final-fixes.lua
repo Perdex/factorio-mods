@@ -26,6 +26,8 @@ for type_name, names in pairs({
 end
 -- Most buildings off the surface: once every entity is known.
 require("prototypes.surface")
+-- Only belts, inserters and pipes on low pipes: once every building is known.
+require("prototypes.low_pipe_on_top")
 -- Fluid handling comes on floor 3; floor 4's fluids are barrelled from the
 -- technology that first makes each of them (the barrel recipes are made in
 -- the base game's data-updates).

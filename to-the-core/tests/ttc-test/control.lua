@@ -2708,14 +2708,26 @@ script.on_event(defines.events.on_tick, function(event)
       joined(low_a, low_b) and not joined(low_a, plain_before) and joined(low_b, riser)
         and joined(riser, plain_after) and not joined(riser, plain_before),
       {joined(low_a, low_b), joined(low_a, plain_before), joined(low_b, riser), joined(riser, plain_after)})
+    local function fits(name, x, direction)
+      return top.can_place_entity({name = name, position = {x, row}, direction = direction, force = "player"})
+    end
     local low_room = {
       walk = top.can_place_entity({name = "character", position = {300.5, row}}),
-      build = top.can_place_entity({name = "wooden-chest", position = {301.5, row}, force = "player"}),
-      double = top.can_place_entity({name = "ttc-low-pipe", position = {300.5, row}, force = "player"}),
+      belt = fits("transport-belt", 300.5),
+      underground = fits("underground-belt", 300.5),
+      splitter = fits("splitter", 301, defines.direction.north),
+      inserter = fits("fast-inserter", 301.5),
+      pipe = fits("pipe", 300.5),
+      chest = fits("wooden-chest", 301.5),
+      pole = fits("small-electric-pole", 301.5),
+      riser = fits("ttc-low-pipe-riser", 300.5, defines.direction.east),
+      double = fits("ttc-low-pipe", 300.5),
       rock = S.can_place_entity({name = "ttc-low-pipe", position = {900.5, 900.5}, force = "player"})
     }
-    check("a low pipe can be walked on and built on, but not doubled up or laid on rock",
-      low_room.walk and low_room.build and not low_room.double and not low_room.rock, low_room)
+    check("on a low pipe can be walked and built belts, splitters, inserters and pipes; nothing else, no second low pipe, and it can't be laid on rock",
+      low_room.walk and low_room.belt and low_room.underground and low_room.splitter and low_room.inserter
+        and low_room.pipe and not low_room.chest and not low_room.pole and not low_room.riser
+        and not low_room.double and not low_room.rock, low_room)
     -- Drawn on the floor, under what stands on them, in the shape of what
     -- they connect to: an end by the normal pipe, a straight run to the riser.
     local drawn_a = remote.call("to-the-core", "low_pipe_drawing", low_a)
