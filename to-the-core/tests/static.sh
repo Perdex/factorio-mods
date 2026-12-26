@@ -6,7 +6,8 @@
 # - every sprite or sound path that names a missing mod or file
 #   (mobile-platforms/tests/check_files.py);
 # - every recipe that unlocks before its ingredients can be had
-#   (tests/check_unlocks.py);
+#   (tests/check_unlocks.py), and every milestone technology whose goal
+#   needs a technology it doesn't have as a prerequisite;
 # - any change to the recipes, technologies, items and buildings' numbers
 #   since tests/prototypes.txt was recorded (mobile-platforms/tests/snapshot.py).
 # Uses its own write-data directories, so the normal Factorio profile is

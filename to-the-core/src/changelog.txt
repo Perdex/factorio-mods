@@ -24,6 +24,9 @@ Date: 2026-12-26
     - Electric air pump renamed air intake.
     - Crafting menu: furnaces share the assemblers' row, ahead of them.
     - Crafting menu: grinders, winnowers, dusters and the oil separator get a row of their own, resource radars another; the silo survey stake sits beside the rocket silo.
+    - Technologies: silo survey needs circuit network, ventilation water pipes, stronger explosives 4 military 4,
+      worker robot speed 1 and storage 1 logistic robotics (each the technology that makes its goal).
+    - Technology descriptions: the goal comes first.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.
     - Grinders redrawn: the grinder an edge-runner mill with a chimney, the electric grinder a ball mill with a blue motor.
