@@ -586,10 +586,11 @@ def four_ways(scene, root, out, width, height, ground):
     root.matrix_world = Matrix.Identity(4)
 
 
-def icon(scene, path, size, ground):
+def icon(scene, path, size, ground, x=0.0):
     """A 64 px icon: the sprite over a `size` x `size` tile frame, the
-    footprint's middle `ground` tiles down from its top."""
-    camera(scene, size, size, ground)
+    footprint's middle `ground` tiles down from its top (and the frame's
+    middle over game x = `x`)."""
+    camera(scene, size, size, ground, x)
     scene.render.resolution_x = scene.render.resolution_y = TILE
     catcher = bpy.data.objects.get("shadow catcher")
     if catcher:
@@ -598,3 +599,28 @@ def icon(scene, path, size, ground):
     _visible(models(scene), True)
     scene.render.filepath = os.path.abspath(path)
     bpy.ops.render.render(write_still=True)
+
+
+def icon_of(scene, path, hide=(), margin=0.04):
+    """A 64 px icon of the working part alone: the parts whose names start
+    with any of `hide` left out (a base, a chimney), the rest filling the
+    frame, `margin` of it clear round the edge."""
+    hidden = [ob for ob in models(scene) if ob.name.startswith(tuple(hide))] if hide else []
+    for ob in hidden:
+        ob.hide_render = True
+    bpy.context.view_layer.update()
+    xs, ys = [], []
+    for ob in models(scene):
+        if ob.hide_render:
+            continue
+        for corner in ob.bound_box:
+            p = ob.matrix_world @ Vector(corner)
+            # On the screen, in tiles: game y is Blender's -y, and height
+            # moves a point RISE up.
+            xs.append(p.x)
+            ys.append(-p.y - RISE * p.z)
+    size = max(max(xs) - min(xs), max(ys) - min(ys)) / (1 - 2 * margin)
+    middle_x, middle_y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    icon(scene, path, size, size / 2 - middle_y, middle_x)
+    for ob in hidden:
+        ob.hide_render = False

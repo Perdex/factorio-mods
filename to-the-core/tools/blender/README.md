@@ -40,6 +40,8 @@ side by side:
   well over many pixels, worn edges (a Bevel node) and grime in crevices
   (ambient occlusion). `material()`'s grain sits at a pixel or two and comes
   out as speckle at 64 px a tile. The grinders use it.
+- `icon_of()` renders an icon of the working part alone, filling the frame:
+  a base or a chimney, which would shrink it, left out by name.
 
 ## Checking a look
 

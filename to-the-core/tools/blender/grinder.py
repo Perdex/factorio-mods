@@ -16,7 +16,7 @@ Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
   entities/<name>.png         FRAMES frames of 4x4 tiles (256 px), COLUMNS a
                               row; the footprint's middle 2.5 tiles down
   entities/<name>-shadow.png  one frame, the same layout
-  icons/<name>.png            64 px
+  icons/<name>.png            64 px, the working part alone (ICON_HIDE)
 
 Run: python3 tools/blender_render.py grinder src/graphics
 """
@@ -30,8 +30,11 @@ from mathutils import Matrix
 import factorio as f
 
 FRAME = (4, 4, 2.5)             # width, height, ground (tiles)
-# Icon frames: size, ground (tiles); the grinder's chimney stands tall.
-ICON = {"grinder": (3.2, 2.2), "electric-grinder": (2.08, 1.06)}
+# The icons show the working part alone, filling them: these parts left out.
+ICON_HIDE = {
+    "grinder": ("flag", "engine", "fire door", "chimney", "drive shaft"),
+    "electric-grinder": ("pad", "skid", "feed", "hopper", "rim ", "chute"),
+}
 FRAMES, COLUMNS = 32, 8
 SAMPLES = 96
 # The base game's light is fitted to its shiny pipes: these matte, mostly
@@ -277,7 +280,7 @@ def render(name, build, materials, out):
         f.sheet(paths, f"{out}/entities/{name}.png", COLUMNS)
     pose(0)
     f.shadow(scene, f"{out}/entities/{name}-shadow.png", *FRAME)
-    f.icon(scene, f"{out}/icons/{name}.png", *ICON[name])
+    f.icon_of(scene, f"{out}/icons/{name}.png", ICON_HIDE[name])
     print(f"rendered {name}: {FRAMES} frames")
 
 

@@ -13,7 +13,7 @@ Outputs into <graphics> (the mod's graphics directory), 64 px a tile:
                                      row; the footprint's middle 1 tile
                                      below the frame's (shift {0, -1})
   entities/oil-separator-shadow.png  one frame, the same layout
-  icons/oil-separator.png            64 px
+  icons/oil-separator.png            64 px, the tank alone (ICON_HIDE)
 
 Run: python3 tools/blender_render.py oil_separator src/graphics
 """
@@ -26,7 +26,8 @@ from mathutils import Matrix
 import factorio as f
 
 FRAME = (6, 5, 3.5)             # width, height, ground (tiles): room east for the shadow
-ICON = (3.3, 1.8)
+# The icon shows the tank alone, filling it: these parts left out.
+ICON_HIDE = ("plate", "leg", "hopper", "rim ", "oil sand", "auger", "pipe", "elbow", "flange", "valve", "spoke")
 FRAMES, COLUMNS = 32, 8
 SAMPLES = 96
 LIGHT = dict(f.BASE_LIGHT, sun_strength=3.5)
@@ -176,7 +177,7 @@ def main():
         f.sheet(paths, f"{out}/entities/oil-separator.png", COLUMNS)
     pose(0)
     f.shadow(scene, f"{out}/entities/oil-separator-shadow.png", *FRAME)
-    f.icon(scene, f"{out}/icons/oil-separator.png", *ICON)
+    f.icon_of(scene, f"{out}/icons/oil-separator.png", ICON_HIDE)
     print(f"rendered oil-separator: {FRAMES} frames")
 
 
