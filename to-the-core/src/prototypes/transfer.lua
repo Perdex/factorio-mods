@@ -364,9 +364,9 @@ local outlet = power_pole(power.bottom, "power-connector-bottom", {
 })
 outlet.collision_mask = {layers = {out_of_map = true}}
 -- Picked where it hangs: the junction box and crossarm.
-outlet.selection_box = {{-0.5, -3.3}, {0.5, -1.7}}
--- The mast reaches the top of the screen above it.
-outlet.drawing_box_vertical_extension = 5.5
+outlet.selection_box = {{-0.5, -3.5}, {0.5, -2.0}}
+-- It hangs well above its tile.
+outlet.drawing_box_vertical_extension = 3.6
 add(outlet)
 add({
   type = "item",
