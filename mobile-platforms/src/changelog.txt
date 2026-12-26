@@ -3,6 +3,8 @@ Version: 0.1.8
 Date: 2026-12-26
   Changes:
     - Burner pusher: built over by the electric pusher (by hand or upgrade planner), its settings kept.
+  Graphics:
+    - Mobile floor: a steel tread-plate deck on caster wheels, a hazard-striped rail round its edge.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.7
 Date: 2026-12-25

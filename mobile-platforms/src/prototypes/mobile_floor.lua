@@ -1,25 +1,37 @@
 -- Mobile floor: a tile whose connected platform moves, with everything on it,
--- when a pusher standing on it pushes (runtime/platform.lua). Looks like
--- concrete with a tint.
+-- when a pusher standing on it pushes (runtime/platform.lua). A steel deck on
+-- caster wheels: riveted tread plates, and round the platform's edge a
+-- hazard-striped chassis rail with wheels peeking out from under it. Its
+-- outline is concrete's (its masks); the art is drawn into those shapes by
+-- to-the-core/tools/mobile_floor_gfx.py.
 local pusher = require("shared.pusher")
 
+local graphics = "__mobile-platforms__/graphics/"
 local name = pusher.floor_tile
 local tile = table.deepcopy(data.raw.tile["concrete"])
 tile.name = name
 tile.minable = {mining_time = 0.2, result = name}
 tile.mined_sound = data.raw.tile["concrete"].mined_sound
 tile.next_direction = nil
-tile.tint = {r = 0.75, g = 0.7, b = 0.55}
-tile.map_color = {r = 0.5, g = 0.46, b = 0.34}
+tile.tint = nil
+tile.map_color = {r = 0.42, g = 0.43, b = 0.45}
 tile.placeable_by = nil
+tile.variants.material_background = {
+  picture = graphics .. "terrain/mobile-floor.png",
+  count = 8,
+  scale = 0.5
+}
+for part, layout in pairs(tile.variants.transition.overlay_layout) do
+  layout.spritesheet = graphics .. "terrain/mobile-floor-" .. part:gsub("_transition", ""):gsub("_", "-") .. ".png"
+end
 
-local concrete_item = data.raw.item["concrete"]
 data:extend({
   tile,
   {
     type = "item",
     name = name,
-    icons = {{icon = concrete_item.icon, icon_size = concrete_item.icon_size or 64, tint = {r = 0.85, g = 0.78, b = 0.55}}},
+    icon = graphics .. "icons/mobile-floor.png",
+    icon_size = 64,
     subgroup = pusher.subgroup,
     order = "b[pusher]-z[mobile-floor]",
     stack_size = 100,
