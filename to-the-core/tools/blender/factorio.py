@@ -476,6 +476,25 @@ def box(name, x0, x1, y0, y1, z0, z1, mat, bevel=0.0):
     return ob
 
 
+def solid(name, rings, mat, smooth=False):
+    """A closed solid from loops of game points stacked bottom to top, each
+    loop the same number of points (a hopper, a frustum)."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    verts = [[bm.verts.new(to_blender(*p)) for p in ring] for ring in rings]
+    n = len(rings[0])
+    for low, high in zip(verts, verts[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((low[i], low[j], high[j], high[i]))
+    bm.faces.new(list(reversed(verts[0])))
+    bm.faces.new(verts[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    return _object(name, mesh, mat, smooth)
+
+
 def ring_of(name, centre, radius, count, make):
     """`make(name, x, y)` at `count` points round a circle in the ground
     plane about game point `centre` (bolts round a flange)."""

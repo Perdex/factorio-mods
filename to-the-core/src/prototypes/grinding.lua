@@ -298,9 +298,9 @@ end
 
 -- Floor 4's oily rock grinds to gravel and oil sand; the oil separator, an
 -- electric 3x3 machine with a pipe out to the north, splits the sand from
--- its crude oil.
+-- its crude oil. Sprites from tools/blender/oil_separator.py, 32 frames.
 local base_assembler = data.raw["assembling-machine"]["assembling-machine-2"]
-local separator_animation = shaded_animation("oil-separator", 384, 320, {0, -1})
+local separator_animation = shaded_animation("oil-separator", 384, 320, {0, -1}, 32)
 data:extend({
   {
     type = "recipe",

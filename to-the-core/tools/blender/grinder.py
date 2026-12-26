@@ -25,7 +25,6 @@ import os
 import tempfile
 
 import bpy
-import bmesh
 from mathutils import Matrix
 
 import factorio as f
@@ -50,25 +49,6 @@ FIRE = (255, 150, 50)
 CONCRETE, STEEL, DARK = (134, 130, 120), (168, 174, 182), (36, 38, 42)
 YELLOW, BLUE = (222, 166, 22), (40, 92, 168)
 GRIME, RUST, SOOT = (46, 40, 34), (110, 62, 34), (28, 26, 24)
-
-
-def solid(name, rings, mat, smooth=False):
-    """A closed solid from loops of game points stacked bottom to top, each
-    loop the same number of points (a hopper, a frustum)."""
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    verts = [[bm.verts.new(f.to_blender(*p)) for p in ring] for ring in rings]
-    n = len(rings[0])
-    for low, high in zip(verts, verts[1:]):
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((low[i], low[j], high[j], high[i]))
-    bm.faces.new(list(reversed(verts[0])))
-    bm.faces.new(verts[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(mesh)
-    bm.free()
-    return f._object(name, mesh, mat, smooth)
 
 
 def spun(ob, angle, axis):
@@ -228,7 +208,7 @@ def mill(m):
     f.rod("feed trunnion", (-0.94, 0, DRUM_Z), (DRUM_X0, 0, DRUM_Z), 0.12, m["dark"])
     hx, low, top, z0, z1 = -0.84, 0.1, 0.26, DRUM_Z + 0.1, DRUM_Z + 0.58
     corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
-    solid("hopper", [[(hx + dx * low, dy * low, z0) for dx, dy in corners],
+    f.solid("hopper", [[(hx + dx * low, dy * low, z0) for dx, dy in corners],
                      [(hx + dx * top, dy * top, z1) for dx, dy in corners]], m["yellow"])
     edge = 0.045
     for name, x0, x1, y0, y1 in (("rim n", -top, top, -top, -top + edge), ("rim s", -top, top, top - edge, top),
