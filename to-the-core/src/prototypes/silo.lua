@@ -106,6 +106,9 @@ data:extend({
     -- swaps the machine for the next stage first.
     type = "item",
     name = "ttc-silo-stage-done",
+    -- Named all the same: it shows as the stage recipes' product.
+    localised_name = {"item-name.ttc-silo-stage-done"},
+    localised_description = {"item-description.ttc-silo-stage-done"},
     icon = "__base__/graphics/icons/rocket-silo.png",
     icon_size = 64,
     hidden = true,
@@ -160,7 +163,9 @@ for story, config in pairs(silo.stories) do
       {
         type = "recipe",
         name = name,
-        localised_name = {"ttc.silo-stage-recipe", {"ttc-silo-stage." .. stage}, role},
+        -- "Walls: guidance (Floor 1)": which story it's for, too.
+        localised_name = {"ttc.silo-stage-recipe", {"ttc-silo-stage." .. stage}, role,
+          story == 0 and {"ttc.silo-story-surface"} or {"ttc.silo-story-floor", tostring(story)}},
         icons = section_icon,
         subgroup = "ttc-boring",
         order = "f[silo]-c[" .. story .. "]-" .. stage,

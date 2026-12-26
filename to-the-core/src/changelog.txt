@@ -15,6 +15,7 @@ Date: 2026-12-26
     - Silo: each stage waits for its technology (2/3: the walls; 3/3: its story's fit-out and segment); the silo window says which, with a button to it.
     - Silo survey stake: goes on any floor as well as the surface; every story outlines the shaft and apron tile by tile.
     - Silo shaft: nothing is refused there; once a story is dug (shaft broken through, apron dug out on floors), whatever is left in its shaft gets a warning, and once it's clear the section appears. While the walls go in, the section is supports laid round the open hole.
+    - Silo stage recipes: named with their story, e.g. "Walls: guidance (Floor 1)"; what a stage makes is named.
     - Hole drill: circuit wires (enable condition, contents; tile hits dealt and left from its panel); each tile keeps the hits dealt to it.
     - Bore unloader: also unloads the core drill and hole drills.
   Changes:
