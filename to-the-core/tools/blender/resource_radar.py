@@ -1,8 +1,8 @@
 """Resource radar icons (prototypes/radar.lua): a handheld finder for each
 floor, made of what that floor's recipe takes, seen from the game's camera.
 
-  1  a wooden box on a stone-brick foot, a glass-domed needle dial on top
-  2  an iron case, gear wheels on its side, a glass dial and an iron horn
+  1  a wooden box on a stone-brick foot, a glass-domed compass on top
+  2  an iron case, a glass-domed compass, a big gear on top and an iron horn
   3  a steel case, a green circuit board on its face, a copper coil aerial,
      a green scope with its sweep
   5  a steel case, red circuit boards, a cyan scope, a small dish
@@ -26,21 +26,21 @@ import factorio as f
 SAMPLES = 512
 LIGHT = f.BASE_LIGHT
 # The icon's frame, in tiles: the device's middle GROUND down from the top.
-FRAME, GROUND = 0.84, 0.5
+FRAME, GROUND = 0.96, 0.56
 # Degrees the device is turned (anticlockwise seen from above), so two
 # sides show.
 TURN = 24
 
 # The case: half width, half depth, height.
-CX, CY, CH = 0.32, 0.21, 0.24
+CX, CY, CH = 0.36, 0.25, 0.12
 # The scope or dial on top: centre x, radius.
-SX, SR = -0.08, 0.17
+SX, SR = -0.1, 0.21
 
 
 def glass(name, colour):
     mat = f.material(name, colour, roughness=0.08, specular=0.6)
     # Mostly see-through, a gloss on top: the dial shows through.
-    mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.22
+    mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.05
     return mat
 
 
@@ -50,7 +50,10 @@ def materials():
                            tint=(100, 66, 36), tint_amount=0.25, tint_scale=3),
         "stone": f.material("stone", (128, 122, 110), roughness=0.85, grain=0.3, grain_scale=30, bump=0.2),
         "glass": glass("glass", (210, 236, 240)),
-        "dial": f.material("dial", (178, 166, 130), roughness=0.6, grain=0.08, grain_scale=30),
+        "dial": f.material("dial", (200, 190, 156), roughness=0.6, grain=0.05, grain_scale=30),
+        "gear": f.material("gear", (118, 118, 122), metallic=0.4, roughness=0.45, grain=0.1, grain_scale=30),
+        "needle": f.material("needle", (140, 6, 4), roughness=0.9, specular=0.05),
+        "needle tail": f.material("needle tail", (0, 0, 0), roughness=1.0, specular=0.0),
         "black": f.material("black", (22, 20, 18), roughness=0.6),
         "iron": f.material("iron", (86, 86, 90), metallic=0.35, roughness=0.5, grain=0.2, grain_scale=30,
                            bump=0.08, tint=(110, 80, 56), tint_amount=0.35, tint_scale=7),
@@ -141,109 +144,115 @@ def case(m, body, trim, bevel=0.03):
 def scope(m, screen, sweep, rim="dark"):
     """A round screen on top, a rim round it, a sweep sector and a blip."""
     top = CH
-    f.cylinder("scope rim", (SX, 0, top), SR + 0.025, 0.04, m[rim], inner=SR - 0.005)
+    f.cylinder("scope rim", (SX, 0, top), SR + 0.03, 0.04, m[rim], inner=SR - 0.005)
     f.cylinder("screen", (SX, 0, top), SR, 0.02, m[screen])
     sector("sweep", SX, 0, 0.0, SR * 0.94, -math.pi * 0.55, -math.pi * 0.25, top + 0.02, top + 0.024, m[sweep])
-    f.cylinder("ring", (SX, 0, top + 0.02), SR * 0.55 + 0.004, 0.003, m[screen + " line"], inner=SR * 0.55 - 0.004)
+    line = m[screen + " line"]
+    f.cylinder("ring", (SX, 0, top + 0.02), SR * 0.55 + 0.007, 0.003, line, inner=SR * 0.55 - 0.007)
     for a in (0, math.pi / 2):
         f.rod(f"cross {a}", (SX - SR * 0.9 * math.cos(a), -SR * 0.9 * math.sin(a), top + 0.021),
-              (SX + SR * 0.9 * math.cos(a), SR * 0.9 * math.sin(a), top + 0.021), 0.004, m[screen + " line"], sides=6)
-    f.cylinder("blip", (SX + SR * 0.45, -SR * 0.35, top + 0.02), 0.022, 0.012, m["blip"], sides=16)
+              (SX + SR * 0.9 * math.cos(a), SR * 0.9 * math.sin(a), top + 0.021), 0.007, line, sides=6)
+    f.cylinder("blip", (SX + SR * 0.45, -SR * 0.35, top + 0.02), 0.032, 0.012, m["blip"], sides=16)
 
 
 def board(m, name, x0, x1, chips):
     """A circuit board on the case's front face, chips on it."""
-    f.box(name, x0, x1, CY - 0.002, CY + 0.012, 0.03, CH - 0.04, m[name])
+    f.box(name, x0, x1, CY - 0.002, CY + 0.012, 0.02, CH - 0.015, m[name])
     w = (x1 - x0) / chips
     for i in range(chips):
         cx = x0 + w * (i + 0.5)
-        f.box(f"{name} chip {i}", cx - w * 0.3, cx + w * 0.3, CY + 0.012, CY + 0.026, 0.055, CH - 0.07, m["chip"])
+        f.box(f"{name} chip {i}", cx - w * 0.32, cx + w * 0.32, CY + 0.012, CY + 0.026, 0.035, CH - 0.03, m["chip"])
 
 
-def floor_1(m):
-    # Stone-brick foot, a wooden box, a glass dome over a needle dial.
-    f.box("foot", -CX - 0.03, CX + 0.03, -CY - 0.03, CY + 0.03, 0.0, 0.05, m["stone"], bevel=0.01)
-    for x in (-0.12, 0.12):
-        f.box(f"joint {x}", x - 0.004, x + 0.004, CY + 0.029, CY + 0.032, 0.0, 0.05, m["black"])
-    f.box("case", -CX, CX, -CY, CY, 0.05, CH, m["wood"], bevel=0.02)
-    for x in (-0.12, 0.08):
-        f.box(f"seam {x}", x - 0.005, x + 0.005, -CY + 0.01, CY - 0.01, CH - 0.004, CH + 0.002, m["black"])
-    for x in (-CX + 0.03, CX - 0.03):
-        f.box(f"post {x}", x - 0.025, x + 0.025, CY - 0.005, CY + 0.012, 0.05, CH, m["wood"], bevel=0.006)
-    f.cylinder("dial rim", (SX, 0, CH), SR + 0.02, 0.025, m["wood"], inner=SR - 0.01)
+def compass(m, rim, dome_height):
+    """A light dial with four black ticks, a dark red needle toward the find
+    and a black tail, under a glass dome."""
+    f.cylinder("dial rim", (SX, 0, CH), SR + 0.025, 0.03, m[rim], inner=SR - 0.01)
     f.cylinder("dial", (SX, 0, CH), SR, 0.012, m["dial"])
     for k in range(4):
         a = math.pi * k / 2
-        f.rod(f"tick {k}", (SX + SR * 0.72 * math.cos(a), SR * 0.72 * math.sin(a), CH + 0.013),
-              (SX + SR * 0.92 * math.cos(a), SR * 0.92 * math.sin(a), CH + 0.013), 0.012, m["black"], sides=8)
-    # A compass needle, red end toward the find.
+        f.rod(f"tick {k}", (SX + SR * 0.7 * math.cos(a), SR * 0.7 * math.sin(a), CH + 0.013),
+              (SX + SR * 0.92 * math.cos(a), SR * 0.92 * math.sin(a), CH + 0.013), 0.016, m["black"], sides=8)
     a = -math.pi * 0.2
-    f.rod("needle", (SX, 0, CH + 0.02), (SX + SR * 0.8 * math.cos(a), SR * 0.8 * math.sin(a), CH + 0.02), 0.018,
-          m["lamp red"], sides=8)
-    f.rod("needle tail", (SX, 0, CH + 0.02), (SX - SR * 0.6 * math.cos(a), -SR * 0.6 * math.sin(a), CH + 0.02),
-          0.016, m["black"], sides=8)
-    f.cylinder("pin", (SX, 0, CH + 0.012), 0.016, 0.02, m["dark iron"], sides=16)
-    dome("dome", (SX, 0, CH + 0.012), SR, SR * 0.7, m["glass"])
+    f.rod("needle", (SX, 0, CH + 0.022), (SX + SR * 0.85 * math.cos(a), SR * 0.85 * math.sin(a), CH + 0.022),
+          0.04, m["needle"], sides=8)
+    f.rod("needle tail", (SX, 0, CH + 0.022), (SX - SR * 0.65 * math.cos(a), -SR * 0.65 * math.sin(a), CH + 0.022),
+          0.034, m["needle tail"], sides=8)
+    f.cylinder("pin", (SX, 0, CH + 0.012), 0.03, 0.03, m["dark iron"], sides=16)
+    dome("dome", (SX, 0, CH + 0.012), SR, dome_height, m["glass"])
+
+
+def floor_1(m):
+    # Stone-brick foot, a wooden box, a glass dome over a compass.
+    foot = 0.04
+    f.box("foot", -CX - 0.03, CX + 0.03, -CY - 0.03, CY + 0.03, 0.0, foot, m["stone"], bevel=0.01)
+    for x in (-0.12, 0.12):
+        f.box(f"joint {x}", x - 0.005, x + 0.005, CY + 0.029, CY + 0.032, 0.0, foot, m["black"])
+    f.box("case", -CX, CX, -CY, CY, foot, CH, m["wood"], bevel=0.02)
+    for x in (-0.14, 0.12):
+        f.box(f"seam {x}", x - 0.006, x + 0.006, -CY + 0.01, CY - 0.01, CH - 0.004, CH + 0.002, m["black"])
+    compass(m, "wood", SR * 0.6)
     # A wooden knob to wind it, on the right.
-    f.cylinder("knob", (CX - 0.1, 0, CH), 0.05, 0.05, m["wood"], sides=12)
+    f.cylinder("knob", (0.24, 0.02, CH), 0.07, 0.06, m["wood"], sides=12)
+    f.cylinder("knob cap", (0.24, 0.02, CH + 0.06), 0.03, 0.01, m["dark iron"], sides=12)
 
 
 def floor_2(m):
-    case(m, "iron", "dark iron")
-    for x, r in ((-0.16, 0.08), (0.0, 0.06), (0.13, 0.07)):
-        f.cylinder(f"gear {x}", (x, CY, 0.12), r, -0.02, m["iron"], axis="y", sides=24)
-        for k in range(10):
-            a = 2 * math.pi * k / 10
-            f.box(f"tooth {x} {k}", x + (r + 0.008) * math.cos(a) - 0.012, x + (r + 0.008) * math.cos(a) + 0.012,
-                  CY + 0.0, CY + 0.02, 0.12 + (r + 0.008) * math.sin(a) - 0.012,
-                  0.12 + (r + 0.008) * math.sin(a) + 0.012, m["iron"])
-        f.cylinder(f"axle {x}", (x, CY + 0.02, 0.12), 0.02, -0.012, m["dark"], axis="y", sides=12)
-    f.cylinder("dial rim", (SX, 0, CH), SR + 0.02, 0.03, m["dark iron"], inner=SR - 0.01)
-    f.cylinder("dial", (SX, 0, CH), SR, 0.012, m["dial"])
-    a = -math.pi * 0.3
-    f.rod("needle", (SX, 0, CH + 0.02), (SX + SR * 0.8 * math.cos(a), SR * 0.8 * math.sin(a), CH + 0.02), 0.016,
-          m["lamp red"], sides=8)
-    f.cylinder("pin", (SX, 0, CH + 0.012), 0.016, 0.02, m["dark iron"], sides=16)
-    dome("dome", (SX, 0, CH + 0.012), SR, SR * 0.4, m["glass"])
-    # An iron horn: a flared tube, leaning back.
-    f.cylinder("horn post", (0.2, -0.05, CH), 0.025, 0.1, m["dark iron"], sides=16)
-    dish("horn", (0.2, -0.05, CH + 0.2), 0.09, 0.1, (0.3, 0.6, 1.0), m["iron"], m["iron"])
+    case(m, "dark iron", "dark")
+    compass(m, "dark", SR * 0.4)
+    # One big gear lying on top, beside the dial.
+    gx, gy, r, z = 0.22, 0.09, 0.105, CH
+    f.cylinder("gear", (gx, gy, z), r, 0.035, m["gear"], sides=32)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        tx, ty = gx + (r + 0.015) * math.cos(a), gy + (r + 0.015) * math.sin(a)
+        tooth = f.box(f"tooth {k}", -0.022, 0.022, -0.017, 0.017, z, z + 0.035, m["gear"])
+        tooth.location = f.to_blender(tx, ty, z + 0.0175)
+        tooth.rotation_euler = (0, 0, -a)
+    f.cylinder("gear hub", (gx, gy, z + 0.035), 0.035, 0.015, m["dark"], sides=16)
+    for k in range(4):
+        a = 2 * math.pi * (k + 0.5) / 4
+        f.cylinder(f"gear hole {k}", (gx + r * 0.55 * math.cos(a), gy + r * 0.55 * math.sin(a), z + 0.034),
+                   0.022, 0.003, m["dark"], sides=16)
+    # An iron horn behind it: a flared tube, leaning back.
+    f.cylinder("horn post", (0.24, -0.15, CH), 0.03, 0.09, m["dark iron"], sides=16)
+    dish("horn", (0.24, -0.15, CH + 0.17), 0.11, 0.11, (0.3, 0.6, 1.0), m["iron"], m["iron"])
 
 
 def floor_3(m):
     case(m, "steel", "dark")
     board(m, "green board", -CX + 0.04, CX - 0.04, 4)
     scope(m, "green screen", "green sweep")
-    # A copper coil aerial: a loop on a short mast.
-    f.cylinder("mast", (0.22, 0, CH), 0.018, 0.12, m["dark"], sides=16)
+    # A copper coil aerial facing out: loops on a short mast.
+    f.cylinder("mast", (0.24, 0, CH), 0.022, 0.06, m["dark"], sides=16)
     for k in range(4):
-        loop = f.cylinder(f"coil {k}", (0, 0, 0), 0.085, 0.012, m["copper"], inner=0.072, sides=32)
-        loop.matrix_world = Matrix.Translation(f.to_blender(0.22 + 0.016 * (k - 1.5), 0, CH + 0.2)) \
-            @ Matrix.Rotation(math.pi / 2, 4, "Y")
+        loop = f.cylinder(f"coil {k}", (0, 0, 0), 0.11, 0.014, m["copper"], inner=0.093, sides=40)
+        loop.matrix_world = Matrix.Translation(f.to_blender(0.24, 0.02 * (k - 1.5), CH + 0.17)) \
+            @ Matrix.Rotation(math.pi / 2, 4, "X")
 
 
 def floor_5(m):
     case(m, "steel", "dark")
-    board(m, "red board", -CX + 0.04, 0.05, 3)
-    board(m, "blue board", 0.08, CX - 0.04, 2)
+    board(m, "red board", -CX + 0.04, 0.06, 3)
+    board(m, "blue board", 0.1, CX - 0.04, 2)
     scope(m, "cyan screen", "cyan sweep")
-    f.cylinder("mast", (0.22, 0, CH), 0.02, 0.1, m["dark"], sides=16)
-    dish("dish", (0.22, 0, CH + 0.19), 0.12, 0.04, (0.2, 0.7, 1.0), m["steel"], m["dark"])
-    f.rod("feed", (0.22, 0, CH + 0.19), (0.22 + 0.02, 0.07, CH + 0.29), 0.008, m["gold"], sides=8)
+    f.cylinder("mast", (0.24, 0, CH), 0.025, 0.06, m["dark"], sides=16)
+    dish("dish", (0.24, 0, CH + 0.15), 0.16, 0.05, (0.2, 0.7, 1.0), m["steel"], m["dark"])
+    f.rod("feed", (0.24, 0, CH + 0.15), (0.26, 0.09, CH + 0.28), 0.011, m["gold"], sides=8)
 
 
 def floor_6(m):
     case(m, "lds", "copper", bevel=0.035)
     # Copper honeycomb along the front edge, as the low density structure.
-    for i in range(9):
-        x = -CX + 0.06 + i * 0.07
-        f.cylinder(f"cell {i}", (x, CY - 0.0, 0.13), 0.03, -0.015, m["copper"], axis="y", sides=6, inner=0.022,
+    for i in range(8):
+        x = -CX + 0.06 + i * 0.08
+        f.cylinder(f"cell {i}", (x, CY, 0.065), 0.036, -0.015, m["copper"], axis="y", sides=6, inner=0.026,
                    smooth=False)
     scope(m, "blue screen", "blue sweep", rim="copper")
-    f.cylinder("mast", (0.22, 0, CH), 0.022, 0.14, m["steel"], sides=16)
-    dish("dish", (0.22, 0, CH + 0.24), 0.17, 0.06, (0.15, 0.7, 1.0), m["lds"], m["lds"])
-    f.rod("feed", (0.22, 0, CH + 0.24), (0.24, 0.09, CH + 0.37), 0.009, m["copper"], sides=8)
-    f.cylinder("tip", (0.24, 0.09, CH + 0.37), 0.02, 0.02, m["blip"], sides=16)
+    f.cylinder("mast", (0.24, 0, CH), 0.026, 0.07, m["steel"], sides=16)
+    dish("dish", (0.24, 0, CH + 0.19), 0.2, 0.07, (0.15, 0.7, 1.0), m["lds"], m["lds"])
+    f.rod("feed", (0.24, 0, CH + 0.19), (0.26, 0.11, CH + 0.34), 0.012, m["copper"], sides=8)
+    f.cylinder("tip", (0.26, 0.11, CH + 0.34), 0.028, 0.025, m["blip"], sides=16)
 
 
 FLOORS = {"1": floor_1, "2": floor_2, "3": floor_3, "5": floor_5, "6": floor_6}
