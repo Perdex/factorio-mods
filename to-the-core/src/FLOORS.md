@@ -739,23 +739,24 @@ military, blue or later packs needs what those packs needed. The tree's
 trunk is reaching each floor, so only reaching floor 1 shows at the start,
 and a technology only shows once it can actually be worked on.
 
-**Technologies are chosen** (`prototypes/milestones.lua`,
-`runtime/progression.lua`), so the player always knows what's being
-unlocked. Each costs one "milestone", which no lab makes: the player selects
-it in the research screen (or queues it), its description states the goal,
-and the script moves its bar as the goal is reached:
+**Technologies are trigger technologies**, like the base game's first
+ones: none is selected or queued, and each is researched once its trigger is
+met and its prerequisites are done.
 
-- **Counted goals** (produce or build so many) count only what's made while
-  the technology is the current research; switching away keeps what it had.
-- **First of a kind** (a count of 1: the first bore, grinder, iron plate,
-  steam engine) counts everything made so far, as do **conditions** (a floor
-  reached, something dug up), and they are researched by themselves once met
-  and their prerequisites are done, chosen or not. Choosing one only shows
-  the way. (Otherwise the moment can pass: the iron-rich rock the shaft to
-  floor 2 brings up stops once the core drill moves on, and everything after
-  iron would stay locked.)
-- **Floor arrivals** and holes halfway down to floor 4 stay
-  automatic: they come with an event of their own.
+- **Crafting, fluids and building** use the game's own triggers.
+- **Scripted triggers** (`runtime/progression.lua`): enemies killed, so many
+  of each of a few items, and items the bores dig up (which the game's
+  crafting trigger doesn't see) count from when the technology becomes
+  available. A floor reached and something dug up count everything so far:
+  the moment can pass (the iron-rich rock the shaft to floor 2 brings up
+  stops once the core drill moves on).
+- **Floor arrivals** and holes halfway down to floor 4 come with an event of
+  their own.
+
+A floor is a prerequisite only where what a technology wants can't be had
+before it: otherwise a technology hangs off the one that teaches what it
+wants, or the discovery of its material (iron, copper, oil, sulfur,
+uranium).
 
 Production is read from the force's statistics on every surface, so
 machines, hand crafting and what bores dig all count. Examples:

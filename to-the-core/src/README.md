@@ -104,9 +104,8 @@ Six floors: clay; stone with iron; copper and coal, and biter eggs; no veins, bu
 rock that only the coolant-cooled large tunnel bore can dig, with uranium and
 caverns of biter nests; and the deepest, with magma to draw heat from, gas
 fissures and fully grown biters. Three bores (burner, electric and large) and
-seven kinds of drill head. The whole tech tree is chosen in the research
-screen and unlocks by reaching floors, discoveries, crafting milestones and
-enemies killed, up to the rocket silo on floor 6; there is no science and no
+seven kinds of drill head. The whole tech tree unlocks by triggers:
+reaching floors, discoveries, crafting and enemies killed, up to the rocket silo on floor 6; there is no science and no
 lab.
 Underground belts and pipes go through the floor below. A game
 starts with nothing in your pockets but a pistol and 10 rounds, in radiation

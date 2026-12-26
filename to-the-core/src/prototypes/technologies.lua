@@ -42,13 +42,13 @@ local technologies = {
     name = "ttc-reach-floor-2",
     prerequisites = {"ttc-reach-floor-1"},
     icon = icons .. "grinder.png",
-    recipes = {"ttc-grinder", "ttc-iron-plate-from-granules", "ttc-resource-radar-2"}
+    recipes = {"ttc-resource-radar-2"}
   },
   {
     -- Belts, inserters and iron teeth for clay heads are made of iron: they
     -- wait for the first plate.
     name = "ttc-first-iron",
-    prerequisites = {"ttc-reach-floor-2"},
+    prerequisites = {"ttc-iron-discovery"},
     icon = "__base__/graphics/icons/iron-plate.png",
     recipes = {"transport-belt", "burner-inserter", "ttc-iron-tipped-clay-drill-head"},
     trigger = {type = "craft-item", item = "iron-plate", count = 1}
@@ -74,7 +74,7 @@ local technologies = {
   {
     -- Dust only piles up once there's more than one grinder at work.
     name = "ttc-winnower",
-    prerequisites = {"ttc-reach-floor-2"},
+    prerequisites = {"ttc-iron-discovery"},
     icon = icons .. "winnower.png",
     recipes = {"ttc-winnower"},
     trigger = {type = "craft-item", item = "ttc-grinder", count = 2}
@@ -103,7 +103,7 @@ local technologies = {
     -- Crushing veins (a tunnel bore's wall panel), once there's copper to
     -- spare (runtime/bore.lua checks it).
     name = "ttc-vein-crushing",
-    prerequisites = {"ttc-reach-floor-3"},
+    prerequisites = {"steam-power"},
     icon = icons .. "steel-drill-head.png",
     recipes = {},
     effects = {{type = "nothing", effect_description = {"technology-effect.ttc-vein-crushing"},
@@ -122,10 +122,11 @@ local technologies = {
   {
     -- The first iron-rich rock dug up (`unlocks` in shared/layers.lua): the
     -- core drill brings some up on floor 1, digging the shaft to floor 2.
+    -- Sorting it, and grinders to get more of its iron out.
     name = "ttc-iron-discovery",
     prerequisites = {"ttc-reach-floor-1"},
     icon = "__base__/graphics/icons/iron-ore.png",
-    recipes = {"ttc-sort-iron-rich-rock"}
+    recipes = {"ttc-sort-iron-rich-rock", "ttc-grinder", "ttc-iron-plate-from-granules"}
   },
   -- Drill heads come floor by floor: clay heads from floor 1, iron heads from
   -- floor 2 (where clay heads from floor 1 still do most of the digging),
@@ -144,15 +145,14 @@ local technologies = {
     name = "ttc-reach-floor-3",
     prerequisites = {"ttc-reach-floor-2"},
     icon = icons .. "core-drill.png",
-    -- Low pipes take copper: they come with it.
-    recipes = {"ttc-copper-plate-from-granules", "ttc-resource-radar-3", "ttc-low-pipe", "ttc-low-pipe-riser"}
+    recipes = {"ttc-resource-radar-3"}
   },
   {
     -- Ore through the grinders: more plates from it than smelting gets
     -- (prototypes/grinding.lua), once there are plates of both coming
     -- (shared/progression.lua).
     name = "ttc-ore-grinding",
-    prerequisites = {"ttc-reach-floor-3"},
+    prerequisites = {"steam-power"},
     icon = icons .. "iron-granules.png",
     recipes = {"ttc-grind-iron-ore", "ttc-grind-copper-ore"}
   },
@@ -197,7 +197,7 @@ local technologies = {
     name = "ttc-reach-floor-4",
     prerequisites = {"ttc-reach-floor-3"},
     icon = icons .. "reinforced-drill-head.png",
-    recipes = {"ttc-reinforced-drill-head"}
+    recipes = {}
   },
   {
     -- The way out, marked well before it can be built: the silo goes down
@@ -323,11 +323,14 @@ for technology, recipes in pairs({
   -- Mobile Platforms' laser ranger: only of use with wires.
   ["circuit-network"] = {"ttc-laser-ranger"},
   ["electric-energy-distribution-1"] = {"ttc-power-connector"},
-  -- With the first grinder (shared/progression.lua).
-  -- With the first grinder, the first thing to pollute underground.
-  ["automation"] = {"ttc-mobile-floor", "ttc-air-vent"},
-  -- Floor 2's air is the first to watch.
-  ["ttc-reach-floor-2"] = {"ttc-pollution-monitor"}
+  -- With the first grinder (shared/progression.lua), the first thing to
+  -- pollute underground: vents, and a monitor to watch the air.
+  ["automation"] = {"ttc-mobile-floor", "ttc-air-vent", "ttc-pollution-monitor"},
+  -- Copper (steam power comes with the first copper-rich rock): its
+  -- granules into plates, and low pipes, which take copper.
+  ["steam-power"] = {"ttc-copper-plate-from-granules", "ttc-low-pipe", "ttc-low-pipe-riser"},
+  -- Reinforced heads take advanced circuits (and steel and sulfur).
+  ["advanced-circuit"] = {"ttc-reinforced-drill-head"}
 }) do
   for _, recipe in ipairs(recipes) do
     table.insert(data.raw.technology[technology].effects, {type = "unlock-recipe", recipe = recipe})

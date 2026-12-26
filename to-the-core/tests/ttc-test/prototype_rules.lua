@@ -46,24 +46,37 @@ local function amounts(list)
   return found
 end
 
-return function(check, research_trigger)
-  -- Every trigger in shared/progression.lua, as its technology has it.
+return function(check)
+  -- Every trigger in shared/progression.lua, as its technology has it: the
+  -- game's own, or a scripted one (runtime/progression.lua).
+  local goals = prototypes.mod_data["ttc-triggers"].data.goals
   local function trigger_wrong(name, wanted)
     local technology = prototypes.technology[name]
-    local got = research_trigger(name)
+    local got = technology.research_trigger
+    local goal = goals[name] or {}
     local description = got.trigger_description or {}
     local ok = true
     if wanted.floor then
       ok = description[1] == "ttc-trigger.reach-floor" and description[2] == tostring(wanted.floor)
         and technology.prerequisites["ttc-reach-floor-" .. wanted.floor] ~= nil
+    elseif wanted.craft and got.type == "scripted" then
+      -- Dug up: counted from the statistics.
+      ok = goal.kind == "produce" and goal.name == wanted.craft and goal.count == wanted.count
     elseif wanted.craft then
       ok = got.type == "craft-item" and got.item.name == wanted.craft and (got.count or 1) == (wanted.count or 1)
     elseif wanted.craft_fluid then
-      ok = got.type == "craft-fluid" and got.fluid.name == wanted.craft_fluid and got.amount == wanted.amount
+      local fluid = type(got.fluid) == "table" and got.fluid.name or got.fluid
+      ok = got.type == "craft-fluid" and fluid == wanted.craft_fluid and got.amount == wanted.amount
     elseif wanted.build then
       ok = got.type == "build-entity" and got.entity.name == wanted.build
     elseif wanted.kill then
-      ok = got.kill == wanted.kill
+      ok = got.type == "scripted" and goal.kind == "kill" and goal.count == wanted.kill
+    elseif wanted.craft_all then
+      ok = got.type == "scripted" and goal.kind == "craft-all" and #goal.parts == #wanted.craft_all
+      for index, part in ipairs(wanted.craft_all) do
+        local mine = goal.parts and goal.parts[index] or {}
+        ok = ok and mine.name == part[1] and mine.count == part[2]
+      end
     elseif wanted.discover then
       ok = description[1] == "ttc-trigger.discover" and description[2] == "[item=" .. wanted.discover .. "]"
     end
@@ -121,9 +134,7 @@ return function(check, research_trigger)
         end
       end
       for _, ingredient in ipairs(technology.research_unit_ingredients or {}) do
-        if ingredient.name ~= "ttc-milestone" then
-          leads[#leads + 1] = name .. " costs " .. ingredient.name
-        end
+        leads[#leads + 1] = name .. " costs " .. ingredient.name
       end
     end
   end

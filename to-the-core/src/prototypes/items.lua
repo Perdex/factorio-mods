@@ -232,6 +232,9 @@ table.insert(data.raw.recipe["small-lamp"].ingredients, {type = "item", name = "
 
 -- Bricks are fired clay, not stone: stone is the rubble digging leaves behind.
 data.raw.recipe["stone-brick"].ingredients = {{type = "item", name = "ttc-clay", amount = 4}}
+-- Landfill: stone bound with clay bricks.
+data.raw.recipe["landfill"].ingredients = {{type = "item", name = "stone", amount = 20},
+  {type = "item", name = "stone-brick", amount = 20}}
 for _, name in ipairs({"boiler", "steam-engine"}) do
   table.insert(data.raw.recipe[name].ingredients, {type = "item", name = "stone-brick", amount = 5})
 end

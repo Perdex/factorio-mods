@@ -269,6 +269,8 @@ local function initialize()
   pollution.initialize()
   low_pipe.migrate_risers()
   low_pipe.rescan()
+  -- Milestone research is gone: technologies unlock by triggers.
+  storage.ttc.milestones = nil
   for _, layer in ipairs(layer_configs) do
     local surface = game.surfaces[layer.surface_name]
     if surface then
@@ -437,9 +439,9 @@ remote.add_interface("to-the-core", {
   irradiate_buildings = function()
     radiation.damage_buildings()
   end,
-  -- How far a force is towards a milestone technology's goal, in the
-  -- goal's count (runtime/progression.lua).
-  milestone_progress = function(force_index, technology)
+  -- How far a force is towards a scripted technology's trigger, in its
+  -- count (runtime/progression.lua).
+  trigger_progress = function(force_index, technology)
     return progression.progress(game.forces[force_index], technology)
   end,
   -- What the core drill's depth panel sets: options = {use_loaders}.
@@ -541,12 +543,11 @@ script.on_event(defines.events.on_entity_cloned, function(event)
     unloader.register(event.destination)
   end
 end)
--- Milestone research: the script moves the bars (runtime/progression.lua).
-script.on_event({
-  defines.events.on_research_started,
-  defines.events.on_research_cancelled,
-  defines.events.on_research_finished
-}, progression.on_research_changed)
+-- Scripted trigger technologies (runtime/progression.lua): once one is
+-- researched, those it makes available start counting at once.
+script.on_event(defines.events.on_research_finished, function(event)
+  progression.check(event.research.force)
+end)
 script.on_nth_tick(progression.interval, progression.tick)
 script.on_nth_tick(require("shared.radiation").interval, radiation.tick)
 script.on_nth_tick(pollution.interval, pollution.tick)

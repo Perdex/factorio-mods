@@ -37,29 +37,6 @@ local function check(name, ok, detail)
   helpers.write_file(results_file, (ok and "PASS\t" or "FAIL\t") .. name .. "\n", true)
 end
 
--- A technology's unlock, as the research trigger it would be: milestone
--- technologies (prototypes/milestones.lua) keep theirs as a goal instead.
-local function research_trigger(name)
-  local goal = prototypes.mod_data["ttc-milestones"].data.goals[name]
-  if not goal then
-    return prototypes.technology[name].research_trigger
-  end
-  if goal.kind == "craft" then
-    return {type = "craft-item", item = {name = goal.name}, count = goal.count}
-  elseif goal.kind == "fluid" then
-    return {type = "craft-fluid", fluid = {name = goal.name}, amount = goal.count}
-  elseif goal.kind == "build" then
-    return {type = "build-entity", entity = {name = goal.name}}
-  elseif goal.kind == "floor" then
-    return {type = "scripted", trigger_description = {"ttc-trigger.reach-floor", tostring(goal.floor)}}
-  elseif goal.kind == "kill" then
-    return {type = "scripted", kill = goal.count}
-  elseif goal.kind == "craft-all" then
-    return {type = "scripted", parts = goal.parts}
-  end
-  return {type = "scripted", trigger_description = {"ttc-trigger.discover", "[item=" .. goal.name .. "]"}}
-end
-
 local S, B, D, M, W, C, chute, pipe, stray, combinator, reinforced, obstacle, pit_neighbour, V, vein_tile
 local crusher, crush_tile
 -- A vein bore on a force with mining productivity, and what it brought up.
@@ -662,7 +639,7 @@ script.on_event(defines.events.on_tick, function(event)
     pulses = pulses + 1
   end
   if tick == 1 then
-    prototype_rules(check, research_trigger)
+    prototype_rules(check)
     -- Veins are tested on their own; the rest of the test digs plain rock.
     remote.call("to-the-core", "set_veins", false)
     S = game.create_surface("ttc-floor-1", {width = 1, height = 1})
@@ -957,11 +934,18 @@ script.on_event(defines.events.on_tick, function(event)
       game.forces.player.get_item_production_statistics(S).get_input_count("ttc-clay") >= 20)
     check("no iron on floor 1", game.forces.player.get_item_production_statistics(S).get_input_count("iron-ore") == 0)
     local recipes = game.forces.player.recipes
+    -- Iron is discovered with the first iron-rich rock dug up: the test's
+    -- own bores have dug some by now.
+    local iron_found = game.forces.player.technologies["ttc-iron-discovery"].researched
     check("belts, inserters and arms wait for iron; the burner mining drill never comes",
-      not recipes["transport-belt"].enabled and not recipes["burner-inserter"].enabled
-      and not recipes["firearm-magazine"].enabled and not recipes["light-armor"].enabled
-      and not recipes["stone-wall"].enabled
-      and not recipes["burner-mining-drill"].enabled)
+      (iron_found or not (recipes["transport-belt"].enabled or recipes["burner-inserter"].enabled
+        or recipes["firearm-magazine"].enabled or recipes["light-armor"].enabled or recipes["stone-wall"].enabled))
+      and prototypes.technology["ttc-first-iron"].prerequisites["ttc-iron-discovery"] ~= nil
+      and prototypes.technology["ttc-firearms"].prerequisites["ttc-first-iron"] ~= nil
+      and not recipes["burner-mining-drill"].enabled,
+      {iron_found = iron_found, belt = recipes["transport-belt"].enabled, inserter = recipes["burner-inserter"].enabled,
+        magazine = recipes["firearm-magazine"].enabled, armor = recipes["light-armor"].enabled,
+        wall = recipes["stone-wall"].enabled, drill = recipes["burner-mining-drill"].enabled})
     if remote.interfaces["freeplay"] then
       local ship = remote.call("freeplay", "get_ship_items")
       check("core drill waits in the crashed ship", ship["ttc-core-drill"] == 1, serpent.line(ship))
@@ -2169,21 +2153,13 @@ script.on_event(defines.events.on_tick, function(event)
     end
     check("a new floor's landing opens with no vein showing", shown == 0 and ring_veins == 0,
       {shown = shown, ring_veins = ring_veins, veins_further_out = beyond})
-    check("reaching floor 2 researches its technologies, and what waited only for it",
-      game.forces.player.technologies["ttc-reach-floor-2"].researched
-      and game.forces.player.technologies["military"].researched)
-    local hot = game.surfaces["ttc-floor-5"]
-    local uranium = hot and game.forces.player.get_item_production_statistics(hot).get_input_count("uranium-ore") or 0
+    check("reaching floor 2 researches its technology",
+      game.forces.player.technologies["ttc-reach-floor-2"].researched)
     local player_force = game.forces.player
-    check("counted goals wait to be chosen, whatever's been made", uranium > 0
-      and not player_force.technologies["ttc-firearms"].researched
-      and not player_force.technologies["ttc-water-pipes"].researched, uranium)
-    -- First of a kind and discoveries, met: done without being chosen.
-    check("first-of-a-kind goals and discoveries finish by themselves once met",
-      player_force.technologies["ttc-first-iron"].researched
-      and player_force.technologies["ttc-iron-discovery"].researched
-      and player_force.recipes["transport-belt"].enabled and player_force.recipes["burner-inserter"].enabled
-      and player_force.recipes["ttc-sort-iron-rich-rock"].enabled
+    -- A discovery: done by itself once met, with the grinder.
+    check("a discovery researches itself once met, unlocking what it found",
+      player_force.technologies["ttc-iron-discovery"].researched
+      and player_force.recipes["ttc-sort-iron-rich-rock"].enabled and player_force.recipes["ttc-grinder"].enabled
       and not player_force.recipes["burner-mining-drill"].enabled)
     check("floor 3 technologies still wait", not game.forces.player.technologies["radar"].researched)
 
@@ -2215,39 +2191,35 @@ script.on_event(defines.events.on_tick, function(event)
       and S.count_entities_filtered({name = "ttc-stairs-art", position = drill_position, radius = 4}) == 2,
       again_problems)
   elseif tick == 21002 then
-    -- Milestone research (runtime/progression.lua).
-    local force = game.forces.player
-    -- A counted goal (20 iron plates): what was made before doesn't count.
-    force.research_queue = {"ttc-firearms"}
+    -- Scripted triggers (runtime/progression.lua). A kill trigger (50
+    -- enemies): what's killed before it's available doesn't count.
+    local technology = game.forces.player.technologies["physical-projectile-damage-1"]
+    technology.researched = false
+    for _, prerequisite in pairs(technology.prerequisites) do
+      prerequisite.researched = false
+    end
+    game.forces.player.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 30)
   elseif tick == 21004 then
-    local force = game.forces.player
-    check("a counted goal starts from nothing", not force.technologies["ttc-firearms"].researched
-      and remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 0,
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
-    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+    for _, prerequisite in pairs(game.forces.player.technologies["physical-projectile-damage-1"].prerequisites) do
+      prerequisite.researched = true
+    end
   elseif tick == 21070 then
     local force = game.forces.player
-    check("it counts what's made while it's chosen, and its bar shows it",
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 10
-      and math.abs(force.research_progress - 0.5) < 0.01, {force.research_progress})
-    -- Over to another counted goal (50 iron plates), while more iron is
-    -- made.
-    force.research_queue = {"ttc-water-pipes"}
-    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 30)
+    check("a counted trigger starts from nothing once available",
+      remote.call("to-the-core", "trigger_progress", force.index, "physical-projectile-damage-1") == 0
+      and not force.technologies["physical-projectile-damage-1"].researched,
+      remote.call("to-the-core", "trigger_progress", force.index, "physical-projectile-damage-1"))
+    -- Biters count; trees don't.
+    local kills = force.get_kill_count_statistics(game.surfaces.nauvis)
+    kills.on_flow("small-biter", 30)
+    kills.on_flow("tree-01", 40)
   elseif tick == 21140 then
     local force = game.forces.player
-    check("the other counted goal counts what's made while it's chosen",
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-water-pipes") == 30
-      and not force.technologies["ttc-water-pipes"].researched,
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-water-pipes"))
-    force.research_queue = {"ttc-firearms"}
-  elseif tick == 21142 then
-    local force = game.forces.player
-    check("switching away keeps what a counted goal had, and what's made meanwhile doesn't count",
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms") == 10
-      and not force.technologies["ttc-firearms"].researched,
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-firearms"))
-    force.get_item_production_statistics(game.surfaces.nauvis).on_flow("iron-plate", 10)
+    check("a kill trigger counts enemies killed since it's available, not trees",
+      remote.call("to-the-core", "trigger_progress", force.index, "physical-projectile-damage-1") == 30
+      and not force.technologies["physical-projectile-damage-1"].researched,
+      remote.call("to-the-core", "trigger_progress", force.index, "physical-projectile-damage-1"))
+    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
   elseif tick == 21020 then
     -- Holes (runtime/holes.lua): on the surface over floor 1, one on floor 1
     -- under it over floor 2, and one over rock (refused); scaffolding over
@@ -2563,7 +2535,7 @@ script.on_event(defines.events.on_tick, function(event)
       and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})
     check("the survey stake stands the surface's radiation", hole_test.stake_harmed == false, hole_test.stake_harmed)
     local survey = prototypes.technology["ttc-silo-survey"]
-    local survey_trigger = research_trigger("ttc-silo-survey")
+    local survey_trigger = prototypes.technology["ttc-silo-survey"].research_trigger
     check("the silo survey comes partway through floor 4, before the silo", survey.prerequisites["ttc-reach-floor-4"] ~= nil
       and survey_trigger.type == "craft-item" and survey_trigger.item.name == "ttc-laser-ranger"
       and survey.effects[1].recipe == "ttc-silo-stake",
@@ -2823,10 +2795,10 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     local unlocks_monitor = false
-    for _, effect in ipairs(prototypes.technology["ttc-reach-floor-2"].effects) do
+    for _, effect in ipairs(prototypes.technology["automation"].effects) do
       unlocks_monitor = unlocks_monitor or effect.recipe == "ttc-pollution-monitor"
     end
-    check("a pollution monitor shows and outputs its chunk's pollution, from floor 2", shown == 250
+    check("a pollution monitor shows and outputs its chunk's pollution, from the first grinder", shown == 250
       and slot and slot.value and slot.value.name == "ttc-pollution" and slot.min == 250
       and label and label:find("250", 1, true) and unlocks_monitor
       and not prototypes.recipe["ttc-pollution-monitor"].ingredients[3].name:find("circuit"),
@@ -3119,50 +3091,30 @@ script.on_event(defines.events.on_tick, function(event)
     shield_test.body.destroy()
   elseif tick == 21210 then
     local force = game.forces.player
-    check("a counted goal finishes once met", force.technologies["ttc-firearms"].researched
-      and force.recipes["light-armor"].enabled and force.current_research == nil)
-  elseif tick == 21212 then
-    -- A kill goal (50 enemies): its prerequisites done, chosen.
-    local force = game.forces.player
-    local technology = force.technologies["physical-projectile-damage-1"]
+    check("a kill trigger researches itself once met, never queued",
+      force.technologies["physical-projectile-damage-1"].researched and force.current_research == nil)
+    -- A trigger of two items (1000 iron plates and 200 copper plates), made
+    -- available anew.
+    local technology = force.technologies["ttc-ore-grinding"]
+    technology.researched = false
     for _, prerequisite in pairs(technology.prerequisites) do
       prerequisite.researched = true
     end
-    force.research_queue = {"physical-projectile-damage-1"}
   elseif tick == 21245 then
-    -- Biters count; trees don't.
-    local kills = game.forces.player.get_kill_count_statistics(game.surfaces.nauvis)
-    kills.on_flow("small-biter", 30)
-    kills.on_flow("tree-01", 40)
-  elseif tick == 21310 then
-    local force = game.forces.player
-    check("a kill goal counts enemies killed while it's chosen, not trees",
-      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1") == 30
-      and not force.technologies["physical-projectile-damage-1"].researched,
-      remote.call("to-the-core", "milestone_progress", force.index, "physical-projectile-damage-1"))
-    force.get_kill_count_statistics(game.surfaces.nauvis).on_flow("small-biter", 20)
-  elseif tick == 21370 then
-    check("a kill goal finishes once met", game.forces.player.technologies["physical-projectile-damage-1"].researched)
-    -- A goal of two items (1000 iron plates and 200 copper plates): chosen,
-    -- more than enough of one made, too little of the other.
-    local force = game.forces.player
-    force.technologies["ttc-reach-floor-3"].researched = true
-    force.research_queue = {"ttc-ore-grinding"}
-  elseif tick == 21372 then
+    -- More than enough of one, too little of the other.
     local statistics = game.forces.player.get_item_production_statistics(game.surfaces.nauvis)
     statistics.on_flow("iron-plate", 1500)
     statistics.on_flow("copper-plate", 100)
-  elseif tick == 21440 then
+  elseif tick == 21310 then
     local force = game.forces.player
-    check("a goal of two items counts each up to its own amount, and waits for both",
-      remote.call("to-the-core", "milestone_progress", force.index, "ttc-ore-grinding") == 1100
-      and not force.technologies["ttc-ore-grinding"].researched
-      and math.abs(force.research_progress - 1100 / 1200) < 0.01,
-      {remote.call("to-the-core", "milestone_progress", force.index, "ttc-ore-grinding"), force.research_progress})
+    check("a trigger of two items counts each up to its own amount, and waits for both",
+      remote.call("to-the-core", "trigger_progress", force.index, "ttc-ore-grinding") == 1100
+      and not force.technologies["ttc-ore-grinding"].researched,
+      remote.call("to-the-core", "trigger_progress", force.index, "ttc-ore-grinding"))
     force.get_item_production_statistics(game.surfaces.nauvis).on_flow("copper-plate", 100)
-  elseif tick == 21510 then
+  elseif tick == 21370 then
     local force = game.forces.player
-    check("a goal of two items finishes once both are met, unlocking ore grinding",
+    check("a trigger of two items researches itself once both are met, unlocking ore grinding",
       force.technologies["ttc-ore-grinding"].researched and force.recipes["ttc-grind-iron-ore"].enabled
       and force.recipes["ttc-grind-copper-ore"].enabled)
   elseif tick == 21380 then
@@ -3378,7 +3330,7 @@ script.on_event(defines.events.on_tick, function(event)
       and pit_test.floor_rails_before == 12 and pit_test.floor_rails_after == 6
       and pit_test.from_below.new_rail == 1, pit_test)
     local plans = prototypes.technology["ttc-core-drill-plans"]
-    local plans_trigger = research_trigger("ttc-core-drill-plans")
+    local plans_trigger = prototypes.technology["ttc-core-drill-plans"].research_trigger
     check("the core drill plans rebuild a lost core drill, from floor 2's iron",
       plans.prerequisites["ttc-first-iron"] ~= nil and plans_trigger.type == "craft-item"
       and plans_trigger.item.name == "iron-plate" and plans.effects[1].recipe == "ttc-core-drill"
