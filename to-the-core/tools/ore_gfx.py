@@ -1,13 +1,12 @@
-"""Render the icons of the metal-rich rock in the walls and the granules
-ground out of it (64x64 each).
+"""Render the icons of the rock from the walls, which start from the base
+game's stone icon, and the biter egg (64x64 each). (The granules ground out
+of the rock, and oil sand, are heaps drawn in tools/item_gfx.py.)
 
 Outputs into <out>:
   iron-rich-rock.png    the base game's stones, the two small ones iron
   copper-rich-rock.png  the same, the two small ones copper
-  iron-granules.png     a heap of small iron pellets
-  copper-granules.png   the same in copper
   oily-rock.png         the stones, the two small ones black with oil
-  oil-sand.png          a heap of dark, oily grains
+  hardened-stone.png    the stones turned about, dark slate, quartz veined
   biter-egg.png         a pale, veined egg
 
 Usage: python3 ore_gfx.py <output-dir> [base stone icon]
@@ -70,35 +69,54 @@ def rich_rock(stone_icon, colour):
     return img.resize((C, C), Image.LANCZOS)
 
 
-def granules(light, dark, seed):
-    img = Image.new("RGBA", (C, C), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    rng = random.Random(seed)
-    # A low heap: pellets packed tighter and higher towards the middle.
-    pellets = []
-    for _ in range(110):
-        x = rng.gauss(0.5, 0.2)
-        top = 0.9 - 0.62 * math.exp(-((x - 0.5) / 0.26) ** 2)
-        y = rng.uniform(top, 0.9)
-        pellets.append((y, x))
-    for y, x in sorted(pellets):
-        r = C * rng.uniform(0.05, 0.075)
-        cx, cy = x * C, y * C
-        d.ellipse([cx - r, cy - r * 0.85, cx + r, cy + r * 0.85], fill=dark)
-        d.ellipse([cx - r * 0.8, cy - r * 0.8, cx + r * 0.5, cy + r * 0.4], fill=light)
-    return img
-
-
 def save(img, name):
     img.filter(ImageFilter.GaussianBlur(SS * 0.3)).resize((64, 64), Image.LANCZOS).save(f"{out}/{name}.png", optimize=True)
 
 
 save(rich_rock(stone_icon, (112, 124, 142)), "iron-rich-rock")
 save(rich_rock(stone_icon, (206, 112, 52)), "copper-rich-rock")
-save(granules((150, 160, 172), (64, 70, 80), 1), "iron-granules")
-save(granules((226, 140, 82), (120, 62, 30), 2), "copper-granules")
 save(rich_rock(stone_icon, (44, 38, 34)), "oily-rock")
-save(granules((92, 72, 46), (22, 17, 12), 3), "oil-sand")
+
+
+def hardened_stone(stone_icon):
+    """Stone from the deep shafts: the base game's stones turned about, dark
+    slate in place of sandstone, harder in its shading, quartz veined."""
+    img = ImageOps.mirror(Image.open(stone_icon).convert("RGBA").crop((0, 0, 64, 64)))
+    alpha = img.getchannel("A")
+    found = stones(alpha)
+    # Its light and dark, stretched, onto slate.
+    grey = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=2).point(lambda v: int(255 * (v / 255) ** 1.25))
+    dark, light = (30, 34, 44), (156, 164, 178)
+    slate = Image.merge("RGB", [grey.point(lambda v, a=a, b=b: a + (b - a) * v // 255) for a, b in zip(dark, light)])
+    out_img = slate.convert("RGBA")
+    out_img.putalpha(alpha)
+    out_img = out_img.resize((C, C), Image.LANCZOS)
+    # Veins: a pale crack or two across each stone, kept inside it.
+    rng = random.Random(17)
+    veins = Image.new("RGBA", (C, C), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(veins)
+    for stone in found:
+        xs, ys = [x for x, _ in stone], [y for _, y in stone]
+        cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
+        span = (max(xs) - min(xs) + max(ys) - min(ys)) / 2
+        for _ in range(1 if len(stone) < 300 else 2):
+            a = rng.uniform(-1.3, 1.3)
+            off = rng.uniform(-0.25, 0.25) * span
+            x, y = cx - math.cos(a) * span * 0.7 + off * math.sin(a), cy - math.sin(a) * span * 0.7 - off * math.cos(a)
+            pts = [(x * SS, y * SS)]
+            for _ in range(5):
+                a += rng.uniform(-0.5, 0.5)
+                x += math.cos(a) * span * 0.28
+                y += math.sin(a) * span * 0.28
+                pts.append((x * SS, y * SS))
+            vd.line(pts, fill=(206, 212, 222, 220), width=int(1.2 * SS), joint="curve")
+    inside = out_img.getchannel("A").filter(ImageFilter.MinFilter(4 * SS + 1))
+    veins.putalpha(Image.composite(veins.getchannel("A"), Image.new("L", (C, C), 0), inside))
+    out_img.alpha_composite(veins)
+    return out_img
+
+
+save(hardened_stone(stone_icon), "hardened-stone")
 
 
 def biter_egg():

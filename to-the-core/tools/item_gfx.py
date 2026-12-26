@@ -7,7 +7,7 @@ import math
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 out = sys.argv[1]
 SS = 4
@@ -147,105 +147,164 @@ def biomass():
     return img
 
 
-def gravel():
-    """A loose heap of separate, angular stones, each lit from the top left."""
-    rng = random.Random(9)
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ground_shadow(img, 0.08, 0.92, 0.84, 0.05)
-    d = ImageDraw.Draw(img)
-    stones = [  # back to front: cx, cy, rx, ry, colour
-        (0.36, 0.42, 0.15, 0.12, (132, 128, 122)),
-        (0.63, 0.39, 0.16, 0.13, (108, 110, 118)),
-        (0.2, 0.63, 0.14, 0.12, (142, 126, 106)),
-        (0.49, 0.6, 0.17, 0.14, (124, 120, 114)),
-        (0.78, 0.62, 0.15, 0.13, (148, 142, 134)),
-        (0.33, 0.77, 0.13, 0.09, (112, 106, 98)),
-        (0.64, 0.78, 0.14, 0.09, (132, 122, 110)),
-    ]
-    for cx, cy, rx, ry, col in stones:
-        pts = blob(cx, cy, rx, ry, rng.randint(5, 7), 0.16, rng)
-        d.polygon(pts, fill=col + (255,), outline=(40, 38, 36, 255), width=SS * 2)
-        # lit upper facet, pulled toward the top left
-        top = [(S * cx + (x - S * cx) * 0.6 - S * rx * 0.2, S * cy + (y - S * cy) * 0.5 - S * ry * 0.3) for x, y in pts]
-        d.polygon(top, fill=shade(col, 36))
-        # shadowed lower-right edge
-        d.line([pts[0], pts[1], pts[2]], fill=shade(col, -42), width=SS * 3)
-        # glint
-        gx, gy = S * (cx - rx * 0.4), S * (cy - ry * 0.45)
-        d.line([(gx, gy), (gx + S * rx * 0.4, gy - S * ry * 0.12)], fill=shade(col, 84), width=SS * 2)
-    return img
+# The loose materials (dust, sand, oil sand, gravel, granules) share one look:
+# a heap on the same ground shadow, lit from the top left, with the same dark
+# outline; what tells them apart is the grain (powder, sand, pellets or
+# stones), the heap's height and the colour.
+FOOT = 0.84
 
 
-def sand():
-    """A smooth cone of sand, sunlit on the left, with ripples down its flanks
-    and a trickle still pouring onto its peak."""
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ground_shadow(img, 0.04, 0.96, 0.85, 0.05)
-    light, dark = (236, 206, 144), (178, 136, 78)
-    top_y, foot_y = 0.28, 0.85
+def mound(peak, x0=0.08, x1=0.92):
+    """A heap's outline, foot to foot over its top, `peak` its top's y."""
+    pts = []
+    for i in range(33):
+        t = i / 32
+        bulge = math.sin(math.pi * t) ** 0.75
+        pts.append((S * (x0 + (x1 - x0) * t), S * (FOOT - (FOOT - peak) * bulge)))
+    return pts
 
-    def flank(t):  # slightly bulging flank, t from 0 (foot) to 1 (peak)
-        return foot_y - (foot_y - top_y) * t * (1.3 - 0.3 * t)
-    ts = [i / 40 for i in range(41)]
-    left = [(S * (0.04 + 0.46 * t), S * flank(t)) for t in ts]
-    right = [(S * (0.96 - 0.46 * t), S * flank(t)) for t in ts][::-1]
+
+def smooth_heap(img, peak, light, dark, edge, grains, seed):
+    """A heap of something fine: a body lit on the left, shaded on the
+    right, a rim of light over its top, and a sprinkling of grains."""
+    ground_shadow(img, 0.05, 0.95, FOOT, 0.045)
+    outline = mound(peak)
     body = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(body)
-    bd.polygon(left + right, fill=light + (255,))
-    bd.polygon(right + [(S * 0.64, S * foot_y)], fill=dark + (255,))
-    outlined(img, body, (104, 74, 34))
-    speckle(img, body, (212, 178, 118), 5, 500, (0.006, 0.012), 26)
+    ImageDraw.Draw(body).polygon(outline, fill=light + (255,))
+    # The shade: dark from just right of the top down to the foot, soft-edged.
+    shadow = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(shadow).polygon([(S * 0.56, S * peak), (S * 1.0, S * peak), (S * 1.0, S), (S * 0.66, S)], fill=255)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(SS * 4))
+    shaded = Image.new("RGBA", (S, S), dark + (255,))
+    shaded.putalpha(Image.composite(shadow, Image.new("L", (S, S), 0), body.getchannel("A")))
+    body.alpha_composite(shaded)
+    outlined(img, body, edge)
+    speckle(img, body, grains, seed, 90, (0.008, 0.013), 22)
     d = ImageDraw.Draw(img)
-    # ripples curving around the cone
-    for k, y in enumerate((0.5, 0.61, 0.72)):
-        t = min(ts, key=lambda t: abs(flank(t) - y))
-        half = 0.46 * (1 - t) - 0.03
-        pts = [(S * (0.5 - half + 2 * half * i / 12), S * (y + 0.05 * math.sin(math.pi * i / 12) + 0.012 * math.sin(i * 1.7 + k)))
-               for i in range(13)]
-        d.line(pts, fill=(150, 110, 58, 255), width=SS * 2, joint="curve")
-        d.line([(px, py - SS * 2) for px, py in pts[1:6]], fill=(252, 236, 192, 255), width=SS, joint="curve")
-    # a stream of grains still pouring onto the peak, splashing off it
-    rng = random.Random(41)
-    grains = [(0.5 + rng.uniform(-0.012, 0.012) * (1 + 2 * y), y, rng.uniform(0.012, 0.018)) for y in (i * 0.028 for i in range(10))]
-    grains += [(0.5 + dx, 0.28 + dy, 0.012) for dx, dy in ((-0.07, -0.02), (0.06, -0.035), (-0.1, 0.02), (0.11, 0.01))]
-    for x, y, r in grains:
-        d.ellipse([S * (x - r - 0.006), S * (y - r - 0.006), S * (x + r + 0.006), S * (y + r + 0.006)], fill=(104, 74, 34, 255))
-    for x, y, r in grains:
-        d.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=(232, 200, 136, 255))
-    return img
+    lit = [(x, y + SS * 3) for x, y in outline[5:15]]
+    d.line(lit, fill=shade(light, 34), width=SS * 2, joint="curve")
+    return d
+
+
+def core(img, peak, col, edge):
+    """A coarse heap's inside, seen between its pieces: the mound in a dark
+    tone of the material, outlined like the fine heaps."""
+    ground_shadow(img, 0.05, 0.95, FOOT, 0.045)
+    body = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(body).polygon(mound(peak + 0.08, 0.17, 0.83), fill=col + (255,))
+    outlined(img, body, edge)
+
+
+def lumps(peak, count, size, seed, x0=0.1, x1=0.9, gap=1.6):
+    """Where the pieces of a coarse heap go: rows from the foot up, each
+    row narrower, inside the mound; back (higher) rows first."""
+    rng = random.Random(seed)
+    spots, y, row = [], FOOT - size * 0.7, 0
+    while len(spots) < count and y > peak:
+        # The mound's half-width at this height, the same curve as mound().
+        h = min(1.0, (FOOT - y) / (FOOT - peak))
+        half = (x1 - x0) * (0.5 - math.asin(h ** (4 / 3)) / math.pi) - size * 0.3
+        n = max(1, round(2 * half / (size * gap)))
+        for k in range(n):
+            x = 0.5 - half + (2 * half) * (k + 0.5) / n + rng.uniform(-0.25, 0.25) * size
+            spots.append((x, y + rng.uniform(-0.2, 0.2) * size))
+        y -= size * gap * 0.62
+        row += 1
+    return sorted(spots[:count], key=lambda p: p[1])
 
 
 def dust():
-    """A low drift of fine grey powder with a cloud billowing off it."""
+    """A low drift of fine powder, the winnower's plume colour, with a wisp
+    lifting off it to the right."""
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ground_shadow(img, 0.06, 0.94, 0.86, 0.04)
-    # cloud: soft overlapping puffs, shaded underneath, behind the drift
-    cloud = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    cd = ImageDraw.Draw(cloud)
-    puffs = [(0.3, 0.52, 0.17), (0.52, 0.4, 0.19), (0.72, 0.5, 0.16), (0.36, 0.28, 0.13), (0.62, 0.22, 0.14),
-             (0.18, 0.36, 0.1), (0.84, 0.32, 0.1)]
-    for scale, dx, dy, col in ((1.0, 0, 0, (136, 132, 126)), (0.84, -0.12, -0.15, (204, 200, 192)), (0.42, -0.3, -0.36, (240, 238, 232))):
-        for x, y, r in puffs:
-            rr = r * scale
-            cx, cy = x + r * dx, y + r * dy
-            cd.ellipse([S * (cx - rr), S * (cy - rr), S * (cx + rr), S * (cy + rr)], fill=col + (255,))
-    cloud = cloud.filter(ImageFilter.GaussianBlur(SS * 2.5))
-    cloud.putalpha(cloud.getchannel("A").point(lambda v: int(v * 0.9)))
-    img.alpha_composite(cloud)
-    # the drift: flat and wide, nothing like the sand cone
-    drift = [(S * (0.06 + 0.88 * i / 24), S * (0.85 - 0.2 * math.sin(math.pi * i / 24) ** 0.6)) for i in range(25)]
-    body = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(body).polygon(drift, fill=(184, 180, 172, 255))
-    outlined(img, body, (78, 76, 72))
-    speckle(img, body, (200, 196, 188), 3, 300, (0.005, 0.01), 14)
+    light, dark = (206, 190, 154), (156, 138, 104)
+    smooth_heap(img, 0.6, light, dark, (92, 78, 56), (222, 208, 176), 3)
+    # The wisp: soft puffs rising and drifting right, fading as they go.
+    wisp = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(wisp)
+    for x, y, r, a in ((0.42, 0.5, 0.1, 230), (0.55, 0.38, 0.13, 200), (0.72, 0.27, 0.15, 150), (0.86, 0.2, 0.12, 90)):
+        wd.ellipse([S * (x - r), S * (y - r * 0.8), S * (x + r), S * (y + r * 0.8)], fill=(214, 198, 164, min(255, a + 40)))
+    img.alpha_composite(wisp.filter(ImageFilter.GaussianBlur(SS * 2.5)))
     d = ImageDraw.Draw(img)
-    d.line(drift[3:13], fill=(234, 232, 226, 255), width=SS * 2, joint="curve")
-    # motes drifting out of the cloud
     rng = random.Random(13)
-    for _ in range(18):
-        x, y = rng.uniform(0.06, 0.94), rng.uniform(0.04, 0.66)
-        r = rng.uniform(0.008, 0.016)
-        d.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=(226, 222, 214, 230))
+    for _ in range(8):
+        x, y = rng.uniform(0.5, 0.92), rng.uniform(0.12, 0.45)
+        r = rng.uniform(0.008, 0.013)
+        d.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=(224, 210, 178, 220))
+    return img
+
+
+def sand(light=(234, 198, 122), dark=(184, 138, 70), edge=(104, 72, 30), grains=(214, 172, 100), seed=5):
+    """A tall, smooth heap of golden grains, a few rolled to its foot."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = smooth_heap(img, 0.3, light, dark, edge, grains, seed)
+    for x, y in ((0.06, 0.83), (0.93, 0.82), (0.88, 0.86)):
+        r = 0.018
+        d.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=light + (255,), outline=edge + (255,), width=SS)
+    return img
+
+
+def oil_sand():
+    """Sand soaked black with oil: the sand's heap, dark, with a wet sheen
+    and a pool of oil seeping out at its foot."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ground_shadow(img, 0.05, 0.95, FOOT, 0.045)
+    d = ImageDraw.Draw(img)
+    d.ellipse([S * 0.5, S * 0.79, S * 0.98, S * 0.9], fill=(14, 12, 10, 255))
+    d.arc([S * 0.6, S * 0.8, S * 0.9, S * 0.87], 200, 300, fill=(120, 118, 124, 255), width=SS * 2)
+    heap = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    hd = smooth_heap(heap, 0.3, (88, 70, 50), (36, 28, 20), (12, 10, 8), (110, 90, 64), 7)
+    # Gloss: bright streaks where the oil catches the light.
+    # The wet sheen: a soft band of light down the lit flank, kept on the heap.
+    sheen = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(sheen).line([(S * 0.2, S * 0.7), (S * 0.28, S * 0.5), (S * 0.4, S * 0.38)],
+                               fill=(214, 202, 180, 255), width=SS * 6, joint="curve")
+    sheen = sheen.filter(ImageFilter.GaussianBlur(SS * 1.8))
+    sheen.putalpha(ImageChops.multiply(sheen.getchannel("A"), heap.getchannel("A")))
+    heap.alpha_composite(sheen)
+    hd = ImageDraw.Draw(heap)
+    # Glints of oil, bright and sharp.
+    for x, y, r in ((0.3, 0.47, 0.02), (0.38, 0.4, 0.014), (0.24, 0.62, 0.014), (0.5, 0.56, 0.012), (0.62, 0.66, 0.01)):
+        hd.ellipse([S * (x - r), S * (y - r), S * (x + r), S * (y + r)], fill=(244, 240, 228, 255))
+    img.alpha_composite(heap)
+    return img
+
+
+def granules(light, dark, seed):
+    """A heap of round pellets, each with a dark rim and a glint."""
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    edge = shade(dark, -36)
+    core(img, 0.34, shade(dark, -22)[:3], edge[:3])
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed)
+    for x, y in lumps(0.3, 40, 0.09, seed, gap=1.2):
+        r = 0.076 * rng.uniform(0.9, 1.08)
+        d.ellipse([S * (x - r), S * (y - r * 0.9), S * (x + r), S * (y + r * 0.9)], fill=dark + (255,), outline=edge,
+                  width=SS * 2)
+        d.ellipse([S * (x - r * 0.72), S * (y - r * 0.72), S * (x + r * 0.42), S * (y + r * 0.36)], fill=light + (255,))
+        g = r * 0.2
+        d.ellipse([S * (x - r * 0.42 - g), S * (y - r * 0.42 - g), S * (x - r * 0.42 + g), S * (y - r * 0.42 + g)],
+                  fill=shade(light, 60))
+    return img
+
+
+def gravel():
+    """A heap of angular stones in mixed greys, each lit from the top left."""
+    rng = random.Random(9)
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    core(img, 0.3, (72, 70, 66), (30, 28, 26))
+    d = ImageDraw.Draw(img)
+    greys = [(150, 146, 138), (126, 128, 136), (160, 150, 132), (138, 134, 128), (116, 114, 110)]
+    for k, (cx, cy) in enumerate(lumps(0.24, 16, 0.14, 9, gap=1.15)):
+        col = greys[k % len(greys)]
+        rx, ry = 0.12 * rng.uniform(0.9, 1.1), 0.085 * rng.uniform(0.9, 1.1)
+        pts = blob(cx, cy, rx, ry, rng.randint(5, 6), 0.14, rng)
+        d.polygon(pts, fill=shade(col, -22), outline=(30, 28, 26, 255), width=SS * 2)
+        # The lit upper face, pulled up and left.
+        top = [(S * cx + (x - S * cx) * 0.72 - S * rx * 0.14, S * cy + (y - S * cy) * 0.6 - S * ry * 0.26) for x, y in pts]
+        d.polygon(top, fill=col + (255,))
+        gx, gy = S * (cx - rx * 0.45), S * (cy - ry * 0.5)
+        d.line([(gx, gy), (gx + S * rx * 0.45, gy - S * ry * 0.15)], fill=shade(col, 70), width=SS * 2)
     return img
 
 
@@ -341,6 +400,9 @@ save(metal_drill_head((150, 156, 166, 255), (50, 52, 58, 255), (188, 194, 204, 2
 # Dense, dark uranium-238 teeth with a faint green sheen.
 save(metal_drill_head((74, 80, 74, 255), (24, 28, 24, 255), (96, 150, 60, 255), (190, 255, 120, 255)), "depleted-uranium-drill-head")
 save(sand(), "sand")
+save(oil_sand(), "oil-sand")
+save(granules((168, 176, 188), (78, 84, 96), 1), "iron-granules")
+save(granules((236, 150, 88), (150, 74, 34), 2), "copper-granules")
 save(clay(), "clay")
 save(biomass(), "biomass")
 save(no_drill_head_alert(), "no-drill-head")

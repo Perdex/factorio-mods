@@ -99,18 +99,9 @@ make_item("ttc-dust", "dust", "z[ttc]-dust", 50, "raw-resource")
 data.raw.item["stone"].stack_size = 20
 
 -- The deep shafts' rock: too tough to sort by hand, and it doesn't stack.
--- Ground to gravel for now (prototypes/grinding.lua).
-local stone = data.raw.item["stone"]
-data:extend({
-  {
-    type = "item",
-    name = "ttc-hardened-stone",
-    icons = {{icon = stone.icon, icon_size = stone.icon_size or 64, tint = {r = 0.55, g = 0.56, b = 0.64}}},
-    subgroup = "raw-resource",
-    order = "z[ttc]-hardened-stone",
-    stack_size = 1
-  }
-})
+-- Ground to gravel for now (prototypes/grinding.lua). Its icon is the base
+-- game's stones as dark, veined slate (tools/ore_gfx.py).
+make_item("ttc-hardened-stone", "hardened-stone", "z[ttc]-hardened-stone", 1, "raw-resource")
 -- Metal-rich rock from the walls (iron from floor 2, copper from floor 3),
 -- ground (prototypes/grinding.lua), and iron-rich rock sorted by hand too;
 -- the granules smelt 4:1 to plates. Icons from tools/ore_gfx.py.
