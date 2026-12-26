@@ -414,6 +414,15 @@ script.on_event(defines.events.on_tick, function(event)
     check("a power connector makes both floors one power network", top and bottom
       and top.electric_network_id ~= nil and top.electric_network_id == bottom.electric_network_id,
       {top and top.electric_network_id, bottom and bottom.electric_network_id})
+    -- It hangs from the ceiling: another connector's top pole, or a
+    -- building, fits under it; solid rock doesn't take one.
+    local under = {}
+    for _, name in ipairs({"ttc-power-connector", "iron-chest"}) do
+      under[name] = S.can_place_entity({name = name, position = {98.5, 96.5}, force = "player"})
+    end
+    local in_rock = S.can_place_entity({name = "ttc-power-connector-outlet", position = {150.5, 150.5}, force = "player"})
+    check("a power connector's bottom pole leaves its tile free, but stays out of rock",
+      under["ttc-power-connector"] and under["iron-chest"] and not in_rock, {under, in_rock})
   end
   if tick == 12500 then
     -- A spot facing plain wall east, in a row of its own: the bore's middle.

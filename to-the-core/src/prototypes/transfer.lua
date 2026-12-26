@@ -309,9 +309,10 @@ local power = transfer.kinds.power
 -- Links the floors both ways.
 local power_icons = floor_arrows.icons(graphics .. "icons/power-connector.png", "both")
 
--- `picture`: the top or bottom pole's sprite, its indicator's arrow pointing
--- to the other floor.
-local function power_pole(name, picture)
+-- `picture`: the top or bottom pole's sprite (and its shadow's), its
+-- indicator's arrow pointing to the other floor; `wires`: its connection
+-- points, printed by the tool.
+local function power_pole(name, picture, wires)
   local pole = table.deepcopy(data.raw["electric-pole"]["medium-electric-pole"])
   pole.name = name
   pole.icon = nil
@@ -323,7 +324,7 @@ local function power_pole(name, picture)
   -- Covers only its own tile: it links floors, it isn't for powering things.
   pole.supply_area_distance = 0.5
   -- A mast of its own (tools/transfer_gfx.py), the wires on its
-  -- insulators: the tool prints these points.
+  -- insulators.
   pole.pictures = {
     layers = {
       {
@@ -335,7 +336,7 @@ local function power_pole(name, picture)
         scale = 0.5
       },
       {
-        filename = graphics .. "entities/power-connector-shadow.png",
+        filename = graphics .. "entities/" .. picture .. "-shadow.png",
         width = 512,
         height = 256,
         direction_count = 1,
@@ -345,17 +346,28 @@ local function power_pole(name, picture)
       }
     }
   }
-  pole.connection_points = {
-    {
-      wire = {copper = {0.2, -3.185}, red = {0.55, -2.8}, green = {-0.35, -2.8}},
-      shadow = {copper = {3.155, 0}, red = {3.147, 0}, green = {2.247, 0}}
-    }
-  }
+  pole.connection_points = {wires}
   return pole
 end
 
-add(power_pole(power.top, "power-connector-top"))
-add(power_pole(power.bottom, "power-connector-bottom"))
+-- The top pole: a short mast standing on its floor.
+add(power_pole(power.top, "power-connector-top", {
+  wire = {copper = {0.2, -1.785}, red = {0.55, -1.4}, green = {-0.35, -1.4}},
+  shadow = {copper = {1.856, 0}, red = {1.849, 0}, green = {0.949, 0}}
+}))
+-- The bottom pole hangs from the ceiling, its wires as high as a tall
+-- pole's: nothing on the ground, so buildings, players and a top pole
+-- (down to the next floor) can share its tile. Only rock keeps it out.
+local outlet = power_pole(power.bottom, "power-connector-bottom", {
+  wire = {copper = {0.2, -3.185}, red = {0.55, -2.8}, green = {-0.35, -2.8}},
+  shadow = {copper = {3.155, 0}, red = {3.147, 0}, green = {2.247, 0}}
+})
+outlet.collision_mask = {layers = {out_of_map = true}}
+-- Picked where it hangs: the junction box and crossarm.
+outlet.selection_box = {{-0.5, -3.3}, {0.5, -1.7}}
+-- The mast reaches the top of the screen above it.
+outlet.drawing_box_vertical_extension = 5.5
+add(outlet)
 add({
   type = "item",
   name = power.item,

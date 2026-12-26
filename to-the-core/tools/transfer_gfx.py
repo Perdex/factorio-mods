@@ -44,9 +44,33 @@ INSULATORS = {"copper": (0.2, 0, 4.55), "red": (0.55, 0, 4.0), "green": (-0.35, 
 CERAMIC = (232, 226, 210)
 
 
-def power_pole(up):
-    """`up`: the bottom pole, its indicator's arrow pointing up to the floor
-    above; else the top one, pointing down."""
+def crossarm(scene, drop, brace_to):
+    """The crossarm and its insulators, `drop` tiles below the tall mast's;
+    the braces meet the mast at height `brace_to`."""
+    arm = 3.8 - drop
+    scene.strut((-0.45, 0, arm), (0.65, 0, arm), 0.05, IRON_DARK)
+    scene.strut((-0.3, 0, arm), (0, 0, brace_to), 0.03, IRON_DARK)
+    scene.strut((0.5, 0, arm), (0, 0, brace_to), 0.03, IRON_DARK)
+    scene.strut((0, 0, 4.1 - drop), (0.2, 0, 4.25 - drop), 0.04, IRON_DARK)
+    # Insulators: ceramic bells with brass caps, a wire on each cap.
+    for u, v, z in INSULATORS.values():
+        z -= drop
+        scene.cylinder(u, v, 0.07, z - 0.25, z - 0.05, CERAMIC, sides=10)
+        scene.cylinder(u, v, 0.05, z - 0.05, z, BRASS, sides=10)
+
+
+def arrow(scene, face, tip, base, tail, half):
+    """A dark arrow on a face south at `face`, from `tail` to `tip` (heights)."""
+    ink = (16, 40, 72)
+    scene.quad((-half, face, base), (half, face, base), (0, face, tip), (0, face, tip), ink, glow=True)
+    scene.quad((-half / 3, face, base), (half / 3, face, base), (half / 3, face, tail), (-half / 3, face, tail),
+               ink, glow=True)
+
+
+def standing_pole(drop):
+    """The top pole, standing on its floor, the arrow on its indicator
+    pointing down to the floor below. `drop`: how much shorter than the
+    tall mast (3 brass-banded sections) it is, in tiles; 2 leaves one."""
     scene = render3d.Scene()
     # The base, where the power goes through the floor: riveted iron, a copper
     # cable trunk into the ground, a glowing indicator.
@@ -57,35 +81,63 @@ def power_pole(up):
         for v in (-0.3, 0.3):
             scene.cylinder(u, v, 0.03, 0.48, 0.51, BRASS, sides=8)
     scene.box(-0.17, 0.17, 0.38, 0.41, 0.08, 0.38, (120, 200, 255), glow=True)
-    # A dark arrow on it, toward the floor the other pole stands on.
-    face, ink = 0.412, (16, 40, 72)
-    tip, base, tail = (0.34, 0.23, 0.12) if up else (0.12, 0.23, 0.34)
-    scene.quad((-0.12, face, base), (0.12, face, base), (0, face, tip), (0, face, tip), ink, glow=True)
-    scene.quad((-0.04, face, base), (0.04, face, base), (0.04, face, tail), (-0.04, face, tail), ink, glow=True)
+    arrow(scene, 0.412, 0.12, 0.23, 0.34, 0.12)
     scene.cylinder(0.24, 0.22, 0.07, 0, 0.42, COPPER, sides=10)
     # The mast, brass-banded, and the crossarm.
-    scene.cylinder(0, 0, 0.09, 0.48, 4.1, IRON, sides=12)
+    scene.cylinder(0, 0, 0.09, 0.48, 4.1 - drop, IRON, sides=12)
     for z in (1.2, 2.2, 3.2):
-        scene.cylinder(0, 0, 0.11, z, z + 0.06, BRASS, sides=12)
-    scene.strut((-0.45, 0, 3.8), (0.65, 0, 3.8), 0.05, IRON_DARK)
-    scene.strut((-0.3, 0, 3.8), (0, 0, 3.3), 0.03, IRON_DARK)
-    scene.strut((0.5, 0, 3.8), (0, 0, 3.3), 0.03, IRON_DARK)
-    scene.strut((0, 0, 4.1), (0.2, 0, 4.25), 0.04, IRON_DARK)
-    # Insulators: ceramic bells with brass caps, a wire on each cap.
-    for u, v, z in INSULATORS.values():
-        scene.cylinder(u, v, 0.07, z - 0.25, z - 0.05, CERAMIC, sides=10)
-        scene.cylinder(u, v, 0.05, z - 0.05, z, BRASS, sides=10)
+        if z + 0.06 < 3.3 - drop:
+            scene.cylinder(0, 0, 0.11, z, z + 0.06, BRASS, sides=12)
+    crossarm(scene, drop, 3.3 - drop)
     return scene
 
 
-top_pole, bottom_pole = power_pole(up=False), power_pole(up=True)
+# The hanging mast: down from the ceiling (above the frame) to a junction box
+# just under the crossarm.
+HANG_TOP, BOX_BOTTOM, BOX_TOP = 8.0, 2.6, 3.1
+
+
+def hanging_pole(top=HANG_TOP):
+    """The bottom pole, hanging from the ceiling of its floor: nothing reaches
+    the ground. Its wires are where the tall mast's are; the arrow on the
+    junction box under it points up to the floor above."""
+    scene = render3d.Scene()
+    scene.cylinder(0, 0, 0.09, BOX_TOP, top, IRON, sides=12)
+    for z in (4.9, 5.9, 6.9):
+        if z + 0.06 < top:
+            scene.cylinder(0, 0, 0.11, z, z + 0.06, BRASS, sides=12)
+    scene.box(-0.17, 0.17, -0.17, 0.17, BOX_BOTTOM, BOX_TOP, IRON_PLATE)
+    scene.box(-0.19, 0.19, -0.19, 0.19, BOX_BOTTOM, BOX_BOTTOM + 0.03, BRASS_DARK)
+    # A sloped lid up to the mast, catching the light under its shade.
+    low, high = [(-0.17, -0.17), (0.17, -0.17), (0.17, 0.17), (-0.17, 0.17)], 0.08
+    for i in range(4):
+        (u0, v0), (u1, v1) = low[i], low[(i + 1) % 4]
+        scene.quad((u0, v0, BOX_TOP), (u1, v1, BOX_TOP),
+                   (u1 / 0.17 * high, v1 / 0.17 * high, BOX_TOP + 0.12),
+                   (u0 / 0.17 * high, v0 / 0.17 * high, BOX_TOP + 0.12), BRASS_DARK)
+    scene.box(-0.11, 0.11, 0.17, 0.19, BOX_BOTTOM + 0.06, BOX_TOP - 0.08, (120, 200, 255), glow=True)
+    arrow(scene, 0.192, 2.98, 2.86, 2.72, 0.08)
+    crossarm(scene, 0, 3.3)
+    return scene
+
+
+STANDING_DROP = 2.0
+top_pole, bottom_pole = standing_pole(STANDING_DROP), hanging_pole()
 render3d.render(top_pole, POLE_W, POLE_H, POLE_GROUND).save(f"{out}/power-connector-top.png", optimize=True)
 render3d.render(bottom_pole, POLE_W, POLE_H, POLE_GROUND).save(f"{out}/power-connector-bottom.png", optimize=True)
-render3d.shadow(top_pole, SHADOW_W, SHADOW_H, SHADOW_GROUND).save(f"{out}/power-connector-shadow.png",
+render3d.shadow(top_pole, SHADOW_W, SHADOW_H, SHADOW_GROUND).save(f"{out}/power-connector-top-shadow.png",
                                                                   optimize=True)
-render3d.icon(render3d.render(top_pole, POLE_W, POLE_H, POLE_GROUND)).save(f"{out}/power-connector-icon.png",
-                                                                           optimize=True)
+# Its shadow cut short, as if the ceiling's own shade took over: the frame
+# holds only so much of it.
+render3d.shadow(hanging_pole(top=5.8), SHADOW_W, SHADOW_H, SHADOW_GROUND).save(
+    f"{out}/power-connector-bottom-shadow.png", optimize=True)
+# The icon keeps the tall mast.
+render3d.icon(render3d.render(standing_pole(0), POLE_W, POLE_H, POLE_GROUND)).save(
+    f"{out}/power-connector-icon.png", optimize=True)
 east, south = -render3d.SUN[0] / render3d.SUN[2], -render3d.SUN[1] / render3d.SUN[2]
-for colour, (u, v, z) in INSULATORS.items():
-    print(f"{colour}: wire {{{u:.3f}, {v - z * render3d.RISE:.3f}}}, shadow "
-          f"{{{u + east * z:.3f}, {v + south * z:.3f}}}")
+for name, drop in (("top", STANDING_DROP), ("bottom", 0)):
+    print(name)
+    for colour, (u, v, z) in INSULATORS.items():
+        z -= drop
+        print(f"  {colour}: wire {{{u:.3f}, {v - z * render3d.RISE:.3f}}}, shadow "
+              f"{{{u + east * z:.3f}, {v + south * z:.3f}}}")

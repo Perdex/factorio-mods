@@ -35,6 +35,7 @@ Date: 2026-12-26
       worker robot speed 1 and storage 1 logistic robotics (each the technology that makes its goal).
     - Technology descriptions: the goal comes first.
     - Power connector, stairs: icons show up and down arrows, as the floor pipe's.
+    - Power connector: the lower pole hangs from the ceiling, blocking nothing (another connector or a building can share its tile); the upper pole is shorter.
     - Large tunnel bore on drilling mud: 60% speed (was half); its status keeps showing wall progress, the wall panel notes the mud.
   Graphics:
     - Low pipe: shows under the cursor while placing it, at its size.

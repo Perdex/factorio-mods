@@ -103,6 +103,7 @@ a pollution monitor outputs only its pollution: nothing set on it like a combina
 a pollution monitor shows and outputs its chunk's pollution, from the first grinder
 a power connector makes both floors one power network
 a power connector's bottom pole appears below
+a power connector's bottom pole leaves its tile free, but stays out of rock
 a pushed bore keeps its wire
 a pusher pulses for one tick per real push, none when blocked
 a pusher pushes the bore until the rock
