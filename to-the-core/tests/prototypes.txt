@@ -113,11 +113,13 @@ item ttc-laser-ranger: stack 50; places ttc-laser-ranger
 item ttc-low-pipe: stack 100; places ttc-low-pipe
 item ttc-low-pipe-riser: stack 100; places ttc-low-pipe-riser
 item ttc-magma-tap: stack 10; places ttc-magma-tap
+item ttc-magnet: stack 100
 item ttc-medium-biter-egg: stack 10; spoils in 10800
 item ttc-mk1-bore: stack 10; places ttc-mk1-bore
 item ttc-mk2-bore: stack 10; places ttc-mk2-bore
 item ttc-mk3-bore: stack 10; places ttc-mk3-bore
 item ttc-mobile-floor: stack 100
+item ttc-neodymium: stack 100
 item ttc-oil-sand: stack 100
 item ttc-oil-separator: stack 20; places ttc-oil-separator
 item ttc-oily-rock: stack 50
@@ -128,6 +130,9 @@ item ttc-pollution-monitor: stack 50; places ttc-pollution-monitor
 item ttc-power-connector: stack 20; places ttc-power-connector
 item ttc-power-connector-from-below: stack 20; places ttc-power-connector-from-below; hidden
 item ttc-push: stack 1; hidden
+item ttc-rare-earth-concentrate: stack 100
+item ttc-rare-earth-oxide: stack 100
+item ttc-rare-earth-rock: stack 50
 item ttc-reinforced-drill-head: stack 100
 item ttc-rocket-segment-1: stack 1
 item ttc-rocket-segment-2: stack 1
@@ -181,10 +186,13 @@ pipe-to-ground ttc-pipe-down: health 150
 reactor ttc-magma-tap: energy void; health 500
 recipe assembling-machine-1: time 0.5; in crafting; from iron-gear-wheel 5, iron-plate 9, stone-brick 5; makes assembling-machine-1 1
 recipe automation-science-pack: time 5; in crafting; from copper-plate 1, iron-gear-wheel 1; makes automation-science-pack 1; hidden
+recipe beacon: time 15; in crafting; from electronic-circuit 20, advanced-circuit 20, steel-plate 10, copper-cable 10, ttc-magnet 10; makes beacon 1
 recipe boiler: time 0.5; in crafting; from stone-furnace 1, pipe 4, stone-brick 5; makes boiler 1
 recipe burner-inserter: time 0.5; in crafting; from iron-plate 1, iron-gear-wheel 1; makes burner-inserter 1
 recipe burner-mining-drill: time 2; in crafting; from iron-gear-wheel 3, stone-furnace 1, iron-plate 3; makes burner-mining-drill 1
+recipe centrifuge: time 4; in crafting; from concrete 100, steel-plate 50, advanced-circuit 100, iron-gear-wheel 100, ttc-magnet 20; makes centrifuge 1
 recipe chemical-science-pack: time 24; in crafting; from engine-unit 2, advanced-circuit 3, sulfur 1; makes chemical-science-pack 2; hidden
+recipe electric-engine-unit: time 10; in crafting-with-fluid; from engine-unit 1, lubricant 15, electronic-circuit 2, ttc-magnet 2; makes electric-engine-unit 1
 recipe electric-mining-drill: time 2; in crafting; from electronic-circuit 3, iron-gear-wheel 5, iron-plate 10; makes electric-mining-drill 1; hidden
 recipe empty-ttc-coolant-barrel: time 0.2; in crafting-with-fluid; from ttc-coolant-barrel 1; makes ttc-coolant 50, barrel 1; not hand-craftable
 recipe empty-ttc-drilling-mud-barrel: time 0.2; in crafting-with-fluid; from ttc-drilling-mud-barrel 1; makes ttc-drilling-mud 50, barrel 1; not hand-craftable
@@ -199,6 +207,7 @@ recipe military-science-pack: time 10; in crafting; from piercing-rounds-magazin
 recipe pipe: time 0.5; in crafting; from iron-plate 1, ttc-glass 1; makes pipe 1
 recipe pipe-to-ground: time 0.5; in crafting; from pipe 10, iron-plate 5; makes pipe-to-ground 2; hidden
 recipe poison-capsule: time 8; in crafting-with-fluid; from steel-plate 3, electronic-circuit 3, coal 10, ttc-compressed-air 1000 minimum_temperature=100; makes poison-capsule 1
+recipe processing-unit: time 10; in crafting-with-fluid; from electronic-circuit 20, advanced-circuit 2, sulfuric-acid 5, ttc-rare-earth-oxide 1; makes processing-unit 1
 recipe production-science-pack: time 21; in crafting; from electric-furnace 1, productivity-module 1, rail 30; makes production-science-pack 3; hidden
 recipe rocket-silo: time 30; in crafting; from steel-plate 1000, concrete 1000, pipe 100, processing-unit 200, electric-engine-unit 200; makes rocket-silo 1; hidden
 recipe shotgun: time 10; in crafting; from iron-plate 25, iron-gear-wheel 5, wood 5; makes shotgun 1
@@ -227,13 +236,13 @@ recipe ttc-copper-plate-from-granules: time 3.2; in smelting; from ttc-copper-gr
 recipe ttc-core-drill: time 30; in crafting; from iron-gear-wheel 100, iron-plate 200, stone-brick 100, ttc-glass 100; makes ttc-core-drill 1
 recipe ttc-deconstructor-inserter: time 1; in crafting; from inserter 1, iron-gear-wheel 3, stone-brick 2; makes ttc-deconstructor-inserter 1
 recipe ttc-depleted-uranium-drill-head: time 5; in crafting; from steel-plate 6, uranium-238 2, advanced-circuit 3; makes ttc-depleted-uranium-drill-head 1
-recipe ttc-dig-clay: time 25; in ttc-dig; from ttc-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-depleted_uranium: time 250; in ttc-dig; from ttc-depleted-uranium-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-iron: time 40; in ttc-dig; from ttc-iron-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-iron_tipped_clay: time 8.33333; in ttc-dig; from ttc-iron-tipped-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-reinforced: time 50; in ttc-dig; from ttc-reinforced-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-unfired_clay: time 1; in ttc-dig; from ttc-unfired-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
-recipe ttc-dig-wooden: time 30; in ttc-dig; from ttc-wooden-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0; enabled; not hand-craftable
+recipe ttc-dig-clay: time 25; in ttc-dig; from ttc-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-depleted_uranium: time 250; in ttc-dig; from ttc-depleted-uranium-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-iron: time 40; in ttc-dig; from ttc-iron-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-iron_tipped_clay: time 8.33333; in ttc-dig; from ttc-iron-tipped-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-reinforced: time 50; in ttc-dig; from ttc-reinforced-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-unfired_clay: time 1; in ttc-dig; from ttc-unfired-clay-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
+recipe ttc-dig-wooden: time 30; in ttc-dig; from ttc-wooden-drill-head 1; makes ttc-clay 0, stone 0, stone 0, ttc-biomass 0, ttc-sand 0, ttc-iron-rich-rock 0, coal 0, ttc-copper-rich-rock 0, ttc-biter-egg 0, copper-ore 0, iron-ore 0, ttc-oily-rock 0, sulfur 0, ttc-medium-biter-egg 0, uranium-ore 0, ttc-rare-earth-rock 0; enabled; not hand-craftable
 recipe ttc-drilling-mud: time 1; in crafting-with-fluid; from water 100, ttc-dust 10; makes ttc-drilling-mud 100
 recipe ttc-drilling-mud-barrel: time 0.2; in crafting-with-fluid; from ttc-drilling-mud 50, barrel 1; makes ttc-drilling-mud-barrel 1; not hand-craftable
 recipe ttc-electric-duster: time 5; in crafting; from ttc-winnower 1, electric-engine-unit 1, steel-plate 10, advanced-circuit 1; makes ttc-electric-duster 1
@@ -252,6 +261,7 @@ recipe ttc-grind-hardened-stone: time 5; in ttc-grinding; from ttc-hardened-ston
 recipe ttc-grind-iron-ore: time 3.2; in ttc-grinding; from iron-ore 1; makes ttc-iron-granules 5; not hand-craftable
 recipe ttc-grind-iron-rich-rock: time 1; in ttc-grinding; from ttc-iron-rich-rock 1; makes ttc-gravel 1, ttc-iron-granules 1; enabled; not hand-craftable
 recipe ttc-grind-oily-rock: time 1; in ttc-grinding; from ttc-oily-rock 1; makes ttc-gravel 1, ttc-oil-sand 1; enabled; not hand-craftable
+recipe ttc-grind-rare-earth-rock: time 1; in ttc-grinding; from ttc-rare-earth-rock 1; makes ttc-gravel 1, ttc-rare-earth-concentrate 1; enabled; not hand-craftable
 recipe ttc-grind-sand: time 9; in ttc-grinding; from ttc-sand 3; makes ttc-dust 2; enabled; not hand-craftable
 recipe ttc-grind-stone: time 1; in ttc-grinding; from stone 3; makes ttc-gravel 2; enabled; not hand-craftable
 recipe ttc-grinder: time 5; in crafting; from iron-plate 10, iron-gear-wheel 10, stone 20, stone-brick 5; makes ttc-grinder 1
@@ -271,16 +281,19 @@ recipe ttc-laser-ranger: time 2; in crafting; from electronic-circuit 5, iron-pl
 recipe ttc-low-pipe: time 0.5; in crafting; from iron-plate 1, copper-plate 1; makes ttc-low-pipe 1
 recipe ttc-low-pipe-riser: time 0.5; in crafting; from ttc-low-pipe 1, pipe 1; makes ttc-low-pipe-riser 2
 recipe ttc-magma-tap: time 10; in crafting; from steel-plate 50, heat-pipe 10, concrete 50, processing-unit 10; makes ttc-magma-tap 1
+recipe ttc-magnet: time 2; in crafting; from ttc-neodymium 1, iron-plate 2; makes ttc-magnet 4
 recipe ttc-mk1-bore: time 8; in crafting; from wood 10, stone-brick 10, ttc-glass 10; makes ttc-mk1-bore 1
 recipe ttc-mk2-bore: time 8; in crafting; from iron-plate 20, iron-gear-wheel 10, stone-brick 10, ttc-glass 10, electronic-circuit 5; makes ttc-mk2-bore 1
 recipe ttc-mk3-bore: time 8; in crafting; from ttc-mk2-bore 1, steel-plate 50, iron-gear-wheel 40, electronic-circuit 20, pipe 20; makes ttc-mk3-bore 1
 recipe ttc-mobile-floor: time 1; in crafting; from stone-brick 4, iron-plate 2; makes ttc-mobile-floor 1
+recipe ttc-neodymium: time 6.4; in smelting; from ttc-rare-earth-oxide 2; makes ttc-neodymium 1
 recipe ttc-oil-separator: time 5; in crafting; from steel-plate 10, pipe 10, electronic-circuit 5, stone-brick 10; makes ttc-oil-separator 1
 recipe ttc-passive-radiation-shielding: time 10; in crafting; from steel-plate 20, low-density-structure 5; makes ttc-passive-radiation-shielding 1
 recipe ttc-pipe-down: time 0.5; in crafting; from pipe 5, iron-plate 3; makes ttc-pipe-down 1
 recipe ttc-pollution-monitor: time 2; in crafting; from iron-plate 5, ttc-glass 2, stone-brick 2; makes ttc-pollution-monitor 1
 recipe ttc-power-connector: time 2; in crafting; from medium-electric-pole 2, copper-cable 20, stone-brick 10; makes ttc-power-connector 1
 recipe ttc-pump-air: time 1; in ttc-air-pumping; from nothing; makes ttc-compressed-air 200; not hand-craftable
+recipe ttc-rare-earth-oxide: time 5; in chemistry; from ttc-rare-earth-concentrate 5, sulfuric-acid 50, light-oil 20; makes ttc-rare-earth-oxide 2
 recipe ttc-reinforced-drill-head: time 4; in crafting; from steel-plate 6, sulfur 1, advanced-circuit 3; makes ttc-reinforced-drill-head 1
 recipe ttc-resource-radar: time 10; in crafting; from stone-brick 50, ttc-glass 25, wood 10; makes ttc-resource-radar 1
 recipe ttc-resource-radar-2: time 10; in crafting; from iron-plate 80, iron-gear-wheel 20, ttc-glass 20; makes ttc-resource-radar-2 1
@@ -363,11 +376,11 @@ technology circuit-network: goal craft electronic-circuit 20; after electronics;
 technology coal-liquefaction: goal fluid heavy-oil 10000; after advanced-material-processing-2, advanced-oil-processing, productivity-module, railway; unlocks coal-liquefaction
 technology concrete: goal craft stone-brick 200; after advanced-material-processing, ttc-electric-machinery; unlocks concrete, hazard-concrete, refined-concrete, refined-hazard-concrete, iron-stick
 technology defender: goal craft piercing-rounds-magazine 200; after military-2, ttc-firearms; unlocks defender-capsule, maximum-following-robots-count
-technology effect-transmission: goal craft speed-module-2 50; after advanced-material-processing-2, processing-unit, productivity-module, railway, speed-module-2; unlocks beacon
+technology effect-transmission: goal craft speed-module-2 50; after advanced-material-processing-2, processing-unit, productivity-module, railway, speed-module-2, ttc-rare-earth-processing; unlocks beacon
 technology efficiency-module-3: goal craft efficiency-module-2 50; after advanced-material-processing-2, efficiency-module-2, productivity-module, railway; unlocks efficiency-module-3
 technology electric-energy-distribution-1: goal craft steel-plate 10; after steam-power, steel-processing; unlocks medium-electric-pole, big-electric-pole, iron-stick, ttc-power-connector
 technology electric-energy-distribution-2: goal craft medium-electric-pole 100, big-electric-pole 50; after advanced-circuit, electric-energy-distribution-1, sulfur-processing; unlocks substation
-technology electric-engine: goal fluid lubricant 1000; after lubricant; unlocks electric-engine-unit, ttc-electric-duster
+technology electric-engine: goal fluid lubricant 1000; after lubricant, ttc-rare-earth-processing; unlocks electric-engine-unit, ttc-electric-duster
 technology electric-mining-drill: hidden
 technology electronics: goal craft copper-plate 10; after steam-power; unlocks copper-cable, electronic-circuit, inserter, small-electric-pole, ttc-electric-pusher, ttc-iron-drill-head, iron-stick, long-handed-inserter
 technology energy-shield-equipment: goal craft solar-panel-equipment 5; after military-2, solar-panel-equipment, ttc-firearms; unlocks energy-shield-equipment
@@ -424,7 +437,7 @@ technology physical-projectile-damage-3: goal kill 500; after military-2, physic
 technology physical-projectile-damage-5: goal kill 1500; after advanced-circuit, physical-projectile-damage-4, sulfur-processing; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
 technology physical-projectile-damage-6: goal kill 2500; after low-density-structure, physical-projectile-damage-5, processing-unit, robotics; unlocks ammo-damage, turret-attack, ammo-damage, ammo-damage
 technology physical-projectile-damage-7: hidden
-technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing; unlocks processing-unit
+technology processing-unit: goal craft advanced-circuit 200; after advanced-circuit, sulfur-processing, ttc-rare-earth-processing; unlocks processing-unit
 technology production-science-pack: hidden
 technology productivity-module-3: goal craft productivity-module-2 50; after advanced-material-processing-2, productivity-module, productivity-module-2, railway; unlocks productivity-module-3
 technology radar: goal craft electronic-circuit 50; after electronics; unlocks radar
@@ -467,6 +480,7 @@ technology ttc-iron-discovery: trigger discover ttc-iron-rich-rock 1; after ttc-
 technology ttc-manhole: trigger ["ttc-trigger.ttc-manhole"]; after ttc-reach-floor-3; unlocks ttc-hole-drill, ttc-scaffolding, ttc-stairs, ttc-landing-pad
 technology ttc-ore-grinding: goal craft iron-plate 1000, copper-plate 200; after steam-power; unlocks ttc-grind-iron-ore, ttc-grind-copper-ore
 technology ttc-passive-radiation-shielding: goal craft low-density-structure 10; after low-density-structure, modular-armor; unlocks ttc-passive-radiation-shielding
+technology ttc-rare-earth-processing: trigger discover ttc-rare-earth-rock 1; after advanced-oil-processing, sulfur-processing, ttc-reach-floor-5; unlocks ttc-rare-earth-oxide, ttc-neodymium, ttc-magnet
 technology ttc-reach-floor-1: trigger ["ttc-trigger.ttc-reach-floor-1"]; after nothing; unlocks ttc-mk1-bore, ttc-glass, ttc-resource-radar
 technology ttc-reach-floor-2: trigger ["ttc-trigger.ttc-reach-floor-2"]; after ttc-reach-floor-1; unlocks ttc-resource-radar-2
 technology ttc-reach-floor-3: trigger ["ttc-trigger.ttc-reach-floor-3"]; after ttc-reach-floor-2; unlocks ttc-resource-radar-3
@@ -488,7 +502,7 @@ technology ttc-ventilation: goal craft ttc-pipe-down 4; after ttc-electric-machi
 technology ttc-water-pipes: goal craft iron-plate 50; after ttc-first-iron; unlocks pipe, ttc-pipe-down, offshore-pump
 technology ttc-winnower: goal craft ttc-grinder 2; after ttc-iron-discovery; unlocks ttc-winnower
 technology uranium-mining: hidden
-technology uranium-processing: trigger discover uranium-ore 1; after ttc-reach-floor-5; unlocks centrifuge, uranium-processing, ttc-depleted-uranium-drill-head
+technology uranium-processing: trigger discover uranium-ore 1; after ttc-rare-earth-processing, ttc-reach-floor-5; unlocks centrifuge, uranium-processing, ttc-depleted-uranium-drill-head
 technology utility-science-pack: hidden
 technology weapon-shooting-speed-1: goal craft gun-turret 10; after gun-turret; unlocks gun-speed, gun-speed
 technology weapon-shooting-speed-2: goal craft gun-turret 25; after weapon-shooting-speed-1; unlocks gun-speed, gun-speed

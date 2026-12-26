@@ -6,6 +6,7 @@ Outputs into <out>:
   iron-rich-rock.png    the base game's stones, the two small ones iron
   copper-rich-rock.png  the same, the two small ones copper
   oily-rock.png         the stones, the two small ones black with oil
+  rare-earth-rock.png   the same, the two small ones honey-yellow
   hardened-stone.png    the stones turned about, dark slate, quartz veined;
                         with -1 .. -3, from the stone's own variants, for
                         belts (these four with mipmaps)
@@ -78,6 +79,7 @@ def save(img, name):
 save(rich_rock(stone_icon, (112, 124, 142)), "iron-rich-rock")
 save(rich_rock(stone_icon, (206, 112, 52)), "copper-rich-rock")
 save(rich_rock(stone_icon, (44, 38, 34)), "oily-rock")
+save(rich_rock(stone_icon, (214, 178, 84)), "rare-earth-rock")
 
 
 def hardened_stone(stone_icon):

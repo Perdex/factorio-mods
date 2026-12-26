@@ -153,6 +153,52 @@ return function(check, research_trigger)
   check("ore and coal only come from veins: no floor's walls or shaft give any", ores["iron-ore"] and ores.coal
     and #in_walls == 0, in_walls)
 
+  -- Rare earths: floor 5's veins only, and whatever takes them waits for
+  -- rare-earth processing.
+  local rare_sources = {}
+  for floor, layer in ipairs(layers) do
+    local parts = {{"walls", layer.drops}, {"shaft", layer.shaft and layer.shaft.drops}}
+    for _, vein in ipairs(layer.veins or {}) do
+      parts[#parts + 1] = {"vein", vein.drops}
+    end
+    for _, part in ipairs(parts) do
+      for _, drop in ipairs(part[2] or {}) do
+        if drop.name == "ttc-rare-earth-rock" then
+          rare_sources[#rare_sources + 1] = "floor " .. floor .. " " .. part[1]
+        end
+      end
+    end
+  end
+  local function after_rare_earths(name, seen)
+    if name == "ttc-rare-earth-processing" then
+      return true
+    end
+    seen[name] = true
+    for prerequisite in pairs(prototypes.technology[name].prerequisites) do
+      if not seen[prerequisite] and after_rare_earths(prerequisite, seen) then
+        return true
+      end
+    end
+    return false
+  end
+  local by = unlocked_by()
+  local takers, early = {}, {}
+  for name, recipe in pairs(prototypes.recipe) do
+    for _, ingredient in ipairs(recipe.ingredients) do
+      if ingredient.name == "ttc-magnet" or ingredient.name == "ttc-rare-earth-oxide" then
+        takers[#takers + 1] = name
+        for technology in pairs(by[name] or {}) do
+          if not after_rare_earths(technology, {}) then
+            early[#early + 1] = name .. " by " .. technology
+          end
+        end
+      end
+    end
+  end
+  check("rare earths come only from floor 5's veins; what takes magnets or the oxide waits for rare-earth processing",
+    #rare_sources == 1 and rare_sources[1] == "floor 5 vein" and #takers >= 5 and #early == 0,
+    {rare_sources, takers, early})
+
   -- Every drill head: a dig recipe in bores and a shaft recipe in the core
   -- drill, both from the start and one head's whole life long.
   local heads_wrong, heads = {}, 0

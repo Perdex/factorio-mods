@@ -10,6 +10,8 @@ the prototype gives the item for how it looks on belts and on the ground
   gravel           small angular stones in mixed greys
   iron-granules    a loose scatter of small iron pellets
   copper-granules  the same in copper
+  rare-earth-concentrate  ochre clumps
+  rare-earth-oxide        low spills of a fine lilac powder
 
 Outputs into <icons>: <name>.png and <name>-1.png .. <name>-3.png, each 64 px
 with mipmaps (64, 32, 16 and 8 side by side, as the base game's icons).
@@ -133,6 +135,21 @@ def oil_sand(rng, k):
     clumps(rng, k, (54, 42, 30), "oil sand", 0.22, grain_col=(24, 18, 12))
 
 
+def rare_earth_concentrate(rng, k):
+    clumps(rng, k, (176, 140, 70), "rare-earth concentrate", 0.85, grain_col=(116, 86, 44))
+
+
+def rare_earth_oxide(rng, k):
+    """As sand, but a pale lilac powder, the spills lower and smoother."""
+    mat = f.material(f"oxide {k}", (186, 168, 208), roughness=0.98, grain=0.3, grain_scale=300, bump=0.8,
+                     tint=(150, 132, 178), tint_amount=0.35, tint_scale=60)
+    for i, (x, y, r) in enumerate(centred(scatter(rng, 4, 0.17, spread=0.2, gap=0.6, tries=2000))):
+        lump(f"oxide {i}", (x, y), (r * 1.4, r * 1.2, r * 0.42), mat, detail=4, rough=0.15, freq=2.2,
+             squash=0.4, seed=k * 10 + i, turn=rng.uniform(0, math.pi))
+    for i, (x, y, r) in enumerate(scatter(rng, 20, 0.014, spread=0.44, gap=1.0, tries=3000, round_=True)):
+        lump(f"grain {i}", (x, y), (r, r, r), mat, detail=1, rough=0.2, seed=k * 20 + i)
+
+
 def gravel(rng, k):
     greys = [(120, 116, 110), (96, 98, 106), (128, 116, 100), (108, 104, 98), (84, 82, 78)]
     mats = [f.material(f"gravel {k} {i}", c, roughness=0.6, grain=0.45, grain_scale=35, bump=1.0,
@@ -165,6 +182,8 @@ ITEMS = {
     "gravel": gravel,
     "iron-granules": granules((162, 170, 186), (128, 82, 52)),
     "copper-granules": granules((232, 116, 54), (70, 128, 100)),
+    "rare-earth-concentrate": rare_earth_concentrate,
+    "rare-earth-oxide": rare_earth_oxide,
 }
 
 

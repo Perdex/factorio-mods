@@ -252,6 +252,7 @@ pollution's damage lands every 9 intervals, before health would regenerate
 processing machines and resource radars have rows of their own; the silo stake sits with the rocket silo
 radars for floors 1 and 2 wait in the crashed ship
 radiation: 2 health a second, 80% less in the shielding, 40% in light armor
+rare earths come only from floor 5's veins; what takes magnets or the oxide waits for rare-earth processing
 reaching floor 1 unlocks the bore
 reaching floor 2 researches its technology
 removing an inlet removes its outlet

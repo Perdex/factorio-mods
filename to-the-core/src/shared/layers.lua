@@ -259,6 +259,11 @@ local layers = {
       cavern(64, 0.3, {6, 11}),
       {name = "uranium-ore", cell = 29, chance = 0.6, radius = {0.89, 2.24}, hardness = 40,
         drops = {{name = "uranium-ore", chance = 0.0625, minimum = 1, maximum = 1}}},
+      -- Rare earths, only here: refined to neodymium for magnets, and an
+      -- oxide for processing units (prototypes/rare_earths.lua).
+      {name = "ttc-rare-earth-rock", sprite = "stone", tint = {r = 0.95, g = 0.8, b = 0.4}, cell = 33, chance = 0.5,
+        radius = {0.89, 2.24}, hardness = 40,
+        drops = {{name = "ttc-rare-earth-rock", chance = 0.125, minimum = 1, maximum = 1}}},
       {name = "iron-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,
         drops = {{name = "iron-ore", chance = 0.25, minimum = 1, maximum = 1}}},
       {name = "copper-ore", cell = 31, chance = 0.6, radius = {1.34, 2.68}, hardness = 40,

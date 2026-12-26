@@ -168,6 +168,15 @@ local technologies = {
     recipes = {"ttc-grind-iron-ore", "ttc-grind-copper-ore"}
   },
   {
+    -- Floor 5's rare earths, once the first rock is dug up
+    -- (shared/progression.lua): leached with sulfuric acid and light oil,
+    -- reduced to neodymium, made into magnets (prototypes/rare_earths.lua).
+    name = "ttc-rare-earth-processing",
+    prerequisites = {"ttc-reach-floor-5", "sulfur-processing", "advanced-oil-processing"},
+    icon = icons .. "magnet.png",
+    recipes = {"ttc-rare-earth-oxide", "ttc-neodymium", "ttc-magnet"}
+  },
+  {
     -- Electricity for machines: the first steam engine. Takes over automation
     -- 2, which is out of the tree (shared/progression.lua).
     name = "ttc-electric-machinery",

@@ -218,7 +218,7 @@ Per tile (a 2-wide step is two tiles, a large bore's three):
 | 2 | 40 | 22.5 iron-rich rock, 5 stone | stone 1600, 2400 stone; coal 1600, 800 coal |
 | 3 | 160 | 36 iron-rich rock, 10.7 copper-rich rock (scarce: copper is mostly in the veins), 32 stone | copper, iron and coal 6400, 3200 ore or coal |
 | 4 | 640 | 12.8 iron-rich rock, 12.8 copper-rich rock, 12.8 oily rock, 5 sulfur, 44 stone, 0.5 small and 0.1 medium biter eggs | none: everything is in the walls |
-| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, iron and copper 102 400: 6 400 uranium ore, 25 600 iron or copper; caverns |
+| 5 | 2560 | 38 iron-rich rock, 38 copper-rich rock, 5 sulfur, 82 stone | uranium, rare earths, iron and copper 102 400: 6 400 uranium ore, 12 800 rare-earth rock, 25 600 iron or copper; caverns |
 | 6 | 10 240 | 51 iron-rich rock, 51 copper-rich rock, 10 sulfur, 113 stone | iron and copper 409 600, 102 400 ore; caverns, magma pockets and gas fissures (plain rock's hardness) |
 
 How often veins turn up and how much they hold. "Found within" is the

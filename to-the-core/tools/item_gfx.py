@@ -1,4 +1,4 @@
-"""Render item icons: drill heads (wooden, unfired and fired clay, iron-tipped
+"""Render item icons: a magnet, drill heads (wooden, unfired and fired clay, iron-tipped
 clay, steel, depleted uranium), clay, biomass and glass (64x64). (The loose
 materials, dust, sand, gravel and the rest, are Blender renders:
 tools/blender/raw_items.py.)
@@ -230,6 +230,47 @@ def glass():
     return img
 
 
+def magnet():
+    """A horseshoe magnet, tilted: red, steel pole tips, shaded round the bend."""
+    body = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    c, cy = S * 0.5, S * 0.42
+    r_out, r_in = S * 0.34, S * 0.17
+    leg = S * 0.3
+    red = (196, 40, 34)
+    # The bend, then the legs, each a band of shades from the outer edge in.
+    bands = 12
+    for k in range(bands):
+        t = k / (bands - 1)
+        r = r_out - (r_out - r_in) * t
+        # Light along the middle of the band, darker at its edges.
+        v = int(46 * (1 - abs(t - 0.4) * 2.2)) - 18
+        col = shade(red, v)
+        d.pieslice([c - r, cy - r, c + r, cy + r], 180, 360, fill=col)
+        for side in (-1, 1):
+            x0 = c + side * r
+            x1 = c + side * (r - (r_out - r_in) / (bands - 1) - 1)
+            d.rectangle([min(x0, x1), cy, max(x0, x1), cy + leg], fill=col)
+    d.pieslice([c - r_in, cy - r_in, c + r_in, cy + r_in], 180, 360, fill=(0, 0, 0, 0))
+    d.rectangle([c - r_in, cy - 1, c + r_in, cy + leg + SS], fill=(0, 0, 0, 0))
+    # Steel pole tips.
+    tip = S * 0.1
+    for side in (-1, 1):
+        x0, x1 = sorted((c + side * r_out, c + side * r_in))
+        for k in range(6):
+            v = int(40 * (1 - abs(k / 5 - 0.35) * 2)) - 10
+            w = (x1 - x0) / 6
+            d.rectangle([x0 + k * w, cy + leg - tip, x0 + (k + 1) * w, cy + leg], fill=shade((178, 184, 194), v))
+    # A glint on the bend.
+    d.arc([c - r_out * 0.82, cy - r_out * 0.82, c + r_out * 0.82, cy + r_out * 0.82], 215, 260,
+          fill=(255, 190, 180, 255), width=SS * 2)
+    body = body.rotate(-28, resample=Image.BICUBIC, center=(c, S * 0.5))
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    outlined(img, body, (70, 14, 12))
+    return img
+
+
+save(magnet(), "magnet")
 save(wooden_drill_head(), "wooden-drill-head")
 save(clay_drill_head(False), "unfired-clay-drill-head")
 save(clay_drill_head(True), "clay-drill-head")

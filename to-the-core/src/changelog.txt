@@ -9,6 +9,9 @@ Date: 2026-12-26
     - Technologies: ore grinding (1000 iron and 200 copper plates, after steam power).
     - Recipes: grind iron ore, grind copper ore (grinder: 1 ore to 5 granules, 3.2 s).
     - Technologies, the rocket silo in three stages: 1/3 survey (was silo survey); 2/3 shaft and lining (a story of the silo broken through); 3/3, one per floor after the lining: floor 1 guidance (100 processing units), floor 2 upper stage (100 rocket fuel), floor 3 interstage (100 explosives), floor 4 fuel tank (20 storage tanks), floor 5 oxidizer tank (20000 bore coolant), floor 6 engines (200 engines).
+    - Rare earths: rare-earth veins on floor 5; rock ground to concentrate, leached to oxide, reduced to neodymium, made into magnets.
+    - Technologies: rare-earth processing (dig up rare-earth rock; after sulfur and advanced oil processing).
+    - Recipes: grind rare-earth rock (grinder: gravel and 0.8 concentrate); rare-earth oxide (chemical plant: 5 concentrate, 50 sulfuric acid, 20 light oil to 2); neodymium (furnace: 2 oxide); magnet (neodymium, 2 iron plates to 4).
     - Silo: each stage waits for its technology (2/3: the walls; 3/3: its story's fit-out and segment); the silo window says which, with a button to it.
   Changes:
     - Technologies: rocket silo, now 3/3 surface (100 low density structures, after the lining; was floor 6): the surface's fit-out and the rocket.
@@ -21,6 +24,8 @@ Date: 2026-12-26
     - Technologies: a floor is a prerequisite only where its material can't be had before; otherwise what teaches the trigger's item, or the discovery of its material (iron, copper, uranium).
     - Unlocks moved off the floors: grinder and iron plates from granules to iron discovery; copper plates from granules and low pipes to steam power (the copper discovery); reinforced drill head to advanced circuits; pollution monitor to automation.
     - Recipes: landfill (20 stone, 20 clay bricks).
+    - Recipes: electric engine unit (+2 magnets), centrifuge (+20 magnets), beacon (+10 magnets), processing unit (+1 rare-earth oxide).
+    - Technologies: electric engine, processing unit, uranium processing and effect transmission after rare-earth processing.
     - Technologies: modules (first advanced circuit), speed/efficiency/productivity module (50 advanced circuits each), level-2 modules (50 of their level 1), level-3 modules (50 of their level 2, was 100).
     - Tunnel bores: no built-in loaders, no loader switches; old output loaders become bore unloaders, input ones go.
     - Lane bore (hidden): removed.

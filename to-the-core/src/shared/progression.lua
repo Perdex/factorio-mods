@@ -212,10 +212,10 @@ return {
 
     -- Blue tier: blue crafting milestones from floor 4's oil and sulfur,
     -- and reaching floor 5.
-    ["processing-unit"] = {craft = "advanced-circuit", count = 200},
+    ["processing-unit"] = {craft = "advanced-circuit", count = 200, after = {"ttc-rare-earth-processing"}},
     ["advanced-oil-processing"] = {craft = "plastic-bar", count = 500},
     ["lubricant"] = {craft_fluid = "heavy-oil", amount = 1000},
-    ["electric-engine"] = {craft_fluid = "lubricant", amount = 1000},
+    ["electric-engine"] = {craft_fluid = "lubricant", amount = 1000, after = {"ttc-rare-earth-processing"}},
     ["robotics"] = {craft = "electric-engine-unit", count = 50},
     ["construction-robotics"] = {craft = "flying-robot-frame", count = 20},
     ["logistic-robotics"] = {craft = "flying-robot-frame", count = 50},
@@ -235,7 +235,10 @@ return {
     ["speed-module-2"] = {craft = "speed-module", count = 50},
     ["rocket-fuel"] = {craft = "solid-fuel", count = 100},
     ["nuclear-power"] = {craft = "uranium-235", count = 1},
-    ["uranium-processing"] = {discover = "uranium-ore"},
+    ["uranium-processing"] = {discover = "uranium-ore", after = {"ttc-rare-earth-processing"}},
+    -- Floor 5's rare earths: magnets for electric engines, centrifuges and
+    -- beacons, an oxide for processing units (prototypes/rare_earths.lua).
+    ["ttc-rare-earth-processing"] = {discover = "ttc-rare-earth-rock"},
     ["advanced-material-processing-2"] = {craft = "steel-furnace", count = 20},
     ["inserter-capacity-bonus-3"] = {craft = "bulk-inserter", count = 200},
     ["distractor"] = {craft = "defender-capsule", count = 300},
@@ -301,7 +304,7 @@ return {
     ["logistic-system"] = {craft = "logistic-robot", count = 50},
     ["power-armor-mk2"] = {craft = "processing-unit", count = 500},
     ["personal-roboport-mk2-equipment"] = {craft = "personal-roboport-equipment", count = 10},
-    ["effect-transmission"] = {craft = "speed-module-2", count = 50, after = {"speed-module-2"}},
+    ["effect-transmission"] = {craft = "speed-module-2", count = 50, after = {"speed-module-2", "ttc-rare-earth-processing"}},
     ["speed-module-3"] = {craft = "speed-module-2", count = 50},
     ["efficiency-module-3"] = {craft = "efficiency-module-2", count = 50},
     ["productivity-module-3"] = {craft = "productivity-module-2", count = 50},

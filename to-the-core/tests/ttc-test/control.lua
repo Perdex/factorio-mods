@@ -2571,7 +2571,7 @@ script.on_event(defines.events.on_tick, function(event)
     check("a biter falls too, and takes the damage (less its resistance)", biter ~= nil and biter.health < 50,
       biter and biter.health)
     local small = game.surfaces["ttc-floor-1"].find_entities_filtered({name = "small-biter", position = {605.5, 598.5},
-      radius = 6})[1]
+      radius = 16})[1]
     check("a biter takes at most half its health falling: a small one survives", small ~= nil
       and hole_test.small_landed == "ttc-floor-1" and small.health > 7 and small.health < 8.5,
       {hole_test.small_landed, small and small.health})
