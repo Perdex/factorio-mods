@@ -59,6 +59,15 @@ waste (always more than enough), except as the stone behind sand, gravel
 and dust once grinders come (floor 2). Shafts' drops count only for the
 stage on the floor they reach (the shaft into floor 1's clay and sand).
 
+Oil: advanced oil processing's crude is shared over all its products by
+amount (JOINT); from floor 5, petroleum comes from it and bore coolant from
+lubricant (LATER_RECIPES). Rare earths come from floor 5's veins, dug as
+needed (the silo's processing units and electric engines).
+
+Each stage also says what its buildings are for (drill heads, coolant, the
+shaft, the silo's parts and digging, getting rid of rock), and the same for
+its oily rock and what holds it up.
+
 Edit STAGES and SUPPORT to try other operations; --verbose lists every
 material's rate and need.
 """
@@ -185,6 +194,9 @@ SUPPORT = [
     support("stone", 3, MK2, grow=range(3, 7), mode="keep up"),
     support(["ttc-oily-rock", "sulfur"], 4, MK2, grow=range(4, 7)),
     support("uranium-ore", 5, MK3, vein="uranium-ore", grow=range(5, 7)),
+    # Rare earths, only in floor 5's veins: magnets for electric engines,
+    # oxide for processing units (the silo's, the large bores').
+    support("ttc-rare-earth-rock", 5, MK3, vein="ttc-rare-earth-rock", grow=range(5, 7), mode="keep up"),
 ]
 
 # Which recipe makes an item here, on top of tests/pollution_estimate.py's.
@@ -197,14 +209,24 @@ MORE_RECIPES = {
     "uranium-238": "uranium-processing",
     "uranium-235": "uranium-processing",
     "stone-brick": "stone-brick",
+    "ttc-rare-earth-concentrate": "ttc-grind-rare-earth-rock",
 }
+# Recipes the player switches to once they're unlocked, by the floor they're
+# in use from: advanced oil processing (500 plastic) for petroleum too, and
+# bore coolant from lubricant (the lubricant technology), a fifth of the oil.
+LATER_RECIPES = {5: {"petroleum-gas": "advanced-oil-processing", "ttc-coolant": "ttc-coolant-from-lubricant"}}
+# Recipes making several products used alike (cracking evens them out): what
+# goes in is shared over all of them by amount, not charged in full to the
+# one asked for (advanced oil processing: 0.8 crude an oil, not 4 a heavy).
+JOINT = {"advanced-oil-processing"}
 # Dug, never crafted. Sand and gravel only until grinders come (floor 2).
 # Sulfur is made from petroleum too; what the walls give counts as the oil
 # it saves.
 MORE_RECIPES["sulfur"] = "sulfur"
 MADE_TOO = {"sulfur"}
 DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-oily-rock",
-       "iron-ore", "copper-ore", "uranium-ore", "ttc-hardened-stone"}
+       "iron-ore", "copper-ore", "uranium-ore", "ttc-hardened-stone",
+       "ttc-rare-earth-rock"}
 FREE = {"water", "wood"}
 FUEL_MJ = {"coal": 4, "ttc-biomass": 1}
 # Too much of it anyway; only needed as the stone ground to sand and dust.
@@ -277,9 +299,12 @@ class Model:
                 overrides.update({"iron-plate": RECIPES["iron-plate"], "copper-plate": RECIPES["copper-plate"]})
             else:
                 overrides.update({"iron-plate": "iron-plate", "copper-plate": "copper-plate"})
+            for since, recipes in LATER_RECIPES.items():
+                if floor >= since:
+                    overrides.update(recipes)
             name = self.data.recipe_for(item, overrides)
             recipe = self.data.recipes[name]
-            made = sum(expected(r) for r in recipe["results"] if r["name"] == item)
+            made = sum(expected(r) for r in recipe["results"] if r["name"] == item or name in JOINT)
             if not made:
                 raise KeyError(f"{name} makes no {item}")
             per_one = defaultdict(float)
@@ -300,17 +325,25 @@ class Model:
 
     def crafting(self, compute):
         """Runs `compute` and returns its result and the crafting seconds by
-        recipe category of everything it expanded."""
-        self.tally = defaultdict(float)
+        recipe category of everything it expanded (counted in an outer
+        tally too, if one is running)."""
+        outer, self.tally = self.tally, defaultdict(float)
         try:
             result = compute()
             return result, dict(self.tally)
         finally:
-            self.tally = None
+            if outer is not None:
+                add(outer, self.tally)
+            self.tally = outer
 
     def buildings(self, seconds_per_second, floor):
         """Machines a stage needs to keep up: recipe category seconds a second
         over the machine's speed, by machine (hand crafting needs none)."""
+        load = self.machine_load(seconds_per_second, floor)
+        return {machine: math.ceil(count - 1e-9) for machine, count in load.items() if count > 1e-9}
+
+    def machine_load(self, seconds_per_second, floor):
+        """buildings, not rounded up."""
         machines = FACTORIES[min(floor, len(FACTORIES)) - 1]
         out = defaultdict(float)
         for category, rate in seconds_per_second.items():
@@ -322,7 +355,7 @@ class Model:
             speed = self.speed(machine) if machine in self.data.raw.get("assembling-machine", {}) or \
                 machine in self.data.raw.get("furnace", {}) else 1
             out[machine] += rate / speed / DUTY_CYCLE
-        return {machine: math.ceil(count - 1e-9) for machine, count in out.items() if count > 1e-9}
+        return out
 
     def raw_all(self, items, floor):
         out = defaultdict(float)
@@ -436,18 +469,23 @@ class Model:
         """Everything the silo takes once, by part (each story's stages, the
         rocket, the holes through each floor, the shaft dug out on each floor),
         and the seconds its own digging needs (holes by one hole drill
-        platform, each floor's shaft by that floor's bores)."""
+        platform, each floor's shaft by that floor's bores). Each part's
+        crafting seconds go in self.part_crafts."""
         parts = {}
+        self.part_crafts = {}
+
+        def part(name, compute):
+            parts[name], self.part_crafts[name] = self.crafting(compute)
         for name, recipe in sorted(self.data.recipes.items()):
             if name.startswith(("ttc-silo-walls-", "ttc-silo-fit-out-", "ttc-silo-segment-")):
                 story = name.rsplit("-", 1)[1]
                 stage = name[len("ttc-silo-"):-len(story) - 1]
-                parts[f"story {story} {stage}"] = self.raw_all(
-                    {i["name"]: i["amount"] for i in recipe.get("ingredients", [])}, floor)
+                part(f"story {story} {stage}", lambda: self.raw_all(
+                    {i["name"]: i["amount"] for i in recipe.get("ingredients", [])}, floor))
         count = self.data.raw["rocket-silo"]["ttc-rocket-silo"].get("rocket_parts_required", 1)
-        parts["the rocket"] = self.raw_all({i["name"]: i["amount"] * count
-                                            for i in self.data.recipes["ttc-rocket"]["ingredients"]
-                                            if not i["name"].startswith("ttc-rocket-segment-")}, floor)
+        part("the rocket", lambda: self.raw_all({i["name"]: i["amount"] * count
+                                                 for i in self.data.recipes["ttc-rocket"]["ingredients"]
+                                                 if not i["name"].startswith("ttc-rocket-segment-")}, floor))
         holes = self.silo["shaft_tiles"]
         hole_hits = 0
         hole_seconds = 0
@@ -462,12 +500,15 @@ class Model:
             hole_hits += hits
             hole_seconds += seconds / HOLE_DRILLS
             add(drops, drop_rates(layer["shaft"]["drops"]), hits)
-            needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
-            needs["fuel"] += seconds * power_kw(self.hole["energy"]) / 1000
-            fluid = layer["shaft"].get("fluid")
-            if fluid:
-                add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
-            parts[f"holes {story} -> {story + 1}"] = needs
+
+            def hole(layer=layer, hits=hits, head=head, factor=factor, seconds=seconds):
+                needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
+                needs["fuel"] += seconds * power_kw(self.hole["energy"]) / 1000
+                fluid = layer["shaft"].get("fluid")
+                if fluid:
+                    add(needs, self.raw(fluid["name"], fluid["per_hit"] * hits, floor))
+                return needs
+            part(f"holes {story} -> {story + 1}", hole)
         # Only the bottom story has to be dug out, but players dig the shaft
         # out on the floors above too (the apron is optional).
         cleared = self.silo["shaft_tiles"]
@@ -478,15 +519,18 @@ class Model:
             clear_hits += hits
             add(drops, drop_rates(self.data.layer(dug_floor)["drops"]), hits)
             head, factor = self.head(SILO_HEAD, dug_floor)
-            needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
             rate = sum(self.group_rates(dict(g, head=SILO_HEAD))[0] for g in groups if g["floor"] == dug_floor)
             if rate:
                 clear_seconds = max(clear_seconds, hits / rate)
-            bore_seconds = hits * head["hit_time"] / (self.speed(MK3) * factor)
-            needs["fuel"] += bore_seconds * self.power_mj(MK3)
-            if self.data.layer(dug_floor).get("needs_coolant"):
-                add(needs, self.raw("ttc-coolant", bore_seconds * self.data.tiers[MK3]["coolant"], floor))
-            parts[f"clearing floor {dug_floor}"] = needs
+
+            def clear(dug_floor=dug_floor, hits=hits, head=head, factor=factor):
+                needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
+                bore_seconds = hits * head["hit_time"] / (self.speed(MK3) * factor)
+                needs["fuel"] += bore_seconds * self.power_mj(MK3)
+                if self.data.layer(dug_floor).get("needs_coolant"):
+                    add(needs, self.raw("ttc-coolant", bore_seconds * self.data.tiers[MK3]["coolant"], floor))
+                return needs
+            part(f"clearing floor {dug_floor}", clear)
         return parts, {"holes": (hole_hits, hole_seconds), "clearing": (clear_hits, clear_seconds)}, drops
 
 
@@ -528,6 +572,10 @@ class Stage:
         self.used, self.running_crafts = model.crafting(lambda: model.raw_all(used, self.floor))
         self.net = defaultdict(float, self.dug)
         add(self.net, self.used, -1)
+        # The same by what's used up (drill heads, fuel, coolant): what each
+        # takes a second, and its crafting.
+        self.running_uses = {item: model.crafting(lambda: model.raw(item, rate, self.floor))
+                             for item, rate in used.items()}
 
         # What the stage needs once (and the crafting it takes in all).
         self.needs = {}
@@ -538,11 +586,13 @@ class Stage:
             self.needs["the silo"] = defaultdict(float)
             for needs in self.silo_parts.values():
                 add(self.needs["the silo"], needs)
+            self.once_parts = {name: (needs, model.part_crafts[name]) for name, needs in self.silo_parts.items()}
             for name, (hits, seconds) in digging.items():
                 self.bounds[f"silo {name} ({hits / 1e6:.2f} M hits)"] = seconds
             self.shaft_hits = 0
         else:
-            hits, seconds, shaft = model.shaft(self.floor + 1, self.spec["shaft_head"])
+            (hits, seconds, shaft), crafts = model.crafting(lambda: model.shaft(self.floor + 1, self.spec["shaft_head"]))
+            self.once_parts = {"the shaft": (shaft, crafts)}
             self.shaft_hits = hits
             self.needs["the shaft"] = shaft
             self.bounds["core drill"] = seconds
@@ -588,6 +638,7 @@ class Stage:
         for item, count in self.spec.get("build", {}).items():
             setup[item] += count
         self.needs["the stage's new bores"], setup_crafts = model.crafting(lambda: model.raw_all(setup, self.floor))
+        self.once_parts["new bores"] = (self.needs["the stage's new bores"], setup_crafts)
         add(once_crafts, setup_crafts)
 
         # Time for each material.
@@ -662,6 +713,42 @@ class Stage:
         self.production_buildings = model.buildings(rate, self.floor)
         add(rate, waste)
         self.buildings_needed = model.buildings(rate, self.floor)
+        self.duration, self.waste_crafts = duration, waste
+
+    def by_purpose(self):
+        """What the stage's buildings and materials are for: purpose ->
+        (buildings, not rounded up; what it takes over the stage, down to
+        what digging gives). Purposes: what the bores use up (drill heads,
+        fuel, coolant), the shaft, the new bores, the silo's walls, fit-out,
+        rocket segments and digging, and getting rid of rock."""
+        model = self.model
+        if self.time in (0, math.inf) or getattr(self, "duration", 0) in (0, math.inf):
+            return {}
+        spread = min(1, self.time / self.duration)
+        out = {}
+
+        def put(purpose, crafts_rate, needs):
+            load, total = out.get(purpose, (0, defaultdict(float)))
+            add(total, needs)
+            out[purpose] = (load + sum(model.machine_load(crafts_rate, self.floor).values()), total)
+
+        for item, (needs, crafts) in self.running_uses.items():
+            purpose = {"ttc-coolant": "bore coolant", "fuel": "bore fuel"}.get(
+                item, "drill heads" if item.endswith("drill-head") else item)
+            put(purpose, {c: s * spread for c, s in crafts.items()}, {i: a * self.time for i, a in needs.items()})
+        for part, (needs, crafts) in self.once_parts.items():
+            words = part.split()
+            if words[0] == "story":
+                purpose = {"walls": "silo walls", "fit-out": "silo fit-out"}.get(words[2], "silo rocket")
+            elif part == "the rocket":
+                purpose = "silo rocket"
+            elif words[0] in ("holes", "clearing"):
+                purpose = "silo digging"
+            else:
+                purpose = part
+            put(purpose, {c: s / self.duration for c, s in crafts.items()}, needs)
+        put("getting rid of rock", self.waste_crafts, {})
+        return out
 
     def settle_play(self, most):
         """The stage's play time and buildings, settled together: its
@@ -881,6 +968,19 @@ def report(stages, verbose, s):
                                         if stage.new_buildings.get(machine) else "")
                 for machine, count in sorted(stage.buildings_needed.items(), key=lambda kv: -kv[1]))
                 + s.dim(f"; {waste} of them for getting rid of rock"))
+        purposes = stage.by_purpose()
+        if purposes:
+            loads = sorted(((load, name) for name, (load, _) in purposes.items() if load >= 0.5), reverse=True)
+            if loads:
+                print("   " + s.bold("buildings for:") + " " + ", ".join(f"{load:.0f} {name}" for load, name in loads))
+            # Where the main materials go: oil, and what holds the stage up.
+            for item in dict.fromkeys(["ttc-oily-rock", limit]):
+                amounts = {name: needs.get(item, 0) for name, (_, needs) in purposes.items()}
+                total = sum(amounts.values())
+                if total >= 1:
+                    print("   " + s.bold(f"{label(item)} for:") + s.dim(f" ({total:,.0f})") + " " + ", ".join(
+                        f"{amount / total:.0%} {name}" for name, amount in
+                        sorted(amounts.items(), key=lambda kv: -kv[1]) if amount / total >= 0.02))
         veins = stage.veins_dug()
         if veins:
             print("   " + s.bold("veins dug out:") + " " + ", ".join(
