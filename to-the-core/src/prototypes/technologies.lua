@@ -229,17 +229,24 @@ local technologies = {
     -- Surveying is measuring: a laser ranger for each corner of the shaft.
     trigger = {type = "craft-item", item = "ttc-laser-ranger", count = 4}
   },
-  -- The rocket silo in three stages (SILO.md), named "Rocket silo 1/3",
-  -- "2/3", "3/3" so the tree reads as one build: the survey, then the shaft
-  -- and its lining (once a story is broken through), then one technology
-  -- per story, side by side after the lining, in any order: that story's
-  -- fit-out and the rocket segment it makes. (The surface's is the base
-  -- game's rocket silo technology, shared/progression.lua.)
+  -- The rocket silo in four stages (SILO.md), named "Rocket silo 1/4" to
+  -- "4/4" so the tree reads as one build: the survey, then the shaft and its
+  -- lining (once a level is broken through), then one technology per level,
+  -- side by side after the lining, in any order: that level's fit-out. The
+  -- last, once every level is fitted out, is the base game's rocket silo
+  -- technology (shared/progression.lua): the rocket segments and the rocket.
   {
     name = silo.lining,
     prerequisites = {silo.survey, "concrete"},
     icons = silo_icons("__base__/graphics/icons/refined-concrete.png"),
     recipes = silo.technology_recipes(silo.lining)
+  },
+  {
+    name = "ttc-silo-launch",
+    prerequisites = {silo.lining, "low-density-structure", "electric-engine"},
+    icons = silo_icons("__base__/graphics/icons/low-density-structure.png"),
+    recipes = silo.technology_recipes("ttc-silo-launch"),
+    trigger = {type = "craft-item", item = "low-density-structure", count = 100}
   },
   {
     name = "ttc-silo-guidance",

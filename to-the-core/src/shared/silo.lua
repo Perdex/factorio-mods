@@ -100,15 +100,15 @@ function silo.segment_item(story)
 end
 
 -- Per story, top down (0 is the surface): its role in the rocket, what each
--- stage takes, and the technology that lets it be fitted out and make its
--- segment (its `part`). Placeholders, about the base game's rocket in all
+-- stage takes, and the technology that lets it be fitted out (its
+-- `part`). Placeholders, about the base game's rocket in all
 -- (50 parts of 10 low density structure, rocket fuel and processing units):
 -- to be balanced once floor 6 is played.
 local function walls(concrete)
   return {{concrete, 1000}, {"steel-plate", 400}}
 end
 silo.stories = {
-  [0] = {role = "launch", part = "rocket-silo", walls = walls("concrete"),
+  [0] = {role = "launch", part = "ttc-silo-launch", walls = walls("concrete"),
     fit_out = {{"steel-plate", 200}, {"low-density-structure", 50}, {"electric-engine-unit", 20}},
     segment = {{"low-density-structure", 100}}},
   [1] = {role = "guidance", part = "ttc-silo-guidance", walls = walls("concrete"),
@@ -133,12 +133,15 @@ silo.stories = {
     segment = {{"engine-unit", 100}, {"processing-unit", 50}, {"low-density-structure", 200}}}
 }
 
--- The way to the silo (SILO.md): after the survey, its lining (the walls,
--- every story) and the rocket's parts side by side, each the fit-out and
--- segment of its stories, in whatever order their materials come. A
--- story's next section only goes in once its stage's recipe is unlocked.
+-- The way to the silo (SILO.md), in four stages: the survey; the shaft and
+-- its lining (the walls, every level); each level's fit-out, side by side,
+-- in whatever order their materials come; and once every level is fitted
+-- out, the rocket (the base game's rocket silo technology): every floor's
+-- segment, and the surface's section turned rocket silo. A level's next
+-- section only goes in once its stage's recipe is unlocked.
 silo.survey = "ttc-silo-survey"
 silo.lining = "ttc-silo-lining"
+silo.rocket_technology = "rocket-silo"
 
 -- The recipe a story's stage makes: the surface's last stage is the rocket.
 function silo.stage_recipe(stage, story)
@@ -152,6 +155,8 @@ end
 function silo.stage_technology(stage, story)
   if stage == "walls" then
     return silo.lining
+  elseif stage == "segment" then
+    return silo.rocket_technology
   end
   return silo.stories[story].part
 end

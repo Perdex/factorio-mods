@@ -121,6 +121,10 @@ for technology, trigger in config["triggers"].items():
         scripted[technology] = ("tree-floor", trigger["floor"])
     elif "discover" in trigger:
         scripted[technology] = ("discover", trigger["discover"])
+    elif "scripted" in trigger:
+        # The rocket silo: every level fitted out, so once its prerequisites
+        # (each level's fit-out) are done, given a silo.
+        scripted[technology] = ("silo-opened",)
 # Silo shaft lining: once a story of the silo is broken through, by hole drills.
 scripted[config["silo"]["lining"]] = ("silo-opened",)
 

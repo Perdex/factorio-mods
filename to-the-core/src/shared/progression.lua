@@ -18,6 +18,9 @@
 --                              (runtime/progression.lua)
 --   {discover = item}          researched when a tunnel bore first digs the
 --                              item up (`unlocks` in shared/layers.lua)
+--   {scripted = {icon = ...}}  researched by the runtime when its condition
+--                              holds; its goal text is ttc-trigger.<name>
+--                              (the rocket silo: runtime/silo.lua)
 -- A trigger's `after` lists technologies that have to come first, when nothing
 -- else in the tree says so: the one that teaches what the trigger wants, or
 -- the discovery of its material. A floor only when what it wants can't be
@@ -291,13 +294,13 @@ return {
     ["laser-weapons-damage-5"] = {craft = "laser-turret", count = 300},
     ["laser-shooting-speed-5"] = {craft = "laser-turret", count = 300},
 
-    -- The rocket silo: the surface's part of the silo through the floors
-    -- (SILO.md): stage 3 for the surface, beside the floors' after the
-    -- lining. Its fit-out
-    -- becomes the rocket silo, which takes the fairing's low density
-    -- structure. A launch wins the game.
-    ["rocket-silo"] = {craft = "low-density-structure", count = 100,
-      prerequisites = {"ttc-silo-lining", "low-density-structure", "electric-engine"}},
+    -- The rocket silo: the silo's last stage (SILO.md), after every
+    -- level's fit-out. Researched once all seven are fitted out
+    -- (runtime/silo.lua): every floor makes its rocket segment, and the
+    -- surface's section becomes the rocket silo. A launch wins the game.
+    ["rocket-silo"] = {scripted = {icon = "__base__/graphics/icons/rocket-silo.png"},
+      prerequisites = {"ttc-silo-launch", "ttc-silo-guidance", "ttc-silo-upper-stage", "ttc-silo-interstage",
+        "ttc-silo-fuel-tank", "ttc-silo-oxidizer", "ttc-silo-engines"}},
 
     -- Floor 6, the deepest: the rest of the production and utility tiers.
     ["spidertron"] = {craft = "exoskeleton-equipment", count = 20},

@@ -112,9 +112,18 @@ for name, technology in pairs(data.raw.technology) do
   end
 
   if trigger.craft or trigger.craft_fluid or trigger.build or trigger.floor or trigger.discover or trigger.kill
-    or trigger.craft_all then
+    or trigger.craft_all or trigger.scripted then
     technology.unit = nil
-    if trigger.floor then
+    if trigger.scripted then
+      -- Researched by the runtime when its condition holds; the goal is
+      -- the locale's ttc-trigger.<name>.
+      technology.research_trigger = {
+        type = "scripted",
+        trigger_description = {"ttc-trigger." .. name},
+        icon = trigger.scripted.icon,
+        icon_size = 64
+      }
+    elseif trigger.floor then
       technology.research_trigger = {
         type = "scripted",
         trigger_description = {"ttc-trigger.reach-floor", tostring(trigger.floor)},

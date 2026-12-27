@@ -797,9 +797,10 @@ machines, hand crafting and what bores dig all count. Examples:
 | Craft bulk inserters, locomotives, logistic robots (floor 5) | inserter capacity 4, braking force 3–4, robot storage 2, robot speed 3–4 |
 | Kill 1 000–1 500 enemies (floor 5) | military 4, damage, shooting speed and laser upgrades 5–6 |
 | Craft distractors / destroyers / U-238 / cluster grenades | destroyer, follower count 4, uranium ammo, stronger explosives 4 |
-| Craft 4 laser rangers (floor 4) | rocket silo 1/3, survey: the stake |
-| Break a story of the silo through (after the survey) | rocket silo 2/3, shaft and lining: the walls, every story |
-| Craft 100 LDS / processing units / rocket fuel / explosives, 20 storage tanks, 20 000 bore coolant, 200 engines (after 2/3) | rocket silo 3/3, one per story side by side (surface, floors 1–6): its fit-out and rocket segment |
+| Craft 4 laser rangers (floor 4) | rocket silo 1/4, survey: the stake |
+| Break a level of the silo through (after the survey) | rocket silo 2/4, shaft and lining: the walls, every level |
+| Craft 100 LDS / processing units / rocket fuel / explosives, 20 storage tanks, 20 000 bore coolant, 200 engines (after 2/4) | rocket silo 3/4, one fit-out per level side by side (surface, floors 1–6) |
+| Fit out every level (after all seven 3/4) | rocket silo 4/4, rocket: the segments, the rocket silo and the rocket |
 | Reach floor 6 | spidertron, logistic system, power armour Mk2, personal roboport Mk2, beacons, artillery, landfill, the rest of the inserter, braking, robot and mining upgrades |
 | Craft 50 level-2 modules of a kind (floor 6) | that kind's level 3 |
 | Craft 500 U-235 (floor 6) | atomic bomb |

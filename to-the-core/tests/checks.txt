@@ -266,6 +266,7 @@ robots upgrade a grinder, its contents kept
 robots upgrade a pusher, its settings and direction kept
 robots upgrading a floor belt mine its end, and the link follows, keeping the items
 rock walls can be rebuilt from the tiles alone
+rocket silo 4/4 comes once every level is fitted out, after all seven fit-out technologies
 scaffolding holds
 shaft bottom on layer 1
 shaft top left on starting surface
@@ -317,7 +318,7 @@ the shaft's stairs show among buildings from their top edge
 the sides without stairs stay rock
 the silo survey comes partway through floor 4, before the silo
 the silo's section stands on the round shaft: its 7x7 and four rims
-the silo's technologies go survey, shaft and lining, then one per story: its fit-out and segment
+the silo's technologies: survey, shaft and lining, a fit-out per level, then the rocket after all seven
 the stairs up beside the core drill below stand on stairwell
 the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it

@@ -492,20 +492,43 @@ local function tend_sections(record)
   end
 end
 
--- Lining comes once a story of the shaft is broken through (and its
--- prerequisites are done): a condition, researched as a floor's arrival is.
-local function research_lining(record)
+-- Researches a condition technology once `met` and its prerequisites are
+-- done, as a floor's arrival is.
+local function research_when(record, name, met)
   local force = game.forces[record.force_index]
-  local lining = force and force.technologies[config.lining]
-  if not (record.opened and lining and lining.enabled) or lining.researched then
+  local technology = force and force.technologies[name]
+  if not (met and technology and technology.enabled) or technology.researched then
     return
   end
-  for _, prerequisite in pairs(lining.prerequisites) do
+  for _, prerequisite in pairs(technology.prerequisites) do
     if not prerequisite.researched then
       return
     end
   end
-  lining.researched = true
+  technology.researched = true
+end
+
+-- Whether every level is fitted out: its fit-out done (waiting for the
+-- rocket's stage) or past it.
+local function all_fitted_out(record)
+  for story = 0, config.bottom_floor do
+    local section = (record.sections or {})[story]
+    local entity = section and section.entity
+    if not (entity and entity.valid) then
+      return false
+    end
+    if section.stage ~= "segment" and not (section.stage == "fit-out" and entity.products_finished >= 1) then
+      return false
+    end
+  end
+  return true
+end
+
+-- Lining (2/4) comes once a level of the shaft is broken through; the
+-- rocket (4/4) once every level is fitted out.
+local function research_conditions(record)
+  research_when(record, config.lining, record.opened)
+  research_when(record, config.rocket_technology, all_fitted_out(record))
 end
 
 -- For the engine test (stages take minutes): puts a story's section at a
@@ -522,7 +545,7 @@ end
 
 function silo.tend(record)
   tend_sections(record)
-  research_lining(record)
+  research_conditions(record)
 end
 
 -- Every stage a story has reached, its technology researched: for saves
@@ -673,7 +696,7 @@ function silo.tick()
         end
       end
       tend_sections(record)
-      research_lining(record)
+      research_conditions(record)
       local stake_story = record.stake_story or 0
       local stake_surface = list[stake_story + 1].surface
       if record.locked and stake_surface and not (record.stake and record.stake.valid)

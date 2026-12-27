@@ -244,11 +244,10 @@ data:extend({
 })
 
 -- The only way to space is the silo built down through the floors: the base
--- game's silo can't be crafted. Its technology is the surface's part of the
--- silo (shared/progression.lua): the fit-out that becomes the rocket silo,
--- and the rocket.
-local rocket_technology = data.raw.technology["rocket-silo"]
-for _, recipe in ipairs(silo.technology_recipes(silo.stories[0].part)) do
+-- game's silo can't be crafted. Its technology is the silo's last stage
+-- (shared/progression.lua): every floor's rocket segment, and the rocket.
+local rocket_technology = data.raw.technology[silo.rocket_technology]
+for _, recipe in ipairs(silo.technology_recipes(silo.rocket_technology)) do
   table.insert(rocket_technology.effects, {type = "unlock-recipe", recipe = recipe})
 end
 local plain = data.raw.recipe["rocket-silo"]

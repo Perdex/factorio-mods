@@ -2618,7 +2618,7 @@ script.on_event(defines.events.on_tick, function(event)
     force.technologies["ttc-silo-survey"].researched = true
     force.technologies["concrete"].researched = true
     -- The surface's part waits too, further on.
-    force.technologies["rocket-silo"].researched = false
+    force.technologies["ttc-silo-launch"].researched = false
   elseif tick == 21190 then
     local section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
     hole_test.walls = section ~= nil
@@ -2643,7 +2643,7 @@ script.on_event(defines.events.on_tick, function(event)
       idle = walls ~= nil and walls.disabled_by_script,
       row = remote.call("to-the-core", "silo_rows", force.index)[1]
     }
-    force.technologies["rocket-silo"].researched = true
+    force.technologies["ttc-silo-launch"].researched = true
   elseif tick == 21345 then
     -- The surface story done: the real rocket silo; floor 1's segment, once
     -- made, is carried up into it.
@@ -2673,6 +2673,25 @@ script.on_event(defines.events.on_tick, function(event)
     check("the surface story ends in the rocket silo, and floors' segments go up into it", placed and rocket_silo
       and rocket_silo.type == "rocket-silo" and carried == 1 and left == 0 and rows[1][1] == "ttc.silo-row-rocket",
       {placed, rocket_silo ~= nil, carried, left, rows[1]})
+    -- Rocket silo 4/4: researched by itself once every level is fitted out
+    -- (or past it) and every level's fit-out technology is done; not while
+    -- only two are.
+    local technologies = game.forces.player.technologies
+    technologies["rocket-silo"].researched = false
+    for _, name in ipairs({"ttc-silo-launch", "ttc-silo-guidance", "ttc-silo-upper-stage", "ttc-silo-interstage",
+      "ttc-silo-fuel-tank", "ttc-silo-oxidizer", "ttc-silo-engines"}) do
+      technologies[name].researched = true
+    end
+    remote.call("to-the-core", "silo_tend", force)
+    local with_two = technologies["rocket-silo"].researched
+    for floor = 2, 6 do
+      remote.call("to-the-core", "floor_surface", floor)
+      remote.call("to-the-core", "silo_set_stage", force, floor, "segment")
+    end
+    remote.call("to-the-core", "silo_tend", force)
+    check("rocket silo 4/4 comes once every level is fitted out, after all seven fit-out technologies",
+      with_two == false and technologies["rocket-silo"].researched == true,
+      {with_two, technologies["rocket-silo"].researched})
   elseif tick == 21062 then
     local on_stairs = hole_test.on_stairs
     check("someone on stairs over holes doesn't fall", on_stairs and on_stairs.valid
@@ -2775,12 +2794,12 @@ script.on_event(defines.events.on_tick, function(event)
     local part_wait = hole_test.part_wait or {}
     check("finished walls stand idle until the story's part is researched, then it's fitted out",
       part_wait.walls == 1 and part_wait.idle == true and part_wait.row
-      and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.rocket-silo"
+      and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.ttc-silo-launch"
       and nauvis_section ~= nil, {part_wait, nauvis_section ~= nil})
     -- The rocket silo in three stages: the survey, then the shaft and
     -- lining (every story's walls), then one technology per story after the
     -- lining, side by side: that story's fit-out and segment.
-    local stories = {[0] = "rocket-silo", "ttc-silo-guidance", "ttc-silo-upper-stage", "ttc-silo-interstage",
+    local stories = {[0] = "ttc-silo-launch", "ttc-silo-guidance", "ttc-silo-upper-stage", "ttc-silo-interstage",
       "ttc-silo-fuel-tank", "ttc-silo-oxidizer", "ttc-silo-engines"}
     local unlocks = {}
     for _, name in pairs(stories) do
@@ -2790,19 +2809,26 @@ script.on_event(defines.events.on_tick, function(event)
         end
       end
     end
-    for _, effect in ipairs(prototypes.technology["ttc-silo-lining"].effects) do
-      unlocks[effect.recipe] = "ttc-silo-lining"
+    for _, name in ipairs({"ttc-silo-lining", "rocket-silo"}) do
+      for _, effect in ipairs(prototypes.technology[name].effects) do
+        if effect.type == "unlock-recipe" then
+          unlocks[effect.recipe] = name
+        end
+      end
     end
+    local rocket = prototypes.technology["rocket-silo"]
     local staged = prototypes.technology["ttc-silo-lining"].prerequisites["ttc-silo-survey"] ~= nil
     for story = 0, 6 do
       local own = stories[story]
       staged = staged and prototypes.technology[own].prerequisites["ttc-silo-lining"] ~= nil
+        and rocket.prerequisites[own] ~= nil
         and unlocks["ttc-silo-walls-" .. story] == "ttc-silo-lining"
         and unlocks["ttc-silo-fit-out-" .. story] == own
-        and unlocks[story == 0 and "ttc-rocket" or "ttc-silo-segment-" .. story] == own
+        and unlocks[story == 0 and "ttc-rocket" or "ttc-silo-segment-" .. story] == "rocket-silo"
     end
-    check("the silo's technologies go survey, shaft and lining, then one per story: its fit-out and segment",
-      staged and research_trigger("ttc-silo-lining").type == "scripted", unlocks)
+    check("the silo's technologies: survey, shaft and lining, a fit-out per level, then the rocket after all seven",
+      staged and research_trigger("ttc-silo-lining").type == "scripted"
+      and research_trigger("rocket-silo").type == "scripted", unlocks)
     local oxidizer = prototypes.recipe["ttc-silo-segment-5"]
     local coolant_in = false
     for _, ingredient in ipairs(oxidizer.ingredients) do
