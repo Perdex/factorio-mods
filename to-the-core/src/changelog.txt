@@ -20,7 +20,7 @@ Date: 2026-12-26
     - Bore unloader: also unloads the core drill and hole drills.
   Changes:
     - Technologies: rocket silo, now 3/3 surface (100 low density structures, after the lining; was floor 6): the surface's fit-out and the rocket.
-    - Recipes: silo walls (100 concrete, refined on floors 4-6, and 400 steel each floor); silo fit-out floor 5 (pumps, not heat exchangers); silo segment floor 5 (+1000 bore coolant, piped in).
+    - Recipes: silo walls (1000 concrete, refined on floors 4-6, and 400 steel each floor); silo fit-out floor 5 (pumps, not heat exchangers); silo segment floor 5 (+1000 bore coolant, piped in).
     - Technologies: only counted goals (so many of something, fluids, kills) are milestones to choose; first of a kind, discoveries and floors are trigger technologies again, researched by themselves.
     - Technologies: mining productivity 1 (20000 iron ore, floor 3), 2 (20000 oily rock, floor 4), 3 (50000 uranium ore, floor 5); endless levels from 4 (100000 uranium ore, doubling each level).
     - Air vent: a low, wide drum under a conical cowl, 0.15 tiles smaller each side (collision too).

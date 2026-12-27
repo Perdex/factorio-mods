@@ -325,13 +325,13 @@ recipe ttc-silo-segment-4: time 60; in ttc-silo; from rocket-fuel 350; makes ttc
 recipe ttc-silo-segment-5: time 60; in ttc-silo; from low-density-structure 100, steel-plate 100, ttc-coolant 1000; makes ttc-rocket-segment-5 1; not hand-craftable
 recipe ttc-silo-segment-6: time 60; in ttc-silo; from engine-unit 100, processing-unit 50, low-density-structure 200; makes ttc-rocket-segment-6 1; not hand-craftable
 recipe ttc-silo-stake: time 2; in crafting; from steel-plate 5, iron-stick 10; makes ttc-silo-stake 1
-recipe ttc-silo-walls-0: time 60; in ttc-silo; from concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-1: time 60; in ttc-silo; from concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-2: time 60; in ttc-silo; from concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-3: time 60; in ttc-silo; from concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-4: time 60; in ttc-silo; from refined-concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-5: time 60; in ttc-silo; from refined-concrete 100, steel-plate 400; makes nothing; not hand-craftable
-recipe ttc-silo-walls-6: time 60; in ttc-silo; from refined-concrete 100, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-0: time 60; in ttc-silo; from concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-1: time 60; in ttc-silo; from concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-2: time 60; in ttc-silo; from concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-3: time 60; in ttc-silo; from concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-4: time 60; in ttc-silo; from refined-concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-5: time 60; in ttc-silo; from refined-concrete 1000, steel-plate 400; makes nothing; not hand-craftable
+recipe ttc-silo-walls-6: time 60; in ttc-silo; from refined-concrete 1000, steel-plate 400; makes nothing; not hand-craftable
 recipe ttc-sort-iron-rich-rock: time 1; in hand-crafting; from ttc-iron-rich-rock 1; makes ttc-iron-granules 1, stone 1
 recipe ttc-stairs: time 2; in crafting; from stone 10, iron-plate 5; makes ttc-stairs 1
 recipe ttc-underground-belt-down: time 1; in crafting; from iron-plate 5, transport-belt 3; makes ttc-underground-belt-down 1

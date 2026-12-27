@@ -105,7 +105,7 @@ end
 -- (50 parts of 10 low density structure, rocket fuel and processing units):
 -- to be balanced once floor 6 is played.
 local function walls(concrete)
-  return {{concrete, 100}, {"steel-plate", 400}}
+  return {{concrete, 1000}, {"steel-plate", 400}}
 end
 silo.stories = {
   [0] = {role = "launch", part = "rocket-silo", walls = walls("concrete"),
