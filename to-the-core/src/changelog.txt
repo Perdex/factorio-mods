@@ -37,6 +37,7 @@ Date: 2026-12-26
     - Tunnel bores: no built-in loaders, no loader switches; old output loaders become bore unloaders, input ones go.
     - Lane bore (hidden): removed.
     - Respawn: always on the surface, not on the floor the player died on.
+    - Floor 5: scorched rock ground, like floor 6 (no more plants).
     - Floor pipe: its two ends are one pipe, the pipes on both floors one fluid network; no more 1200/s limit.
     - Stairs: Q picks the stairs from the flight up too.
     - Grinder, winnower, floor belts: built over by their better tier (by hand or upgrade planner), contents kept; a floor belt's other end follows.

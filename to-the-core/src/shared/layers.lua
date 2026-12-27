@@ -230,7 +230,8 @@ local layers = {
     name = "floor_5",
     surface_name = "ttc-floor-5",
     tunnel_tile = "ttc-floor-5-ground",
-    tunnel_look = "red-desert-0",
+    tunnel_look = "nuclear-ground",
+    tunnel_name = "ttc-scorched-rock",
     needs_coolant = true,
     -- Medium biters and spitters, a big one now and then.
     evolution = 0.55,
@@ -277,7 +278,6 @@ local layers = {
     surface_name = "ttc-floor-6",
     tunnel_tile = "ttc-floor-6-ground",
     tunnel_look = "nuclear-ground",
-    -- Named for what it is down here, not after a blast.
     tunnel_name = "ttc-scorched-rock",
     needs_coolant = true,
     -- Big biters and spitters; behemoths once evolution reaches 0.9.
