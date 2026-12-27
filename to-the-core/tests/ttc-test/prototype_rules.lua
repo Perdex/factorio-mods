@@ -368,16 +368,16 @@ return function(check, research_trigger)
   end
   check("machines' fixed recipes stay out of the crafting menu", #shown_fixed == 0, shown_fixed)
 
-  -- Getting rid of rock: grinding takes 1, 3 and 9 s; winnowing the dust
-  -- away 13.5 (half again as long as the sand).
+  -- Getting rid of rock: grinding takes 1.5, 3 and 6 s; winnowing the dust
+  -- away 13.5.
   local chain = true
-  for _, step in ipairs({{"ttc-grind-stone", 1}, {"ttc-grind-gravel", 3}, {"ttc-grind-sand", 9},
+  for _, step in ipairs({{"ttc-grind-stone", 1.5}, {"ttc-grind-gravel", 3}, {"ttc-grind-sand", 6},
     {"ttc-winnow-dust", 13.5}}) do
     local recipe = prototypes.recipe[step[1]]
     chain = chain and recipe.ingredients[1].amount == 3 and recipe.energy == step[2]
       and (#recipe.products == 0 or recipe.products[1].amount == 2)
   end
-  check("grinding turns 3 into 2, each step three times slower", chain)
+  check("grinding turns 3 into 2 in 1.5, 3 and 6 s", chain)
   local electric_grinder = prototypes.entity["ttc-electric-grinder"]
   check("the electric grinder grinds twice as fast, on electricity",
     electric_grinder.get_crafting_speed() == 2 * prototypes.entity["ttc-grinder"].get_crafting_speed()

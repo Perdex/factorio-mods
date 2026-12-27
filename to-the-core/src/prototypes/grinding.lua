@@ -205,12 +205,12 @@ data:extend({
   {type = "recipe-category", name = "ttc-grinding"},
   {type = "recipe-category", name = "ttc-winnowing"},
 
-  -- Each step 3:2 and three times slower than the one before; winnowing
-  -- half again as long as sand grinding. A stone grinder needs 2 gravel
-  -- grinders, 4 sand grinders and 4 winnowers behind it.
-  recipe("ttc-grind-stone", "ttc-grinding", 1, "stone", "ttc-gravel"),
+  -- Each step 3:2 (1.5, 3 and 6 s); winnowing 13.5 s. 3 stone grinders
+  -- need 4 gravel grinders, about 5 sand grinders and 8 winnowers behind
+  -- them.
+  recipe("ttc-grind-stone", "ttc-grinding", 1.5, "stone", "ttc-gravel"),
   recipe("ttc-grind-gravel", "ttc-grinding", 3, "ttc-gravel", "ttc-sand"),
-  recipe("ttc-grind-sand", "ttc-grinding", 9, "ttc-sand", "ttc-dust"),
+  recipe("ttc-grind-sand", "ttc-grinding", 6, "ttc-sand", "ttc-dust"),
   recipe("ttc-winnow-dust", "ttc-winnowing", 13.5, "ttc-dust", nil),
   machine("ttc-grinder", 2, {
     crafting_categories = {"ttc-grinding"},

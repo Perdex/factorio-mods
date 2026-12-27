@@ -211,7 +211,7 @@ from floor 4 down, half of what walls give is stone
 fuel moved with the drill
 furnaces share the assemblers' row, ahead of them
 ghosts ride along on a platform
-grinding turns 3 into 2, each step three times slower
+grinding turns 3 into 2 in 1.5, 3 and 6 s
 ground iron-rich rock gives gravel and iron granules, no copper
 haze: faint from 75, thick from 100, thicker by 25s up to 12 puffs
 hits accrue while the head wears

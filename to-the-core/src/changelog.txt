@@ -30,6 +30,7 @@ Date: 2026-12-26
     - Technologies: a floor is a prerequisite only where its material can't be had before; otherwise what teaches the trigger's item, or the discovery of its material (iron, copper, uranium).
     - Unlocks moved off the floors: grinder and iron plates from granules to iron discovery; copper plates from granules and low pipes to steam power (the copper discovery); reinforced drill head to advanced circuits; pollution monitor to automation.
     - Recipes: landfill (20 stone, 20 clay bricks).
+    - Recipes: grind stone (1.5 s, was 1), grind sand (6 s, was 9).
     - Recipes: electric engine unit (+2 magnets), centrifuge (+20 magnets), beacon (+10 magnets), processing unit (+1 rare-earth oxide).
     - Technologies: electric engine, processing unit, uranium processing and effect transmission after rare-earth processing.
     - Technologies: modules (first advanced circuit), speed/efficiency/productivity module (50 advanced circuits each), level-2 modules (50 of their level 1), level-3 modules (50 of their level 2, was 100).

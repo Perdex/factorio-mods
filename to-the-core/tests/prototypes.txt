@@ -261,8 +261,8 @@ recipe ttc-grind-iron-ore: time 3.2; in ttc-grinding; from iron-ore 1; makes ttc
 recipe ttc-grind-iron-rich-rock: time 1; in ttc-grinding; from ttc-iron-rich-rock 1; makes ttc-gravel 1, ttc-iron-granules 1; enabled; not hand-craftable
 recipe ttc-grind-oily-rock: time 1; in ttc-grinding; from ttc-oily-rock 1; makes ttc-gravel 1, ttc-oil-sand 1; enabled; not hand-craftable
 recipe ttc-grind-rare-earth-rock: time 1; in ttc-grinding; from ttc-rare-earth-rock 1; makes ttc-gravel 1, ttc-rare-earth-concentrate 1; enabled; not hand-craftable
-recipe ttc-grind-sand: time 9; in ttc-grinding; from ttc-sand 3; makes ttc-dust 2; enabled; not hand-craftable
-recipe ttc-grind-stone: time 1; in ttc-grinding; from stone 3; makes ttc-gravel 2; enabled; not hand-craftable
+recipe ttc-grind-sand: time 6; in ttc-grinding; from ttc-sand 3; makes ttc-dust 2; enabled; not hand-craftable
+recipe ttc-grind-stone: time 1.5; in ttc-grinding; from stone 3; makes ttc-gravel 2; enabled; not hand-craftable
 recipe ttc-grinder: time 5; in crafting; from iron-plate 10, iron-gear-wheel 10, stone 20, stone-brick 5; makes ttc-grinder 1
 recipe ttc-hole-dig-clay: time 25; in ttc-hole-dig; from ttc-clay-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable
 recipe ttc-hole-dig-depleted_uranium: time 250; in ttc-hole-dig; from ttc-depleted-uranium-drill-head 1; makes ttc-sand 0, ttc-clay 0, stone 0, ttc-iron-rich-rock 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0, ttc-hardened-stone 0; enabled; not hand-craftable

@@ -155,9 +155,8 @@ digging is, and only leaves through air vents.
 Every floor yields far more stone than anything needs, and it's hard to get
 rid of. From floor 2 (they need iron and gears), a **grinder** (burner, 2x2)
 crushes stone to gravel, gravel to sand and sand to dust; each step turns 3
-items into 2 and takes three times as long (1, 3 and 9 s), so one stone
-grinder needs 2 gravel grinders, 4 sand grinders and 4 winnowers behind it
-(13.5 s for 3 dust); the **electric duster** (electric engines) is a
+items into 2 (1.5, 3 and 6 s), so 3 stone grinders need 4 gravel grinders,
+about 5 sand grinders and 8 winnowers behind them (13.5 s for 3 dust); the **electric duster** (electric engines) is a
 winnower with an electric fan, ten times as fast.
 With steam power, the **electric grinder** grinds twice as fast (electric
 machinery: the first steam engine crafted).
