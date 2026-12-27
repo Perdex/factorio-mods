@@ -104,31 +104,31 @@ end
 -- segment (its `part`). Placeholders, about the base game's rocket in all
 -- (50 parts of 10 low density structure, rocket fuel and processing units):
 -- to be balanced once floor 6 is played.
-local function walls(concrete, steel)
-  return {{concrete, 400}, {"steel-plate", steel}}
+local function walls(concrete)
+  return {{concrete, 100}, {"steel-plate", 400}}
 end
 silo.stories = {
-  [0] = {role = "launch", part = "rocket-silo", walls = walls("concrete", 100),
+  [0] = {role = "launch", part = "rocket-silo", walls = walls("concrete"),
     fit_out = {{"steel-plate", 200}, {"low-density-structure", 50}, {"electric-engine-unit", 20}},
     segment = {{"low-density-structure", 100}}},
-  [1] = {role = "guidance", part = "ttc-silo-guidance", walls = walls("concrete", 100),
+  [1] = {role = "guidance", part = "ttc-silo-guidance", walls = walls("concrete"),
     fit_out = {{"steel-plate", 100}, {"advanced-circuit", 100}, {"electric-engine-unit", 10}},
     segment = {{"processing-unit", 200}, {"copper-cable", 400}}},
-  [2] = {role = "upper-stage", part = "ttc-silo-upper-stage", walls = walls("concrete", 100),
+  [2] = {role = "upper-stage", part = "ttc-silo-upper-stage", walls = walls("concrete"),
     fit_out = {{"steel-plate", 100}, {"storage-tank", 4}, {"pump", 10}},
     segment = {{"rocket-fuel", 150}, {"low-density-structure", 100}}},
-  [3] = {role = "interstage", part = "ttc-silo-interstage", walls = walls("concrete", 150),
+  [3] = {role = "interstage", part = "ttc-silo-interstage", walls = walls("concrete"),
     fit_out = {{"steel-plate", 150}, {"electric-engine-unit", 20}, {"advanced-circuit", 50}},
     segment = {{"explosives", 100}, {"steel-plate", 100}}},
-  [4] = {role = "fuel-tank", part = "ttc-silo-fuel-tank", walls = walls("refined-concrete", 150),
+  [4] = {role = "fuel-tank", part = "ttc-silo-fuel-tank", walls = walls("refined-concrete"),
     fit_out = {{"steel-plate", 150}, {"storage-tank", 8}, {"pump", 20}},
     segment = {{"rocket-fuel", 350}}},
   -- Kept cold: its segment takes bore coolant, piped in at a corner.
-  [5] = {role = "oxidizer", part = "ttc-silo-oxidizer", walls = walls("refined-concrete", 400),
+  [5] = {role = "oxidizer", part = "ttc-silo-oxidizer", walls = walls("refined-concrete"),
     fit_out = {{"steel-plate", 200}, {"storage-tank", 8}, {"pump", 20}},
     segment = {{"low-density-structure", 100}, {"steel-plate", 100}},
     segment_fluid = {"ttc-coolant", 1000}},
-  [6] = {role = "engines", part = "ttc-silo-engines", walls = walls("refined-concrete", 400),
+  [6] = {role = "engines", part = "ttc-silo-engines", walls = walls("refined-concrete"),
     fit_out = {{"steel-plate", 300}, {"refined-concrete", 200}, {"pump", 20}},
     segment = {{"engine-unit", 100}, {"processing-unit", 50}, {"low-density-structure", 200}}}
 }

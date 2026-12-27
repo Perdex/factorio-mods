@@ -2624,8 +2624,8 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.walls = section ~= nil
     hole_test.lining = game.forces.player.technologies["ttc-silo-lining"].researched
     if section then
-      section.insert({name = "concrete", count = 400})
-      section.insert({name = "steel-plate", count = 120})
+      section.insert({name = "concrete", count = 100})
+      section.insert({name = "steel-plate", count = 420})
     end
   elseif tick == 21200 then
     local section = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})

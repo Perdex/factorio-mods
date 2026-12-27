@@ -100,20 +100,7 @@ for _, rim in ipairs({{name = "ttc-silo-rim-ns", box = {{-2.4, -0.4}, {2.4, 0.4}
 end
 
 data:extend({
-  {type = "recipe-category", name = "ttc-silo"},
-  {
-    -- What a finished walls or fit-out stage makes: never seen, the script
-    -- swaps the machine for the next stage first.
-    type = "item",
-    name = "ttc-silo-stage-done",
-    -- Named all the same: it shows as the stage recipes' product.
-    localised_name = {"item-name.ttc-silo-stage-done"},
-    localised_description = {"item-description.ttc-silo-stage-done"},
-    icon = "__base__/graphics/icons/rocket-silo.png",
-    icon_size = 64,
-    hidden = true,
-    stack_size = 1
-  }
+  {type = "recipe-category", name = "ttc-silo"}
 })
 
 for story, config in pairs(silo.stories) do
@@ -158,7 +145,9 @@ for story, config in pairs(silo.stories) do
         }
       }}
     end
-    local result = stage == "segment" and silo.segment_item(story) or "ttc-silo-stage-done"
+    -- Walls and fit-out make nothing: finished once, the script swaps the
+    -- section for the next stage's (runtime/silo.lua, by products_finished).
+    local results = stage == "segment" and {{type = "item", name = silo.segment_item(story), amount = 1}} or {}
     data:extend({
       {
         type = "recipe",
@@ -177,7 +166,7 @@ for story, config in pairs(silo.stories) do
         allow_productivity = false,
         energy_required = silo.stage_time[stage],
         ingredients = ingredients,
-        results = {{type = "item", name = result, amount = 1}}
+        results = results
       },
       {
         type = "assembling-machine",
