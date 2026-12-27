@@ -2,6 +2,7 @@ a builder with landfill in front of grass-1 leaves grass-1
 a builder with landfill in front of water leaves landfill
 a builder with stone-brick in front of concrete leaves concrete
 a builder with stone-brick in front of grass-1 leaves stone-path
+a builder with ttc-mobile-floor in front of concrete leaves ttc-mobile-floor
 a builder with ttc-mobile-floor in front of grass-1 leaves ttc-mobile-floor
 a builder with ttc-mobile-floor in front of ttc-mobile-floor leaves ttc-mobile-floor
 a builder's settings go through a blueprint
@@ -29,6 +30,7 @@ a pusher can't push huge-rock
 a pusher moves its platform
 a rotator turns its platform
 a stationary builder lays mobile floor behind a platform moving away, which grows as it goes
+mobile floor a builder lays over concrete keeps it: a deconstructor takes up the floor, then the concrete
 off mobile floor, a pusher pushes the building in front
 science unlocks mobile floor, burner pushers and builders
 the electric pusher and rotator come later

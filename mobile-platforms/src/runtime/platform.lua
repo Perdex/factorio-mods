@@ -132,28 +132,40 @@ function platform.forget_surface(surface_index)
   end
 end
 
--- Lays mobile floor on squares ({x, y}), remembering the placed tiles it
--- covers that the game won't keep as the hidden tile.
-local function lay_floor(surface, positions)
+-- Whether mobile floor laid over this tile prototype keeps it to put back: a
+-- placed tile (one that can be mined), not mobile floor itself.
+function platform.keeps(prototype)
+  return prototype.name ~= floor_tile and prototype.mineable_properties.minable
+end
+
+-- Mobile floor now lies on these squares ({position = {x, y} or {x = , y = },
+-- name = the tile it was laid over}): remembers the placed ones among them
+-- that the game didn't keep as the hidden tile. Call after laying it.
+function platform.remember(surface, tiles)
   local remembered = under_floor(surface.index)
-  local tiles = {}
-  for i, position in ipairs(positions) do
-    local tile = surface.get_tile(position[1], position[2])
-    local k = key(position[1], position[2])
+  for _, tile in ipairs(tiles) do
+    local x, y = tile.position.x or tile.position[1], tile.position.y or tile.position[2]
+    local k = key(x, y)
     remembered[k] = nil
-    if tile.name ~= floor_tile and tile.prototype.mineable_properties.minable then
+    local now = surface.get_tile(x, y)
+    if now.name == floor_tile and platform.keeps(prototypes.tile[tile.name]) and now.hidden_tile ~= tile.name then
       remembered[k] = tile.name
-    end
-    tiles[i] = {name = floor_tile, position = position}
-  end
-  surface.set_tiles(tiles, true, false, false)
-  for _, position in ipairs(positions) do
-    local k = key(position[1], position[2])
-    if remembered[k] and surface.get_tile(position[1], position[2]).hidden_tile == remembered[k] then
-      remembered[k] = nil
     end
   end
 end
+
+-- Lays mobile floor on squares ({x, y}), remembering the placed tiles it
+-- covers. raise: whether to raise script_raised_set_tiles.
+function platform.lay_floor(surface, positions, raise)
+  local covered, tiles = {}, {}
+  for i, position in ipairs(positions) do
+    covered[i] = {name = surface.get_tile(position[1], position[2]).name, position = position}
+    tiles[i] = {name = floor_tile, position = position}
+  end
+  surface.set_tiles(tiles, true, false, raise == true, raise == true)
+  platform.remember(surface, covered)
+end
+local lay_floor = platform.lay_floor
 
 -- Takes mobile floor up from squares ({x, y}), putting back what it covered.
 local function lift_floor(surface, positions)

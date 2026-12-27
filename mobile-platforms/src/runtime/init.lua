@@ -158,13 +158,73 @@ script.on_event({
     game.surfaces[event.surface_index].set_tiles(back, true, false, true, true)
   end
 end)
--- Anything else built there: what was under the floor is gone.
+-- What mining a tile gives, as {name, count} of fixed amounts; nil if any of
+-- it is left to chance.
+local function fixed_products(prototype)
+  local products = {}
+  for _, product in pairs(prototype.mineable_properties.products or {}) do
+    if product.type ~= "item" or not product.amount or (product.probability or 1) < 1 then
+      return nil
+    end
+    products[#products + 1] = {name = product.name, count = product.amount}
+  end
+  return products
+end
+
+-- Takes `products` back from an inventory holder (a player or a robot's
+-- cargo), all or nothing.
+local function take_back(holder, products)
+  for _, product in ipairs(products) do
+    if holder.get_item_count(product.name) < product.count then
+      return false
+    end
+  end
+  for _, product in ipairs(products) do
+    if holder.object_name == "LuaInventory" then
+      holder.remove(product)
+    else
+      holder.remove_item(product)
+    end
+  end
+  return true
+end
+
+-- Mobile floor built by hand or robot over a placed tile (concrete, paths):
+-- the game gave that tile back as an item; it goes under the floor instead,
+-- to come back when the floor moves off or is taken up. Only where the item
+-- could be taken back, so none is made out of nothing.
+local function keep_under_floor(event)
+  local holder
+  if event.player_index then
+    holder = game.get_player(event.player_index)
+  elseif event.robot and event.robot.valid then
+    holder = event.robot.get_inventory(defines.inventory.robot_cargo)
+  end
+  if not (holder and holder.valid) then
+    return
+  end
+  local kept = {}
+  for _, tile in ipairs(event.tiles) do
+    local old = tile.old_tile
+    local products = platform.keeps(old) and fixed_products(old)
+    if products and take_back(holder, products) then
+      kept[#kept + 1] = {name = old.name, position = tile.position}
+    end
+  end
+  platform.remember(game.surfaces[event.surface_index], kept)
+end
+
+-- Anything built there: what was under the floor is gone, unless it's mobile
+-- floor laid over a placed tile.
 script.on_event({
   defines.events.on_player_built_tile,
   defines.events.on_robot_built_tile,
   defines.events.script_raised_set_tiles
 }, function(event)
   platform.forget(event.surface_index, event.tiles)
+  if event.tile and event.tile.name == pusher_config.floor_tile then
+    keep_under_floor(event)
+  end
 end)
 script.on_event({
   defines.events.on_surface_deleted,

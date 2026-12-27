@@ -1,5 +1,5 @@
 -- Builder inserters: an inserter that only picks up what it can build in front
--- of it: buildings, and tiles (mobile floor too, on natural ground only). The script sets its filter to the first such item at its pickup spot
+-- of it: buildings, and tiles (on natural ground only; mobile floor over placed tiles too). The script sets its filter to the first such item at its pickup spot
 -- (and holds it still if there is none); it drops into a hidden chest on the
 -- tile in front, and the script builds from that. Settings: the rotation to
 -- build at, which side a wide building reaches to, and long-handed: picking up
@@ -187,7 +187,8 @@ end
 -- Where a tile goes: the tile in front, as the item would place it by hand
 -- (its condition and tile condition), but only over natural ground: never in
 -- place of a placed tile (one that can be mined, or mobile floor), so no tile
--- is lost, and never under a building that would collide with it.
+-- is lost, and never under a building that would collide with it. Mobile floor
+-- goes over placed tiles too: they wait under it (runtime/platform.lua).
 local function tile_placement(state, item)
   local entity = state.entity
   local result = item.place_as_tile_result
@@ -197,7 +198,7 @@ local function tile_placement(state, item)
   local surface = entity.surface
   local current = surface.get_tile(x, y)
   if not current.valid or current.name == tile.name or current.name == pusher_config.floor_tile
-    or current.prototype.mineable_properties.minable then
+    or current.prototype.mineable_properties.minable and tile.name ~= pusher_config.floor_tile then
     return nil
   end
   local layers = current.prototype.collision_mask.layers
@@ -378,7 +379,10 @@ local function update(state)
   local inventory = chest.get_inventory(defines.inventory.chest)
   for _, item in ipairs(inventory.get_contents()) do
     local spec = placement(state, item.name)
-    if spec and spec.tile then
+    if spec and spec.tile == pusher_config.floor_tile then
+      platform.lay_floor(entity.surface, {spec.position}, true)
+      inventory.remove({name = item.name, count = 1})
+    elseif spec and spec.tile then
       entity.surface.set_tiles({{name = spec.tile, position = spec.position}}, true, false, true, true)
       inventory.remove({name = item.name, count = 1})
     elseif spec then

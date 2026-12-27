@@ -24,6 +24,7 @@ local long_builder
 local reroute
 local natural_takings = {}
 local paver
+local floor_over_concrete
 
 -- What a character stands inside of, apart from itself and other characters.
 local function overlapping(character)
@@ -191,7 +192,8 @@ script.on_event(defines.events.on_tick, function(event)
       {item = "landfill", ground = "grass-1", expect = "grass-1", used = 0},
       {item = "landfill", ground = "water", expect = "landfill", used = 1},
       {item = "ttc-mobile-floor", ground = "grass-1", expect = "ttc-mobile-floor", used = 1},
-      {item = "ttc-mobile-floor", ground = "ttc-mobile-floor", expect = "ttc-mobile-floor", used = 0}
+      {item = "ttc-mobile-floor", ground = "ttc-mobile-floor", expect = "ttc-mobile-floor", used = 0},
+      {item = "ttc-mobile-floor", ground = "concrete", expect = "ttc-mobile-floor", used = 1}
     }) do
       local placer = s.create_entity({name = "ttc-builder-inserter", position = {36.5, -12.5 + i * 3},
         direction = east, force = "player", raise_built = true})
@@ -199,7 +201,7 @@ script.on_event(defines.events.on_tick, function(event)
       source.insert({name = case.item, count = 5})
       local drop = {x = math.floor(placer.drop_position.x), y = math.floor(placer.drop_position.y)}
       s.set_tiles({{name = case.ground, position = drop}})
-      tile_builders[i] = {source = source, drop = drop, case = case}
+      tile_builders[i] = {source = source, drop = drop, case = case, placer = placer}
     end
     -- Deconstructors, each with a building at its pickup spot and a chest
     -- where it drops: an iron chest of plates (marked for deconstruction as
@@ -411,6 +413,14 @@ script.on_event(defines.events.on_tick, function(event)
     check("a long-handed builder picks up two tiles behind and builds two tiles in front", reach == 2
       and s.find_entity("wooden-chest", {26.5, -6.5}) ~= nil and s.find_entity("wooden-chest", {25.5, -6.5}) == nil,
       {long_builder.pickup_position, s.count_entities_filtered({area = {{25, -7}, {28, -6}}, name = "wooden-chest"})})
+    -- The mobile floor laid over concrete, taken up by a deconstructor: the
+    -- concrete comes back, and it takes that up too.
+    local laid = tile_builders[#tile_builders]
+    laid.placer.destroy({raise_destroy = true})
+    local taker = s.create_entity({name = "ttc-deconstructor-inserter", position = {laid.drop.x - 0.5, laid.drop.y + 0.5},
+      direction = east, force = "player", raise_built = true})
+    floor_over_concrete = {drop = laid.drop,
+      into = s.create_entity({name = "wooden-chest", position = taker.drop_position, force = "player"})}
     -- Turned: its hand keeps its reach.
     long_builder.direction = defines.direction.north
     for _, t in ipairs(tile_takers) do
@@ -463,6 +473,11 @@ script.on_event(defines.events.on_tick, function(event)
     check("a long-handed builder keeps its reach when turned", pickup.x == 24.5 and pickup.y == -8.5
       and math.abs(drop.y - long_builder.position.y) > 2, {pickup, drop})
   elseif tick == 460 then
+    local tile = s.get_tile(floor_over_concrete.drop.x, floor_over_concrete.drop.y).name
+    check("mobile floor a builder lays over concrete keeps it: a deconstructor takes up the floor, then the concrete",
+      tile == "grass-1" and floor_over_concrete.into.get_item_count("ttc-mobile-floor") == 1
+      and floor_over_concrete.into.get_item_count("concrete") == 1,
+      {tile, floor_over_concrete.into.get_inventory(defines.inventory.chest).get_contents()})
     check("with the setting on, they go", rival_chest.position.x > 21.5 and rival_floor_chest.position.x > 21.5,
       {rival_chest.position, rival_floor_chest.position})
   end
