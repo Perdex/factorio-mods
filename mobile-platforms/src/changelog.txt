@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.8
-Date: 2026-12-26
+Date: 2026-12-27
   Changes:
     - Burner pusher: built over by the electric pusher (by hand or upgrade planner), its settings kept.
     - Mobile floor: concrete, paths and other placed tiles it moves over come back once it has passed.
