@@ -3,12 +3,18 @@ local bore = {
   -- In game: the burner tunnel bore (Mk1: wood and clay bricks, burns fuel),
   -- the electric tunnel bore (Mk2) and the large tunnel bore (Mk3), much
   -- faster but needing bore coolant (`coolant_fluid`), `coolant` units a
-  -- second while it digs. `electric`: runs on electricity instead of fuel.
+  -- second while it digs. `hot_coolant`: needs coolant only on hot floors
+  -- (shared/layers.lua: needs_coolant), that many a second, and digs dry
+  -- elsewhere. `inlet`: where its coolant inlet sits along its back, in
+  -- tiles right of the middle. `electric`: runs on electricity instead of fuel.
   -- `width` across the digging direction and `length` along it, in tiles (2
   -- each by default). `modules`: module slots (`module_effects`).
   tiers = {
     ["ttc-mk1-bore"] = {sprite = "mk1", speed = 1, energy = "150kW"},
-    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", electric = true, modules = 2},
+    -- Its inlet on the rear left, the right left free for an unloader; 40 a
+    -- second is the large bore's coolant for each unit of speed.
+    ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", electric = true, modules = 2,
+      hot_coolant = 40, inlet = -0.5},
     -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
     -- its back.
     ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", coolant = 100,
@@ -31,7 +37,7 @@ local bore = {
   -- Mostly water, with a little petroleum gas or lubricant and dust
   -- (prototypes/bore.lua).
   coolant_fluid = "ttc-coolant",
-  -- Drilling mud cools too, but a large bore digs at 60% speed on it.
+  -- Drilling mud cools too, but a bore digs at 60% speed on it.
   mud_fluid = "ttc-drilling-mud",
   mud_speed = 0.6,
   -- A hidden constant combinator (runtime/signals.lua) puts machines' own

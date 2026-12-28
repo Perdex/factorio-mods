@@ -87,9 +87,21 @@ local function set_status(state, status_key, ...)
   } or nil
 end
 
+-- The coolant a bore uses a second while digging where it stands, or nil:
+-- always for the large bore, only on hot floors for the electric one
+-- (shared/bore.lua).
+local function coolant_rate(entity)
+  local tier = bore_config.tiers[entity.name]
+  if tier.coolant then
+    return tier.coolant
+  end
+  local layer = layers_by_surface[entity.surface.name]
+  return layer and layer.needs_coolant and tier.hot_coolant or nil
+end
+
 -- A coolant-cooled bore with drilling mud in it digs slower (shared/bore.lua).
 local function on_mud(state)
-  local fluid = state.coolant and state.entity.get_fluid(1)
+  local fluid = coolant_rate(state.entity) and state.entity.get_fluid(1)
   return fluid and fluid.name == bore_config.mud_fluid or false
 end
 
@@ -263,7 +275,6 @@ bore.break_rock = break_rock
 function bore.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
-  state.coolant = bore_config.tiers[entity.name].coolant
   state.hits_signal = bore_config.hits_signal
   bores()[entity.unit_number] = state
 end
@@ -741,15 +752,16 @@ local function update(state)
     return
   end
 
-  -- Hot floors need a coolant-cooled bore.
-  if layer.needs_coolant and not state.coolant then
+  -- Hot floors need a bore that takes coolant.
+  local rate = coolant_rate(entity)
+  if layer.needs_coolant and not rate then
     set_status(state, "too-hot")
     return
   end
 
   -- Coolant-cooled bores stop without coolant: they use it at a fixed rate
   -- while digging, whatever the head.
-  local per_update = state.coolant and bore_config.tiers[entity.name].coolant * update_ticks / 60
+  local per_update = rate and rate * update_ticks / 60
   local coolant = per_update and entity.get_fluid(1)
   if per_update and (not coolant or coolant.amount < per_update
     or (coolant.name ~= bore_config.coolant_fluid and coolant.name ~= bore_config.mud_fluid)) then

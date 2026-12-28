@@ -1,8 +1,8 @@
 """Render the tunnel bores with the shared 3D renderer (render3d.py), so they
 stand in the game's perspective, in brass, copper, iron and timber: the
 burner bore (Mk1: a steam-driven timber sledge with a brick firebox), the
-electric bore (Mk2: riveted iron on tracks, a copper-wound motor, belt
-ports), 2x2, and the large bore (Mk3: cooled, with a copper coolant tank and
+electric bore (Mk2: riveted iron on tracks, a copper-wound motor, a
+coolant inlet and a belt port), 2x2, and the large bore (Mk3: cooled, with a copper coolant tank and
 inlet), 3x3.
 4 directions, 8-frame cutter animation: the cutter drums at the front turn.
 
@@ -222,9 +222,9 @@ def port(scene, back, front, left, right, z0, z1, colour):
 
 def electric_bore(facing, frame):
     """Mk2: riveted iron on tracks, an electric motor of copper windings with
-    glowing valves and a gauge, belt ports in brass frames at the back (blue
-    supply on the left, green output on the right), one cutter fed by copper
-    pipes."""
+    glowing valves and a gauge, at the back a copper coolant inlet on the left
+    (used on hot floors) and a green belt port in a brass frame on the right,
+    one cutter fed by copper pipes."""
     scene = render3d.Scene(*facing)
     tracks(scene, 1.9, 0.68, 0.95)
     riveted_body(scene, -0.88, 0.78, -0.68, 0.68, 0.14, 0.5, IRON_PLATE)
@@ -232,7 +232,9 @@ def electric_bore(facing, frame):
     coil_motor(scene, (-0.25, 0, 0.72), 0.2, 0.34)
     valves(scene, ((-0.25, -0.42), (-0.05, -0.42), (-0.45, -0.42)), 0.5)
     scene.cylinder(0.25, 0.42, 0.07, 0.5, 0.56, BRASS_DARK, sides=12, top=(236, 230, 206))
-    port(scene, -0.96, -0.86, -0.6, -0.12, 0.16, 0.44, (60, 130, 190))
+    # Coolant inlet in the middle of the rear left tile, as on the large bore.
+    lying_cylinder(scene, "u", (-0.9, -0.5, 0.32), 0.13, 0.12, COPPER, sides=12)
+    lying_cylinder(scene, "u", (-1.0, -0.5, 0.32), 0.16, 0.02, BRASS, sides=12)
     port(scene, -0.96, -0.86, 0.12, 0.6, 0.16, 0.44, (70, 160, 90))
     # Cutter arm, with copper pipes along it.
     scene.box(0.6, 0.86, -0.14, 0.14, 0.3, 0.56, IRON)

@@ -101,7 +101,7 @@ one on purpose).
 ## Current scope
 
 Six floors: clay; stone with iron; copper and coal, and biter eggs; no veins, but sulfur, oily rock and more eggs in the walls; hot
-rock that only the coolant-cooled large tunnel bore can dig, with uranium, rare earths and
+rock that only coolant-cooled tunnel bores can dig, with uranium, rare earths and
 caverns of biter nests; and the deepest, with magma to draw heat from, gas
 fissures and fully grown biters. Three bores (burner, electric and large) and
 seven kinds of drill head. The whole tech tree is chosen in the research

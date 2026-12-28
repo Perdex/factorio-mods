@@ -289,7 +289,7 @@ shaft to floor 3 with clay heads at full rate).
 | Bore | Speed | Power | At its rear | Made from | Unlocked |
 |---|---|---|---|---|---|
 | Burner tunnel bore (Mk1) | 1 | fuel, 150 kW | nothing | wood, clay bricks, glass | floor 1 |
-| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | nothing | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
+| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | coolant inlet on the left (40 a second, floors 5 and 6 only) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
 | Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
 
 **Bore unloader** (belt, 5 iron, 5 gears, 2 circuits; unlocked by crafting 4
@@ -374,7 +374,7 @@ each side; two always face the stairs, two can be reached.
 | Shaft | Fluid | A hit | In all |
 |---|---|---|---|
 | 2 → 3 | water, piped down from the surface | 0.2 | 6 000 |
-| 3 → 4 | drilling mud (100 water + 10 dust → 100, assembling machine 2, electric machinery; a large bore can run on it too, at 60% speed) | 0.5 | 50 000 (5 000 dust) |
+| 3 → 4 | drilling mud (100 water + 10 dust → 100, assembling machine 2, electric machinery; an electric or large bore can run on it too, at 60% speed) | 0.5 | 50 000 (5 000 dust) |
 | 4 → 5 | bore coolant (the large bore's) | 0.2 | 80 000 (16 000 petroleum gas) |
 | 5 → 6 | lubricant | 0.025 | 37 500 |
 
@@ -671,8 +671,9 @@ are built before the rest dig, so the figures are a little short.)
 
 ## Floor 5 — hot rock (hardness 2560)
 
-- **Hazard — heat:** only the coolant-cooled large tunnel bore can dig here; others
-  stop with "too hot".
+- **Hazard — heat:** only coolant-cooled bores dig here: the large tunnel bore,
+  or the electric one with coolant piped in (40 a second); the burner bore stops
+  with "too hot", an electric one with no coolant waits for it.
 - **Walls give per step:** ~77 iron-rich and ~77 copper-rich rock (~15
   plates of each), ~10 sulfur, ~164 stone; uranium, iron and copper veins. Uranium is
   only in its veins.
@@ -690,8 +691,8 @@ are built before the rest dig, so the figures are a little short.)
 
 ## Floor 6 — magma and gas (hardness 10 240), the deepest for now
 
-- **Hazard — heat:** as on floor 5, only the coolant-cooled large tunnel
-  bore digs here, with depleted uranium heads: a 3-wide step is 30 720
+- **Hazard — heat:** as on floor 5, only coolant-cooled bores dig
+  here, with depleted uranium heads: a 3-wide step is 30 720
   hits, ~4 minutes.
 - **Walls give per step:** ~102 iron-rich and ~102 copper-rich rock (~20
   plates of each), ~20 sulfur, ~225 stone; iron and copper veins, four

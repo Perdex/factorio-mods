@@ -70,6 +70,9 @@ local rich_drops = {}
 -- second allows: {entity, head, rested}.
 local capped_bores = {}
 local mud_mk3
+-- On floor 5: a burner bore, and an electric one cooled, with the coolant it
+-- used and over how many ticks.
+local hot_mk1, cooled_mk2, cooled_mk2_used
 local hole_test
 local pit_test
 local tile_test
@@ -1596,12 +1599,21 @@ script.on_event(defines.events.on_tick, function(event)
     if pump_inlet then
       pump_inlet.set_fluid(1, {name = "water", amount = 100})
     end
-    -- Floor 5 is too hot for bores without coolant.
+    -- Floor 5 is too hot for the burner bore; the electric one waits for
+    -- coolant.
     local hot = game.create_surface("ttc-floor-5", {width = 1, height = 1})
     tunnel.open_area(hot, {x = -6, y = -3}, {x = 6, y = 3}, "red-desert-0")
     hot_mk2 = hot.create_entity({name = "ttc-mk2-bore", position = {6, -1}, direction = east, force = "player", raise_built = true})
     hot_mk2.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
-    hot_mk2.insert({name = "coal", count = 10})
+    hot_mk1 = hot.create_entity({name = "ttc-mk1-bore", position = {6, 2}, direction = east, force = "player", raise_built = true})
+    hot_mk1.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
+    hot_mk1.insert({name = "coal", count = 10})
+    -- An electric bore with coolant digs here.
+    tunnel.open_area(hot, {x = 3, y = 5}, {x = 6, y = 8}, "red-desert-0")
+    cooled_mk2 = hot.create_entity({name = "ttc-mk2-bore", position = {6, 7}, direction = east, force = "player",
+      raise_built = true})
+    cooled_mk2.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
+    cooled_mk2.set_fluid(1, {name = "ttc-coolant", amount = 200})
     hot_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, -0.5}, direction = defines.direction.west, force = "player", raise_built = true})
     hot_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
@@ -1670,6 +1682,18 @@ script.on_event(defines.events.on_tick, function(event)
         cooled.set_fluid(1, {name = cooled == mud_mk3 and "ttc-drilling-mud" or "ttc-coolant", amount = 200})
         cooled.get_output_inventory().clear()
       end
+    end
+    -- The electric bore's coolant, topped up, counting what it used.
+    if cooled_mk2 and cooled_mk2.valid then
+      local left = cooled_mk2.get_fluid(1)
+      if cooled_mk2_used then
+        cooled_mk2_used.amount = cooled_mk2_used.amount + 200 - (left and left.amount or 0)
+        cooled_mk2_used.ticks = cooled_mk2_used.ticks + 10
+      else
+        cooled_mk2_used = {amount = 0, ticks = 0}
+      end
+      cooled_mk2.set_fluid(1, {name = "ttc-coolant", amount = 200})
+      cooled_mk2.get_output_inventory().clear()
     end
     -- The vein bore's output, counted up before it's cleared.
     if V and V.valid then
@@ -2020,8 +2044,16 @@ script.on_event(defines.events.on_tick, function(event)
     local water = lift_pump and lift_pump.valid and lift_pump.get_fluid(1)
     check("a floor pipe brings fluid up from below too", water and water.name == "water"
       and math.abs(water.amount - 50) < 1, water)
-    check("bores without coolant are too hot on floor 5", hot_mk2.custom_status
-      and hot_mk2.custom_status.label[1] == "ttc-status.too-hot")
+    check("a burner bore is too hot on floor 5", hot_mk1.custom_status
+      and hot_mk1.custom_status.label[1] == "ttc-status.too-hot", serpent.line(hot_mk1.custom_status))
+    check("an electric bore on floor 5 waits for coolant", hot_mk2.custom_status
+      and hot_mk2.custom_status.label[1] == "ttc-status.needs-coolant", serpent.line(hot_mk2.custom_status))
+    local mk2_ratio = cooled_mk2.crafting_progress / hot_mk3.crafting_progress
+    check("an electric bore with coolant digs on floor 5, at its speed", mk2_ratio > 0.35 and mk2_ratio < 0.45,
+      {cooled_mk2.crafting_progress, hot_mk3.crafting_progress})
+    local mk2_rate = cooled_mk2_used and cooled_mk2_used.ticks > 0 and cooled_mk2_used.amount / cooled_mk2_used.ticks * 60
+    check("an electric bore on floor 5 uses 40 coolant a second", mk2_rate and mk2_rate > 36 and mk2_rate < 44,
+      cooled_mk2_used)
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)
     local ratio = mud_mk3.crafting_progress / hot_mk3.crafting_progress
     check("a Mk3 on drilling mud digs at 60% speed", ratio > 0.5 and ratio < 0.7,
