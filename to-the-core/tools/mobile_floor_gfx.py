@@ -25,12 +25,13 @@ import random
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
+
+import tile_edges
+from tile_edges import CELL, DATA, ramp, signed_distance
 
 out = sys.argv[1]
-data = sys.argv[2] if len(sys.argv) > 2 else "/mnt/games/SteamLibrary/steamapps/common/Factorio/data"
-concrete = os.path.join(data, "base/graphics/terrain/concrete")
-CELL = 64
+data = sys.argv[2] if len(sys.argv) > 2 else DATA
 
 STEEL = np.array((104, 106, 110), dtype=float)
 SEAM_DARK, SEAM_LIGHT = (54, 56, 60), (138, 140, 144)
@@ -52,11 +53,6 @@ SHADOW = 14       # px the shadow fades over, beyond the side face
 # deck is on: concrete's, whose side masks it keeps (furthest out at the
 # deck's front, north of the empty tile).
 BAND = {"n": 16, "e": 11, "s": 8, "w": 11}
-
-# Concrete's overlay sheets: name -> variants a row (4 rows: the
-# orientations, except o: one row).
-SHEETS = {"side": 16, "inner-corner": 16, "outer-corner": 8, "u": 4, "o": 4}
-
 
 # --- the deck -------------------------------------------------------------------
 
@@ -112,45 +108,6 @@ def material():
 
 # --- the edges ------------------------------------------------------------------
 
-def signed_distance(inside):
-    """Each pixel's distance to the edge between inside and outside (pixel
-    centres to the midpoints between neighbours), positive inside, and the
-    way that edge faces; None if the cell has no edge."""
-    h, w = inside.shape
-    edges = []
-    for dy, dx in ((0, 1), (1, 0)):
-        a = inside[:h - dy, :w - dx]
-        b = inside[dy:, dx:]
-        ys, xs = np.nonzero(a != b)
-        edges.append(np.stack([ys + dy / 2, xs + dx / 2], axis=1))
-    edges = np.concatenate(edges)
-    if len(edges) == 0:
-        return None
-    yy, xx = np.mgrid[0:h, 0:w]
-    points = np.stack([yy.ravel(), xx.ravel()], axis=1).astype(float)
-    nearest = np.full(len(points), np.inf)
-    south = np.zeros(len(points))
-    for chunk in range(0, len(edges), 256):
-        part = edges[chunk:chunk + 256]
-        dist = np.sqrt(((points[:, None, :] - part[None, :, :]) ** 2).sum(axis=2))
-        which = dist.argmin(axis=1)
-        dist = dist.min(axis=1)
-        closer = dist < nearest
-        nearest = np.where(closer, dist, nearest)
-        south = np.where(closer, (points[:, 0] - part[which, 0]) / np.maximum(dist, 1e-6), south)
-    nearest = nearest.reshape(h, w)
-    # How far the nearest edge faces south (1) or north (-1): from the edge
-    # out to a pixel outside, from a pixel inside out to the edge.
-    south = south.reshape(h, w)
-    south = np.where(inside, -south, south)
-    return np.where(inside, nearest, -nearest), south
-
-
-def ramp(value, start, end):
-    """0 at `start`, 1 at `end`, clamped (an anti-aliased edge)."""
-    return np.clip((value - start) / (end - start), 0, 1)
-
-
 def wheel_centres(inside, d):
     """Where a straight edge's caster wheels go in a cell: two along it;
     none if the edge isn't straight across, or is the deck's north (back)
@@ -174,33 +131,6 @@ def face_width(south):
     faces: tall at the front, thin at the sides, none at the back."""
     south = np.clip(south, -1, 1)
     return np.where(south >= 0, FACE_SIDE + (FACE_FRONT - FACE_SIDE) * south, FACE_SIDE * (1 + south))
-
-
-def inner_corner_mask():
-    """The inner corner (an empty tile with deck on two sides): the two
-    sides' bands, joined by a diagonal from half way along each, so the empty
-    tile's own corner shows. Concrete's runs nearly corner to corner. Rows as
-    concrete's: deck north and east, east and south, south and west, west and
-    north; 16 variants each, alike."""
-    k = 4
-    n = CELL * k
-    c = (np.arange(n) + 0.5) / k
-    yy, xx = np.meshgrid(c, c, indexing="ij")
-    rows = []
-    for vert, horiz in (("e", "n"), ("e", "s"), ("w", "s"), ("w", "n")):
-        # u, v: distance in from the deck's vertical and horizontal sides.
-        u = CELL - xx if vert == "e" else xx
-        v = yy if horiz == "n" else CELL - yy
-        bu, bv = BAND[vert], BAND[horiz]
-        # The diagonal from (u, v) = (half, bv) to (bu, half); the deck's
-        # corner (0, 0) side of it is in.
-        half = CELL / 2
-        side = (bu - half) * (v - bv) - (half - bv) * (u - half)
-        origin = (bu - half) * (0 - bv) - (half - bv) * (0 - half)
-        inside = (u < bu) | (v < bv) | (np.sign(side) == np.sign(origin))
-        cell = inside.reshape(CELL, k, CELL, k).mean(axis=(1, 3))
-        rows.append(np.tile(cell, (1, 16)))
-    return np.concatenate(rows)
 
 
 def overlay_cell(inside, wheels_on):
@@ -251,25 +181,6 @@ def overlay_cell(inside, wheels_on):
     return rgba
 
 
-def overlays():
-    sheets = {}
-    for name, per_row in SHEETS.items():
-        if name == "inner-corner":
-            inside_all = inner_corner_mask() > 0.5
-        else:
-            mask = Image.open(os.path.join(concrete, f"concrete-{name}-mask.png")).convert("L")
-            inside_all = np.asarray(mask, dtype=float) > 127
-        height, width = inside_all.shape
-        sheet = np.zeros((height, width, 4))
-        for row in range(height // CELL):
-            for col in range(width // CELL):
-                y0, x0 = row * CELL, col * CELL
-                cell = overlay_cell(inside_all[y0:y0 + CELL, x0:x0 + CELL], wheels_on=(name == "side"))
-                sheet[y0:y0 + CELL, x0:x0 + CELL] = cell
-        sheets[name] = Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8), "RGBA")
-    return sheets
-
-
 # --- the icon -------------------------------------------------------------------
 
 def icon():
@@ -299,10 +210,10 @@ def main():
     os.makedirs(os.path.join(out, "terrain"), exist_ok=True)
     os.makedirs(os.path.join(out, "icons"), exist_ok=True)
     material().save(os.path.join(out, "terrain/mobile-floor.png"), optimize=True)
-    for name, sheet in overlays().items():
+    sheets = tile_edges.overlays(data, BAND, lambda inside, name: overlay_cell(inside, wheels_on=(name == "side")))
+    for name, sheet in sheets.items():
         sheet.save(os.path.join(out, f"terrain/mobile-floor-{name}.png"), optimize=True)
-    mask = Image.fromarray((inner_corner_mask() * 255).round().astype(np.uint8), "L")
-    mask.save(os.path.join(out, "terrain/mobile-floor-inner-corner-mask.png"), optimize=True)
+    tile_edges.save_inner_corner_mask(BAND, os.path.join(out, "terrain/mobile-floor-inner-corner-mask.png"))
     icon().save(os.path.join(out, "icons/mobile-floor.png"), optimize=True)
     print("rendered the mobile floor")
 
