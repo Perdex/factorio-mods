@@ -190,28 +190,54 @@ local function take_back(holder, products)
 end
 
 -- Mobile floor built by hand or robot over a placed tile (concrete, paths):
--- the game gave that tile back as an item; it goes under the floor instead,
--- to come back when the floor moves off or is taken up. Only where the item
--- could be taken back, so none is made out of nothing.
+-- the game gives that tile back as an item, but only once the build event is
+-- over, so the next tick takes it back and the tile goes under the floor
+-- instead, to come back when the floor moves off or is taken up. Only where
+-- the item could be taken back, so none is made out of nothing.
 local function keep_under_floor(event)
-  local holder
-  if event.player_index then
-    holder = game.get_player(event.player_index)
-  elseif event.robot and event.robot.valid then
-    holder = event.robot.get_inventory(defines.inventory.robot_cargo)
-  end
-  if not (holder and holder.valid) then
-    return
-  end
   local kept = {}
   for _, tile in ipairs(event.tiles) do
     local old = tile.old_tile
     local products = platform.keeps(old) and fixed_products(old)
-    if products and take_back(holder, products) then
-      kept[#kept + 1] = {name = old.name, position = tile.position}
+    if products then
+      kept[#kept + 1] = {name = old.name, position = tile.position, products = products}
     end
   end
-  platform.remember(game.surfaces[event.surface_index], kept)
+  if #kept > 0 then
+    storage.floor_take_backs = storage.floor_take_backs or {}
+    table.insert(storage.floor_take_backs, {player_index = event.player_index, robot = event.robot,
+      surface_index = event.surface_index, tiles = kept})
+  end
+end
+
+-- The tiles mobile floor was built over last tick, taken back from whoever
+-- built it.
+local function take_back_floor_covers()
+  local pending = storage.floor_take_backs
+  if not pending then
+    return
+  end
+  storage.floor_take_backs = nil
+  for _, built in ipairs(pending) do
+    local holder
+    if built.player_index then
+      holder = game.get_player(built.player_index)
+    elseif built.robot and built.robot.valid then
+      holder = built.robot.get_inventory(defines.inventory.robot_cargo)
+    end
+    local surface = game.surfaces[built.surface_index]
+    if holder and holder.valid and surface then
+      local kept = {}
+      for _, tile in ipairs(built.tiles) do
+        local position = tile.position
+        if surface.get_tile(position.x, position.y).name == pusher_config.floor_tile
+          and take_back(holder, tile.products) then
+          kept[#kept + 1] = tile
+        end
+      end
+      platform.remember(surface, kept)
+    end
+  end
 end
 
 -- Anything built there: what was under the floor is gone, unless it's mobile
@@ -268,6 +294,7 @@ script.on_event(defines.events.on_tick, function()
   entity_settings.tag_undo()
   rotator.on_tick()
   deconstructor.on_tick()
+  take_back_floor_covers()
 end)
 script.on_nth_tick(10, function()
   pusher.tick()
