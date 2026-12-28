@@ -135,9 +135,11 @@ local function update(state)
   end
   -- Count what the head dealt since last time, even if it stops now.
   local dealt, whole = wear.update(state, drill, config.recipe_heads, floor or 0)
+  local needed = config.tile_hits(below)
+  -- Over a hole, the counter stays full.
   if holes.is_hole(surface, tile.x, tile.y) then
     progress[tile_key] = nil
-    state.hits = 0
+    state.hits = needed
     set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
   end
@@ -150,12 +152,11 @@ local function update(state)
   end
   -- Deep enough: through, before a full output or the fluid can hold it up
   -- (its drops wait in it, and the last moment's fluid is let off).
-  local needed = config.tile_hits(below)
   if state.hits + 0.001 >= needed then
     -- Rock below: dug out first, so the hole opens onto it.
     bore.break_rock(layers.surface(below), {{x = tile.x + 0.5, y = tile.y + 0.5}}, below)
     holes.open(surface, {tile})
-    state.hits = 0
+    state.hits = needed
     progress[tile_key] = nil
     set_status(drill, "hole-through", defines.entity_status_diode.red)
     return
