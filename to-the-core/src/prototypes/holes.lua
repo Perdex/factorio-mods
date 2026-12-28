@@ -93,7 +93,7 @@ data:extend({
     enabled = false,
     energy_required = 1,
     ingredients = {
-      {type = "item", name = "steel-plate", amount = 1},
+      {type = "item", name = "steel-plate", amount = 20},
       {type = "item", name = "iron-stick", amount = 4}
     },
     results = {{type = "item", name = holes.scaffolding, amount = 2}}

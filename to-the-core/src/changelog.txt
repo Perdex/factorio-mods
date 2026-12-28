@@ -7,6 +7,7 @@ Version: 0.1.4
     - Electric tunnel bore: coolant inlets on its back and both sides (each side's left-hand slot); digs floors 5 and 6 on bore coolant (40 a second) or drilling mud (25% speed).
     - Large tunnel bore: digs without coolant at 40% speed, except on floors 5 and 6; coolant inlets on its sides too.
     - Drilling mud in tunnel bores on floors 5 and 6: 25% speed (was 60%).
+    - Scaffolding: 20 steel plates (was 1).
   Changes:
     - Hole drill: its hits counter stays full once through (was emptied).
   Graphics:
