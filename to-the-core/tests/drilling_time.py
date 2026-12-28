@@ -64,9 +64,12 @@ amount (JOINT); from floor 5, petroleum comes from it and bore coolant from
 lubricant (LATER_RECIPES). Rare earths come from floor 5's veins, dug as
 needed (the silo's processing units and electric engines).
 
-Stone is a pool (POOLED): coolant's dust takes it from what's piled up (the
-shafts' and the silo holes' stone, hardened stone as its gravel's worth)
-before bores dig more for it, and all that's left is ground away. From floor
+Every material is used from what earlier stages left as well as what's dug:
+support bores grow only when that would run out within the stage, or hold
+it up (they never shrink: bores keep digging, for the floors after). So
+coolant's dust takes stone from what's piled up (the shafts' and the silo
+holes', hardened stone as its gravel's worth) before bores dig more for it,
+and all the stone that's left is ground away. From floor
 3, rich rock is ground and smelted too, as the ore its plates save, its
 gravel joining the stone. Shaft clearing on a floor with bores on its walls
 is part of their digging (only time). The processing buildings a stage
@@ -146,10 +149,10 @@ def bores(floor, count, bore, vein=None, coolant="ttc-coolant", until=None):
 
 def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="running", until=None):
     """Bores sized by the script in the stages listed in `grow` (after those
-    they keep their count). "running": they dig what the whole operation
-    uses up of `items` as it goes (heads, fuel, coolant), so the reference
-    bores' digging is all for the stage's own needs; never fewer than the
-    stage before had. "keep up": as many as keep `items` from holding the
+    they keep their count). "running": for what the whole operation uses up
+    of `items` as it goes (heads, fuel, coolant): as many as keep the stock
+    from running out or `items` from holding the stage up; never fewer than
+    the stage before had (they keep digging). "keep up": as many as keep `items` from holding the
     stage up, counting what earlier stages left over; sized afresh each
     stage, so they may stop."""
     group = bores(floor, 0, bore, vein, coolant, until)
@@ -157,32 +160,31 @@ def support(items, floor, bore, grow, vein=None, coolant="ttc-coolant", mode="ru
     return group
 
 
-# The reference operation: what each stage adds; the drill heads every bore
-# uses in it, those of the floors above too (the best by then); and the
-# heads its core drill digs the shaft down with.
-# Pared down to what keeps each stage's time (2026-12-25): a vein hit gives
-# 0.5 ore on every floor, so iron and copper come cheapest from floor 3's
-# veins; the deeper floors add only what's theirs (oil, uranium) and room.
-# `productivity`: mining productivity on veins' drops, by then (one level
-# researched on floor 5, two on floor 6: +10% each).
+# The reference operation: what each stage adds (`bores`), and the tier
+# that digs room on its floor (`room`); the drill heads every bore uses in
+# it, those of the floors above too (the best by then); and the heads its
+# core drill digs the shaft down with. `productivity`: mining productivity
+# on veins' drops, by then (one level researched on floor 5, two on floor 6:
+# +10% each).
+# Pared down to what keeps each stage's time (2026-12-29): from floor 2 the
+# core drill or the silo's hole drills set the pace, and the support bores
+# alone, digging on into the floors after, keep up; a vein hit gives 0.5 ore
+# on every floor, so iron and copper come cheapest from floor 3's veins.
 STAGES = [
     # Floors 1 and 2's walls aren't worth keeping up after floor 2.
-    {"floor": 1, "head": "clay", "shaft_head": "clay", "bores": [bores(1, 3, MK1, until=2)]},
-    {"floor": 2, "head": "clay", "shaft_head": "clay", "bores": [bores(2, 3, MK1, until=2)]},
-    {"floor": 3, "head": "iron", "shaft_head": "iron", "bores": [
-        bores(3, 2, MK2, vein="iron-ore"),
-        bores(3, 1, MK2, vein="copper-ore")]},
-    {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "bores": [bores(4, 4, MK2)]},
-    {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "productivity": 0.1, "bores": [
-        bores(5, 2, MK3, vein="uranium-ore")]},
-    {"floor": 6, "head": "depleted_uranium", "productivity": 0.2, "silo": True,
-     "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": [
-        bores(6, 2, MK3)]},
+    {"floor": 1, "head": "clay", "shaft_head": "clay", "room": MK1, "bores": [bores(1, 3, MK1, until=2)]},
+    {"floor": 2, "head": "clay", "shaft_head": "clay", "room": MK1, "bores": []},
+    {"floor": 3, "head": "iron", "shaft_head": "iron", "room": MK2, "bores": []},
+    {"floor": 4, "head": "reinforced", "shaft_head": "reinforced", "room": MK2, "bores": []},
+    {"floor": 5, "head": "depleted_uranium", "shaft_head": "depleted_uranium", "productivity": 0.1, "room": MK3,
+     "bores": []},
+    {"floor": 6, "head": "depleted_uranium", "productivity": 0.2, "silo": True, "room": MK3,
+     "build": {"ttc-hole-drill": HOLE_DRILLS}, "bores": []},
 ]
 
 # Each stage also digs room on its new floor while it's the lowest: this
-# many bores on its walls, of the stage's tier, where its own bores are all
-# on veins. They stop at the next floor (the room is dug).
+# many bores on its walls, of the stage's `room` tier, unless its own bores
+# dig them. They stop at the next floor (the room is dug).
 ROOM_BORES = 2
 
 # Bores the script adds where the reference operation runs short.
@@ -238,9 +240,6 @@ DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-o
 FREE = {"water", "wood"}
 FUEL_MJ = {"coal": 4, "ttc-biomass": 1}
 # Too much of it anyway; only needed as the stone ground to sand and dust.
-# Used from stock as well as dug: the stone behind coolant's dust comes from
-# what's piled up (the shafts', the silo's holes) before bores dig more.
-POOLED = {"stone"}
 WASTE = {"stone", "ttc-hardened-stone", "ttc-gravel", "ttc-sand", "ttc-biter-egg", "ttc-medium-biter-egg"}
 
 
@@ -537,6 +536,9 @@ class Model:
             if rate:
                 clear_seconds = max(clear_seconds, hits / rate)
                 continue
+            # One large bore brought in, a floor at a time alongside the rest.
+            brought = bores(dug_floor, 1, MK3, coolant="ttc-coolant")
+            clear_seconds = max(clear_seconds, hits / self.group_rates(dict(brought, head=SILO_HEAD))[0])
             add(drops, drop_rates(self.data.layer(dug_floor)["drops"]), hits)
 
             def clear(dug_floor=dug_floor, hits=hits, head=head, factor=factor):
@@ -701,23 +703,21 @@ class Stage:
         for item in set(total) | {i for i, r in self.net.items() if r < -1e-9}:
             need = total.get(item, 0) - self.stock.get(item, 0)
             rate = self.net.get(item, 0)
-            if item in POOLED and rate < -1e-9:
-                continue
             if rate < -1e-9:
-                self.short[item] = rate
-                self.times[item] = math.inf
+                continue
             elif need <= 1e-9:
                 continue
             else:
                 self.times[item] = need / rate if rate > 1e-9 else math.inf
         self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
-        # Pooled materials used up faster than they're dug: the stock covers
-        # them, if it lasts the stage.
-        for item in POOLED:
-            rate = self.net.get(item, 0)
+        # Materials used up faster than they're dug: what earlier floors
+        # piled up covers them, if it lasts the stage.
+        for item, rate in list(self.net.items()):
             if rate < -1e-9 and self.stock.get(item, 0) + rate * self.time < total.get(item, 0):
+                self.short[item] = rate
                 self.times[item] = math.inf
-                self.time = math.inf
+        if self.short:
+            self.time = math.inf
         self.once_crafts = once_crafts
         # "keep up" bores dig only as long as their items are needed, then
         # wait (their share of the stage's time; the heads and fuel they'd
@@ -881,7 +881,7 @@ class Stage:
             if item in WASTE and item != "stone":
                 continue
             idle = sum((1 - duty) * self.group_dug.get(k, {}).get(item, 0) for k, duty in self.duty.items())
-            rate = self.net.get(item, 0) if item in POOLED else max(0, self.net.get(item, 0))
+            rate = self.net.get(item, 0)
             amount = (self.stock.get(item, 0) + (rate - idle) * self.time
                       - self.total.get(item, 0))
             if amount > 1e-9:
@@ -920,9 +920,9 @@ def settle_once(model, built):
                 reference.append(dict(group))
         plan = [dict(g) for g in reference if not g["until"] or index <= g["until"]]
         # Room on the new floor, while it's the lowest: ROOM_BORES on its
-        # walls, of the stage's tier, unless the stage already digs them.
-        if added and not any(g["floor"] == spec["floor"] and not g["vein"] for g in added):
-            plan.append(dict(bores(spec["floor"], ROOM_BORES, added[0]["bore"]), room=True))
+        # walls, of the stage's room tier, unless the stage already digs them.
+        if not any(g["floor"] == spec["floor"] and not g["vein"] and g["count"] for g in added):
+            plan.append(dict(bores(spec["floor"], ROOM_BORES, spec["room"]), room=True))
         plans.append(plan)
     previous_groups = []
     carried = {}
@@ -955,8 +955,10 @@ def settle_once(model, built):
                             stage.times.get(item, 0) > rest * 1.0001 or
                             (rest == math.inf and stage.times.get(item, 0) == math.inf)]
                 else:
-                    late = [item for item in group["items"]
-                            if own_dug.get(item, 0) < stage.used.get(item, 0) - 1e-9]
+                    # Only when the stock runs out, or the item holds the
+                    # stage up (they never shrink: the bores keep digging).
+                    late = [item for item in group["items"] if item in stage.short or
+                            stage.times.get(item, 0) > rest * 1.0001]
                 if late:
                     own[key(group)] += max(1, own[key(group)] // 20)
                     grew = True
