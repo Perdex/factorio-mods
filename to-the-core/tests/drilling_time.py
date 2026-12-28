@@ -64,6 +64,14 @@ amount (JOINT); from floor 5, petroleum comes from it and bore coolant from
 lubricant (LATER_RECIPES). Rare earths come from floor 5's veins, dug as
 needed (the silo's processing units and electric engines).
 
+Stone is a pool (POOLED): coolant's dust takes it from what's piled up (the
+shafts' and the silo holes' stone, hardened stone as its gravel's worth)
+before bores dig more for it, and all that's left is ground away. From floor
+3, rich rock is ground and smelted too, as the ore its plates save, its
+gravel joining the stone. Shaft clearing on a floor with bores on its walls
+is part of their digging (only time). The processing buildings a stage
+builds are made in it (settle, a few rounds).
+
 Each stage also says what its buildings are for (drill heads, coolant, the
 shaft, the silo's parts and digging, getting rid of rock), and the same for
 its oily rock and what holds it up.
@@ -230,6 +238,9 @@ DUG = {"ttc-clay", "stone", "ttc-iron-rich-rock", "ttc-copper-rich-rock", "ttc-o
 FREE = {"water", "wood"}
 FUEL_MJ = {"coal": 4, "ttc-biomass": 1}
 # Too much of it anyway; only needed as the stone ground to sand and dust.
+# Used from stock as well as dug: the stone behind coolant's dust comes from
+# what's piled up (the shafts', the silo's holes) before bores dig more.
+POOLED = {"stone"}
 WASTE = {"stone", "ttc-hardened-stone", "ttc-gravel", "ttc-sand", "ttc-biter-egg", "ttc-medium-biter-egg"}
 
 
@@ -517,11 +528,16 @@ class Model:
         for dug_floor in range(1, self.silo["bottom_floor"] + 1):
             hits = cleared * self.data.layer(dug_floor)["hits_per_tile"]
             clear_hits += hits
-            add(drops, drop_rates(self.data.layer(dug_floor)["drops"]), hits)
             head, factor = self.head(SILO_HEAD, dug_floor)
-            rate = sum(self.group_rates(dict(g, head=SILO_HEAD))[0] for g in groups if g["floor"] == dug_floor)
+            # The bores on the floor's walls dig it out as part of their
+            # digging: their wear, fuel and drops are counted already, so it
+            # only takes them time. Elsewhere a bore is brought in.
+            rate = sum(self.group_rates(dict(g, head=SILO_HEAD))[0] for g in groups
+                       if g["floor"] == dug_floor and not g["vein"] and g["count"])
             if rate:
                 clear_seconds = max(clear_seconds, hits / rate)
+                continue
+            add(drops, drop_rates(self.data.layer(dug_floor)["drops"]), hits)
 
             def clear(dug_floor=dug_floor, hits=hits, head=head, factor=factor):
                 needs = self.raw_all({head["item"]: hits / (head["durability"] * factor)}, floor)
@@ -547,6 +563,29 @@ class Stage:
         self.groups = groups
         self.previous_groups = previous_groups
 
+    def smelt_rich_rock(self, items):
+        """From floor 3, where plates come from ore: rich rock (in `items`,
+        changed in place) is ground to granules and smelted too, as the ore
+        its plates save; its gravel joins the stone (ground to dust with the
+        rest). Returns the grinding seconds it takes."""
+        if self.floor < 3:
+            return 0
+        model = self.model
+        seconds = 0
+        for metal in ("iron", "copper"):
+            rock = items.pop(f"ttc-{metal}-rich-rock", 0)
+            if not rock:
+                continue
+            grind = model.data.recipes[f"ttc-grind-{metal}-rich-rock"]
+            smelt = model.data.recipes[f"ttc-{metal}-plate-from-granules"]
+            granules = sum(expected(r) for r in grind["results"] if r["name"] == f"ttc-{metal}-granules")
+            per_plate = smelt["ingredients"][0]["amount"] / sum(expected(r) for r in smelt["results"])
+            items[f"{metal}-ore"] = items.get(f"{metal}-ore", 0) + rock * granules / per_plate
+            gravel = sum(expected(r) for r in grind["results"] if r["name"] == "ttc-gravel")
+            add(items, model.raw("ttc-gravel", rock * gravel, self.floor))
+            seconds += rock * grind.get("energy_required", 0.5)
+        return seconds
+
     def evaluate(self):
         model = self.model
         self.hits = 0
@@ -555,9 +594,11 @@ class Stage:
         self.group_used = {}
         self.group_hits = {}
         used = defaultdict(float)
+        self.rich_grind = 0
         for group in self.groups:
             if group["count"]:
                 hits, dug, use = model.group_rates(group)
+                self.rich_grind += self.smelt_rich_rock(dug)
                 self.hits += hits
                 add(self.dug, dug)
                 add(used, use)
@@ -576,6 +617,11 @@ class Stage:
         # takes a second, and its crafting.
         self.running_uses = {item: model.crafting(lambda: model.raw(item, rate, self.floor))
                              for item, rate in used.items()}
+        if self.rich_grind:
+            grind = {"ttc-grinding": self.rich_grind}
+            self.running_crafts = defaultdict(float, self.running_crafts)
+            add(self.running_crafts, grind)
+            self.running_uses["rich rock"] = ({}, grind)
 
         # What the stage needs once (and the crafting it takes in all).
         self.needs = {}
@@ -620,6 +666,10 @@ class Stage:
                 add(self.stock, model.raw(item, amount, self.floor))
             else:
                 self.stock[item] += amount
+        grind = self.smelt_rich_rock(self.stock)
+        if grind:
+            once_crafts["ttc-grinding"] = once_crafts.get("ttc-grinding", 0) + grind
+            self.once_parts["rich rock"] = ({}, {"ttc-grinding": grind})
 
         # The stage's own new bores and pushers. Counted against what the
         # whole stage digs, though the first few are built before the rest
@@ -651,6 +701,8 @@ class Stage:
         for item in set(total) | {i for i, r in self.net.items() if r < -1e-9}:
             need = total.get(item, 0) - self.stock.get(item, 0)
             rate = self.net.get(item, 0)
+            if item in POOLED and rate < -1e-9:
+                continue
             if rate < -1e-9:
                 self.short[item] = rate
                 self.times[item] = math.inf
@@ -659,6 +711,13 @@ class Stage:
             else:
                 self.times[item] = need / rate if rate > 1e-9 else math.inf
         self.time = max(list(self.bounds.values()) + list(self.times.values()) + [0])
+        # Pooled materials used up faster than they're dug: the stock covers
+        # them, if it lasts the stage.
+        for item in POOLED:
+            rate = self.net.get(item, 0)
+            if rate < -1e-9 and self.stock.get(item, 0) + rate * self.time < total.get(item, 0):
+                self.times[item] = math.inf
+                self.time = math.inf
         self.once_crafts = once_crafts
         # "keep up" bores dig only as long as their items are needed, then
         # wait (their share of the stage's time; the heads and fuel they'd
@@ -696,14 +755,14 @@ class Stage:
         add(rate, self.once_crafts, 1 / duration)
         waste = defaultdict(float)
         if self.floor >= 2:
-            # Less what the next stage takes of it (kept, not ground).
-            spare = (self.net.get("stone", 0) * self.time
-                     - max(0, self.total.get("stone", 0) - self.stock.get("stone", 0))
-                     - self.kept_stone) / duration
+            # All the stone the stage has left (dug, and in stock: the shafts'
+            # and the silo's, hardened stone as its gravel's worth), less
+            # what the next stage takes of it (kept, not ground).
+            spare = (self.stock.get("stone", 0) + self.net.get("stone", 0) * self.time
+                     - self.total.get("stone", 0) - self.kept_stone) / duration
             hardened = self.hardened / duration
-            # Each step turns 3 into 2: a stone makes 8/27 dust; a hardened
-            # stone grinds to a gravel, a stone and a half's worth.
-            dust = (max(0, spare) + 1.5 * hardened) * 8 / 27
+            # Each step turns 3 into 2: a stone makes 8/27 dust.
+            dust = max(0, spare) * 8 / 27
             _, grinding = model.crafting(lambda: model.raw("ttc-dust", dust, self.floor))
             add(waste, grinding)
             grind_hardened = model.data.recipes["ttc-grind-hardened-stone"]
@@ -733,7 +792,7 @@ class Stage:
             out[purpose] = (load + sum(model.machine_load(crafts_rate, self.floor).values()), total)
 
         for item, (needs, crafts) in self.running_uses.items():
-            purpose = {"ttc-coolant": "bore coolant", "fuel": "bore fuel"}.get(
+            purpose = {"ttc-coolant": "bore coolant", "fuel": "bore fuel", "rich rock": "rich rock to plates"}.get(
                 item, "drill heads" if item.endswith("drill-head") else item)
             put(purpose, {c: s * spread for c, s in crafts.items()}, {i: a * self.time for i, a in needs.items()})
         for part, (needs, crafts) in self.once_parts.items():
@@ -745,7 +804,7 @@ class Stage:
             elif words[0] in ("holes", "clearing"):
                 purpose = "silo digging"
             else:
-                purpose = part
+                purpose = {"rich rock": "rich rock to plates"}.get(part, part)
             put(purpose, {c: s / self.duration for c, s in crafts.items()}, needs)
         put("getting rid of rock", self.waste_crafts, {})
         return out
@@ -822,7 +881,8 @@ class Stage:
             if item in WASTE and item != "stone":
                 continue
             idle = sum((1 - duty) * self.group_dug.get(k, {}).get(item, 0) for k, duty in self.duty.items())
-            amount = (self.stock.get(item, 0) + (max(0, self.net.get(item, 0)) - idle) * self.time
+            rate = self.net.get(item, 0) if item in POOLED else max(0, self.net.get(item, 0))
+            amount = (self.stock.get(item, 0) + (rate - idle) * self.time
                       - self.total.get(item, 0))
             if amount > 1e-9:
                 left[item] = amount
@@ -830,7 +890,22 @@ class Stage:
 
 
 def settle(model):
-    """Bore counts for every stage, support groups grown as needed."""
+    """Bore counts for every stage, and its buildings: the processing
+    buildings each stage builds are made in it too (their materials and
+    crafting), which can change the buildings; settled over a few rounds."""
+    built = [{} for _ in STAGES]
+    for _ in range(6):
+        stages = settle_once(model, built)
+        now = [dict(stage.new_buildings) if hasattr(stage, "new_buildings") else {} for stage in stages]
+        if now == built:
+            break
+        built = now
+    return stages
+
+
+def settle_once(model, built):
+    """Bore counts for every stage, support groups grown as needed; `built`:
+    the processing buildings each stage makes, by machine."""
     support_counts = {key(g): 0 for g in SUPPORT}
     stages = []
     reference = []
@@ -854,6 +929,9 @@ def settle(model):
     own = dict(support_counts)
     for index, spec in enumerate(STAGES):
         floor = spec["floor"]
+        build = defaultdict(int, spec.get("build", {}))
+        add(build, built[index])
+        spec = dict(spec, build=dict(build))
 
         def groups_for(counts):
             groups = plans[index] + [dict(g, count=counts[key(g)]) for g in SUPPORT
@@ -890,7 +968,8 @@ def settle(model):
         carried = stage.leftover()
     # Spare stone the next stage uses isn't ground away.
     for stage, after in zip(stages, stages[1:]):
-        stage.kept_stone = min(after.carried.get("stone", 0), after.total.get("stone", 0))
+        stage.kept_stone = min(after.carried.get("stone", 0),
+                               max(0, after.total.get("stone", 0) - after.net.get("stone", 0) * after.time))
     # Buildings stay once built: a stage builds what it needs over the most
     # any stage before it needed.
     most = {}
