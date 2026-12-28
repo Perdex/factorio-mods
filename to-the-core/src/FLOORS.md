@@ -290,7 +290,7 @@ shaft to floor 3 with clay heads at full rate).
 |---|---|---|---|---|---|
 | Burner tunnel bore (Mk1) | 1 | fuel, 150 kW | nothing | wood, clay bricks, glass | floor 1 |
 | Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | coolant inlet on the left (40 a second, floors 5 and 6 only) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
-| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlet (100 a second); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
+| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlet (100 a second; without it 40% speed, and none on floors 5 and 6); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
 
 **Bore unloader** (belt, 5 iron, 5 gears, 2 circuits; unlocked by crafting 4
 electric bores): a red 1x1 loader built against any bore, taking its drops
@@ -664,8 +664,8 @@ are built before the rest dig, so the figures are a little short.)
 - **Large bore:** oil processing brings the large tunnel bore and
   its coolant: 100 water, 20 petroleum gas and 2 dust make 100 bore coolant
   in a chemical plant; with lubricant, 4 lubricant replace the petroleum. A
-  large bore uses 100 a second while digging, so the oil industry and the rock
-  disposal both feed it.
+  large bore uses 100 a second while digging (without it, 40% speed), so the
+  oil industry and the rock disposal both feed it.
 - **Shaft to floor 5:** 400 000 hits — 889 reinforced heads (5 334 steel, 889 sulfur, 2 667 advanced circuits: a head factory to run in parallel), about 37
   minutes: hardened stone at three times the rate, 15 a second (~33 300).
 

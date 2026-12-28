@@ -1,7 +1,7 @@
 2 coal, 15 iron plates and a floor 3 radar in the wreckage
 2 wooden heads dig one tile
 Mk3 digs using 100 coolant a second
-Mk3 waits for coolant
+Mk3 without coolant digs at 40% speed
 Mobile Platforms' buildings have their own Logistics row; the power connector follows the electric poles
 Q picks the item of every bottom end between floors
 R again turns a belt end back down
@@ -88,6 +88,7 @@ a hole under mobile floor waits as its hidden tile
 a kill goal counts enemies killed while it's chosen, not trees
 a kill goal finishes once met
 a landing pad under a hole: falling onto it does no harm
+a large bore on floor 5 waits for coolant
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6
 a level dug out but not clear warns on each building and floor tile in its shaft and bare hole round it, and waits until they are cleared or covered

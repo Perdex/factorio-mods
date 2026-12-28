@@ -99,10 +99,30 @@ local function coolant_rate(entity)
   return layer and layer.needs_coolant and tier.hot_coolant or nil
 end
 
--- A coolant-cooled bore with drilling mud in it digs slower (shared/bore.lua).
-local function on_mud(state)
-  local fluid = coolant_rate(state.entity) and state.entity.get_fluid(1)
-  return fluid and fluid.name == bore_config.mud_fluid or false
+-- The share of its speed a coolant-cooled bore digs at (shared/bore.lua):
+-- all of it on coolant, less on drilling mud, and less still dry where it
+-- may dig without (the large bore on a cool floor), with the panel's caption
+-- for it. Without enough of either it stops (update), counted as 1 here.
+local function speed_share(state)
+  local entity = state.entity
+  local rate = coolant_rate(entity)
+  if not rate then
+    return 1
+  end
+  local fluid = entity.get_fluid(1)
+  if fluid and fluid.amount >= rate * update_ticks / 60 then
+    if fluid.name == bore_config.coolant_fluid then
+      return 1
+    elseif fluid.name == bore_config.mud_fluid then
+      return bore_config.mud_speed, "ttc.bore-mud-speed"
+    end
+  end
+  local dry = bore_config.tiers[entity.name].dry_speed
+  local layer = layers_by_surface[entity.surface.name]
+  if dry and layer and not layer.needs_coolant then
+    return dry, "ttc.bore-dry-speed"
+  end
+  return 1
 end
 
 -- Sets the bore's own circuit outputs (shared by the wall panel's options).
@@ -326,7 +346,7 @@ local function show_progress(state, layer, resting)
     local soft = head and bore_config.too_soft(head, floor_of[entity.surface.name])
     local label = progress_label(state, layer)
     entity.custom_status = {
-      diode = (soft or on_mud(state)) and defines.entity_status_diode.yellow or defines.entity_status_diode.green,
+      diode = (soft or speed_share(state) < 1) and defines.entity_status_diode.yellow or defines.entity_status_diode.green,
       label = soft and {"ttc-status.head-too-soft", label} or label
     }
   else
@@ -480,7 +500,14 @@ local function show_wall(player, entity)
   end
   row.visible = not ghost
   frame.bar.visible = not ghost
-  frame.mud.visible = state and on_mud(state) or false
+  local share, caption = 1, nil
+  if state then
+    share, caption = speed_share(state)
+  end
+  frame.mud.visible = caption ~= nil
+  if caption then
+    frame.mud.caption = {caption, math.floor(share * 100 + 0.5)}
+  end
   if ghost then
     return
   end
@@ -671,9 +698,7 @@ function bore.drop_rates(entity, state, rock)
   -- The machine's own speed: modules and beacons count.
   local hits_per_minute = 60 * entity.crafting_speed
     * bore_config.head_factor(head, floor_of[entity.surface.name]) / head.hit_time
-  if on_mud(state) then
-    hits_per_minute = hits_per_minute * bore_config.mud_speed
-  end
+  hits_per_minute = hits_per_minute * speed_share(state)
   local cap = hit_cap(layers_by_surface[entity.surface.name], tiles)
   if cap then
     hits_per_minute = math.min(hits_per_minute, 60 * cap)
@@ -760,24 +785,31 @@ local function update(state)
   end
 
   -- Coolant-cooled bores stop without coolant: they use it at a fixed rate
-  -- while digging, whatever the head.
+  -- while digging, whatever the head. The large bore digs on without it on
+  -- a cool floor, slower.
   local per_update = rate and rate * update_ticks / 60
   local coolant = per_update and entity.get_fluid(1)
-  if per_update and (not coolant or coolant.amount < per_update
+  if coolant and (coolant.amount < per_update
     or (coolant.name ~= bore_config.coolant_fluid and coolant.name ~= bore_config.mud_fluid)) then
+    coolant = nil
+  end
+  if per_update and not coolant
+    and (layer.needs_coolant or not bore_config.tiers[entity.name].dry_speed) then
     set_status(state, "needs-coolant")
     return
   end
-  -- On drilling mud it digs only some updates (shared/bore.lua: 3 in 5),
-  -- using that much less mud a second. Resting keeps the progress status.
-  if coolant and coolant.name == bore_config.mud_fluid then
-    state.mud_credit = (state.mud_credit or 0) + bore_config.mud_speed
-    if state.mud_credit < 1 - 1e-6 then
+  -- On drilling mud or dry it digs only some updates (shared/bore.lua: on
+  -- mud 3 in 5, using that much less mud a second). Resting keeps the
+  -- progress status.
+  local share = speed_share(state)
+  if share < 1 then
+    state.slow_credit = (state.slow_credit or 0) + share
+    if state.slow_credit < 1 - 1e-6 then
       entity.disabled_by_script = true
       show_progress(state, layer, true)
       return
     end
-    state.mud_credit = state.mud_credit - 1
+    state.slow_credit = state.slow_credit - 1
   end
 
   -- A head faster than the floor allows (two wall tiles a second) rests in turn:

@@ -6,7 +6,8 @@ local bore = {
   -- second while it digs. `hot_coolant`: needs coolant only on hot floors
   -- (shared/layers.lua: needs_coolant), that many a second, and digs dry
   -- elsewhere. `inlet`: where its coolant inlet sits along its back, in
-  -- tiles right of the middle. `electric`: runs on electricity instead of fuel.
+  -- tiles right of the middle. `dry_speed`: digs without coolant on cool
+  -- floors too, at that share of its speed. `electric`: runs on electricity instead of fuel.
   -- `width` across the digging direction and `length` along it, in tiles (2
   -- each by default). `modules`: module slots (`module_effects`).
   tiers = {
@@ -17,7 +18,7 @@ local bore = {
       hot_coolant = 40, inlet = -0.5},
     -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
     -- its back.
-    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", coolant = 100,
+    ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", coolant = 100, dry_speed = 0.4,
       width = 3, length = 3, electric = true, modules = 3}
   },
   recipe_category = "ttc-dig",

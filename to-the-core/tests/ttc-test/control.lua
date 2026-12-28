@@ -73,6 +73,8 @@ local mud_mk3
 -- On floor 5: a burner bore, and an electric one cooled, with the coolant it
 -- used and over how many ticks.
 local hot_mk1, cooled_mk2, cooled_mk2_used
+-- A large bore on floor 5 with no coolant.
+local dry_mk3
 local hole_test
 local pit_test
 local tile_test
@@ -364,10 +366,19 @@ script.on_event(defines.events.on_tick, function(event)
     helpers.write_file(results_file, "DONE\n", true)
   end
   upgrade_tests(tick)
-  -- Keep the first Mk3 cooled while it digs; from tick 589 on its use is
+  -- Keep the first Mk3 cooled while it digs; from tick 439 on its use is
   -- measured.
-  if C and C.valid and tick > 300 and tick < 590 then
+  if C and C.valid and tick > 300 and tick < 440 then
     C.set_fluid(1, {name = "ttc-coolant", amount = 200})
+  end
+  -- Measured before it digs out its face (30 hits, 9 of them dug dry).
+  if C and C.valid and tick == 450 then
+    -- One or two bore updates (every 10 ticks) since the last top-up, at
+    -- 100 a second: 16.7 each.
+    local coolant = C.get_fluid(1)
+    check("Mk3 digs using 100 coolant a second", C.custom_status and C.custom_status.label[1]:find("ttc-status.digging", 1, true)
+      and coolant and coolant.amount > 200 - 33.4 and coolant.amount < 200 - 16.6,
+      {coolant and coolant.amount, C.custom_status and C.custom_status.label})
   end
   -- Its stone only stacks to 20: keep the output clear while it's measured.
   if C and C.valid and tick < 600 then
@@ -724,7 +735,7 @@ script.on_event(defines.events.on_tick, function(event)
     pusher_at(S, {4.5, 0.5})
 
     -- A Mk3 on the origin platform's west edge, with heads and fuel but no
-    -- water yet.
+    -- coolant yet: it digs dry, slower.
     -- 3 wide: centred on a tile across its digging direction.
     C = S.create_entity({name = "ttc-mk3-bore", position = {-4.5, 0.5}, direction = defines.direction.west, force = "player", raise_built = true})
     -- Clay heads: 5 hits a second, so it's still digging when measured.
@@ -801,17 +812,13 @@ script.on_event(defines.events.on_tick, function(event)
       end
     end
     if tick == 300 then
-      check("Mk3 waits for coolant", C.custom_status and C.custom_status.label[1] == "ttc-status.needs-coolant",
-        C.custom_status and serpent.line(C.custom_status.label))
+      -- Clay heads: 5 hits a second at speed 5, 2 dry; ~10 hits in 5 s.
+      local label = C.custom_status and C.custom_status.label
+      check("Mk3 without coolant digs at 40% speed", label and label[1]:find("ttc-status.digging", 1, true)
+        and tonumber(label[2]) >= 8 and tonumber(label[2]) <= 11
+        and C.custom_status.diode == defines.entity_status_diode.yellow,
+        C.custom_status and serpent.line(C.custom_status))
       C.set_fluid(1, {name = "ttc-coolant", amount = 200})
-    end
-    if tick == 600 then
-      -- One or two bore updates (every 10 ticks) since the last top-up, at
-      -- 100 a second: 16.7 each.
-      local coolant = C.get_fluid(1)
-      check("Mk3 digs using 100 coolant a second", C.custom_status and C.custom_status.label[1]:find("ttc-status.digging", 1, true)
-        and coolant and coolant.amount > 200 - 33.4 and coolant.amount < 200 - 16.6,
-        {coolant and coolant.amount, C.custom_status and C.custom_status.label})
     end
     if tick == 300 then
       check("inserting a drill head picks the bore's dig recipe", B.get_recipe() and B.get_recipe().name == "ttc-dig-clay",
@@ -1618,6 +1625,11 @@ script.on_event(defines.events.on_tick, function(event)
     hot_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     hot_mk3.insert({name = "coal", count = 10})
     hot_mk3.set_fluid(1, {name = "ttc-coolant", amount = 200})
+    -- One with no coolant: on a hot floor it can't dig dry.
+    tunnel.open_area(hot, {x = -6, y = -9}, {x = -3, y = -6}, "red-desert-0")
+    dry_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, -7.5}, direction = defines.direction.west,
+      force = "player", raise_built = true})
+    dry_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
     -- One beside it on drilling mud: 60% speed.
     tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
     mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
@@ -2046,6 +2058,8 @@ script.on_event(defines.events.on_tick, function(event)
       and math.abs(water.amount - 50) < 1, water)
     check("a burner bore is too hot on floor 5", hot_mk1.custom_status
       and hot_mk1.custom_status.label[1] == "ttc-status.too-hot", serpent.line(hot_mk1.custom_status))
+    check("a large bore on floor 5 waits for coolant", dry_mk3.custom_status
+      and dry_mk3.custom_status.label[1] == "ttc-status.needs-coolant", serpent.line(dry_mk3.custom_status))
     check("an electric bore on floor 5 waits for coolant", hot_mk2.custom_status
       and hot_mk2.custom_status.label[1] == "ttc-status.needs-coolant", serpent.line(hot_mk2.custom_status))
     local mk2_ratio = cooled_mk2.crafting_progress / hot_mk3.crafting_progress
