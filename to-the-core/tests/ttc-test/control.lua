@@ -72,6 +72,7 @@ local capped_bores = {}
 local mud_mk3
 local hole_test
 local pit_test
+local tile_test
 local strand_test
 local fed_loader, fed_plates, fluid_drill, vent, vent_spot, air_exchanger, air_discharge, air_pump, drill_reader,
   pocket_egg_spot, chest_egg_spot
@@ -1033,8 +1034,10 @@ script.on_event(defines.events.on_tick, function(event)
     local right_bottom = {x = drill_position.x + reach - 1, y = drill_position.y + reach - 1}
     local open = count_tiles(left_top, right_bottom, "ttc-floor-1-ground")
     local paved = count_tiles(left_top, right_bottom, "ttc-stairwell")
+    -- The drill already digging on: the shaft's tiles it's through are holes.
+    local holed = count_tiles(left_top, right_bottom, "ttc-hole")
     check("landing is the shaft's 5x5 and two rows beyond each stairs, stairwell under the stairs up",
-      open + paved == 25 + 2 * 2 * 5 and paved == 6, {open, paved})
+      open + paved + holed == 25 + 2 * 2 * 5 and paved == 6, {open, paved, holed})
     local function rock(dx, dy)
       return S.get_tile(drill_position.x + dx, drill_position.y + dy).name == "out-of-map"
     end
@@ -3498,6 +3501,64 @@ script.on_event(defines.events.on_tick, function(event)
         deep_test.pollution = deep_6.get_pollution(deep_test.fissure.position)
       end
     end
+  elseif tick == 21450 then
+    -- A core drill digs its shaft a tile at a time from the middle out
+    -- (shared/shaft.lua `dig_order`), each a hole once through, and a core
+    -- drill built over a shaft hole drills mostly dug only finishes it.
+    local floor_1 = game.surfaces[remote.call("to-the-core", "floor_surface", 1)]
+    local floor_2 = game.surfaces[remote.call("to-the-core", "floor_surface", 2)]
+    local order = {{0, 0}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},
+      {0, -2}, {1, -2}, {2, -1}, {2, 0}, {2, 1}, {1, 2}, {0, 2}, {-1, 2}, {-2, 1}, {-2, 0}, {-2, -1}, {-1, -2}}
+    tile_test = {floor_1 = floor_1, floor_2 = floor_2, fresh = {x = 900, y = 700}, finish = {x = 940, y = 700}}
+    for _, centre in ipairs({tile_test.fresh, tile_test.finish}) do
+      local rock = {}
+      for dx = -3, 3 do
+        for dy = -3, 3 do
+          rock[#rock + 1] = {x = centre.x + dx + 0.5, y = centre.y + dy + 0.5}
+        end
+      end
+      remote.call("to-the-core", "break_rock", floor_1.index, rock)
+    end
+    -- All but the last three of the second shaft's tiles holed (as hole
+    -- drills would, the rock under them dug out).
+    local below, above = {}, {}
+    for index = 1, #order - 3 do
+      local x, y = tile_test.finish.x + order[index][1], tile_test.finish.y + order[index][2]
+      below[#below + 1] = {x = x + 0.5, y = y + 0.5}
+      above[#above + 1] = {x, y}
+    end
+    remote.call("to-the-core", "break_rock", floor_2.index, below)
+    tile_test.holed = remote.call("to-the-core", "open_holes", floor_1.index, above)
+    local spot = {tile_test.finish.x + 0.5, tile_test.finish.y + 0.5}
+    tile_test.placeable = floor_1.can_place_entity({name = "ttc-core-drill", position = spot,
+      direction = defines.direction.east, force = "player"})
+    for _, centre in ipairs({tile_test.fresh, tile_test.finish}) do
+      local drill = floor_1.create_entity({name = "ttc-core-drill", position = {centre.x + 0.5, centre.y + 0.5},
+        direction = defines.direction.east, force = "player", raise_built = true})
+      drill.insert({name = "ttc-reinforced-drill-head", count = 2})
+      drill.get_fuel_inventory().insert({name = "coal", count = 20})
+      centre.drill = drill
+    end
+  elseif tick == 21530 and tile_test then
+    -- About a second's digging, ~180 hits: the middle tile (95) through,
+    -- the next one under way, the outer ring untouched.
+    local floor_1, floor_2, centre = tile_test.floor_1, tile_test.floor_2, tile_test.fresh
+    local function is_hole(dx, dy)
+      return floor_1.get_tile(centre.x + dx, centre.y + dy).name == "ttc-hole"
+    end
+    local next_hits = remote.call("to-the-core", "hole_tile_hits", floor_1.index, {x = centre.x, y = centre.y - 1})
+    local outer_hits = remote.call("to-the-core", "hole_tile_hits", floor_1.index, {x = centre.x, y = centre.y - 2})
+    local dug_below = floor_2.get_tile(centre.x, centre.y).name
+    check("a core drill digs its shaft a tile at a time from the middle: a hole once through, dug out below",
+      is_hole(0, 0) and not is_hole(0, -1) and not is_hole(0, -2) and next_hits > 0 and outer_hits == 0
+      and dug_below ~= "out-of-map" and centre.drill.valid,
+      {is_hole(0, 0), is_hole(0, -1), next_hits, outer_hits, dug_below})
+  elseif tick == 21650 and tile_test then
+    local centre = tile_test.finish
+    local arrived = tile_test.floor_2.find_entity("ttc-core-drill", {centre.x + 0.5, centre.y + 0.5})
+    check("a core drill goes over holes hole drills left in its shaft, digs only the rest and breaks through",
+      tile_test.holed == 18 and tile_test.placeable and arrived ~= nil and not centre.drill.valid,
+      {tile_test.holed, tile_test.placeable, arrived ~= nil, centre.drill.valid})
   elseif tick == 21419 and deep_test and deep_test.fissure then
     local surface, fissure = deep_test.surface, deep_test.fissure
     local now = surface.get_pollution(fissure.position)

@@ -221,9 +221,10 @@ Holes are a general mechanic, anywhere, not just for the silo. They
   it breaks through (as a bore would). Falling into such a pit strands a
   player: no stairs up to walk to, so after 10 s they take 10 damage a
   second until they die and respawn (runtime/stranded.lua).
-- **What a tile takes and gives:** a twenty-fifth of the shaft dug from
-  that floor (the core drill's shaft is 5x5): its hits, its fluid and its
-  drops, per tile. The head rules are the core drill's: weak heads are
+- **What a tile takes and gives:** a 21st of the shaft dug from that
+  floor (the core drill digs the 21 tiles of its pit's plus, one at a time
+  from the middle out; each keeps its hits, so either drill carries on the
+  other's tile): its hits, its fluid and its drops, per tile. The head rules are the core drill's: weak heads are
   weak by the floor the drill stands on.
 - **Speed:** 5 times a burner bore's hits with the same head (the large
   bore's pace), so a platform of 9 does the silo's 69 in about the time the

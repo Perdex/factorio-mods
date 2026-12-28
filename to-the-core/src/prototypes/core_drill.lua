@@ -63,6 +63,12 @@ data:extend({
     -- 5x3, its long side along the shaft it digs (runtime/shaft.lua turns
     -- it): the stairs up from the floor above stand beside it.
     collision_box = {{-1.4, -2.4}, {1.4, 2.4}},
+    -- A building's mask without `object` and `water_tile`, the layers that
+    -- keep buildings off holes: it stands over the holes its own tiles become
+    -- (runtime/shaft.lua), and can be built over holes hole drills left in
+    -- its shaft. Still off water, rock and other buildings (`item`, `player`).
+    collision_mask = {layers = {item = true, meltable = true, player = true, is_object = true,
+      is_lower_object = true}},
     selection_box = {{-1.5, -2.5}, {1.5, 2.5}},
     -- The rig rises about 1.5 tiles above its footprint.
     drawing_box_vertical_extension = 1.5,

@@ -1,5 +1,5 @@
 -- Hole drills (shared/hole_drill.lua): each breaks through the floor under
--- the tile in front of its body, a twenty-fifth of the shaft dug from that
+-- the tile in front of its body, a 21st of the shaft dug from that
 -- floor (its hits, drops and fluid per hit), and opens a hole there
 -- (runtime/holes.lua), digging out the tile below first if it's rock (as a
 -- bore would: veins, caverns and all). Then it waits, burning no heads,
@@ -37,6 +37,10 @@ local function tile_hits(surface)
   all[surface.index] = all[surface.index] or {}
   return all[surface.index]
 end
+
+-- The same store for the core drill, which digs its shaft's tiles one at a
+-- time (runtime/shaft.lua): either drill carries on what the other began.
+hole_drill.tile_progress = tile_hits
 
 -- The hits dealt so far to a tile (for the engine test and scenarios).
 function hole_drill.tile_hits(surface, tile)

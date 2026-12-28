@@ -54,6 +54,8 @@ a character on a hole falls through every hole below, 80 damage a floor
 a charged rotator waits with a full bar
 a clay head on floor 4 hits a quarter as fast, wearing as fast
 a clay pot holds more than a wooden chest, less than an iron one
+a core drill digs its shaft a tile at a time from the middle: a hole once through, dug out below
+a core drill goes over holes hole drills left in its shaft, digs only the rest and breaks through
 a core drill loader appears once its spot is dug, an input facing the drill
 a core drill loader turned to input feeds the drill's output
 a core drill may stand in the silo's shaft, and a stake over a pit already there doesn't lock

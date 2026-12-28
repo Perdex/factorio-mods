@@ -32,6 +32,31 @@ function shaft.axis(layer_index)
   return layer_index % 2 == 1 and "ns" or "we"
 end
 
+-- The tiles a shaft is dug through, in turn (tile offsets from its centre
+-- tile): the pit's plus, the 5x5 but for its corners, which stay rock. A
+-- spiral out from the middle, clockwise from north: the drill digs one tile
+-- at a time, each a hole once through (runtime/shaft.lua), and a hole drill
+-- may dig any of them (shared/hole_drill.lua: a tile is a 21st of the shaft).
+shaft.dig_order = {{x = 0, y = 0}}
+for _, ring in ipairs({1, 2}) do
+  local steps = {}
+  for x = -ring + 1, ring do steps[#steps + 1] = {x = x, y = -ring} end
+  for y = -ring + 1, ring do steps[#steps + 1] = {x = ring, y = y} end
+  for x = ring - 1, -ring, -1 do steps[#steps + 1] = {x = x, y = ring} end
+  for y = ring - 1, -ring, -1 do steps[#steps + 1] = {x = -ring, y = y} end
+  -- From north round, the corner last: (0, -ring) first.
+  local start
+  for index, step in ipairs(steps) do
+    if step.x == 0 then start = start or index end
+  end
+  for offset = 0, #steps - 1 do
+    local step = steps[(start - 1 + offset) % #steps + 1]
+    if not (ring == 2 and math.abs(step.x) == 2 and math.abs(step.y) == 2) then
+      shaft.dig_order[#shaft.dig_order + 1] = step
+    end
+  end
+end
+
 -- Stairs in shaft-local tile centres: walking from `high` to `low` descends,
 -- the rest of the pit's hole on the right. They stand on the pit's own edge
 -- rows (between its corners, which stay solid); their partner up on the

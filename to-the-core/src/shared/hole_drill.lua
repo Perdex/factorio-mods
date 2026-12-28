@@ -5,8 +5,9 @@ local hole_drill = {
   name = "ttc-hole-drill",
   recipe_category = "ttc-hole-dig",
   -- A tile is this share of the shaft dug from the same floor (the core
-  -- drill's shaft is 5x5): its hits, drops and fluid, per tile.
-  tiles_per_shaft = 25,
+  -- drill digs the 21 tiles of its pit's plus, shared/shaft.lua `dig_order`):
+  -- its hits, drops and fluid, per tile.
+  tiles_per_shaft = 21,
   -- Hits five times as fast as a burner bore with the same head (the large
   -- bore's pace).
   crafting_speed = 5,

@@ -1,6 +1,10 @@
 -- Core drill and shafts. A core drill wears out drill heads like a tunnel bore
 -- (runtime/wear.lua), digging the shaft to the floor below one hit at a time;
--- each hit brings up the shaft's drops. When the shaft is deep enough it breaks
+-- each hit brings up the shaft's drops. It digs the tiles of its pit one at a
+-- time, in a spiral out from the middle (shared/shaft.lua `dig_order`): each
+-- remembers the hits dealt to it, as a hole drill's tile does (the same store,
+-- so either carries on the other's work), and once through it's a hole under
+-- the drill, the rock below it dug out. Once every tile is through, it breaks
 -- through: the drill's site becomes a pit with stairs going down along two of
 -- its rims (shaft top), the floor below gets a small landing platform where the
 -- same stairs arrive (shaft bottom), and the drill moves down onto the landing
@@ -12,6 +16,9 @@
 -- shaft breaks through wherever it stands then), but it can't be picked up:
 -- lost, it's rebuilt from the core drill plans technology.
 local shaft_config = require("shared.shaft")
+local bore = require("runtime.bore")
+local hole_drill = require("runtime.hole_drill")
+local hole_drill_config = require("shared.hole_drill")
 local holes = require("runtime.holes")
 local layers = require("runtime.layers")
 local research = require("runtime.research")
@@ -195,6 +202,7 @@ function shaft.register(entity)
   local state = wear.new_state(entity)
   state.entity = entity
   state.hits = 0
+  state.tiled = true
   state.full_hits = true
   state.use_loaders = false
   drills()[entity.unit_number] = state
@@ -471,11 +479,12 @@ local function ensure_stairs()
   end
 end
 
--- The landing opens with plain wall all round: the first ring of rock is
--- never a vein, so the new floor's veins aren't on show from the start.
-local function open_landing(surface, position, layer, axis)
+-- The landing and the first ring of rock round it: plain rock, never a vein,
+-- so the new floor's veins aren't on show from the start, and the shaft's
+-- tiles dug out below one by one break into no vein or cavern.
+local function plain_landing(surface, position, axis)
   local offsets = landing_tiles(axis)
-  local open, ring = {}, {}
+  local open, plain = {}, {}
   for _, offset in ipairs(offsets) do
     open[offset.x .. "," .. offset.y] = true
   end
@@ -483,14 +492,22 @@ local function open_landing(surface, position, layer, axis)
     for dx = -1, 1 do
       for dy = -1, 1 do
         local key = (offset.x + dx) .. "," .. (offset.y + dy)
-        if not open[key] then
-          open[key] = true
-          ring[#ring + 1] = {x = position.x + offset.x + dx, y = position.y + offset.y + dy}
+        if not plain[key] then
+          plain[key] = {x = position.x + offset.x + dx, y = position.y + offset.y + dy}
         end
       end
     end
   end
-  veins.make_plain(surface, ring)
+  local list = {}
+  for _, tile in pairs(plain) do
+    list[#list + 1] = tile
+  end
+  veins.make_plain(surface, list)
+  return offsets
+end
+
+local function open_landing(surface, position, layer, axis)
+  local offsets = plain_landing(surface, position, axis)
   open_tiles(surface, position, offsets, layer.tunnel_tile)
   local name = shaft_config.bottom_name(axis)
   if not surface.find_entity(name, position) then
@@ -603,6 +620,60 @@ local function draw_fluid(state, drill, fluid, dealt)
   return state.fluid_owed == nil
 end
 
+-- Deals `hits` to the shaft's tiles under the drill, in turn: each takes a
+-- hole drill's tile of hits (shared/hole_drill.lua) and keeps what it was
+-- dealt, a hole counting as dug. Those it gets through are dug out below
+-- (plain rock, as the landing will be) and opened. Returns the hits dug into
+-- the shaft so far and whether every tile is through.
+local function dig_tiles(drill, below, below_index, hits)
+  local surface = drill.surface
+  local progress = hole_drill.tile_progress(surface)
+  local needed = hole_drill_config.tile_hits(below)
+  local cx, cy = math.floor(drill.position.x), math.floor(drill.position.y)
+  local done, through, opened = 0, true, {}
+  for _, offset in ipairs(shaft_config.dig_order) do
+    local x, y = cx + offset.x, cy + offset.y
+    if holes.is_hole(surface, x, y) then
+      done = done + needed
+    else
+      local key = x .. "," .. y
+      local dealt = progress[key] or 0
+      if hits > 0 and dealt < needed then
+        local used = math.min(hits, needed - dealt)
+        dealt = dealt + used
+        hits = hits - used
+      end
+      if dealt + 0.001 >= needed then
+        opened[#opened + 1] = {x = x, y = y}
+        progress[key] = nil
+        done = done + needed
+      else
+        progress[key] = dealt > 0 and dealt or nil
+        done = done + dealt
+        through = false
+      end
+    end
+  end
+  if opened[1] then
+    local lower = layers.surface(below)
+    plain_landing(lower, {x = drill.position.x, y = drill.position.y}, shaft_config.axis(below_index))
+    local centres = {}
+    for _, tile in ipairs(opened) do
+      centres[#centres + 1] = {x = tile.x + 0.5, y = tile.y + 0.5}
+    end
+    bore.break_rock(lower, centres, below)
+    holes.open(surface, opened)
+    -- Under the stairs up from the floor above, stairwell.
+    stairs.cover_area(surface, {{cx - 2, cy - 2}, {cx + 3, cy + 3}})
+    for _, tile in ipairs(opened) do
+      if not holes.is_hole(surface, tile.x, tile.y) then
+        through = false
+      end
+    end
+  end
+  return done, through
+end
+
 local function update(state)
   local drill = state.entity
   attach_loaders(state)
@@ -637,7 +708,15 @@ local function update(state)
   end
   local fluid = below.shaft.fluid
   local dealt, whole = wear.update(state, drill, shaft_config.recipe_heads, floor or 0)
-  state.hits = state.hits + dealt
+  -- Saves from before shafts were dug tile by tile: the hits dug so far go
+  -- into the tiles once.
+  local carried = 0
+  if not state.tiled then
+    state.tiled = true
+    carried = state.hits or 0
+  end
+  local through
+  state.hits, through = dig_tiles(drill, below, below_index, dealt + carried)
   if whole > 0 then
     wear.roll(state, below.shaft.drops, whole)
   end
@@ -649,9 +728,9 @@ local function update(state)
     end
   end
 
-  -- Deep enough: through, before a full output or the fluid can hold it up
-  -- (its drops go down with it, and the last moment's fluid is let off).
-  if state.hits + 0.001 >= below.shaft.hits then
+  -- Every tile through: through, before a full output or the fluid can hold
+  -- it up (its drops go down with it, and the last moment's fluid is let off).
+  if through then
     if not break_through(state, below, below_index) then
       set_status(drill, "landing-blocked", defines.entity_status_diode.red)
     end
