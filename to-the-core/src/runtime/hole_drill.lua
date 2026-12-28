@@ -144,16 +144,8 @@ local function update(state)
   if whole > 0 then
     wear.roll(state, below.shaft.drops, whole)
   end
-  if not wear.deliver(state, drill) and drill.get_recipe() then
-    set_status(drill, "output-full", defines.entity_status_diode.red)
-    return
-  end
-  local fluid = below.shaft.fluid
-  if fluid and not draw_fluid(state, drill, fluid, dealt) then
-    set_status(drill, "needs-fluid", defines.entity_status_diode.red, "[fluid=" .. fluid.name .. "]",
-      {"fluid-name." .. fluid.name})
-    return
-  end
+  -- Deep enough: through, before a full output or the fluid can hold it up
+  -- (its drops wait in it, and the last moment's fluid is let off).
   local needed = config.tile_hits(below)
   if state.hits + 0.001 >= needed then
     -- Rock below: dug out first, so the hole opens onto it.
@@ -162,6 +154,16 @@ local function update(state)
     state.hits = 0
     progress[tile_key] = nil
     set_status(drill, "hole-through", defines.entity_status_diode.red)
+    return
+  end
+  if not wear.deliver(state, drill) and drill.get_recipe() then
+    set_status(drill, "output-full", defines.entity_status_diode.red)
+    return
+  end
+  local fluid = below.shaft.fluid
+  if fluid and not draw_fluid(state, drill, fluid, dealt) then
+    set_status(drill, "needs-fluid", defines.entity_status_diode.red, "[fluid=" .. fluid.name .. "]",
+      {"fluid-name." .. fluid.name})
     return
   end
   local head = config.recipe_heads[wear.recipe_name(drill) or ""]

@@ -641,6 +641,23 @@ local function update(state)
   if whole > 0 then
     wear.roll(state, below.shaft.drops, whole)
   end
+
+  for _, unlock in ipairs(below.shaft.unlocks or {}) do
+    if state.hits >= unlock.progress * below.shaft.hits and research.unlock(drill.force, unlock.technology)
+      and unlock.message then
+      drill.force.print({unlock.message})
+    end
+  end
+
+  -- Deep enough: through, before a full output or the fluid can hold it up
+  -- (its drops go down with it, and the last moment's fluid is let off).
+  if state.hits + 0.001 >= below.shaft.hits then
+    if not break_through(state, below, below_index) then
+      set_status(drill, "landing-blocked", defines.entity_status_diode.red)
+    end
+    return
+  end
+
   if not wear.deliver(state, drill) and drill.get_recipe() then
     set_status(drill, "output-full", defines.entity_status_diode.red)
     return
@@ -650,20 +667,6 @@ local function update(state)
   if fluid and not draw_fluid(state, drill, fluid, dealt) then
     set_status(drill, "needs-fluid", defines.entity_status_diode.red, "[fluid=" .. fluid.name .. "]",
       {"fluid-name." .. fluid.name})
-    return
-  end
-
-  for _, unlock in ipairs(below.shaft.unlocks or {}) do
-    if state.hits >= unlock.progress * below.shaft.hits and research.unlock(drill.force, unlock.technology)
-      and unlock.message then
-      drill.force.print({unlock.message})
-    end
-  end
-
-  if state.hits + 0.001 >= below.shaft.hits then
-    if not break_through(state, below, below_index) then
-      set_status(drill, "landing-blocked", defines.entity_status_diode.red)
-    end
     return
   end
 
