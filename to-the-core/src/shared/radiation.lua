@@ -82,6 +82,9 @@ return {
     ["ttc-air-discharge"] = true,
     ["ttc-pollution-monitor"] = true,
     -- The floor pipe's top end (a storage tank).
-    ["ttc-pipe-down"] = true
+    ["ttc-pipe-down"] = true,
+    -- A low pipe riser (a storage tank, but a pipe's kin).
+    ["ttc-low-pipe-riser"] = true,
+    ["ttc-low-pipe-riser-legacy"] = true
   }
 }

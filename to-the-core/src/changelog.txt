@@ -8,6 +8,7 @@ Version: 0.1.4
     - Scaffolding: steel grating over the pit with a bolted edge, and its own icon (was stone path).
   Bugfixes:
     - Core drill and hole drill: break through once their hits are dug even with a full output or the last moment's fluid owed (the core drill stuck past 100%).
+    - Low pipe risers take no damage on the surface.
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-27
