@@ -289,8 +289,8 @@ shaft to floor 3 with clay heads at full rate).
 | Bore | Speed | Power | At its rear | Made from | Unlocked |
 |---|---|---|---|---|---|
 | Burner tunnel bore (Mk1) | 1 | fuel, 150 kW | nothing | wood, clay bricks, glass | floor 1 |
-| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | coolant inlet on the left (40 a second, floors 5 and 6 only) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
-| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlet (100 a second; without it 40% speed, and none on floors 5 and 6); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
+| Electric tunnel bore (Mk2) | 2 | electricity, 300 kW | coolant inlets on the back and sides (40 a second, floors 5 and 6 only) | 20 iron, 10 gears, bricks, glass, 5 circuits | electric machinery (first steam engine, floor 3) |
+| Large tunnel bore (Mk3) | 5 | electricity, 750 kW | coolant inlets on the back and sides (100 a second; without it 40% speed, and none on floors 5 and 6); 3x3 | electric bore, 50 steel, gears, circuits, pipes | oil processing |
 
 **Bore unloader** (belt, 5 iron, 5 gears, 2 circuits; unlocked by crafting 4
 electric bores): a red 1x1 loader built against any bore, taking its drops

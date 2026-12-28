@@ -6,18 +6,21 @@ local bore = {
   -- second while it digs. `hot_coolant`: needs coolant only on hot floors
   -- (shared/layers.lua: needs_coolant), that many a second, and digs dry
   -- elsewhere. `inlet`: where its coolant inlet sits along its back, in
-  -- tiles right of the middle. `dry_speed`: digs without coolant on cool
+  -- tiles right of the middle; the same inlet turned a quarter each way sits
+  -- on its left and right sides, so it takes fluid from three sides. `dry_speed`: digs without coolant on cool
   -- floors too, at that share of its speed. `electric`: runs on electricity instead of fuel.
   -- `width` across the digging direction and `length` along it, in tiles (2
   -- each by default). `modules`: module slots (`module_effects`).
   tiers = {
     ["ttc-mk1-bore"] = {sprite = "mk1", speed = 1, energy = "150kW"},
-    -- Its inlet on the rear left, the right left free for an unloader; 40 a
-    -- second is the large bore's coolant for each unit of speed.
+    -- Its inlets on the left-hand slot of each side, seen from outside (the
+    -- rear left, the left side's front, the right side's rear), the others
+    -- free for unloaders; 40 a second is the large bore's coolant for each
+    -- unit of speed.
     ["ttc-mk2-bore"] = {sprite = "mk2", speed = 2, energy = "300kW", electric = true, modules = 2,
       hot_coolant = 40, inlet = -0.5},
-    -- 3x3, so it can turn in place: its coolant inlet sits in the middle of
-    -- its back.
+    -- 3x3, so it can turn in place: its coolant inlets sit in the middle of
+    -- its back and sides.
     ["ttc-mk3-bore"] = {sprite = "mk3", speed = 5, energy = "750kW", coolant = 100, dry_speed = 0.4,
       width = 3, length = 3, electric = true, modules = 3}
   },

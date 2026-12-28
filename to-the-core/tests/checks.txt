@@ -330,6 +330,8 @@ the surface is radioactive, the floors not
 the surface story ends in the rocket silo, and floors' segments go up into it
 the survey stake stands the surface's radiation
 then they take 10 damage a second, whatever their armour
+ttc-mk2-bore takes fluid from its back and both sides
+ttc-mk3-bore takes fluid from its back and both sides
 tunnel survives generation
 tunnel walled on both sides and ahead
 turned off, a core drill's readings leave the wire

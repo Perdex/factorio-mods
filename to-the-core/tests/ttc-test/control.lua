@@ -799,6 +799,50 @@ script.on_event(defines.events.on_tick, function(event)
     combinator.get_wire_connector(defines.wire_connector_id.circuit_green, true)
       .connect_to(B.get_wire_connector(defines.wire_connector_id.circuit_green, true))
     snap("start")
+  elseif tick == 7 then
+    -- Electric bores turned east, ringed with pipes: they take fluid in on
+    -- three sides, the electric one through each side's left-hand slot (seen
+    -- from outside), the large one through the middle of each.
+    local nauvis = game.surfaces.nauvis
+    nauvis.request_to_generate_chunks({-300, -300}, 1)
+    nauvis.force_generate_chunk_requests()
+    local ground = {}
+    for x = -310, -290 do
+      for y = -310, -290 do
+        ground[#ground + 1] = {name = "grass-1", position = {x, y}}
+      end
+    end
+    nauvis.set_tiles(ground)
+    for _, found in pairs(nauvis.find_entities_filtered({area = {{-310, -310}, {-290, -290}}})) do
+      if found.type ~= "character" then
+        found.destroy()
+      end
+    end
+    -- Turned east: the back is west, the left side north, the right south.
+    for name, case in pairs({
+      ["ttc-mk2-bore"] = {centre = {-305, -305}, half = 1, inlets = {"-306.5,-305.5", "-304.5,-306.5", "-305.5,-303.5"}},
+      ["ttc-mk3-bore"] = {centre = {-296.5, -296.5}, half = 1.5, inlets = {"-298.5,-296.5", "-296.5,-298.5", "-296.5,-294.5"}}
+    }) do
+      local placed = nauvis.create_entity({name = name, position = case.centre, direction = defines.direction.east,
+        force = "player"})
+      local x0, y0 = case.centre[1] - case.half, case.centre[2] - case.half
+      local size = case.half * 2
+      for i = 0, size - 1 do
+        for _, spot in ipairs({{x0 - 0.5, y0 + i + 0.5}, {x0 + size + 0.5, y0 + i + 0.5},
+          {x0 + i + 0.5, y0 - 0.5}, {x0 + i + 0.5, y0 + size + 0.5}}) do
+          nauvis.create_entity({name = "pipe", position = spot, force = "player"})
+        end
+      end
+      local connected = {}
+      for _, neighbour in ipairs(placed.get_fluid_box_neighbours(1)) do
+        connected[#connected + 1] = neighbour.entity.position.x .. "," .. neighbour.entity.position.y
+      end
+      table.sort(connected)
+      local expected = case.inlets
+      table.sort(expected)
+      check(name .. " takes fluid from its back and both sides",
+        table.concat(connected, " ") == table.concat(expected, " "), connected)
+    end
   elseif tick > 1 and tick % 300 == 0 and tick <= 9900 then
     -- Keep the core drill's sand and clay from filling its output, leaving
     -- some clay for the checks once it moves down.

@@ -123,9 +123,10 @@ local function bore_entity(name, tier)
         }
       },
       -- Square crafting machines are only rotatable with a fluid box. Bores
-      -- that take coolant take it in through their back (the large bore in
-      -- the middle, the electric one on the left); the burner bore gets one
-      -- nothing can connect to.
+      -- that take coolant take it in through their back and sides (the large
+      -- bore in the middle of each, the electric one in each side's
+      -- left-hand slot, seen from outside: the back inlet turned a quarter
+      -- each way); the burner bore gets one nothing can connect to.
       fluid_boxes = {
         (tier.coolant or tier.hot_coolant) and {
           production_type = "input",
@@ -135,7 +136,11 @@ local function bore_entity(name, tier)
           -- filter.
           pipe_connections = {
             {flow_direction = "input", direction = defines.direction.south,
-              position = {tier.inlet or 0, half_length - 0.5}}
+              position = {tier.inlet or 0, half_length - 0.5}},
+            {flow_direction = "input", direction = defines.direction.west,
+              position = {-(half - 0.5), tier.inlet or 0}},
+            {flow_direction = "input", direction = defines.direction.east,
+              position = {half - 0.5, -(tier.inlet or 0)}}
           }
         } or {production_type = "input", volume = 1, pipe_connections = {}}
       },
