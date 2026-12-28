@@ -4,8 +4,9 @@ Version: 0.1.4
     - Core drill: digs its pit's 21 tiles one at a time, spiralling out from the middle, each a hole once through; tiles keep their hits, shared with hole drills, and it can be built over holes.
   Balancing:
     - Hole drill: a tile is a 21st of the shaft (was a 25th).
-    - Electric tunnel bore: a coolant inlet on its rear left; digs floors 5 and 6 on bore coolant (40 a second) or drilling mud (60% speed).
+    - Electric tunnel bore: a coolant inlet on its rear left; digs floors 5 and 6 on bore coolant (40 a second) or drilling mud (25% speed).
     - Large tunnel bore: digs without coolant at 40% speed, except on floors 5 and 6.
+    - Drilling mud in tunnel bores on floors 5 and 6: 25% speed (was 60%).
   Graphics:
     - Scaffolding: steel grating over the pit with a bolted edge, and its own icon (was stone path).
   Bugfixes:

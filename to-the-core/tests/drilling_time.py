@@ -142,7 +142,7 @@ BELT_ITEMS = {MK2: 2 * 15, MK3: 2 * 30}
 def bores(floor, count, bore, vein=None, coolant="ttc-coolant", until=None):
     """`count` bores of a tier digging `floor`'s walls (or veins named
     `vein`), with the stage's drill heads. A large bore needs coolant; on
-    drilling mud it runs at half speed. `until`: the last stage they dig in
+    drilling mud it runs at 60% speed, 25% on floors 5 and 6. `until`: the last stage they dig in
     (they're taken down after it)."""
     return {"floor": floor, "count": count, "bore": bore, "vein": vein, "coolant": coolant, "until": until}
 

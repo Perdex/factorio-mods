@@ -1630,7 +1630,7 @@ script.on_event(defines.events.on_tick, function(event)
     dry_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, -7.5}, direction = defines.direction.west,
       force = "player", raise_built = true})
     dry_mk3.insert({name = "ttc-depleted-uranium-drill-head", count = 1})
-    -- One beside it on drilling mud: 60% speed.
+    -- One beside it on drilling mud: on a hot floor, 25% speed.
     tunnel.open_area(hot, {x = -6, y = 5}, {x = -3, y = 8}, "red-desert-0")
     mud_mk3 = hot.create_entity({name = "ttc-mk3-bore", position = {-4.5, 6.5}, direction = defines.direction.west,
       force = "player", raise_built = true})
@@ -2070,7 +2070,7 @@ script.on_event(defines.events.on_tick, function(event)
       cooled_mk2_used)
     check("a Mk3 digs on floor 5", hot_mk3.crafting_progress > 0, hot_mk3.crafting_progress)
     local ratio = mud_mk3.crafting_progress / hot_mk3.crafting_progress
-    check("a Mk3 on drilling mud digs at 60% speed", ratio > 0.5 and ratio < 0.7,
+    check("a Mk3 on drilling mud digs at 25% speed on floor 5", ratio > 0.2 and ratio < 0.3,
       {mud_mk3.crafting_progress, hot_mk3.crafting_progress})
     local mud_label = mud_mk3.custom_status and mud_mk3.custom_status.label
     check("a Mk3 on drilling mud shows its wall progress, not a speed notice",

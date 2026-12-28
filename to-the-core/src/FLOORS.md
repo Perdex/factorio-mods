@@ -374,7 +374,7 @@ each side; two always face the stairs, two can be reached.
 | Shaft | Fluid | A hit | In all |
 |---|---|---|---|
 | 2 → 3 | water, piped down from the surface | 0.2 | 6 000 |
-| 3 → 4 | drilling mud (100 water + 10 dust → 100, assembling machine 2, electric machinery; an electric or large bore can run on it too, at 60% speed) | 0.5 | 50 000 (5 000 dust) |
+| 3 → 4 | drilling mud (100 water + 10 dust → 100, assembling machine 2, electric machinery; an electric or large bore can run on it too, at 60% speed, 25% on floors 5 and 6) | 0.5 | 50 000 (5 000 dust) |
 | 4 → 5 | bore coolant (the large bore's) | 0.2 | 80 000 (16 000 petroleum gas) |
 | 5 → 6 | lubricant | 0.025 | 37 500 |
 

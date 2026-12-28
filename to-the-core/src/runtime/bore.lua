@@ -114,7 +114,9 @@ local function speed_share(state)
     if fluid.name == bore_config.coolant_fluid then
       return 1
     elseif fluid.name == bore_config.mud_fluid then
-      return bore_config.mud_speed, "ttc.bore-mud-speed"
+      local layer = layers_by_surface[entity.surface.name]
+      return layer and layer.needs_coolant and bore_config.hot_mud_speed or bore_config.mud_speed,
+        "ttc.bore-mud-speed"
     end
   end
   local dry = bore_config.tiers[entity.name].dry_speed
@@ -799,7 +801,7 @@ local function update(state)
     return
   end
   -- On drilling mud or dry it digs only some updates (shared/bore.lua: on
-  -- mud 3 in 5, using that much less mud a second). Resting keeps the
+  -- mud 3 in 5, 1 in 4 on hot floors, using that much less mud a second). Resting keeps the
   -- progress status.
   local share = speed_share(state)
   if share < 1 then
