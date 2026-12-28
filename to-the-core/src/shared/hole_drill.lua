@@ -24,9 +24,15 @@ for head_name, head in pairs(require("shared.bore").heads) do
 end
 
 -- Hits to break one tile of the floor of `layer`'s shaft (the shaft dug from
--- the floor above into `layer`).
+-- the floor above into `layer`), rounded up to whole hits.
 function hole_drill.tile_hits(layer)
-  return layer.shaft.hits / hole_drill.tiles_per_shaft
+  return math.ceil(layer.shaft.hits / hole_drill.tiles_per_shaft)
+end
+
+-- Hits to dig the whole shaft into `layer` with the core drill: its tiles'
+-- (a few more than the layer's stated `shaft.hits`, by the rounding).
+function hole_drill.shaft_hits(layer)
+  return hole_drill.tile_hits(layer) * hole_drill.tiles_per_shaft
 end
 
 return hole_drill

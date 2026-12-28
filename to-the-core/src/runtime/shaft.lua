@@ -78,7 +78,7 @@ function shaft.output_signals(state)
     outputs[#outputs + 1] = {shaft.hits_done_signal, hits}
   end
   if state.read_hits_left and below then
-    outputs[#outputs + 1] = {shaft.hits_left_signal, math.max(0, below.shaft.hits - hits)}
+    outputs[#outputs + 1] = {shaft.hits_left_signal, math.max(0, hole_drill_config.shaft_hits(below) - hits)}
   end
   -- Another list of signals than last time: emptied first, so none is
   -- left behind or asked into a slot another still holds.
@@ -722,7 +722,7 @@ local function update(state)
   end
 
   for _, unlock in ipairs(below.shaft.unlocks or {}) do
-    if state.hits >= unlock.progress * below.shaft.hits and research.unlock(drill.force, unlock.technology)
+    if state.hits >= unlock.progress * hole_drill_config.shaft_hits(below) and research.unlock(drill.force, unlock.technology)
       and unlock.message then
       drill.force.print({unlock.message})
     end
@@ -751,7 +751,7 @@ local function update(state)
 
   if drill.status == defines.entity_status.working then
     set_status(drill, "shaft-progress", defines.entity_status_diode.green,
-      math.floor(state.hits), below.shaft.hits, {"ttc-layer-name." .. below.name})
+      math.floor(state.hits), hole_drill_config.shaft_hits(below), {"ttc-layer-name." .. below.name})
   else
     set_status(drill, nil)
   end
@@ -818,8 +818,8 @@ local function show_depth(player, drill)
     frame.bar.value = 0
     return
   end
-  frame.depth.caption = {"ttc.shaft-depth", math.floor(state.hits), below.shaft.hits, {"ttc-layer-name." .. below.name}}
-  frame.bar.value = math.min(1, state.hits / below.shaft.hits)
+  frame.depth.caption = {"ttc.shaft-depth", math.floor(state.hits), hole_drill_config.shaft_hits(below), {"ttc-layer-name." .. below.name}}
+  frame.bar.value = math.min(1, state.hits / hole_drill_config.shaft_hits(below))
 end
 
 function shaft.on_gui_opened(event)

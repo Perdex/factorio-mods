@@ -6,6 +6,7 @@
 -- across everything it covers, or something only a running game shows.
 local tunnel = require("__to-the-core__/runtime/tunnel")
 local layer_configs = require("__to-the-core__/shared/layers")
+local hole_drill_config = require("__to-the-core__/shared/hole_drill")
 local wall_config = require("__to-the-core__/shared/tunnel")
 local prototype_rules = require("prototype_rules")
 
@@ -1942,7 +1943,7 @@ script.on_event(defines.events.on_tick, function(event)
       stone = read("item", "ttc-hardened-stone"), done = read("virtual", "signal-D"), left = read("virtual", "signal-H")}
     if tick == 10341 then
       check("a wired core drill reads its heads and fuel, its drops, hits dug and hits remaining", seen.heads > 0
-        and seen.coal > 0 and seen.stone > 0 and seen.done > 0 and seen.done + seen.left == layer_configs[5].shaft.hits, seen)
+        and seen.coal > 0 and seen.stone > 0 and seen.done > 0 and seen.done + seen.left == hole_drill_config.shaft_hits(layer_configs[5]), seen)
       remote.call("to-the-core", "set_core_drill_options", fluid_drill.unit_number, {read_outputs = false,
         read_hits_done = false})
     else

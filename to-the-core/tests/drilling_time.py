@@ -504,7 +504,7 @@ class Model:
         drops = defaultdict(float)
         for story in range(0, self.silo["bottom_floor"]):
             layer = self.data.layer(story + 1)
-            hits = holes * layer["shaft"]["hits"] / self.hole["tiles_per_shaft"]
+            hits = holes * math.ceil(layer["shaft"]["hits"] / self.hole["tiles_per_shaft"])
             head, factor = self.head(SILO_HEAD, story)
             seconds = hits * head["hit_time"] / (self.hole["crafting_speed"] * factor)
             hole_hits += hits
