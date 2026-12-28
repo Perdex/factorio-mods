@@ -87,6 +87,7 @@ a kill goal finishes once met
 a landing pad under a hole: falling onto it does no harm
 a laser ranger sees a floor's rock walls, and comes with the circuit network
 a launch dumps its exhaust on floor 6
+a level dug out but not clear warns on each building and floor tile in its shaft and bare hole round it, and waits until they are cleared or covered
 a magma pocket fills with magma, which only a magma tap stands on
 a magma tap heats up for nothing
 a new floor's landing opens with no vein showing
@@ -126,7 +127,6 @@ a single tick's signal turns a charged rotator, once
 a stake mined before that calls its silo off
 a stake over floor 6's magma is refused, and shows red while held
 a story broken through waits for silo shaft lining, researched once one is and its prerequisites are
-a story dug out but not clear warns on each building and floor tile in its shaft, and waits
 a story's open shaft gets its section; walls done, it's fitted out next
 a survey stake goes on any floor; every story outlines the shaft and apron along the tiles' edges
 a turned builder builds turned the same way

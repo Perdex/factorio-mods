@@ -2564,7 +2564,9 @@ script.on_event(defines.events.on_tick, function(event)
     local shaft = {}
     for x = 636, 644 do
       for y = 596, 604 do
-        shaft[#shaft + 1] = {x, y}
+        if (x - 640) ^ 2 + (y - 600) ^ 2 <= 4.5 ^ 2 then
+          shaft[#shaft + 1] = {x, y}
+        end
       end
     end
     hole_test.stake_minable = hole_test.stake.valid and hole_test.stake.minable_flag
@@ -2587,6 +2589,9 @@ script.on_event(defines.events.on_tick, function(event)
     force.technologies["ttc-silo-lining"].researched = false
     local chest = nauvis.create_entity({name = "wooden-chest", position = {639.5, 599.5}, force = "player"})
     nauvis.set_tiles({{name = "ttc-scaffolding", position = {642, 601}}})
+    -- And a bare hole in the apron round the shaft: fine once scaffolding
+    -- covers it.
+    remote.call("to-the-core", "open_holes", nauvis.index, {{645, 600}})
     remote.call("to-the-core", "silo_tend", force.index)
     local function warnings()
       local count = 0
@@ -2600,7 +2605,7 @@ script.on_event(defines.events.on_tick, function(event)
     hole_test.in_the_way = {row = remote.call("to-the-core", "silo_rows", force.index)[1], warnings = warnings(),
       section = nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5}) ~= nil}
     chest.destroy()
-    nauvis.set_tiles({{name = "ttc-hole", position = {642, 601}}})
+    nauvis.set_tiles({{name = "ttc-hole", position = {642, 601}}, {name = "ttc-scaffolding", position = {645, 600}}})
     remote.call("to-the-core", "silo_tend", force.index)
     hole_test.in_the_way.after = warnings()
   elseif tick == 21120 then
@@ -2765,9 +2770,9 @@ script.on_event(defines.events.on_tick, function(event)
       reserved.surface_chest == true and reserved.floor_chest == true and reserved.apron_chest == true
       and reserved.drill == true and all_in, {reserved, hole_test.feeders})
     local in_the_way = hole_test.in_the_way or {}
-    check("a story dug out but not clear warns on each building and floor tile in its shaft, and waits",
-      in_the_way.row and in_the_way.row[1] == "ttc.silo-row-in-the-way" and in_the_way.row[2] == "2"
-      and in_the_way.warnings == 2 and in_the_way.section == false and in_the_way.after == 0, in_the_way)
+    check("a level dug out but not clear warns on each building and floor tile in its shaft and bare hole round it, and waits until they are cleared or covered",
+      in_the_way.row and in_the_way.row[1] == "ttc.silo-row-in-the-way" and in_the_way.row[2] == "3"
+      and in_the_way.warnings == 3 and in_the_way.section == false and in_the_way.after == 0, in_the_way)
     local after = remote.call("to-the-core", "silo", game.forces.player.index)
     check("a hole broken through locks the silo: its stake stays", after.locked and after.stories[1].holes >= 1
       and hole_test.stake_minable == false, {after.locked, after.stories[1].holes, hole_test.stake_minable})

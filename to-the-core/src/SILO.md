@@ -85,7 +85,9 @@ unlock the stages.
    or bores; on a floor, the yellow apron round it dug out too), whatever
    is still in the shaft gets a warning icon: each building standing over
    it, and each floor tile laid in it (scaffolding, mobile floor,
-   concrete: any tile something places). The silo window counts them. Once
+   concrete: any tile something places), and each bare hole in the apron
+   (a hole there is fine once scaffolding covers it). The silo window
+   counts them. Once
    none is left, the section appears. A section is an assembling machine
    with a fixed recipe, like every stage after it, and stands over the
    hole (holes don't block it). While its walls go in it's a building site:

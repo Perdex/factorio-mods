@@ -318,8 +318,10 @@ local function dug(record, story, surface)
     end
   end
   if story > 0 then
+    -- (A hole in the apron counts as dug: it only wants scaffolding over
+    -- it, which in_the_way asks for.)
     for _, tile in ipairs(config.apron_tiles(record.position)) do
-      if not is_open(surface, tile) then
+      if not (is_open(surface, tile) or holes.is_hole(surface, tile.x, tile.y)) then
         return false
       end
     end
@@ -328,8 +330,9 @@ local function dug(record, story, surface)
 end
 
 -- What keeps a dug story's section out: buildings standing over the shaft
--- (the stake aside), and floor tiles laid in it (scaffolding, mobile floor,
--- concrete: any tile something places). {entities = {...}, tiles = {...}}.
+-- (the stake aside), floor tiles laid in it (scaffolding, mobile floor,
+-- concrete: any tile something places), and bare holes in the apron round
+-- it (fine once scaffolding covers them). {entities = {...}, tiles = {...}}.
 local function in_the_way(record, surface)
   local found = {entities = {}, tiles = {}}
   local area = shaft_area(record)
@@ -342,6 +345,11 @@ local function in_the_way(record, surface)
   for _, tile in ipairs(config.shaft_tiles(record.position)) do
     local placed_by = surface.get_tile(tile.x, tile.y).prototype.items_to_place_this
     if placed_by and #placed_by > 0 then
+      found.tiles[#found.tiles + 1] = tile
+    end
+  end
+  for _, tile in ipairs(config.apron_tiles(record.position)) do
+    if surface.get_tile(tile.x, tile.y).name == holes_config.tile then
       found.tiles[#found.tiles + 1] = tile
     end
   end
