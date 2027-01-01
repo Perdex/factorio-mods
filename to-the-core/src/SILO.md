@@ -92,7 +92,8 @@ unlock the stages.
    with a fixed recipe, like every stage after it, and stands over the
    hole (holes don't block it). While its walls go in it's a building site:
    supports laid criss-cross round the open hole, which shows through
-   (`silo-section-building.png`); from the fit-out on, the finished wall.
+   (`silo-section-building.png`); from the fit-out on (as soon as the
+   walls recipe finishes), the finished wall.
 4. **Walls.** Line the shaft: a recipe per floor, its material by depth
    (concrete near the top; refractory or steel-lined on hot floor 5 and
    floor 6). Once a story's section stands, nobody can walk into its hole.
@@ -123,15 +124,19 @@ differ, so they show up as their materials do. Stage 4 needs all seven.
   (`hide_from_player_crafting`), so a technology's effects show exactly
   which stories it opens and what each takes (`silo.technology_recipes`
   in `shared/silo.lua`).
-- **A finished stage waits idle** (`disabled_by_script`) until the next
-  one is unlocked, so it can't start again on what's left in it. A story
-  broken through before lining just stays open.
+- **A finished stage turns into the next at once**: finished walls become
+  the walled section, whether or not its stage is unlocked. Sections have
+  no fixed recipe: `runtime/silo.lua` sets the stage's recipe (and
+  `recipe_locked`, so the player can't pick one) only once its technology
+  is researched. Until then the section stands with no recipe and takes
+  nothing in. A story broken through before lining just stays open.
 - **Levels don't wait for each other** until the rocket. Once a level's
   technology is done, it moves on as soon as its own shaft and materials
   allow: the upper levels get lined and fitted out on floors 4 and 5, long
-  before floor 6. A fitted-out level waits idle for stage 4; then every
-  floor makes its segment (keeping one waiting) and the surface's section
-  becomes the rocket silo.
+  before floor 6. A fitted-out level stands as its segment's section (the
+  surface's as the rocket silo), with no recipe, until stage 4; then every
+  floor makes its segment (keeping one waiting) and the rocket silo builds
+  the rocket.
 
 ### The technologies
 

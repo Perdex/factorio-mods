@@ -200,7 +200,7 @@ every removed technology, science pack and building is hidden
 every technology unlocks by its trigger in shared/progression.lua, after what it lists
 exposed vein rock shows its ore
 falling onto stairs goes on to the floor they lead to
-finished walls stand idle until the story's part is researched, then it's fitted out
+finished walls give way to the walled section at once, with no recipe until the story's part is researched
 first-of-a-kind goals and discoveries finish by themselves once met
 floor 1 has clay veins
 floor 1 has stone veins

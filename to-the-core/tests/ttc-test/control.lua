@@ -2732,21 +2732,29 @@ script.on_event(defines.events.on_tick, function(event)
       section.crafting_progress = 0.99
     end
   elseif tick == 21260 then
-    -- Walls done, the surface's fit-out not yet unlocked: the finished walls
-    -- stand idle until it is, then the fit-out goes in at once.
+    -- Walls done, the surface's fit-out not yet unlocked: the walled section
+    -- goes in at once, but with no recipe, taking nothing in, until it is.
     local force = game.forces.player
     remote.call("to-the-core", "silo_tend", force.index)
-    local walls = game.surfaces.nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5})
+    local nauvis = game.surfaces.nauvis
+    local fit_out = nauvis.find_entity("ttc-silo-fit-out-0", {640.5, 600.5})
     hole_test.part_wait = {
-      walls = walls ~= nil and walls.products_finished,
-      idle = walls ~= nil and walls.disabled_by_script,
+      walls = nauvis.find_entity("ttc-silo-walls-0", {640.5, 600.5}) ~= nil,
+      fit_out = fit_out ~= nil,
+      recipe = fit_out and fit_out.get_recipe() and fit_out.get_recipe().name,
+      locked = fit_out and fit_out.recipe_locked,
+      took = fit_out and fit_out.insert({name = "steel-plate", count = 10}),
       row = remote.call("to-the-core", "silo_rows", force.index)[1]
     }
     force.technologies["ttc-silo-launch"].researched = true
+    remote.call("to-the-core", "silo_tend", force.index)
+    hole_test.part_wait.recipe_after = fit_out and fit_out.valid and fit_out.get_recipe()
+      and fit_out.get_recipe().name
   elseif tick == 21345 then
     -- The surface story done: the real rocket silo; floor 1's segment, once
     -- made, is carried up into it.
     local force = game.forces.player.index
+    game.forces.player.technologies["rocket-silo"].researched = true
     local placed = remote.call("to-the-core", "silo_set_stage", force, 0, "segment")
       and remote.call("to-the-core", "silo_set_stage", force, 1, "segment")
     local maker = game.surfaces["ttc-floor-1"].find_entity("ttc-silo-segment-1", {640.5, 600.5})
@@ -2891,8 +2899,9 @@ script.on_event(defines.events.on_tick, function(event)
       and hole_test.lining == true and hole_test.walls,
       {lining_wait, hole_test.lining, hole_test.walls})
     local part_wait = hole_test.part_wait or {}
-    check("finished walls stand idle until the story's part is researched, then it's fitted out",
-      part_wait.walls == 1 and part_wait.idle == true and part_wait.row
+    check("finished walls give way to the walled section at once, with no recipe until the story's part is researched",
+      part_wait.walls == false and part_wait.fit_out == true and part_wait.recipe == nil and part_wait.locked == true
+      and part_wait.took == 0 and part_wait.recipe_after == "ttc-silo-fit-out-0" and part_wait.row
       and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.ttc-silo-launch"
       and nauvis_section ~= nil, {part_wait, nauvis_section ~= nil})
     -- The rocket silo in three stages: the survey, then the shaft and

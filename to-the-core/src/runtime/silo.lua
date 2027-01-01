@@ -279,8 +279,10 @@ end
 -- Once a story's shaft is open (all bare holes, nothing standing in it, the
 -- stairs of a core drill's pit taken up too; floor 6: dug out), its section
 -- appears: walls, then fit-out,
--- then making its rocket segment, each a fixed-recipe machine swapped for the
--- next as its recipe finishes. Each story goes ahead on its own.
+-- then making its rocket segment, each a machine swapped for the next as its
+-- recipe finishes. A section gets its stage's recipe (locked: the player
+-- can't change it) only once that's unlocked; until then it stands with none,
+-- in its stage's look, and takes nothing in. Each story goes ahead on its own.
 
 local section_names = {}
 for story in pairs(config.stories) do
@@ -393,12 +395,35 @@ for _, axis in ipairs(shaft_config.axes) do
   shaft_markers[#shaft_markers + 1] = shaft_config.bottom_name(axis)
 end
 
+-- Whether a story's stage is unlocked: its recipe, by its technology
+-- (shared/silo.lua). Until then the story waits, and says what for.
+local function unlocked(record, stage, story)
+  local recipe = game.forces[record.force_index].recipes[config.stage_recipe(stage, story)]
+  return recipe and recipe.enabled
+end
+
+-- A section's recipe, once its stage is unlocked; locked either way, so the
+-- player can't pick one. Returns whether it has its recipe.
+local function set_recipe(record, section, story)
+  local entity = section.entity
+  entity.recipe_locked = true
+  if entity.get_recipe() then
+    return true
+  end
+  if unlocked(record, section.stage, story) then
+    entity.set_recipe(config.stage_recipe(section.stage, story))
+    return true
+  end
+  return false
+end
+
 local function place_section(record, story, stage, surface)
   local entity = surface.create_entity({name = config.section_name(stage, story), position = record.position,
     force = game.forces[record.force_index]})
   if entity then
     entity.destructible = false
     record.sections[story] = {stage = stage, entity = entity}
+    set_recipe(record, record.sections[story], story)
     local x, y = math.floor(record.position.x), math.floor(record.position.y)
     for _, rim in ipairs(config.rims) do
       local spot = {x = record.position.x + rim.offset.x, y = record.position.y + rim.offset.y}
@@ -442,13 +467,6 @@ carry_up = function(record, story, entity)
   end
 end
 
--- Whether a story's stage is unlocked: its recipe, by its technology
--- (shared/silo.lua). Until then the story waits, and says what for.
-local function unlocked(record, stage, story)
-  local recipe = game.forces[record.force_index].recipes[config.stage_recipe(stage, story)]
-  return recipe and recipe.enabled
-end
-
 local function tend_sections(record)
   record.sections = record.sections or {}
   record.waiting = {}
@@ -463,17 +481,18 @@ local function tend_sections(record)
         if surface then
           place_section(record, story.index, section.stage, surface)
         end
+      elseif not set_recipe(record, section, story.index) then
+        -- In its stage's look, with no recipe until its technology is done.
+        record.waiting[story.index] = config.stage_technology(section.stage, story.index)
       elseif section.stage == "segment" and story.index > 0 then
         carry_up(record, story.index, entity)
       elseif section.stage ~= "segment" and entity.products_finished >= 1 then
+        -- Done: the next stage's section goes in at once, recipe or not.
+        spill_leftovers(entity)
+        entity.destroy()
         local stage = next_stage(section.stage)
-        if unlocked(record, stage, story.index) then
-          spill_leftovers(entity)
-          entity.destroy()
-          place_section(record, story.index, stage, surface)
-        else
-          -- Done, and kept from starting again on what's left in it.
-          entity.disabled_by_script = true
+        local placed = place_section(record, story.index, stage, surface)
+        if placed and not placed.get_recipe() then
           record.waiting[story.index] = config.stage_technology(stage, story.index)
         end
       end
@@ -516,8 +535,8 @@ local function research_when(record, name, met)
   technology.researched = true
 end
 
--- Whether every level is fitted out: its fit-out done (waiting for the
--- rocket's stage) or past it.
+-- Whether every level is fitted out: its fit-out done (the segment's
+-- section, waiting for the rocket's stage or making segments).
 local function all_fitted_out(record)
   for story = 0, config.bottom_floor do
     local section = (record.sections or {})[story]
@@ -736,6 +755,9 @@ end
 local anchors = {
   [window_name] = {gui = defines.relative_gui_type.assembling_machine_gui, position = defines.relative_gui_position.right,
     names = machine_names},
+  -- (A section still without its recipe.)
+  [window_name .. "-no-recipe"] = {gui = defines.relative_gui_type.assembling_machine_select_recipe_gui,
+    position = defines.relative_gui_position.right, names = machine_names},
   [window_name .. "-rocket"] = {gui = defines.relative_gui_type.rocket_silo_gui,
     position = defines.relative_gui_position.right, name = config.rocket_silo}
 }

@@ -147,6 +147,9 @@ for story, config in pairs(silo.stories) do
     end
     -- Walls and fit-out make nothing: finished once, the script swaps the
     -- section for the next stage's (runtime/silo.lua, by products_finished).
+    -- The section has no recipe of its own: the script sets it, locked, once
+    -- its technology is researched, so a section waiting for that takes
+    -- nothing in.
     local results = stage == "segment" and {{type = "item", name = silo.segment_item(story), amount = 1}} or {}
     data:extend({
       {
@@ -180,7 +183,6 @@ for story, config in pairs(silo.stories) do
         collision_mask = {layers = {player = true}},
         selection_box = {{-half, -half}, {half, half}},
         crafting_categories = {"ttc-silo"},
-        fixed_recipe = name,
         fluid_boxes = fluid_boxes,
         crafting_speed = 1,
         energy_usage = stage == "segment" and "2MW" or "1kW",
@@ -220,7 +222,8 @@ rocket_silo.collision_mask = {layers = {player = true}}
 rocket_silo.collision_box = {{-half + 0.1, -half + 0.1}, {half - 0.1, half - 0.1}}
 rocket_silo.selection_box = {{-half, -half}, {half, half}}
 rocket_silo.crafting_categories = {"ttc-rocket"}
-rocket_silo.fixed_recipe = silo.rocket_recipe
+-- Its recipe set by script, as the sections' are.
+rocket_silo.fixed_recipe = nil
 rocket_silo.rocket_parts_required = 1
 data:extend({
   {type = "recipe-category", name = "ttc-rocket"},

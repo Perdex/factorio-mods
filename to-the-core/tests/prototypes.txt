@@ -6,26 +6,26 @@ assembling-machine ttc-burner-pusher: energy burner 67kW; crafts ttc-pushing; sp
 assembling-machine ttc-electric-pusher: energy electric 300kW; crafts ttc-pushing; speed 1; fixed ttc-electric-pusher-push; health 200
 assembling-machine ttc-oil-separator: energy electric 200kW; crafts ttc-oil-separation; speed 1; fixed ttc-separate-oil-sand; health 300
 assembling-machine ttc-rotator: energy electric 300kW; crafts ttc-rotating; speed 1; fixed ttc-rotator-turn; health 200
-assembling-machine ttc-silo-fit-out-0: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-0; health 5000
-assembling-machine ttc-silo-fit-out-1: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-1; health 5000
-assembling-machine ttc-silo-fit-out-2: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-2; health 5000
-assembling-machine ttc-silo-fit-out-3: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-3; health 5000
-assembling-machine ttc-silo-fit-out-4: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-4; health 5000
-assembling-machine ttc-silo-fit-out-5: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-5; health 5000
-assembling-machine ttc-silo-fit-out-6: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-fit-out-6; health 5000
-assembling-machine ttc-silo-segment-1: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-1; health 5000
-assembling-machine ttc-silo-segment-2: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-2; health 5000
-assembling-machine ttc-silo-segment-3: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-3; health 5000
-assembling-machine ttc-silo-segment-4: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-4; health 5000
-assembling-machine ttc-silo-segment-5: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-5; health 5000
-assembling-machine ttc-silo-segment-6: energy electric 2MW; crafts ttc-silo; speed 1; fixed ttc-silo-segment-6; health 5000
-assembling-machine ttc-silo-walls-0: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-0; health 5000
-assembling-machine ttc-silo-walls-1: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-1; health 5000
-assembling-machine ttc-silo-walls-2: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-2; health 5000
-assembling-machine ttc-silo-walls-3: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-3; health 5000
-assembling-machine ttc-silo-walls-4: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-4; health 5000
-assembling-machine ttc-silo-walls-5: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-5; health 5000
-assembling-machine ttc-silo-walls-6: energy void 1kW; crafts ttc-silo; speed 1; fixed ttc-silo-walls-6; health 5000
+assembling-machine ttc-silo-fit-out-0: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-1: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-2: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-3: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-4: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-5: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-fit-out-6: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-1: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-2: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-3: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-4: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-5: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-segment-6: energy electric 2MW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-0: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-1: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-2: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-3: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-4: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-5: energy void 1kW; crafts ttc-silo; speed 1; health 5000
+assembling-machine ttc-silo-walls-6: energy void 1kW; crafts ttc-silo; speed 1; health 5000
 capsule ttc-resource-radar: stack 10
 capsule ttc-resource-radar-2: stack 10
 capsule ttc-resource-radar-3: stack 10
@@ -342,7 +342,7 @@ recipe ttc-winnower: time 5; in crafting; from stone-brick 20, iron-gear-wheel 1
 recipe ttc-wooden-drill-head: time 1; in crafting; from wood 2, stone 1; makes ttc-wooden-drill-head 1; enabled
 recipe underground-belt: time 1; in crafting; from iron-plate 10, transport-belt 5; makes underground-belt 2; hidden
 recipe utility-science-pack: time 21; in crafting; from low-density-structure 3, processing-unit 2, flying-robot-frame 1; makes utility-science-pack 3; hidden
-rocket-silo ttc-rocket-silo: energy electric 250kW; crafts ttc-rocket; speed 1; fixed ttc-rocket; health 5000
+rocket-silo ttc-rocket-silo: energy electric 250kW; crafts ttc-rocket; speed 1; health 5000
 simple-entity-with-owner ttc-air-vent: health 300
 simple-entity-with-owner ttc-landing-pad: health 200
 simple-entity-with-owner ttc-manhole: health 200
