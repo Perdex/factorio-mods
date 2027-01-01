@@ -2791,6 +2791,13 @@ script.on_event(defines.events.on_tick, function(event)
     end
     remote.call("to-the-core", "silo_tend", force)
     local with_two = technologies["rocket-silo"].researched
+    -- Before 4/4 the surface's rocket silo holds a placeholder recipe too.
+    remote.call("to-the-core", "silo_set_stage", force, 0, "segment")
+    local waiting_silo = game.surfaces.nauvis.find_entity("ttc-rocket-silo", {640.5, 600.5})
+    local waiting_recipe = waiting_silo and waiting_silo.get_recipe()
+    check("before the rocket is researched, the rocket silo's recipe is a placeholder naming it",
+      waiting_recipe and waiting_recipe.name == "ttc-silo-needs-rocket-silo" and waiting_silo.recipe_locked,
+      waiting_recipe and waiting_recipe.name)
     for floor = 2, 6 do
       remote.call("to-the-core", "floor_surface", floor)
       remote.call("to-the-core", "silo_set_stage", force, floor, "segment")
@@ -2899,8 +2906,9 @@ script.on_event(defines.events.on_tick, function(event)
       and hole_test.lining == true and hole_test.walls,
       {lining_wait, hole_test.lining, hole_test.walls})
     local part_wait = hole_test.part_wait or {}
-    check("finished walls give way to the walled section at once, with no recipe until the story's part is researched",
-      part_wait.walls == false and part_wait.fit_out == true and part_wait.recipe == nil and part_wait.locked == true
+    check("finished walls give way to the walled section at once, its recipe a placeholder until the story's part is researched",
+      part_wait.walls == false and part_wait.fit_out == true and part_wait.recipe == "ttc-silo-needs-ttc-silo-launch"
+      and part_wait.locked == true
       and part_wait.took == 0 and part_wait.recipe_after == "ttc-silo-fit-out-0" and part_wait.row
       and part_wait.row[1] == "ttc.silo-row-needs" and part_wait.row[2][1] == "technology-name.ttc-silo-launch"
       and nauvis_section ~= nil, {part_wait, nauvis_section ~= nil})

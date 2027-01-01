@@ -402,17 +402,25 @@ local function unlocked(record, stage, story)
   return recipe and recipe.enabled
 end
 
--- A section's recipe, once its stage is unlocked; locked either way, so the
--- player can't pick one. Returns whether it has its recipe.
+-- A section's recipe, once its stage is unlocked; until then a placeholder
+-- naming the technology it waits for (takes nothing, never runs). Locked
+-- either way, so the player can't pick one. Returns whether it has its
+-- stage's recipe.
 local function set_recipe(record, section, story)
   local entity = section.entity
   entity.recipe_locked = true
-  if entity.get_recipe() then
+  local current = entity.get_recipe()
+  local wanted = config.stage_recipe(section.stage, story)
+  if current and current.name == wanted then
     return true
   end
   if unlocked(record, section.stage, story) then
-    entity.set_recipe(config.stage_recipe(section.stage, story))
+    entity.set_recipe(wanted)
     return true
+  end
+  local placeholder = config.placeholder_recipe(config.stage_technology(section.stage, story))
+  if not (current and current.name == placeholder) then
+    entity.set_recipe(placeholder)
   end
   return false
 end
@@ -482,7 +490,8 @@ local function tend_sections(record)
           place_section(record, story.index, section.stage, surface)
         end
       elseif not set_recipe(record, section, story.index) then
-        -- In its stage's look, with no recipe until its technology is done.
+        -- In its stage's look, its recipe a placeholder until its technology
+        -- is done.
         record.waiting[story.index] = config.stage_technology(section.stage, story.index)
       elseif section.stage == "segment" and story.index > 0 then
         carry_up(record, story.index, entity)
@@ -492,7 +501,7 @@ local function tend_sections(record)
         entity.destroy()
         local stage = next_stage(section.stage)
         local placed = place_section(record, story.index, stage, surface)
-        if placed and not placed.get_recipe() then
+        if placed and placed.get_recipe().name ~= config.stage_recipe(stage, story.index) then
           record.waiting[story.index] = config.stage_technology(stage, story.index)
         end
       end
@@ -755,9 +764,6 @@ end
 local anchors = {
   [window_name] = {gui = defines.relative_gui_type.assembling_machine_gui, position = defines.relative_gui_position.right,
     names = machine_names},
-  -- (A section still without its recipe.)
-  [window_name .. "-no-recipe"] = {gui = defines.relative_gui_type.assembling_machine_select_recipe_gui,
-    position = defines.relative_gui_position.right, names = machine_names},
   [window_name .. "-rocket"] = {gui = defines.relative_gui_type.rocket_silo_gui,
     position = defines.relative_gui_position.right, name = config.rocket_silo}
 }

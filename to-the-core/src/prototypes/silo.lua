@@ -198,6 +198,39 @@ for story, config in pairs(silo.stories) do
   end
 end
 
+-- A section waiting for its stage's technology holds a placeholder recipe
+-- naming it (shared/silo.lua): nothing in, nothing out, never researched,
+-- so the section doesn't run (disabled_when_recipe_not_researched) but can
+-- still be opened.
+local waiting_for = {}
+for story = 0, silo.bottom_floor do
+  -- (The walls only go in once they're unlocked.)
+  for _, stage in ipairs({"fit-out", "segment"}) do
+    waiting_for[silo.stage_technology(stage, story)] = true
+  end
+end
+for technology in pairs(waiting_for) do
+  data:extend({
+    {
+      type = "recipe",
+      name = silo.placeholder_recipe(technology),
+      localised_name = {"ttc.silo-needs-research", {"technology-name." .. technology}},
+      localised_description = {"ttc.silo-needs-research-description"},
+      icons = {section_icon[1], {icon = "__core__/graphics/icons/alerts/warning-icon.png", icon_size = 64, scale = 0.25,
+        shift = {8, 8}}},
+      categories = {"ttc-silo", "ttc-rocket"},
+      enabled = false,
+      hidden = true,
+      hide_from_player_crafting = true,
+      allow_decomposition = false,
+      allow_productivity = false,
+      energy_required = 1000000,
+      ingredients = {},
+      results = {}
+    }
+  })
+end
+
 -- The rocket silo, the surface story's last stage: the base game's, over the
 -- shaft's holes, building one rocket from the six floors' segments and the
 -- surface's own.

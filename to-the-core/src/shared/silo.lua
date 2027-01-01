@@ -161,6 +161,13 @@ function silo.stage_technology(stage, story)
   return silo.stories[story].part
 end
 
+-- The recipe a section has while its stage waits for `technology`: it
+-- takes nothing and never runs (the section is still opened, the silo
+-- window beside it), and its name says what's needed.
+function silo.placeholder_recipe(technology)
+  return "ttc-silo-needs-" .. technology
+end
+
 -- The recipes a technology unlocks: the stages of each story it covers.
 function silo.technology_recipes(technology)
   local recipes = {}

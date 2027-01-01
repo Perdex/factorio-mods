@@ -161,6 +161,7 @@ an underground's ghost shows its other end planned below
 and is done once it's met
 another force doesn't share the player's floors
 another force's bore digs for that force
+before the rocket is researched, the rocket silo's recipe is a placeholder naming it
 belt ends built from below don't turn round
 belts on a platform keep their items, on their lane
 belts on a platform keep their wires
@@ -200,7 +201,7 @@ every removed technology, science pack and building is hidden
 every technology unlocks by its trigger in shared/progression.lua, after what it lists
 exposed vein rock shows its ore
 falling onto stairs goes on to the floor they lead to
-finished walls give way to the walled section at once, with no recipe until the story's part is researched
+finished walls give way to the walled section at once, its recipe a placeholder until the story's part is researched
 first-of-a-kind goals and discoveries finish by themselves once met
 floor 1 has clay veins
 floor 1 has stone veins

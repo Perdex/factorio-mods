@@ -318,6 +318,14 @@ recipe ttc-silo-fit-out-3: time 120; in ttc-silo; from steel-plate 150, electric
 recipe ttc-silo-fit-out-4: time 120; in ttc-silo; from steel-plate 150, storage-tank 8, pump 20; makes nothing; not hand-craftable
 recipe ttc-silo-fit-out-5: time 120; in ttc-silo; from steel-plate 200, storage-tank 8, pump 20; makes nothing; not hand-craftable
 recipe ttc-silo-fit-out-6: time 120; in ttc-silo; from steel-plate 300, refined-concrete 200, pump 20; makes nothing; not hand-craftable
+recipe ttc-silo-needs-rocket-silo: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-engines: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-fuel-tank: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-guidance: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-interstage: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-launch: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-oxidizer: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
+recipe ttc-silo-needs-ttc-silo-upper-stage: time 1000000; in ttc-silo/ttc-rocket; from nothing; makes nothing; hidden
 recipe ttc-silo-segment-1: time 60; in ttc-silo; from processing-unit 200, copper-cable 400; makes ttc-rocket-segment-1 1; not hand-craftable
 recipe ttc-silo-segment-2: time 60; in ttc-silo; from rocket-fuel 150, low-density-structure 100; makes ttc-rocket-segment-2 1; not hand-craftable
 recipe ttc-silo-segment-3: time 60; in ttc-silo; from explosives 100, steel-plate 100; makes ttc-rocket-segment-3 1; not hand-craftable

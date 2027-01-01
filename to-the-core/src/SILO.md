@@ -128,13 +128,15 @@ differ, so they show up as their materials do. Stage 4 needs all seven.
   the walled section, whether or not its stage is unlocked. Sections have
   no fixed recipe: `runtime/silo.lua` sets the stage's recipe (and
   `recipe_locked`, so the player can't pick one) only once its technology
-  is researched. Until then the section stands with no recipe and takes
-  nothing in. A story broken through before lining just stays open.
+  is researched. Until then it holds a placeholder recipe, "Needs
+  research: <technology>" (`silo.placeholder_recipe`): nothing in, nothing
+  out, never researched, so it doesn't run but the section still opens,
+  with the silo window beside it. A story broken through before lining just stays open.
 - **Levels don't wait for each other** until the rocket. Once a level's
   technology is done, it moves on as soon as its own shaft and materials
   allow: the upper levels get lined and fitted out on floors 4 and 5, long
   before floor 6. A fitted-out level stands as its segment's section (the
-  surface's as the rocket silo), with no recipe, until stage 4; then every
+  surface's as the rocket silo), its recipe a placeholder, until stage 4; then every
   floor makes its segment (keeping one waiting) and the rocket silo builds
   the rocket.
 
